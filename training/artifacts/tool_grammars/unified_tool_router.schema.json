@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaWealthUnifiedToolCall",
+  "description": "Strict XGrammar/Outlines union schema constraining Qwen3.5-4B to valid Aurelia financial tool JSON.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "assess_investor_risk_dna"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "age": {
+              "type": "integer",
+              "minimum": 18,
+              "maximum": 95
+            },
+            "investable_assets_cny": {
+              "type": "number",
+              "minimum": 10000
+            },
+            "liabilities_cny": {
+              "type": "number",
+              "minimum": 0
+            },
+            "investment_horizon_years": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "max_drawdown_tolerance": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 0.5
+            },
+            "panic_sell_history": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "age",
+            "investable_assets_cny",
+            "investment_horizon_years",
+            "max_drawdown_tolerance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "assess_macro_regime"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "macro_scenario": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "ai_boom",
+                "stagflation",
+                "crisis_defense",
+                "rate_cut",
+                "balanced_expansion"
+              ]
+            },
+            "user_prompt": {
+              "type": "string"
+            },
+            "current_weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "macro_scenario",
+            "user_prompt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "audit_suitability_limits"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "candidate_weights": {
+              "type": "object"
+            },
+            "risk_score": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "total_capital": {
+              "type": "number",
+              "minimum": 10000
+            },
+            "force_strict_audit": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "candidate_weights",
+            "risk_score",
+            "total_capital"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "build_bl_views"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "resolved_scenario": {
+              "type": "string"
+            },
+            "risk_score": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "resolved_scenario",
+            "risk_score"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "compute_financial_valuation"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "formula": {
+              "type": "string",
+              "enum": [
+                "cagr",
+                "pe_ratio",
+                "dupont_roe",
+                "dcf_2stage",
+                "bond_price_duration",
+                "sharpe_ratio"
+              ]
+            },
+            "inputs": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "formula",
+            "inputs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "compute_portfolio_metrics"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "weights": {
+              "type": "object"
+            },
+            "risk_free_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.15
+            }
+          },
+          "required": [
+            "weights"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "compute_risk_attribution"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "weights"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "plan_sliced_rebalance"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "current_weights": {
+              "type": "object"
+            },
+            "target_weights": {
+              "type": "object"
+            },
+            "total_capital": {
+              "type": "number",
+              "minimum": 10000
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "full",
+                "cash-inflow"
+              ]
+            },
+            "cash_inflow_cny": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "current_weights",
+            "target_weights",
+            "total_capital"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "retrieve_financial_kb"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "category": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "run_crisis_stress_audit"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "weights": {
+              "type": "object"
+            },
+            "total_capital": {
+              "type": "number",
+              "minimum": 10000
+            },
+            "scenarios": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "weights",
+            "total_capital"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "scan_tlh_opportunities"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "current_weights": {
+              "type": "object"
+            },
+            "total_capital": {
+              "type": "number",
+              "minimum": 10000
+            },
+            "marginal_tax_rate": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.5
+            },
+            "persona_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "current_weights",
+            "total_capital",
+            "marginal_tax_rate"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "solve_black_litterman"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "risk_dna_score": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "tau": {
+              "type": "number",
+              "minimum": 0.005,
+              "maximum": 0.25
+            },
+            "max_vol_cap": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 0.35
+            },
+            "min_defensive_weight": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.9
+            }
+          },
+          "required": [
+            "risk_dna_score"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "solve_mvo_slsqp"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "risk_dna_score": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_vol_cap": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 0.35
+            },
+            "max_equity_cap": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 1.0
+            },
+            "min_defensive_weight": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.9
+            }
+          },
+          "required": [
+            "risk_dna_score"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "solve_risk_parity"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "respect_box_constraints": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "respect_box_constraints"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "tool_name": {
+          "const": "verify_accounting_identity"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "total_assets": {
+              "type": "number"
+            },
+            "total_liabilities": {
+              "type": "number"
+            },
+            "shareholders_equity": {
+              "type": "number"
+            },
+            "revenue": {
+              "type": "number"
+            },
+            "net_income": {
+              "type": "number"
+            },
+            "operating_cash_flow": {
+              "type": "number"
+            },
+            "capex": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "total_assets",
+            "total_liabilities",
+            "shareholders_equity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

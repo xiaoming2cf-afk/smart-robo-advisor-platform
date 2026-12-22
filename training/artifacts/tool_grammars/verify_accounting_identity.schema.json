@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_verify_accounting_identity",
+  "description": "校核财报会计恒等式（总资产 = 总负债 + 股东权益）及毛利率、净利率、自由现金流逻辑一致性。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "verify_accounting_identity"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "total_assets": {
+          "type": "number"
+        },
+        "total_liabilities": {
+          "type": "number"
+        },
+        "shareholders_equity": {
+          "type": "number"
+        },
+        "revenue": {
+          "type": "number"
+        },
+        "net_income": {
+          "type": "number"
+        },
+        "operating_cash_flow": {
+          "type": "number"
+        },
+        "capex": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total_assets",
+        "total_liabilities",
+        "shareholders_equity"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

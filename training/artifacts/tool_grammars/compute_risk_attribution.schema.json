@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_compute_risk_attribution",
+  "description": "计算组合内每类资产的边际风险贡献 (MRC) 与风险贡献占比 (RC%)。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "compute_risk_attribution"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "weights"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": "2.0.0",
+  "timestamp_utc": "2026-12-22T14:51:08.320176+00:00",
+  "locked_base_model": "Qwen3.5-4B",
+  "system": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.13.14",
+    "python_executable": "C:\\Users\\lhy18\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
+    "cpu_logical_cores": 22,
+    "system_ram_gb": 31.61,
+    "workspace_drive_free_gb": 1278.44,
+    "workspace_drive_total_gb": 3815.31,
+    "system_c_drive_free_gb": 17.52
+  },
+  "nvidia_hardware": {
+    "available": true,
+    "driver_version": "566.24",
+    "cuda_driver_version": "12.7",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "driver_version": "566.24",
+        "vram_total_mib": 8188.0,
+        "vram_total_gb": 8.0,
+        "vram_free_mib": 7957.0,
+        "vram_used_mib": 0.0,
+        "compute_capability": "8.9",
+        "hardware_bf16_capable": true,
+        "temperature_c": 75.0
+      }
+    ]
+  },
+  "torch_cuda_runtime": {
+    "torch_installed": true,
+    "torch_version": "2.10.0+cpu",
+    "cuda_built_version": null,
+    "cuda_available": false,
+    "bf16_runtime_supported": false,
+    "cpu_only_build": true,
+    "device_count": 0
+  },
+  "packages": {
+    "torch": {
+      "installed": true,
+      "version": "2.10.0+cpu"
+    },
+    "transformers": {
+      "installed": false,
+      "version": null
+    },
+    "peft": {
+      "installed": false,
+      "version": null
+    },
+    "bitsandbytes": {
+      "installed": false,
+      "version": null
+    },
+    "accelerate": {
+      "installed": false,
+      "version": null
+    },
+    "datasets": {
+      "installed": false,
+      "version": null
+    },
+    "trl": {
+      "installed": false,
+      "version": null
+    },
+    "vllm": {
+      "installed": false,
+      "version": null
+    },
+    "llama_cpp": {
+      "installed": false,
+      "version": null
+    },
+    "xgrammar": {
+      "installed": false,
+      "version": null
+    },
+    "outlines": {
+      "installed": false,
+      "version": null
+    },
+    "modelscope": {
+      "installed": false,
+      "version": null
+    },
+    "huggingface_hub": {
+      "installed": true,
+      "version": "1.7.1"
+    },
+    "safetensors": {
+      "installed": true,
+      "version": "0.7.0"
+    },
+    "numpy": {
+      "installed": true,
+      "version": "2.3.5"
+    },
+    "scipy": {
+      "installed": true,
+      "version": "1.17.1"
+    },
+    "pandas": {
+      "installed": true,
+      "version": "2.3.3"
+    },
+    "yaml": {
+      "installed": true,
+      "version": "6.0.3"
+    },
+    "pydantic": {
+      "installed": true,
+      "version": "2.13.4"
+    }
+  },
+  "recommendation": {
+    "readiness_status": "GPU_DETECTED_NEEDS_CUDA_WHEEL_AND_LLM_DEPS",
+    "recommended_profile_id": "rtx_4060_8gb_nf4_qlora",
+    "recommended_profile_name": "8GB GPU Dev Node — NF4 Double-Quant QLoRA (Local Smoke & Prototyping)",
+    "production_target_profile_id": "hp_p900_workstation_bf16_dora",
+    "detected_max_vram_gb": 8.0,
+    "hardware_bf16_capable": true,
+    "estimated_peak_vram_gb": 6.7,
+    "precision_mode": "NF4_QLoRA_BF16_Compute",
+    "deprecated_raw_int8_lora": true,
+    "missing_training_packages": [
+      "transformers",
+      "peft",
+      "bitsandbytes",
+      "accelerate",
+      "datasets",
+      "trl"
+    ],
+    "remediation_steps": [
+      "Detected NVIDIA GPU via nvidia-smi, but PyTorch is currently a CPU-only wheel (2.10.0+cpu). Install CUDA PyTorch wheel: pip install --upgrade torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124",
+      "Install Qwen3.5-4B fine-tuning stack: pip install transformers peft bitsandbytes accelerate datasets trl safetensors modelscope",
+      "System drive C: has only 17.52 GB free while workspace drive has 1278.44 GB free. MUST redirect HF_HOME, MODELSCOPE_CACHE, and TORCH_HOME to E:\\智能投顾系统\\01_基础模型 before downloading Qwen3.5-4B (~8-16 GB).",
+      "Install local air-gapped inference engine (zero external LLM dependency): pip install llama-cpp-python (Windows/Edge) or pip install vllm xgrammar (Linux/HP P900 Workstation)"
+    ]
+  }
+}

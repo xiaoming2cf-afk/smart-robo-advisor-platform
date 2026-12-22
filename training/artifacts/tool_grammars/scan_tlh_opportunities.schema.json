@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_scan_tlh_opportunities",
+  "description": "扫描浮亏税务批次并匹配高相关性防洗售(30天Wash-Sale)替代ETF计算节税额。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "scan_tlh_opportunities"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "current_weights": {
+          "type": "object"
+        },
+        "total_capital": {
+          "type": "number",
+          "minimum": 10000
+        },
+        "marginal_tax_rate": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.5
+        },
+        "persona_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "current_weights",
+        "total_capital",
+        "marginal_tax_rate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

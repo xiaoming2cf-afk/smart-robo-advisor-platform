@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_run_crisis_stress_audit",
+  "description": "执行 2008金融危机/2015去杠杆/2020新冠/2022股债双杀/高通胀滞胀/AI爆发 6大压力情景模拟。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "run_crisis_stress_audit"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "type": "object"
+        },
+        "total_capital": {
+          "type": "number",
+          "minimum": 10000
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "weights",
+        "total_capital"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

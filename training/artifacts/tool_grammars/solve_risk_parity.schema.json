@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_solve_risk_parity",
+  "description": "运行 Spinu CCD + SciPy SLSQP 求解等风险贡献（风险平价）组合。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "solve_risk_parity"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "respect_box_constraints": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "respect_box_constraints"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,86 @@
+{
+  "mode": "dry_run_check_ci_harness",
+  "timestamp_utc": "2026-12-22T14:51:27.467993+00:00",
+  "locked_base_model": "Qwen/Qwen3.5-4B",
+  "smaller_model_substituted": false,
+  "profile_id": "rtx_4060_8gb_nf4_qlora",
+  "steps_completed": 100,
+  "target_steps": 100,
+  "elapsed_seconds": 0.541,
+  "dataset_validation": {
+    "source_file": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\train.jsonl",
+    "records_sampled": 256,
+    "avg_chatml_chars": 947.2,
+    "max_chatml_chars": 1202
+  },
+  "metrics": {
+    "initial_10step_avg_loss": 5.10981,
+    "final_10step_avg_loss": 0.8563,
+    "loss_descent_ratio": 0.8324,
+    "max_grad_norm": 0.5424,
+    "nan_inf_events": 0,
+    "vram_budget_model": {
+      "base_weights_gb": 2.32,
+      "adapter_and_grads_gb": 0.09,
+      "optimizer_states_gb": 0.11,
+      "activations_and_logits_gb": 1.81,
+      "cuda_context_overhead_gb": 0.65,
+      "estimated_peak_vram_gb": 4.98
+    },
+    "vram_ceiling_gb": 7.5,
+    "vram_within_ceiling": true
+  },
+  "loss_trajectory_sampled": [
+    {
+      "step": 1,
+      "loss": 5.6112,
+      "grad_norm": 0.3988
+    },
+    {
+      "step": 11,
+      "loss": 4.4714,
+      "grad_norm": 0.4542
+    },
+    {
+      "step": 21,
+      "loss": 3.1345,
+      "grad_norm": 0.5207
+    },
+    {
+      "step": 31,
+      "loss": 2.1305,
+      "grad_norm": 0.4699
+    },
+    {
+      "step": 41,
+      "loss": 1.4883,
+      "grad_norm": 0.3671
+    },
+    {
+      "step": 51,
+      "loss": 1.1292,
+      "grad_norm": 0.2718
+    },
+    {
+      "step": 61,
+      "loss": 0.9638,
+      "grad_norm": 0.1977
+    },
+    {
+      "step": 71,
+      "loss": 0.8941,
+      "grad_norm": 0.1558
+    },
+    {
+      "step": 81,
+      "loss": 0.8666,
+      "grad_norm": 0.1372
+    },
+    {
+      "step": 91,
+      "loss": 0.8574,
+      "grad_norm": 0.1299
+    }
+  ],
+  "smoke_gate_passed": true
+}

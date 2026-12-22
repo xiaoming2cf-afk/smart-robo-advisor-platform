@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_audit_suitability_limits",
+  "description": "依据 C1-C5 适当性红线执行波动率、单资产集中度、科技集中度与防御垫层硬约束审计。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "audit_suitability_limits"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "candidate_weights": {
+          "type": "object"
+        },
+        "risk_score": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "total_capital": {
+          "type": "number",
+          "minimum": 10000
+        },
+        "force_strict_audit": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "candidate_weights",
+        "risk_score",
+        "total_capital"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

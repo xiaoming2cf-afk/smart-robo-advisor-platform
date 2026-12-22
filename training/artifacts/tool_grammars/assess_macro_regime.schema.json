@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_assess_macro_regime",
+  "description": "评估当前宏观经济周期四状态概率（扩张/滞胀/危机/复苏）与宏观指标。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "assess_macro_regime"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "macro_scenario": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ai_boom",
+            "stagflation",
+            "crisis_defense",
+            "rate_cut",
+            "balanced_expansion"
+          ]
+        },
+        "user_prompt": {
+          "type": "string"
+        },
+        "current_weights": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "macro_scenario",
+        "user_prompt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

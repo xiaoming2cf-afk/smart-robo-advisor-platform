@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_plan_sliced_rebalance",
+  "description": "生成分批再平衡拆单指令（TWAP/VWAP）、估算市场冲击滑点成本与换手拖累。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "plan_sliced_rebalance"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "current_weights": {
+          "type": "object"
+        },
+        "target_weights": {
+          "type": "object"
+        },
+        "total_capital": {
+          "type": "number",
+          "minimum": 10000
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "cash-inflow"
+          ]
+        },
+        "cash_inflow_cny": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "current_weights",
+        "target_weights",
+        "total_capital"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

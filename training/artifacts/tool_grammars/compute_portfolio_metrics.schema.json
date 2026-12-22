@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_compute_portfolio_metrics",
+  "description": "计算10大全球ETF投资组合的净预期收益、年化波动率、夏普比率、索提诺、VaR95/CVaR95与分散化比率。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "compute_portfolio_metrics"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "type": "object"
+        },
+        "risk_free_rate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.15
+        }
+      },
+      "required": [
+        "weights"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

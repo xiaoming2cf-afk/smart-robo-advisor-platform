@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_compute_financial_valuation",
+  "description": "确定性计算金融估值与财报核心指标（PE/PB/ROE杜邦/CAGR/DCF/债券久期与YTM）。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "compute_financial_valuation"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "formula": {
+          "type": "string",
+          "enum": [
+            "cagr",
+            "pe_ratio",
+            "dupont_roe",
+            "dcf_2stage",
+            "bond_price_duration",
+            "sharpe_ratio"
+          ]
+        },
+        "inputs": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "formula",
+        "inputs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

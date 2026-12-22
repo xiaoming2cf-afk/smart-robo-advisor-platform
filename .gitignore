@@ -62,6 +62,18 @@ env/
 .ipynb_checkpoints/
 
 # ==============================================================================
+# Runtime Data Caches, Warehouses & Generated Training Corpora
+# ==============================================================================
+backend/data_store/
+training/artifacts/starter_corpus/*.jsonl
+*.db
+*.db-wal
+*.db-shm
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# ==============================================================================
 # Logs & Temporary Files
 # ==============================================================================
 logs/

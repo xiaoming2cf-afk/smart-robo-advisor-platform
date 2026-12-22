@@ -1,0 +1,129 @@
+{
+  "mode": "dry_run_reward_audit",
+  "timestamp_utc": "2026-12-22T14:51:30.609873+00:00",
+  "locked_base_model": "Qwen3.5-4B",
+  "val_samples_audited": 116,
+  "reward_weights": {
+    "json_tool_format": 0.2,
+    "tool_selection_accuracy": 0.2,
+    "numeric_python_consistency": 0.25,
+    "source_traceability": 0.15,
+    "hard_portfolio_constraints": 0.2
+  },
+  "kl_beta": 0.04,
+  "group_size_G": 8,
+  "summary": {
+    "mean_gold_reward": 1.0,
+    "min_gold_reward": 1.0,
+    "mean_corrupted_reward": 0.541667,
+    "signal_discrimination_margin": 0.458333,
+    "all_gold_group_advantages_positive": true
+  },
+  "sample_group_rollout_audits": [
+    {
+      "sample_id": "AW-D01-00078",
+      "domain_id": "D01",
+      "group_size_G": 8,
+      "rewards": [
+        1.0,
+        0.35,
+        0.55,
+        0.75,
+        0.35,
+        0.85,
+        0.4,
+        1.0
+      ],
+      "advantages": [
+        1.314371,
+        -1.170985,
+        -0.40626,
+        0.358465,
+        -1.170985,
+        0.740827,
+        -0.979804,
+        1.314371
+      ],
+      "gold_advantage_positive": true
+    },
+    {
+      "sample_id": "AW-D01-00080",
+      "domain_id": "D01",
+      "group_size_G": 8,
+      "rewards": [
+        1.0,
+        0.35,
+        0.55,
+        0.75,
+        0.35,
+        0.85,
+        0.4,
+        1.0
+      ],
+      "advantages": [
+        1.314371,
+        -1.170985,
+        -0.40626,
+        0.358465,
+        -1.170985,
+        0.740827,
+        -0.979804,
+        1.314371
+      ],
+      "gold_advantage_positive": true
+    },
+    {
+      "sample_id": "AW-D01-00082",
+      "domain_id": "D01",
+      "group_size_G": 8,
+      "rewards": [
+        1.0,
+        0.35,
+        0.55,
+        0.75,
+        0.35,
+        0.85,
+        0.4,
+        1.0
+      ],
+      "advantages": [
+        1.314371,
+        -1.170985,
+        -0.40626,
+        0.358465,
+        -1.170985,
+        0.740827,
+        -0.979804,
+        1.314371
+      ],
+      "gold_advantage_positive": true
+    },
+    {
+      "sample_id": "AW-D01-00084",
+      "domain_id": "D01",
+      "group_size_G": 8,
+      "rewards": [
+        1.0,
+        0.35,
+        0.55,
+        0.75,
+        0.35,
+        0.85,
+        0.4,
+        1.0
+      ],
+      "advantages": [
+        1.314371,
+        -1.170985,
+        -0.40626,
+        0.358465,
+        -1.170985,
+        0.740827,
+        -0.979804,
+        1.314371
+      ],
+      "gold_advantage_positive": true
+    }
+  ],
+  "grpo_reward_gate_passed": true
+}

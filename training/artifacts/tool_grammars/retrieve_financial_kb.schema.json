@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_retrieve_financial_kb",
+  "description": "从BGE-M3+FAISS+BM25混合金融知识库检索法规、投研与风控证据并返回[SRC-xxxx]引用。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "retrieve_financial_kb"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

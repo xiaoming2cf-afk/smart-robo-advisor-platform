@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_assess_investor_risk_dna",
+  "description": "基于年龄、可投资产、负债、期限与行为问卷执行贝叶斯风险画像更新与C1-C5适当性定级。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "assess_investor_risk_dna"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 95
+        },
+        "investable_assets_cny": {
+          "type": "number",
+          "minimum": 10000
+        },
+        "liabilities_cny": {
+          "type": "number",
+          "minimum": 0
+        },
+        "investment_horizon_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "max_drawdown_tolerance": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 0.5
+        },
+        "panic_sell_history": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "age",
+        "investable_assets_cny",
+        "investment_horizon_years",
+        "max_drawdown_tolerance"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

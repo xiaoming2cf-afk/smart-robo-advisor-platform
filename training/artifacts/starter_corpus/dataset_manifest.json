@@ -1,0 +1,286 @@
+{
+  "schema_version": "2.0.0",
+  "project": "Aurelia Wealth · 曜金智投 65K Verified Data Factory",
+  "seed": 42,
+  "production_65k_spec": {
+    "total_target": 65000,
+    "split_targets": {
+      "train": 55250,
+      "val": 6500,
+      "test": 3250
+    }
+  },
+  "starter_corpus_stats": {
+    "requested_samples": 1200,
+    "generated_raw": 1200,
+    "verifier_passed": 1200,
+    "verifier_rejected": 0,
+    "math_verification_pass_rate": 1.0,
+    "dedup_stats": {
+      "input_count": 1200,
+      "kept_count": 1172,
+      "exact_duplicates_removed": 0,
+      "near_duplicates_removed": 28
+    },
+    "final_splits": {
+      "train": 995,
+      "val": 116,
+      "test": 61,
+      "total": 1172
+    }
+  },
+  "artifacts": {
+    "train_jsonl": {
+      "path": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\train.jsonl",
+      "sha256": "375f0ae0604c9725661329690cc5be8798b2d55960d127a52bd0b62d4ccd9cf3",
+      "count": 995
+    },
+    "val_jsonl": {
+      "path": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\val.jsonl",
+      "sha256": "f1e5e03cc37cbcc901311cc581ae3355121a266343b43dd4c573afb8d5c9502d",
+      "count": 116
+    },
+    "test_jsonl": {
+      "path": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\test.jsonl",
+      "sha256": "d5ea50803c5a5963a949b194ac39f796275c4a3230192b02f87927fb01ab8112",
+      "count": 61
+    }
+  },
+  "zero_leakage_audit": {
+    "zero_leakage_passed": true,
+    "total_leakage_events": 0,
+    "axis_overlaps": {
+      "entity_id": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      },
+      "time_bucket": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      },
+      "source_id": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      },
+      "case_id": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      }
+    },
+    "content_sha256_overlaps": {
+      "train_vs_val": 0,
+      "train_vs_test": 0,
+      "val_vs_test": 0
+    },
+    "eval_only_firewall": {
+      "protected_datasets": [
+        "FinMCP-Bench"
+      ],
+      "count_in_train": 0,
+      "count_in_val": 0,
+      "count_in_test": 7,
+      "firewall_intact": true
+    },
+    "targets": {
+      "train": 994,
+      "val": 117,
+      "test": 61
+    }
+  },
+  "domain_distribution": [
+    {
+      "domain_id": "D01",
+      "domain_name": "01 经济学与金融学基础",
+      "starter_count": 92,
+      "starter_share_pct": 7.85,
+      "target_65k_count": 5000,
+      "target_65k_share_pct": 7.69,
+      "scale_factor_to_65k": 54.35
+    },
+    {
+      "domain_id": "D02",
+      "domain_name": "02 宏观经济、货币政策与国际金融",
+      "starter_count": 91,
+      "starter_share_pct": 7.76,
+      "target_65k_count": 5000,
+      "target_65k_share_pct": 7.69,
+      "scale_factor_to_65k": 54.95
+    },
+    {
+      "domain_id": "D03",
+      "domain_name": "03 股票估值与上市公司分析",
+      "starter_count": 111,
+      "starter_share_pct": 9.47,
+      "target_65k_count": 6000,
+      "target_65k_share_pct": 9.23,
+      "scale_factor_to_65k": 54.05
+    },
+    {
+      "domain_id": "D04",
+      "domain_name": "04 基金、ETF、债券及其他金融产品",
+      "starter_count": 111,
+      "starter_share_pct": 9.47,
+      "target_65k_count": 6000,
+      "target_65k_share_pct": 9.23,
+      "scale_factor_to_65k": 54.05
+    },
+    {
+      "domain_id": "D05",
+      "domain_name": "05 财务报表与财务指标分析",
+      "starter_count": 92,
+      "starter_share_pct": 7.85,
+      "target_65k_count": 5000,
+      "target_65k_share_pct": 7.69,
+      "scale_factor_to_65k": 54.35
+    },
+    {
+      "domain_id": "D06",
+      "domain_name": "06 行为金融与投资者风险画像",
+      "starter_count": 92,
+      "starter_share_pct": 7.85,
+      "target_65k_count": 5000,
+      "target_65k_share_pct": 7.69,
+      "scale_factor_to_65k": 54.35
+    },
+    {
+      "domain_id": "D07",
+      "domain_name": "07 资产配置与投资组合优化",
+      "starter_count": 93,
+      "starter_share_pct": 7.94,
+      "target_65k_count": 6000,
+      "target_65k_share_pct": 9.23,
+      "scale_factor_to_65k": 64.52
+    },
+    {
+      "domain_id": "D08",
+      "domain_name": "08 金融风险管理与压力测试",
+      "starter_count": 92,
+      "starter_share_pct": 7.85,
+      "target_65k_count": 5000,
+      "target_65k_share_pct": 7.69,
+      "scale_factor_to_65k": 54.35
+    },
+    {
+      "domain_id": "D09",
+      "domain_name": "09 金融工具调用与程序执行",
+      "starter_count": 148,
+      "starter_share_pct": 12.63,
+      "target_65k_count": 8000,
+      "target_65k_share_pct": 12.31,
+      "scale_factor_to_65k": 54.05
+    },
+    {
+      "domain_id": "D10",
+      "domain_name": "10 多轮个性化投资顾问咨询",
+      "starter_count": 147,
+      "starter_share_pct": 12.54,
+      "target_65k_count": 8000,
+      "target_65k_share_pct": 12.31,
+      "scale_factor_to_65k": 54.42
+    },
+    {
+      "domain_id": "D11",
+      "domain_name": "11 投资决策解释与绩效归因",
+      "starter_count": 56,
+      "starter_share_pct": 4.78,
+      "target_65k_count": 3000,
+      "target_65k_share_pct": 4.62,
+      "scale_factor_to_65k": 53.57
+    },
+    {
+      "domain_id": "D12",
+      "domain_name": "12 金融错误识别与自我纠正",
+      "starter_count": 47,
+      "starter_share_pct": 4.01,
+      "target_65k_count": 3000,
+      "target_65k_share_pct": 4.62,
+      "scale_factor_to_65k": 63.83
+    }
+  ],
+  "license_governance": [
+    {
+      "dataset": "Fin-R1",
+      "license": "Apache-2.0",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 252,
+      "planned_65k_contribution": 12000
+    },
+    {
+      "dataset": "Qwen-DianJin",
+      "license": "Apache-2.0",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 156,
+      "planned_65k_contribution": 9500
+    },
+    {
+      "dataset": "FinMCP-Bench",
+      "license": "MIT / Research Eval",
+      "commercial_allowed": true,
+      "eval_only_firewall": true,
+      "starter_count": 7,
+      "planned_65k_contribution": 1000
+    },
+    {
+      "dataset": "FinQA",
+      "license": "MIT",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 68,
+      "planned_65k_contribution": 6500
+    },
+    {
+      "dataset": "ConvFinQA",
+      "license": "MIT",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 105,
+      "planned_65k_contribution": 4500
+    },
+    {
+      "dataset": "FinCUGE",
+      "license": "Apache-2.0 / CC-BY-4.0",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 68,
+      "planned_65k_contribution": 5500
+    },
+    {
+      "dataset": "FinanceIQ",
+      "license": "Apache-2.0 (code) / CC-BY-NC-SA-4.0 (exam items — commercial review required)",
+      "commercial_allowed": false,
+      "eval_only_firewall": false,
+      "starter_count": 144,
+      "planned_65k_contribution": 4500
+    },
+    {
+      "dataset": "Self-Built Advisory",
+      "license": "Proprietary-Internal (Aurelia Wealth)",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 219,
+      "planned_65k_contribution": 12500
+    },
+    {
+      "dataset": "Self-Built Tool Traces",
+      "license": "Proprietary-Internal (Aurelia Wealth)",
+      "commercial_allowed": true,
+      "eval_only_firewall": false,
+      "starter_count": 153,
+      "planned_65k_contribution": 9000
+    }
+  ],
+  "gate_self_test": {
+    "self_test_passed": true,
+    "caught_math_drift": true,
+    "caught_fabricated_citation": true,
+    "caught_weight_constraint_breach": true,
+    "caught_invalid_tool_schema": true,
+    "caught_duplicate": true
+  }
+}

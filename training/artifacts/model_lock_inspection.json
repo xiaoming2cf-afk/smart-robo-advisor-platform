@@ -1,0 +1,20 @@
+{
+  "status": "DRY_RUN_LOCK_VERIFIED",
+  "timestamp_utc": "2026-12-22T14:51:18.000298+00:00",
+  "canonical_model": "Qwen3.5-4B",
+  "strict_lock_enforced": true,
+  "allow_smaller_model_substitution": false,
+  "selected_source": "modelscope",
+  "locked_repo_id": "Qwen/Qwen3.5-4B",
+  "target_model_dir": "E:\\智能投顾平台\\training\\artifacts\\models\\Qwen3.5-4B",
+  "enterprise_dir": "01_基础模型/Qwen3.5-4B",
+  "local_weights_present": false,
+  "local_lockfile_present": false,
+  "required_files": [
+    "config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "generation_config.json"
+  ],
+  "next_command_on_workstation": "python training/02_fetch_lock_model.py --source modelscope --download --generate-lock --verify"
+}

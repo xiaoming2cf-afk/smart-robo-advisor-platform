@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AureliaToolCall_build_bl_views",
+  "description": "依据宏观体制与风险评分生成 Black-Litterman P/Q/Omega 观点矩阵。",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "const": "build_bl_views"
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "resolved_scenario": {
+          "type": "string"
+        },
+        "risk_score": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "resolved_scenario",
+        "risk_score"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "tool_name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

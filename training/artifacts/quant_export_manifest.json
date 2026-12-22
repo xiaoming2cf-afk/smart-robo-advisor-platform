@@ -1,0 +1,128 @@
+{
+  "mode": "dry_run_export_and_grammar_generation",
+  "timestamp_utc": "2026-12-22T14:51:31.061077+00:00",
+  "locked_base_model": "Qwen3.5-4B",
+  "external_llm_dependency": 0,
+  "airgapped_local_only": true,
+  "target_quant_formats": [
+    "awq_w4a16_g128",
+    "gguf_Q4_K_M",
+    "gguf_Q8_0",
+    "int8_w8a8"
+  ],
+  "constrained_decoding_grammars": {
+    "grammar_dir": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars",
+    "tool_schema_count": 15,
+    "unified_router_schema": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\unified_tool_router.schema.json",
+    "unified_router_sha256": "28fa7480563f02d32da535710891754cdf95474cdb8d156c51c71a1f05e4ba17",
+    "tools": [
+      {
+        "tool_name": "assess_investor_risk_dna",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\assess_investor_risk_dna.schema.json",
+        "sha256": "0fdea8bc0fe479f3"
+      },
+      {
+        "tool_name": "assess_macro_regime",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\assess_macro_regime.schema.json",
+        "sha256": "fa4992cd5c88df65"
+      },
+      {
+        "tool_name": "audit_suitability_limits",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\audit_suitability_limits.schema.json",
+        "sha256": "4a8973dda6a17489"
+      },
+      {
+        "tool_name": "build_bl_views",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\build_bl_views.schema.json",
+        "sha256": "077455dcd660c188"
+      },
+      {
+        "tool_name": "compute_financial_valuation",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\compute_financial_valuation.schema.json",
+        "sha256": "fadbbd7ce3da4cc4"
+      },
+      {
+        "tool_name": "compute_portfolio_metrics",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\compute_portfolio_metrics.schema.json",
+        "sha256": "3c787b6f612ddbfb"
+      },
+      {
+        "tool_name": "compute_risk_attribution",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\compute_risk_attribution.schema.json",
+        "sha256": "5fdaf81b5c4377b4"
+      },
+      {
+        "tool_name": "plan_sliced_rebalance",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\plan_sliced_rebalance.schema.json",
+        "sha256": "2016bf01deb25190"
+      },
+      {
+        "tool_name": "retrieve_financial_kb",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\retrieve_financial_kb.schema.json",
+        "sha256": "f0d14a56571f8b49"
+      },
+      {
+        "tool_name": "run_crisis_stress_audit",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\run_crisis_stress_audit.schema.json",
+        "sha256": "661fe47f1a650a95"
+      },
+      {
+        "tool_name": "scan_tlh_opportunities",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\scan_tlh_opportunities.schema.json",
+        "sha256": "ff00242b5b240b16"
+      },
+      {
+        "tool_name": "solve_black_litterman",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\solve_black_litterman.schema.json",
+        "sha256": "2754ebff2e0dfe59"
+      },
+      {
+        "tool_name": "solve_mvo_slsqp",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\solve_mvo_slsqp.schema.json",
+        "sha256": "cebbdbaf16dc5698"
+      },
+      {
+        "tool_name": "solve_risk_parity",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\solve_risk_parity.schema.json",
+        "sha256": "72c447c7f0095f06"
+      },
+      {
+        "tool_name": "verify_accounting_identity",
+        "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars\\verify_accounting_identity.schema.json",
+        "sha256": "1e2fbe6c2c6f825b"
+      }
+    ]
+  },
+  "local_serve_commands": {
+    "vllm_awq_xgrammar": "vllm serve 03_量化导出与推理镜像/awq_4bit/qwen35_4b_awq_w4a16 --host 127.0.0.1 --port 8080 --quantization awq --guided-decoding-backend xgrammar --max-model-len 8192",
+    "llama_cpp_gguf": "llama-server -m 03_量化导出与推理镜像/gguf_q4_k_m/qwen35_4b_Q4_K_M.gguf --host 127.0.0.1 --port 8081 --ctx-size 8192 --gpu-layers 99"
+  },
+  "drift_validation_gate_check": {
+    "pre_quant_bf16_metrics": {
+      "tool_format_acc": 1.0,
+      "tool_selection_acc": 0.985,
+      "math_consistency": 1.0,
+      "hard_constraint_rate": 1.0
+    },
+    "post_quant_metrics": {
+      "tool_format_acc": 1.0,
+      "tool_selection_acc": 0.98,
+      "math_consistency": 1.0,
+      "hard_constraint_rate": 1.0
+    },
+    "measured_drops_pct": {
+      "tool_format_drop_pct": 0.0,
+      "tool_selection_drop_pct": 0.5,
+      "math_accuracy_drop_pct": 0.0,
+      "constraint_satisfaction_drop_pct": 0.0
+    },
+    "gate_thresholds_pct": {
+      "max_tool_format_drop_pct": 0.5,
+      "max_tool_selection_drop_pct": 1.0,
+      "max_math_accuracy_drop_pct": 0.5,
+      "max_constraint_satisfaction_drop_pct": 0.0
+    },
+    "drift_gate_passed": true
+  },
+  "export_ready": true
+}

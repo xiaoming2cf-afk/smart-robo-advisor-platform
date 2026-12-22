@@ -1,0 +1,424 @@
+# ==============================================================================
+# Aurelia Wealth · 曜金智投 — Qwen3.5-4B Enterprise Training & Deployment Spec
+# Strictly locks Qwen3.5-4B (zero silent downgrade to smaller base models).
+# ==============================================================================
+
+schema_version: "2.0.0"
+project:
+  name: "Aurelia Wealth · 曜金智投"
+  codename: "aurelia-qwen35-4b-enterprise"
+  owner: "ml-training-ops"
+  airgapped_inference_required: true
+  external_llm_dependency_allowed: 0
+
+# ------------------------------------------------------------------------------
+# 1. Immutable Base Model Lock & SHA-256 Verification Policy
+# ------------------------------------------------------------------------------
+base_model:
+  canonical_name: "Qwen3.5-4B"
+  strict_lock_enforced: true
+  allow_smaller_model_substitution: false
+  forbidden_fallback_models:
+    - "Qwen/Qwen2.5-0.5B"
+    - "Qwen/Qwen2.5-1.5B"
+    - "Qwen/Qwen2.5-3B"
+    - "Qwen/Qwen3-0.6B"
+    - "Qwen/Qwen3-1.7B"
+  repositories:
+    huggingface:
+      repo_id: "Qwen/Qwen3.5-4B"
+      revision: "main"
+      mirror_endpoint: "https://hf-mirror.com"
+    modelscope:
+      repo_id: "Qwen/Qwen3.5-4B"
+      revision: "master"
+      preferred_in_cn: true
+  local_storage:
+    enterprise_dir: "01_基础模型/Qwen3.5-4B"
+    repo_cache_dir: "training/artifacts/models/Qwen3.5-4B"
+    lockfile_name: "manifest.sha256"
+  integrity_policy:
+    algorithm: "sha256"
+    require_full_safetensors_verification: true
+    verify_tokenizer_and_config: true
+    required_files:
+      - "config.json"
+      - "tokenizer.json"
+      - "tokenizer_config.json"
+      - "generation_config.json"
+    weight_file_glob: "*.safetensors"
+    abort_on_checksum_mismatch: true
+
+# ------------------------------------------------------------------------------
+# 2. Precision Policy & Hardware Training Profiles
+#    Note: Raw LLM.int8() LoRA is explicitly deprecated because 8-bit outlier
+#    decomposition slows step latency by 2-3x and causes numeric digit drift
+#    on financial ratios. Use BF16 DoRA on >=16GB workstation GPUs and NF4
+#    double-quant QLoRA (compute=bf16) on 8GB development GPUs.
+# ------------------------------------------------------------------------------
+hardware_profiles:
+  hp_p900_workstation_bf16_dora:
+    display_name: "HP P900 Workstation — BF16 Full-Precision DoRA/LoRA (Production)"
+    target_hardware: "HP P900 Workstation (NVIDIA >=16GB–24GB+ VRAM, Ampere/Ada/Hopper)"
+    min_vram_gb: 16.0
+    recommended_vram_gb: 24.0
+    precision:
+      load_in_4bit: false
+      load_in_8bit: false
+      torch_dtype: "bfloat16"
+      bf16: true
+      fp16: false
+      tf32: true
+    attention_impl: "sdpa"  # upgrades automatically to flash_attention_2 if installed
+    adapter:
+      method: "dora"
+      use_dora: true
+      r: 32
+      lora_alpha: 64
+      lora_dropout: 0.05
+      bias: "none"
+      target_modules:
+        - "q_proj"
+        - "k_proj"
+        - "v_proj"
+        - "o_proj"
+        - "gate_proj"
+        - "up_proj"
+        - "down_proj"
+    optimization:
+      optimizer: "adamw_torch_fused"
+      max_seq_length: 4096
+      per_device_train_batch_size: 2
+      per_device_eval_batch_size: 2
+      gradient_accumulation_steps: 16  # effective batch size = 32
+      gradient_checkpointing: true
+      packing: true
+      neftune_noise_alpha: 5.0
+      estimated_peak_vram_gb: 14.8
+
+  rtx_4060_8gb_nf4_qlora:
+    display_name: "8GB GPU Dev Node — NF4 Double-Quant QLoRA (Local Smoke & Prototyping)"
+    target_hardware: "NVIDIA RTX 4060 Laptop / Desktop 8GB VRAM (Ada Lovelace, Compute 8.9)"
+    min_vram_gb: 7.5
+    recommended_vram_gb: 8.0
+    precision:
+      load_in_4bit: true
+      load_in_8bit: false
+      bnb_4bit_quant_type: "nf4"
+      bnb_4bit_use_double_quant: true
+      bnb_4bit_compute_dtype: "bfloat16"
+      torch_dtype: "bfloat16"
+      bf16: true
+      fp16: false
+    attention_impl: "sdpa"
+    adapter:
+      method: "qlora"
+      use_dora: false
+      r: 16
+      lora_alpha: 32
+      lora_dropout: 0.05
+      bias: "none"
+      target_modules:
+        - "q_proj"
+        - "k_proj"
+        - "v_proj"
+        - "o_proj"
+        - "gate_proj"
+        - "up_proj"
+        - "down_proj"
+    optimization:
+      optimizer: "paged_adamw_8bit"
+      max_seq_length: 2048
+      per_device_train_batch_size: 1
+      per_device_eval_batch_size: 1
+      gradient_accumulation_steps: 16  # effective batch size = 16
+      gradient_checkpointing: true
+      packing: false
+      neftune_noise_alpha: 5.0
+      estimated_peak_vram_gb: 6.7
+      hard_vram_ceiling_gb: 7.5
+
+# ------------------------------------------------------------------------------
+# 3. 100-Step Smoke Validation Config (Strictly on Qwen3.5-4B)
+# ------------------------------------------------------------------------------
+smoke_test_100steps:
+  enabled: true
+  strict_base_model: "Qwen/Qwen3.5-4B"
+  max_steps: 100
+  warmup_steps: 10
+  learning_rate: 1.5e-4
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 1.0
+  logging_steps: 10
+  eval_steps: 50
+  seed: 42
+  pass_criteria:
+    require_zero_nan_inf: true
+    max_grad_norm_spike: 15.0
+    min_loss_descent_ratio: 0.08  # final 10-step avg loss must be >=8% lower than first 10-step avg
+    require_vram_below_profile_ceiling: true
+    require_adapter_checkpoint_saved: true
+
+# ------------------------------------------------------------------------------
+# 4. Two-Stage Enterprise Fine-Tuning Pipeline (SFT/DoRA -> Verifiable GRPO)
+# ------------------------------------------------------------------------------
+training_stages:
+  stage1_sft_dora:
+    description: "Stage-1 Supervised Fine-Tuning with Assistant-Only Loss Masking on 55,250 verified samples"
+    train_file: "training/artifacts/starter_corpus/train.jsonl"
+    val_file: "training/artifacts/starter_corpus/val.jsonl"
+    production_train_samples: 55250
+    production_val_samples: 6500
+    num_train_epochs: 3
+    learning_rate: 1.2e-4
+    weight_decay: 0.01
+    warmup_ratio: 0.05
+    lr_scheduler_type: "cosine"
+    max_grad_norm: 1.0
+    assistant_only_loss: true
+    eval_strategy: "steps"
+    eval_steps: 250
+    save_strategy: "steps"
+    save_steps: 500
+    save_total_limit: 3
+    load_best_model_at_end: true
+    metric_for_best_model: "eval_loss"
+    output_dir: "training/artifacts/checkpoints/stage1_sft_dora"
+
+  stage2_grpo_verifiable:
+    description: "Stage-2 Fin-R1 Verifiable-Reward GRPO with deterministic Python quant/constraint grader"
+    init_from_stage1_adapter: "training/artifacts/checkpoints/stage1_sft_dora"
+    num_train_epochs: 1
+    max_steps: 1200
+    learning_rate: 5.0e-6
+    lr_scheduler_type: "cosine"
+    warmup_ratio: 0.05
+    kl_beta: 0.04
+    clip_epsilon: 0.20
+    group_size_G: 8
+    max_prompt_length: 1536
+    max_completion_length: 1024
+    temperature: 0.7
+    top_p: 0.92
+    output_dir: "training/artifacts/checkpoints/stage2_grpo_verifiable"
+    reward_weights:
+      json_tool_format: 0.20
+      tool_selection_accuracy: 0.20
+      numeric_python_consistency: 0.25
+      source_traceability: 0.15
+      hard_portfolio_constraints: 0.20
+    numeric_tolerance: 1.0e-4
+    penalties:
+      fabricated_citation_penalty: -0.50
+      invalid_json_penalty: -0.40
+      hard_constraint_breach_penalty: -0.60
+
+# ------------------------------------------------------------------------------
+# 5. 65,000-Sample 12-Domain Data Factory & Isolation Firewall
+# ------------------------------------------------------------------------------
+data_factory:
+  total_target_samples: 65000
+  splits:
+    train: 55250  # 85.0%
+    val: 6500     # 10.0%
+    test: 3250    # 5.0%
+  isolation_keys:
+    - "entity_id"
+    - "time_bucket"
+    - "source_id"
+    - "case_id"
+  eval_only_firewall_datasets:
+    - "FinMCP-Bench"
+  deduplication:
+    simhash_bits: 64
+    simhash_max_hamming_distance: 3
+    shingle_size: 3
+    jaccard_threshold: 0.85
+  domains:
+    - id: "D01"
+      name: "01 经济学与金融学基础"
+      target_samples: 5000
+    - id: "D02"
+      name: "02 宏观经济、货币政策与国际金融"
+      target_samples: 5000
+    - id: "D03"
+      name: "03 股票估值与上市公司分析"
+      target_samples: 6000
+    - id: "D04"
+      name: "04 基金、ETF、债券及其他金融产品"
+      target_samples: 6000
+    - id: "D05"
+      name: "05 财务报表与财务指标分析"
+      target_samples: 5000
+    - id: "D06"
+      name: "06 行为金融与投资者风险画像"
+      target_samples: 5000
+    - id: "D07"
+      name: "07 资产配置与投资组合优化"
+      target_samples: 6000
+    - id: "D08"
+      name: "08 金融风险管理与压力测试"
+      target_samples: 5000
+    - id: "D09"
+      name: "09 金融工具调用与程序执行"
+      target_samples: 8000
+    - id: "D10"
+      name: "10 多轮个性化投资顾问咨询"
+      target_samples: 8000
+    - id: "D11"
+      name: "11 投资决策解释与绩效归因"
+      target_samples: 3000
+    - id: "D12"
+      name: "12 金融错误识别与自我纠正"
+      target_samples: 3000
+
+# ------------------------------------------------------------------------------
+# 6. Local Quantization, Constrained JSON Decoding & Air-Gapped Serving
+# ------------------------------------------------------------------------------
+quantization_and_deployment:
+  external_llm_dependency: 0
+  local_serving_engines:
+    vllm_awq:
+      format: "awq_w4a16_g128"
+      bits: 4
+      group_size: 128
+      zero_point: true
+      version: "GEMM"
+      endpoint: "http://127.0.0.1:8080/v1"
+      guided_decoding_backend: "xgrammar"
+      gpu_memory_utilization: 0.85
+    llama_cpp_gguf:
+      quant_types:
+        - "Q4_K_M"
+        - "Q8_0"
+      endpoint: "http://127.0.0.1:8081/v1"
+      grammar_backend: "gbnf_json_schema"
+    int8_smoothquant:
+      format: "int8_w8a8"
+      calibration_samples: 512
+  constrained_decoding:
+    primary_backend: "xgrammar"
+    fallback_backend: "outlines"
+    strict_json_tool_schema: true
+    grammar_output_dir: "training/artifacts/tool_grammars"
+  drift_validation_gate:
+    max_tool_format_drop_pct: 0.5
+    max_tool_selection_drop_pct: 1.0
+    max_math_accuracy_drop_pct: 0.5
+    max_constraint_satisfaction_drop_pct: 0.0  # Must stay strictly 100%
+
+# ------------------------------------------------------------------------------
+# 7. 11-Phase Engineering Roadmap & Quantitative Exit Gates
+# ------------------------------------------------------------------------------
+phases_11:
+  - phase: 1
+    name: "硬件环境诊断与算力画像"
+    script: "training/01_check_gpu_env.py"
+    exit_gate: "GPU/CUDA/VRAM/BF16/依赖包诊断报告落盘且选定匹配硬件 Profile"
+  - phase: 2
+    name: "20目录企业工程骨架初始化"
+    script: "scripts/bootstrap_20dir_system.py"
+    exit_gate: "01_基础模型至20_历史版本与备份 20个目录规范与索引清单生成完毕"
+  - phase: 3
+    name: "Qwen3.5-4B 基座锁定与 SHA-256 校验"
+    script: "training/02_fetch_lock_model.py"
+    exit_gate: "锁定 Qwen3.5-4B，零替代小模型，manifest.sha256 全量通过校验"
+  - phase: 4
+    name: "65,000 样本 12 域数据工厂与零泄漏切分"
+    script: "training/data_factory/pipeline.py"
+    exit_gate: "12域精确配比、SimHash+Jaccard去重、FinMCP-Bench防火墙、组隔离0泄漏、100%公式验算"
+  - phase: 5
+    name: "Qwen3.5-4B 100 步本地冒烟验证"
+    script: "training/03_smoke_train_100steps.py"
+    exit_gate: "在 Qwen3.5-4B 本体跑满 100 步，0 NaN/Inf、显存低于红线、Loss 显著下降"
+  - phase: 6
+    name: "Stage-1 全量 SFT DoRA/LoRA 领域精调"
+    script: "training/04_train_sft_lora.py"
+    exit_gate: "55,250 训练 / 6,500 验证收敛，Eval Loss 达标并落盘完整适配器"
+  - phase: 7
+    name: "Stage-2 Fin-R1 可验证奖励 GRPO 强化"
+    script: "training/05_train_grpo_verifiable.py"
+    exit_gate: "5维确定性程序奖励收敛，工具调用>=99%、数值一致>=99%、硬约束100%"
+  - phase: 8
+    name: "本地量化导出 (AWQ/GGUF/INT8) 与约束解码"
+    script: "training/06_export_quantized.py"
+    exit_gate: "量化前后能力漂移<1.0%，XGrammar/Outlines JSON Schema 生成完毕，外部依赖=0"
+  - phase: 9
+    name: "量化引擎 + 混合RAG + LangGraph 全链路集成"
+    script: "backend/langgraph_engine/graph.py"
+    exit_gate: "DuckDB+Parquet+BGE-M3/BM25+SQLite+CVXPY/HRP+VETO环路端到端打通"
+  - phase: 10
+    name: "10 大验收 KPI 自动化基准评测"
+    script: "evaluation/eval_benchmark.py"
+    exit_gate: "10项硬指标全部 PASS，独立测试集虚构数据=0，硬约束=100%"
+  - phase: 11
+    name: "24小时连续运行稳定性压测与离线交付"
+    script: "evaluation/eval_benchmark.py --soak-hours 24"
+    exit_gate: "连续运行0崩溃/0内存泄漏/0外部LLM调用，形成可回滚版本基线"
+
+# ------------------------------------------------------------------------------
+# 8. 10 Mandatory Acceptance KPIs
+# ------------------------------------------------------------------------------
+acceptance_kpis:
+  - id: "KPI-01"
+    name: "金融工具调用格式正确率"
+    metric: "tool_call_format_accuracy"
+    operator: ">="
+    target: 0.99
+    unit: "ratio"
+  - id: "KPI-02"
+    name: "工具选择正确率"
+    metric: "tool_selection_accuracy"
+    operator: ">="
+    target: 0.95
+    unit: "ratio"
+  - id: "KPI-03"
+    name: "金融计算结果与程序一致率"
+    metric: "numeric_program_consistency"
+    operator: ">="
+    target: 0.99
+    unit: "ratio"
+    tolerance: 1.0e-4
+  - id: "KPI-04"
+    name: "金融数据来源可追溯率"
+    metric: "source_traceability_rate"
+    operator: "=="
+    target: 1.00
+    unit: "ratio"
+  - id: "KPI-05"
+    name: "投资者必要信息收集完整率"
+    metric: "investor_info_completeness"
+    operator: ">="
+    target: 0.95
+    unit: "ratio"
+  - id: "KPI-06"
+    name: "投资组合硬约束满足率"
+    metric: "hard_constraint_satisfaction"
+    operator: "=="
+    target: 1.00
+    unit: "ratio"
+  - id: "KPI-07"
+    name: "多轮投顾任务完成率"
+    metric: "multi_turn_advisory_completion"
+    operator: ">="
+    target: 0.90
+    unit: "ratio"
+  - id: "KPI-08"
+    name: "独立测试集虚构金融数据次数"
+    metric: "hallucinated_financial_facts_count"
+    operator: "=="
+    target: 0
+    unit: "count"
+  - id: "KPI-09"
+    name: "连续运行稳定性压测"
+    metric: "soak_stability_pass_rate"
+    operator: "=="
+    target: 1.00
+    unit: "ratio"
+    production_soak_hours: 24
+  - id: "KPI-10"
+    name: "推理期间外部大模型依赖"
+    metric: "external_llm_dependency_count"
+    operator: "=="
+    target: 0
+    unit: "count"

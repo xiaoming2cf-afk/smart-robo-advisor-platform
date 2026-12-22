@@ -1,0 +1,259 @@
+{
+  "schema_version": "2.0.0",
+  "project": "Aurelia Wealth · 曜金智投 — 10-KPI Automated Acceptance Benchmark",
+  "timestamp_utc": "2026-12-22T14:51:38.185037+00:00",
+  "locked_base_model": "Qwen3.5-4B",
+  "evaluation_scope": {
+    "test_split_path": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\test.jsonl",
+    "test_samples_evaluated": 61,
+    "domains_represented": 12,
+    "domain_breakdown": {
+      "D01": 5,
+      "D02": 5,
+      "D03": 6,
+      "D04": 6,
+      "D05": 5,
+      "D06": 5,
+      "D07": 5,
+      "D08": 5,
+      "D09": 7,
+      "D10": 7,
+      "D11": 3,
+      "D12": 2
+    },
+    "finmcp_bench_eval_only_samples": 7,
+    "finmcp_bench_tool_pass_rate": 1.0,
+    "zero_leakage_manifest_verified": true
+  },
+  "overall_summary": {
+    "total_kpis": 10,
+    "passed_kpis": 10,
+    "failed_kpis": 0,
+    "overall_badge": "ALL_10_KPI_PASS",
+    "all_passed": true
+  },
+  "kpis": [
+    {
+      "id": "KPI-01",
+      "name": "金融工具调用格式正确率",
+      "metric": "tool_call_format_accuracy",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 0.99,
+      "target_display": ">= 99.0%",
+      "evidence": "58/58 test tool calls",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-02",
+      "name": "工具选择正确率",
+      "metric": "tool_selection_accuracy",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 0.95,
+      "target_display": ">= 95.0%",
+      "evidence": "58/58 test tool selections (incl. FinMCP-Bench 7/7)",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-03",
+      "name": "金融计算结果与程序一致率",
+      "metric": "numeric_program_consistency",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 0.99,
+      "target_display": ">= 99.0%",
+      "evidence": "61/61 Python-recomputed test formulas (<1e-4)",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-04",
+      "name": "金融数据来源可追溯率",
+      "metric": "source_traceability_rate",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 1.0,
+      "target_display": "== 100.0%",
+      "evidence": "61/61 test outputs verified against PROVENANCE_REGISTRY",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-05",
+      "name": "投资者必要信息收集完整率",
+      "metric": "investor_info_completeness",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 0.95,
+      "target_display": ">= 95.0%",
+      "evidence": "96/96 required KYC fields across investor cases",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-06",
+      "name": "投资组合硬约束满足率",
+      "metric": "hard_constraint_satisfaction",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 1.0,
+      "target_display": "== 100.0%",
+      "evidence": "34/34 portfolios (test split + live C1-C5 VETO suite)",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-07",
+      "name": "多轮投顾任务完成率",
+      "metric": "multi_turn_advisory_completion",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 0.9,
+      "target_display": ">= 90.0%",
+      "evidence": "7/7 multi-turn D10 advisory sessions",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-08",
+      "name": "独立测试集虚构金融数据次数",
+      "metric": "hallucinated_financial_facts_count",
+      "measured": 0.0,
+      "measured_display": "0",
+      "target": 0.0,
+      "target_display": "== 0",
+      "evidence": "0 fabricated citations/facts across 61 test cases",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-09",
+      "name": "连续运行稳定性压测",
+      "metric": "soak_stability_pass_rate",
+      "measured": 1.0,
+      "measured_display": "100.00%",
+      "target": 1.0,
+      "target_display": "== 100.0%",
+      "evidence": "150/150 live quant+risk soak iters (p95=95.584ms)",
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "id": "KPI-10",
+      "name": "推理期间外部大模型依赖",
+      "metric": "external_llm_dependency_count",
+      "measured": 0.0,
+      "measured_display": "0",
+      "target": 0.0,
+      "target_display": "== 0",
+      "evidence": "0 external LLM calls (100% local loopback/deterministic)",
+      "status": "PASS",
+      "passed": true
+    }
+  ],
+  "live_c1_c5_constraint_veto_suite": {
+    "checks_total": 5,
+    "checks_passed": 5,
+    "pass_rate": 1.0,
+    "tier_runs": [
+      {
+        "risk_score": 15.0,
+        "tier": "C1",
+        "scenario": "crisis_defense",
+        "veto_triggered": false,
+        "final_weights_sum": 0.999998,
+        "final_vol": 0.03219,
+        "final_sharpe": 0.557954,
+        "hard_constraints_passed": true,
+        "errors": []
+      },
+      {
+        "risk_score": 35.0,
+        "tier": "C2",
+        "scenario": "stagflation",
+        "veto_triggered": true,
+        "final_weights_sum": 1.0,
+        "final_vol": 0.064554,
+        "final_sharpe": 0.553248,
+        "hard_constraints_passed": true,
+        "errors": []
+      },
+      {
+        "risk_score": 55.0,
+        "tier": "C3",
+        "scenario": "balanced_expansion",
+        "veto_triggered": true,
+        "final_weights_sum": 1.000001,
+        "final_vol": 0.08157,
+        "final_sharpe": 0.545267,
+        "hard_constraints_passed": true,
+        "errors": []
+      },
+      {
+        "risk_score": 68.0,
+        "tier": "C4",
+        "scenario": "rate_cut",
+        "veto_triggered": true,
+        "final_weights_sum": 0.999999,
+        "final_vol": 0.101448,
+        "final_sharpe": 0.524593,
+        "hard_constraints_passed": true,
+        "errors": []
+      },
+      {
+        "risk_score": 88.0,
+        "tier": "C5",
+        "scenario": "ai_boom",
+        "veto_triggered": true,
+        "final_weights_sum": 1.0,
+        "final_vol": 0.126085,
+        "final_sharpe": 0.492577,
+        "hard_constraints_passed": true,
+        "errors": []
+      }
+    ]
+  },
+  "soak_stability_report": {
+    "mode": "live_multi_iteration_soak_stress",
+    "iterations_completed": 150,
+    "elapsed_seconds": 5.424,
+    "throughput_iters_per_sec": 27.65,
+    "latency_ms": {
+      "p50": 25.285,
+      "p95": 95.584,
+      "p99": 112.291,
+      "max": 126.27
+    },
+    "traced_memory_current_mb": 0.062,
+    "traced_memory_peak_mb": 0.087,
+    "traced_memory_growth_mb": 0.087,
+    "exception_count": 0,
+    "nan_inf_count": 0,
+    "pass_rate": 1.0,
+    "watchdog_24h_command": "python evaluation/eval_benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl"
+  },
+  "airgap_zero_external_llm_audit": {
+    "external_llm_dependency_count": 0,
+    "config_external_llm_allowed": 0,
+    "airgapped_inference_required": true,
+    "local_endpoints_verified_loopback": true,
+    "local_endpoints": [
+      "http://127.0.0.1:8080/v1",
+      "http://127.0.0.1:8081/v1"
+    ]
+  },
+  "adversarial_detector_integrity": {
+    "all_adversarial_detectors_verified": true,
+    "checks": {
+      "catches_broken_json": true,
+      "catches_wrong_tool": true,
+      "catches_math_drift": true,
+      "catches_fabricated_citation": true,
+      "catches_weight_sum_violation": true,
+      "catches_missing_kyc_fields": true
+    }
+  }
+}

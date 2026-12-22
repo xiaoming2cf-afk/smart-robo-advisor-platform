@@ -1,0 +1,44 @@
+{
+  "mode": "dry_run_validate",
+  "status": "READY_FOR_STAGE1_SFT",
+  "timestamp_utc": "2026-12-22T14:51:29.092318+00:00",
+  "locked_base_model": "Qwen/Qwen3.5-4B",
+  "profile_id": "hp_p900_workstation_bf16_dora",
+  "adapter_method": "DoRA",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "assistant_only_loss": true,
+  "effective_batch_size": 32,
+  "epochs": 3,
+  "steps_per_epoch": 32,
+  "total_optimizer_steps": 96,
+  "production_65k_projected_steps": 5181,
+  "split_audit": {
+    "train_count": 995,
+    "val_count": 116,
+    "domains_covered": 12,
+    "domain_counts": {
+      "D01": 78,
+      "D02": 77,
+      "D03": 94,
+      "D04": 94,
+      "D05": 78,
+      "D06": 78,
+      "D07": 80,
+      "D08": 78,
+      "D09": 126,
+      "D10": 125,
+      "D11": 47,
+      "D12": 40
+    },
+    "axis_overlaps_train_vs_val": {
+      "entity_id": 0,
+      "time_bucket": 0,
+      "source_id": 0,
+      "case_id": 0
+    },
+    "finmcp_firewall_intact": true,
+    "estimated_train_tokens": 424424
+  },
+  "output_dir": "E:\\智能投顾平台\\training\\artifacts\\checkpoints\\stage1_sft_dora"
+}
