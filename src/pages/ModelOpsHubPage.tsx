@@ -494,9 +494,23 @@ export const ModelOpsHubPage: React.FC = () => {
   const dataset65kChartOption = useMemo<EChartsOption>(() => {
     const t = chartTheme;
     const domains = [...(modelOps?.datasetFactory.domains ?? [])].reverse();
+    const DOMAIN_SHORT_LABELS: Record<string, string> = {
+      D01: '经济学与金融学基础',
+      D02: '宏观经济与货币政策',
+      D03: '股票估值与公司分析',
+      D04: '基金ETF与债券产品',
+      D05: '财务报表与指标分析',
+      D06: '行为金融与风险画像',
+      D07: '资产配置与组合优化',
+      D08: '金融风险与压力测试',
+      D09: '金融工具调用与执行',
+      D10: '多轮个性化投顾咨询',
+      D11: '决策解释与绩效归因',
+      D12: '金融纠错与自我修正',
+    };
     const labels = domains.map((d) => {
-      const cleanName = d.domainName.replace(/^\d+\s+/, '');
-      return `${d.domainId} ${cleanName.length > 9 ? cleanName.slice(0, 9) : cleanName}`;
+      const concise = DOMAIN_SHORT_LABELS[d.domainId] ?? d.domainName.replace(/^\d+\s+/, '');
+      return `${d.domainId} ${concise}`;
     });
 
     return {
@@ -555,7 +569,7 @@ export const ModelOpsHubPage: React.FC = () => {
         textStyle: { color: t.textSecondary, fontSize: 11.5, fontFamily: t.fontSans },
         data: ['Train 55,250 (85%)', 'Val 6,500 (10%)', 'Test 3,250 (5%)'],
       },
-      grid: { left: 162, right: 24, top: 36, bottom: 26 },
+      grid: { left: 176, right: 24, top: 36, bottom: 26 },
       xAxis: {
         type: 'value',
         min: 0,
@@ -1421,7 +1435,7 @@ export const ModelOpsHubPage: React.FC = () => {
                   {/* Accounting Identity Gate Banner */}
                   <div
                     className={cn(
-                      'rounded-2xl border p-4 flex flex-col md:flex-row md:items-center justify-between gap-3',
+                      'rounded-2xl border p-4 flex flex-col gap-3',
                       reportResult.allIdentitiesPassed
                         ? 'bg-[var(--alpha-emerald-soft)] border-[color:color-mix(in_srgb,var(--alpha-emerald)_35%,transparent)]'
                         : 'bg-[var(--risk-crimson-soft)] border-[color:color-mix(in_srgb,var(--risk-crimson)_45%,transparent)]'
@@ -1433,7 +1447,7 @@ export const ModelOpsHubPage: React.FC = () => {
                       ) : (
                         <AlertOctagon className="h-5 w-5 text-[var(--risk-crimson)] shrink-0 mt-0.5" />
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             className={cn(
@@ -1461,12 +1475,13 @@ export const ModelOpsHubPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                    <div className="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-[var(--border-subtle)]">
                       {reportResult.identityChecks.map((chk) => (
                         <StatusBadge
                           key={chk.ruleId}
                           tone={chk.passed ? 'emerald' : 'crimson'}
                           size="xs"
+                          className="num-tabular"
                         >
                           {chk.ruleId}: {chk.passed ? 'PASS' : 'BREACH'}
                         </StatusBadge>

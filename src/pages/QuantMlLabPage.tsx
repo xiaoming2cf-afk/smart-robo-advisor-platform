@@ -82,6 +82,13 @@ const STRATEGY_ORDER: readonly QuantMlStrategyId[] = [
   'benchmark_6040',
 ];
 
+const STRATEGY_SHORT_LABELS: Record<QuantMlStrategyId, string> = {
+  regime_meta: '体制元配置器 (Meta)',
+  bl_cvxpy: 'BL-CVXPY 硬约束',
+  hrp: 'HRP 层次风险平价',
+  benchmark_6040: '传统 60/40 基准',
+};
+
 function computeNiceAxisBounds(
   values: number[],
   desiredIntervals = 4,
@@ -954,6 +961,7 @@ export const QuantMlLabPage: React.FC = () => {
       0.03,
       0.05
     );
+    const isUnitNav = navBounds.max <= 10;
     const minDd = Math.min(...metaDd, ...benchDd, -6);
     const absDd = Math.max(Math.abs(minDd), 6);
     const ddStep = absDd <= 9 ? 3 : absDd <= 15 ? 4 : absDd <= 24 ? 6 : 10;
@@ -986,32 +994,33 @@ export const QuantMlLabPage: React.FC = () => {
           const first = arr[0] as { dataIndex?: number } | undefined;
           const pt = series[first?.dataIndex ?? 0];
           if (!pt) return '';
+          const navDec = isUnitNav ? 3 : 2;
           return renderLuxuryTooltipHtml({
             theme,
             title: `第 ${pt.week} 周 · ${pt.date}`,
-            subtitle: '156 周 Point-in-Time 样本外净值 (基期=100)',
+            subtitle: `156 周 Point-in-Time 样本外净值 (基期=${isUnitNav ? '1.00' : '100'})`,
             badge: `回撤 ${(pt.metaDrawdown * 100).toFixed(2)}%`,
             rows: [
               {
                 label: '体制元配置器 (Meta)',
-                value: `${pt.regime_meta.toFixed(2)}`,
+                value: `${pt.regime_meta.toFixed(navDec)}`,
                 color: tokens.goldPrimary,
                 highlight: 'gold',
                 bold: true,
               },
               {
                 label: 'BL-CVXPY 硬约束',
-                value: `${pt.bl_cvxpy.toFixed(2)}`,
+                value: `${pt.bl_cvxpy.toFixed(navDec)}`,
                 color: tokens.sapphire,
               },
               {
                 label: 'HRP 层次风险平价',
-                value: `${pt.hrp.toFixed(2)}`,
+                value: `${pt.hrp.toFixed(navDec)}`,
                 color: tokens.emerald,
               },
               {
                 label: '传统 60/40 基准',
-                value: `${pt.benchmark_6040.toFixed(2)}`,
+                value: `${pt.benchmark_6040.toFixed(navDec)}`,
                 color: tokens.crimson,
               },
               {
@@ -1065,7 +1074,7 @@ export const QuantMlLabPage: React.FC = () => {
             color: tokens.textTertiary,
             fontFamily: tokens.fontMono,
             fontSize: 10.5,
-            formatter: (v: number) => `${Math.round(v)}`,
+            formatter: (v: number) => (isUnitNav ? v.toFixed(2) : v.toFixed(0)),
           },
           splitLine: { lineStyle: { color: tokens.gridLine } },
         },
@@ -1913,11 +1922,11 @@ export const QuantMlLabPage: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        'text-xs font-semibold truncate',
+                        'text-xs font-semibold whitespace-nowrap',
                         isMeta ? 'text-[var(--gold-bright)]' : 'text-[var(--text-primary)]'
                       )}
                     >
-                      {strat.nameCn}
+                      {STRATEGY_SHORT_LABELS[sid]}
                     </span>
                     <StatusBadge
                       tone={strat.hardConstraintsPassed ? 'emerald' : 'crimson'}
@@ -2107,7 +2116,7 @@ export const QuantMlLabPage: React.FC = () => {
                               isMeta ? 'text-[var(--gold-bright)]' : 'text-[var(--text-primary)]'
                             )}
                           >
-                            {row.nameCn}
+                            {STRATEGY_SHORT_LABELS[row.strategyId] ?? row.nameCn}
                           </span>
                           {isMeta && (
                             <StatusBadge tone="gold" size="xs">

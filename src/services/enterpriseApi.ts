@@ -216,25 +216,75 @@ export async function getWarehouseSummaryApi(): Promise<WarehouseSummaryResponse
   const macro = (raw.latest_macro ?? raw.latestMacro ?? summary.latest_macro ?? {}) as AnyRecord;
   const rawTables = summary.tables ?? raw.tables;
 
+  const tableMetaByKey: Record<string, { displayName: string; format: string; partitionSpec: string; sha256: string }> = {
+    market_prices: {
+      displayName: 'market_prices.parquet',
+      format: 'Apache Parquet (ZSTD)',
+      partitionSpec: '756 trading days × 10 global ETFs (Hive asset_id partitioned)',
+      sha256: LOCAL_WAREHOUSE_SUMMARY.tables[0].sha256,
+    },
+    market_prices_by_asset: {
+      displayName: 'market_prices_by_asset/',
+      format: 'Hive Partitioned Parquet',
+      partitionSpec: 'asset_id={US_EQ..CASH}/prices.parquet (10 partitions)',
+      sha256: LOCAL_WAREHOUSE_SUMMARY.tables[1].sha256,
+    },
+    macro_indicators: {
+      displayName: 'macro_indicators.parquet',
+      format: 'Apache Parquet (ZSTD)',
+      partitionSpec: 'US CPI, Fed Funds, 10Y-2Y, CN 10Y, PMI, VIX, Gold, Sentiment',
+      sha256: LOCAL_WAREHOUSE_SUMMARY.tables[2].sha256,
+    },
+    provenance_registry: {
+      displayName: 'provenance_registry.parquet',
+      format: 'Immutable SHA-256 Ledger',
+      partitionSpec: '12 canonical sources · 0 untracked records',
+      sha256: LOCAL_WAREHOUSE_SUMMARY.tables[3].sha256,
+    },
+  };
+
   let tables = LOCAL_WAREHOUSE_SUMMARY.tables;
   if (Array.isArray(rawTables) && rawTables.length > 0) {
-    tables = rawTables.map((t: AnyRecord, idx: number) => ({
-      tableName: str(t.tableName ?? t.table_name ?? t.name, `table_${idx}`),
-      format: str(t.format, 'Apache Parquet'),
-      rowCount: num(t.rowCount ?? t.row_count ?? t.rows, 0),
-      partitionSpec: str(t.partitionSpec ?? t.partition_spec ?? t.description, 'Parquet'),
-      sha256: str(t.sha256 ?? t.hash, LOCAL_WAREHOUSE_SUMMARY.tables[idx % 4].sha256),
-      status: (t.status === 'TAMPERED' ? 'TAMPERED' : 'VERIFIED') as 'VERIFIED' | 'TAMPERED',
-    }));
+    tables = rawTables.map((t: AnyRecord, idx: number) => {
+      const rawName = str(t.tableName ?? t.table_name ?? t.name, `table_${idx}`);
+      const baseKey = rawName.replace(/\.parquet$|\/$/g, '');
+      const meta = tableMetaByKey[baseKey];
+      return {
+        tableName: meta?.displayName ?? rawName,
+        format: str(t.format, meta?.format ?? 'Apache Parquet'),
+        rowCount: num(t.rowCount ?? t.row_count ?? t.rows, 0),
+        partitionSpec: str(t.partitionSpec ?? t.partition_spec ?? t.description, meta?.partitionSpec ?? 'Apache Parquet'),
+        sha256: str(t.sha256 ?? t.hash, meta?.sha256 ?? LOCAL_WAREHOUSE_SUMMARY.tables[0].sha256),
+        status: (t.status === 'TAMPERED' ? 'TAMPERED' : 'VERIFIED') as 'VERIFIED' | 'TAMPERED',
+      };
+    });
   } else if (rawTables && typeof rawTables === 'object') {
-    tables = Object.entries(rawTables as Record<string, AnyRecord>).map(([k, v], idx) => ({
-      tableName: k,
-      format: str(v?.format, 'Apache Parquet (DuckDB)'),
-      rowCount: num(v?.rows ?? v?.row_count ?? v?.count, LOCAL_WAREHOUSE_SUMMARY.tables[idx % 4].rowCount),
-      partitionSpec: str(v?.partition ?? v?.description, LOCAL_WAREHOUSE_SUMMARY.tables[idx % 4].partitionSpec),
-      sha256: str(v?.sha256, LOCAL_WAREHOUSE_SUMMARY.tables[idx % 4].sha256),
-      status: 'VERIFIED' as const,
-    }));
+    const provList = Array.isArray(raw.provenance_records) ? (raw.provenance_records as AnyRecord[]) : [];
+    tables = Object.entries(rawTables as Record<string, AnyRecord>).map(([k, v]) => {
+      const baseKey = k.replace(/\.parquet$|\/$/g, '');
+      const meta = tableMetaByKey[baseKey];
+      const matchedProv = provList.find((p) => str(p.table_name ?? p.dataset).includes(baseKey));
+      let spec = str(v?.partition ?? v?.description, '');
+      if (!spec) {
+        if (baseKey === 'market_prices' && v?.start_date && v?.end_date) {
+          spec = `${v.start_date} ~ ${v.end_date} · ${num(v.ticker_count, 10)} ETFs · ${num(v.source_count, 10)} SHA-256 sources`;
+        } else if (baseKey === 'macro_indicators' && v?.start_date && v?.end_date) {
+          spec = `${v.start_date} ~ ${v.end_date} · US CPI, Fed Funds, 10Y-2Y, CN 10Y, PMI, VIX, Gold`;
+        } else if (baseKey === 'provenance_registry') {
+          spec = `${num(v?.row_count, 12)} canonical SHA-256 lineage records · as_of ${str(v?.latest_as_of, '2026-12-22')}`;
+        } else {
+          spec = meta?.partitionSpec ?? 'Apache Parquet (DuckDB)';
+        }
+      }
+      return {
+        tableName: meta?.displayName ?? k,
+        format: str(v?.format, meta?.format ?? 'Apache Parquet (DuckDB)'),
+        rowCount: num(v?.row_count ?? v?.rows ?? v?.count, 0),
+        partitionSpec: spec,
+        sha256: str(v?.sha256 ?? matchedProv?.content_sha256 ?? matchedProv?.sha256, meta?.sha256 ?? LOCAL_WAREHOUSE_SUMMARY.tables[0].sha256),
+        status: 'VERIFIED' as const,
+      };
+    });
   }
 
   const rawProv = (raw.provenance_records ?? raw.provenanceRecords ?? raw.provenance?.records) as AnyRecord[] | undefined;
@@ -615,13 +665,38 @@ export async function getInvestorMemoryApi(personaId: string): Promise<InvestorM
         : fallback.posteriorHistory,
     advisoryMemories:
       Array.isArray(rawMems) && rawMems.length > 0
-        ? rawMems.map((m, idx) => ({
-            id: num(m.id, idx + 1),
-            timestamp: str(m.timestamp ?? m.created_at, '2026-12-18T10:00:00Z'),
-            category: str(m.category ?? m.memory_type, '投顾记忆'),
-            summaryCn: str(m.summary_cn ?? m.summaryCn ?? m.content, ''),
-            citationTag: str(m.citation_tag ?? m.citationTag ?? m.source_id, '[SRC-MEM]'),
-          }))
+        ? rawMems.map((m, idx) => {
+            const sessionType = str(m.session_type ?? m.category ?? m.memory_type, '');
+            const categoryLabel =
+              sessionType === 'tlh_harvest'
+                ? '税务亏损收割 (TLH)'
+                : sessionType === 'committee_decision'
+                  ? '投决会决议'
+                  : sessionType === 'rebalance'
+                    ? '纪律再平衡'
+                    : sessionType || '投顾记忆';
+            const title = str(m.decision_title ?? m.title, '');
+            const rationale = str(
+              m.cio_rationale ?? m.memory_text ?? m.summary_cn ?? m.summaryCn ?? m.summary ?? m.content,
+              ''
+            );
+            const combined =
+              title && rationale
+                ? `${title}：${rationale}`
+                : rationale || title || '已记录投顾决策上下文与合规依据。';
+            const rawCitations = Array.isArray(m.citations) ? (m.citations as string[]) : [];
+            const citationTag =
+              rawCitations.length > 0
+                ? rawCitations.map((c) => (c.startsWith('[') ? c : `[${c}]`)).join(' ')
+                : str(m.citation_tag ?? m.citationTag ?? m.source_id, '[SRC-MEM]');
+            return {
+              id: num(m.id, idx + 1),
+              timestamp: str(m.timestamp ?? m.created_at, '2026-12-18T10:00:00Z'),
+              category: categoryLabel,
+              summaryCn: combined,
+              citationTag,
+            };
+          })
         : fallback.advisoryMemories,
   };
 }
@@ -935,17 +1010,49 @@ export async function analyzeFinancialReportApi(
     });
   }
 
+  const checkFormulaDefaults: Record<string, string> = {
+    BALANCE_SHEET_IDENTITY: '总资产 = 总负债 + 股东权益 (误差 ≤ 0.5%)',
+    NON_NEGATIVE_REVENUE: '营业收入 ≥ 0',
+    ASSET_LIABILITY_SCALE: '总资产 > 0 且 总负债 ≥ 0',
+    DEBT_RATIO_CONSISTENCY: '资产负债率 ≈ 总负债 / 总资产 × 100%',
+    MARGIN_CONSISTENCY: '0% ≤ 毛利率 ≤ 100% 且 净利率 ≤ 毛利率',
+    ROE_SANITY: 'ROE ≈ 净利润 / 股东权益 × 100%',
+    CASH_FLOW_HIERARCHY: '自由现金流 (FCF) ≤ 经营现金流 (OCF)',
+  };
+  const formatValSummary = (val: unknown): string => {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'string') return val;
+    if (typeof val === 'number') return Number.isFinite(val) ? val.toFixed(2) : String(val);
+    if (typeof val === 'object') {
+      return Object.entries(val as Record<string, unknown>)
+        .map(([k, v]) => `${k}=${typeof v === 'number' ? v.toFixed(2) : String(v)}`)
+        .join(', ');
+    }
+    return String(val);
+  };
+
   const rawChecks = (raw.identity_checks ?? raw.identityChecks ?? rawVal.checks) as AnyRecord[] | undefined;
   const identityChecks: AccountingIdentityCheck[] =
     Array.isArray(rawChecks) && rawChecks.length > 0
-      ? rawChecks.map((c, idx) => ({
-          ruleId: str(c.rule_id ?? c.ruleId ?? c.id, `ACC-0${idx + 1}`),
-          nameCn: str(c.name_cn ?? c.nameCn ?? c.rule ?? c.name, '会计勾稽校验'),
-          passed: bool(c.passed ?? c.ok, true),
-          expectedFormulaCn: str(c.expected_formula_cn ?? c.expectedFormulaCn ?? c.formula, ''),
-          actualDetailCn: str(c.actual_detail_cn ?? c.actualDetailCn ?? c.detail ?? c.message, ''),
-          diffPct: c.diff_pct !== undefined ? num(c.diff_pct) : c.diffPct !== undefined ? num(c.diffPct) : undefined,
-        }))
+      ? rawChecks.map((c, idx) => {
+          const cid = str(c.check_id ?? c.rule_id ?? c.ruleId ?? c.id, `ACC-0${idx + 1}`);
+          const expectedStr = str(c.expected_formula_cn ?? c.expectedFormulaCn ?? c.formula, '');
+          const expectedDisplay =
+            expectedStr ||
+            checkFormulaDefaults[cid] ||
+            (c.expected !== undefined ? `期望值：${formatValSummary(c.expected)}` : '会计勾稽约束');
+          const actualDisplay =
+            str(c.actual_detail_cn ?? c.actualDetailCn ?? c.message_cn ?? c.detail ?? c.message, '') ||
+            (c.actual !== undefined ? `实测值：${formatValSummary(c.actual)}` : '已完成交叉核验');
+          return {
+            ruleId: cid,
+            nameCn: str(c.name_cn ?? c.nameCn ?? c.rule ?? c.name, '会计勾稽校验'),
+            passed: bool(c.passed ?? c.ok, true),
+            expectedFormulaCn: expectedDisplay,
+            actualDetailCn: actualDisplay,
+            diffPct: c.diff_pct !== undefined ? num(c.diff_pct) : c.diffPct !== undefined ? num(c.diffPct) : undefined,
+          };
+        })
       : fallback.identityChecks;
 
   const allIdentitiesPassed = bool(
@@ -1384,25 +1491,45 @@ function normalizeQuantMlResponse(raw: AnyRecord, req?: QuantMlRunRequest): Quan
   const stackRaw = (raw.stack_versions ?? raw.stackVersions ?? {}) as AnyRecord;
   const paramsRaw = (raw.params ?? {}) as AnyRecord;
 
-  // Normalize Risk Profile ML
-  const bay = (rpRaw.bayesian ?? rpRaw) as AnyRecord;
-  const beh = (rpRaw.behavioral ?? rpRaw) as AnyRecord;
+  // Normalize Risk Profile ML (matches backend/quant_ml/risk_profile_ml.py: bayesian_risk, behavioral_ml, fiduciary_compliance)
+  const bay = (rpRaw.bayesian_risk ?? rpRaw.bayesian ?? rpRaw) as AnyRecord;
+  const beh = (rpRaw.behavioral_ml ?? rpRaw.behavioral ?? rpRaw) as AnyRecord;
+  const fid = (rpRaw.fiduciary_compliance ?? rpRaw) as AnyRecord;
+  const behMetrics = (beh.validation_metrics ?? beh) as AnyRecord;
   const ciRaw = bay.credible_interval_90 ?? bay.credibleInterval90;
   const credibleInterval90: [number, number] =
     Array.isArray(ciRaw) && ciRaw.length >= 2
-      ? [num(ciRaw[0]), num(ciRaw[1])]
+      ? [Number(num(ciRaw[0]).toFixed(1)), Number(num(ciRaw[1]).toFixed(1))]
       : fb.riskProfileMl.credibleInterval90;
 
-  const rawShap = (beh.shap_drivers ?? beh.shapDrivers ?? rpRaw.shap_drivers ?? rpRaw.top_drivers) as AnyRecord[] | undefined;
+  const rawShap = (
+    beh.panic_feature_contributions ??
+    beh.shap_drivers ??
+    beh.shapDrivers ??
+    rpRaw.shap_drivers ??
+    rpRaw.top_drivers
+  ) as AnyRecord[] | undefined;
   const shapDrivers =
     Array.isArray(rawShap) && rawShap.length > 0
-      ? rawShap.map((d) => {
-          const imp = num(d.impact ?? d.shap_value ?? d.contribution, 0);
+      ? rawShap.slice(0, 6).map((d) => {
+          const imp = num(
+            d.log_odds_contribution ?? d.impact ?? d.shap_value ?? d.contribution,
+            0
+          );
+          const rawDir = str(d.direction, '');
+          const direction: 'increases-risk' | 'reduces-risk' =
+            rawDir === 'reduces_risk' || rawDir === 'reduces-risk'
+              ? 'reduces-risk'
+              : rawDir === 'increases_risk' || rawDir === 'increases-risk'
+                ? 'increases-risk'
+                : imp >= 0
+                  ? 'increases-risk'
+                  : 'reduces-risk';
           return {
             featureKey: str(d.feature_key ?? d.featureKey ?? d.feature, 'factor'),
-            featureCn: str(d.feature_cn ?? d.featureCn ?? d.label ?? d.feature, '行为因子'),
-            impact: imp,
-            direction: (imp >= 0 ? 'increases-risk' : 'reduces-risk') as 'increases-risk' | 'reduces-risk',
+            featureCn: str(d.label_cn ?? d.feature_cn ?? d.featureCn ?? d.label ?? d.feature, '行为因子'),
+            impact: Number(imp.toFixed(4)),
+            direction,
           };
         })
       : fb.riskProfileMl.shapDrivers;
@@ -1556,20 +1683,20 @@ function normalizeQuantMlResponse(raw: AnyRecord, req?: QuantMlRunRequest): Quan
       scikitLearn: str(stackRaw.scikit_learn ?? stackRaw.scikitLearn, '1.9'),
     },
     riskProfileMl: {
-      personaId: str(rpRaw.persona_id ?? rpRaw.personaId, fb.riskProfileMl.personaId),
-      priorMean: num(bay.prior_mean ?? bay.priorMean, fb.riskProfileMl.priorMean),
-      priorStd: num(bay.prior_std ?? bay.priorStd, fb.riskProfileMl.priorStd),
-      posteriorMean: num(bay.posterior_mean ?? bay.posteriorMean, fb.riskProfileMl.posteriorMean),
-      posteriorStd: num(bay.posterior_std ?? bay.posteriorStd, fb.riskProfileMl.posteriorStd),
+      personaId: str(rpRaw.persona_id ?? rpRaw.personaId ?? paramsRaw.persona_id, fb.riskProfileMl.personaId),
+      priorMean: Number(num(bay.prior_mean ?? bay.priorMean, fb.riskProfileMl.priorMean).toFixed(2)),
+      priorStd: Number(num(bay.prior_std ?? bay.priorStd, fb.riskProfileMl.priorStd).toFixed(2)),
+      posteriorMean: Number(num(bay.posterior_mean ?? bay.posteriorMean, fb.riskProfileMl.posteriorMean).toFixed(2)),
+      posteriorStd: Number(num(bay.posterior_std ?? bay.posteriorStd, fb.riskProfileMl.posteriorStd).toFixed(2)),
       credibleInterval90,
-      uncertaintyShrinkagePct: num(bay.uncertainty_shrinkage_pct ?? bay.uncertaintyShrinkagePct, fb.riskProfileMl.uncertaintyShrinkagePct),
-      recommendedTier: (str(rpRaw.recommended_tier ?? rpRaw.recommendedTier, fb.riskProfileMl.recommendedTier) as RiskTierCode),
-      fiduciaryCapTriggered: bool(rpRaw.fiduciary_cap_triggered ?? rpRaw.fiduciaryCapTriggered, fb.riskProfileMl.fiduciaryCapTriggered),
-      panicSellProb: num(beh.panic_sell_prob ?? beh.panicSellProb, fb.riskProfileMl.panicSellProb),
-      fomoChaseProb: num(beh.fomo_chase_prob ?? beh.fomoChaseProb, fb.riskProfileMl.fomoChaseProb),
-      panicModelAuc: num(beh.panic_model_auc ?? beh.panicModelAuc, fb.riskProfileMl.panicModelAuc),
-      fomoModelAuc: num(beh.fomo_model_auc ?? beh.fomoModelAuc, fb.riskProfileMl.fomoModelAuc),
-      brierScore: num(beh.brier_score ?? beh.brierScore, fb.riskProfileMl.brierScore),
+      uncertaintyShrinkagePct: Number(num(bay.uncertainty_shrinkage_pct ?? bay.uncertaintyShrinkagePct, fb.riskProfileMl.uncertaintyShrinkagePct).toFixed(2)),
+      recommendedTier: (str(fid.risk_tier ?? rpRaw.recommended_tier ?? rpRaw.recommendedTier, fb.riskProfileMl.recommendedTier) as RiskTierCode),
+      fiduciaryCapTriggered: bool(fid.compliance_ceiling_applied ?? rpRaw.fiduciary_cap_triggered ?? rpRaw.fiduciaryCapTriggered, fb.riskProfileMl.fiduciaryCapTriggered),
+      panicSellProb: num(beh.panic_sell_probability ?? beh.panic_sell_prob ?? beh.panicSellProb, fb.riskProfileMl.panicSellProb),
+      fomoChaseProb: num(beh.fomo_chase_probability ?? beh.fomo_chase_prob ?? beh.fomoChaseProb, fb.riskProfileMl.fomoChaseProb),
+      panicModelAuc: num(behMetrics.panic_val_auc ?? beh.panic_model_auc ?? beh.panicModelAuc, fb.riskProfileMl.panicModelAuc),
+      fomoModelAuc: num(behMetrics.fomo_val_auc ?? beh.fomo_model_auc ?? beh.fomoModelAuc, fb.riskProfileMl.fomoModelAuc),
+      brierScore: num(behMetrics.panic_val_brier ?? beh.brier_score ?? beh.brierScore, fb.riskProfileMl.brierScore),
       shapDrivers,
     },
     hmmRegime: {
