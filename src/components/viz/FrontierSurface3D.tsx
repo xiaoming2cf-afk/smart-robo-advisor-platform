@@ -51,9 +51,9 @@ interface ProjectedBeacon {
 }
 
 const DEFAULT_CAMERA_SPHERICAL = {
-  theta: 0.68,
-  phi: 0.96,
-  radius: 10.6,
+  theta: 0.56,
+  phi: 1.02,
+  radius: 12.8,
 };
 
 /** Evaluate expected return along the frontier curve at any volatility via piecewise linear interpolation */
@@ -400,15 +400,15 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     const maxRet = Math.max(...allRets, 0.115) * 1.08;
     const maxSharpeRef = Math.max(...allSharpes, 0.85);
 
-    const spanX = 6.8;
-    const spanZ = 5.0;
-    const spanY = 3.05;
+    const spanX = 6.0;
+    const spanZ = 4.4;
+    const spanY = 2.35;
 
     const retToY = (r: number) =>
       Math.max(0.06, ((r - minRet) / Math.max(maxRet - minRet, 1e-4)) * spanY);
 
     const worldGroup = new THREE.Group();
-    worldGroup.position.y = -1.15;
+    worldGroup.position.y = -0.62;
     scene.add(worldGroup);
 
     // 1. Graduated Institutional Base Grid Plane (Y = 0)
@@ -638,7 +638,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
       }
 
       const { x, y, z } = evalSurface(u, vCoord);
-      const beaconY = y + (beacon.id === 'maxSharpe' ? 0.56 : 0.44);
+      const beaconY = y + (beacon.id === 'maxSharpe' ? 0.38 : 0.28);
       const threeCol = new THREE.Color(color);
 
       // Vertical luminous stem from floor through terrain to beacon head
@@ -691,7 +691,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
         color,
         head,
         ring: pRing,
-        worldAnchor: new THREE.Vector3(x, beaconY + 0.25, z),
+        worldAnchor: new THREE.Vector3(x, beaconY + 0.16, z),
       });
     });
 
@@ -826,10 +826,10 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
       const { theta, phi, radius } = camCurrentRef.current;
       camera.position.set(
         radius * Math.sin(phi) * Math.sin(theta),
-        radius * Math.cos(phi) + 0.45,
+        radius * Math.cos(phi) + 0.32,
         radius * Math.sin(phi) * Math.cos(theta)
       );
-      camera.lookAt(0, 0.25, 0);
+      camera.lookAt(0, 0.22, 0);
 
       // Gentle crystal rotation & pulse on beacons
       beaconRecords.forEach((rec, idx) => {
@@ -840,41 +840,57 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
 
       renderer?.render(scene, camera);
 
-      // Update projected HTML beacon labels at ~20Hz (and immediately on frame 1) with gentle de-overlap
+      // Update projected HTML beacon labels at ~20Hz (and immediately on frame 1) with HUD-safe de-overlap
       if (!firstFrameDone || frameCounter % 3 === 0) {
         const rect = container.getBoundingClientRect();
+        const maxBottomY = rect.height - 62;
+
         const rawProjected: ProjectedBeacon[] = beaconRecords.map((rec) => {
           projVec.copy(rec.worldAnchor).applyMatrix4(worldGroup.matrixWorld);
           projVec.project(camera);
-          const x = ((projVec.x + 1) / 2) * rect.width;
-          const y = ((-projVec.y + 1) / 2) * rect.height;
-          const visible =
-            projVec.z >= -1 &&
-            projVec.z <= 1 &&
-            x > 24 &&
-            x < rect.width - 24 &&
-            y > 54 &&
-            y < rect.height - 58;
+          const padX = Math.min(68, rect.width * 0.16);
+          const x = Math.min(
+            Math.max(((projVec.x + 1) / 2) * rect.width, padX),
+            Math.max(rect.width - padX, padX)
+          );
+          const rawY = ((-projVec.y + 1) / 2) * rect.height;
+          // Reserve generous top-left safe zone below badge + Sharpe colorbar (pill renders above y via translateY(-100%))
+          const minTopY = x < 280 ? 100 : 82;
+          const y = Math.min(Math.max(rawY, minTopY), maxBottomY);
+          const visible = projVec.z >= -1 && projVec.z <= 1;
           return { beacon: rec.beacon, x, y, visible, color: rec.color };
         });
 
+        // Sort top-to-bottom so collisions resolve gently downward/sideways without pushing into top HUD
+        const ordered = [...rawProjected].sort((a, b) => a.y - b.y);
         const placed: ProjectedBeacon[] = [];
-        for (const item of rawProjected) {
+        for (const item of ordered) {
           if (!item.visible) {
             placed.push(item);
             continue;
           }
+          let adjX = item.x;
           let adjY = item.y;
-          for (const prev of placed) {
-            if (
-              prev.visible &&
-              Math.abs(prev.x - item.x) < 108 &&
-              Math.abs(prev.y - adjY) < 24
-            ) {
-              adjY = Math.max(54, prev.y - 26);
+          const minTopY = adjX < 280 ? 100 : 82;
+
+          for (let pass = 0; pass < 3; pass++) {
+            for (const prev of placed) {
+              if (!prev.visible) continue;
+              if (
+                Math.abs(prev.x - adjX) < 114 &&
+                Math.abs(prev.y - adjY) < 26
+              ) {
+                if (prev.y + 27 <= maxBottomY) {
+                  adjY = prev.y + 27;
+                } else if (prev.y - 27 >= minTopY) {
+                  adjY = prev.y - 27;
+                } else {
+                  adjX = Math.min(rect.width - 68, adjX + 92);
+                }
+              }
             }
           }
-          placed.push({ ...item, y: adjY });
+          placed.push({ ...item, x: adjX, y: Math.min(Math.max(adjY, minTopY), maxBottomY) });
         }
         setProjectedBeacons(placed);
       }
@@ -989,7 +1005,9 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
             backdropFilter: 'blur(10px)',
           }}
         >
-          3D EFFICIENCY LANDSCAPE · σ × μ × SHARPE
+          <span>3D EFFICIENCY LANDSCAPE ·</span>
+          <span className="normal-case">σ × μ</span>
+          <span>· SHARPE</span>
         </span>
         <div className="flex items-center gap-2 pl-0.5">
           <span className="text-[10px]" style={{ color: tokens.textTertiary }}>

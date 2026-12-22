@@ -397,7 +397,15 @@ export const RebalancePage: React.FC = () => {
     const scale = currency === 'USD' ? 1 / USD_CNY_RATE : 1;
     const aureliaScaled = feeComparisonSeries.aureliaVals.map((v) => Math.round(v * scale));
     const tradScaled = feeComparisonSeries.tradVals.map((v) => Math.round(v * scale));
-    const minY = Math.floor(Math.min(...tradScaled) * 0.92);
+    const rawMin = Math.min(...tradScaled, ...aureliaScaled);
+    const rawMax = Math.max(...tradScaled, ...aureliaScaled);
+    const approxStep = Math.max(1, (rawMax - rawMin) / 4.5);
+    const mag = Math.pow(10, Math.floor(Math.log10(approxStep)));
+    const norm = approxStep / mag;
+    const niceFactor = norm <= 1.2 ? 1 : norm <= 2.5 ? 2 : norm <= 5 ? 5 : 10;
+    const yStep = niceFactor * mag;
+    const minY = Math.max(0, Math.floor((rawMin * 0.96) / yStep) * yStep);
+    const maxY = Math.ceil((rawMax * 1.03) / yStep) * yStep;
 
     return {
       grid: {
@@ -476,6 +484,8 @@ export const RebalancePage: React.FC = () => {
       yAxis: {
         type: 'value',
         min: minY,
+        max: maxY,
+        interval: yStep,
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: {
@@ -727,7 +737,7 @@ export const RebalancePage: React.FC = () => {
 
         <KpiMetric
           eyebrow="10-YEAR FEE ALPHA"
-          label="10 年费率复利节省 (vs 1.50%)"
+          label="10 年费率复利节省"
           value={Math.round(convertMoney(rebalancePlan.tenYearFeeSavingsCny))}
           prefix={currencyPrefix}
           format={{ maximumFractionDigits: 0 }}

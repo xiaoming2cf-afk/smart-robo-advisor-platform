@@ -88,7 +88,7 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
   {
     id: 'agents-sim',
     labelCn: '智能体与仿真',
-    labelEn: 'AI Agents & Simulation',
+    labelEn: 'AI & SIM',
     items: [
       {
         id: 'agent-council',

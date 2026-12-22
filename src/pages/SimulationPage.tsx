@@ -1191,11 +1191,13 @@ export const SimulationPage: React.FC = () => {
           formatter: (v: number) => `${v > 0 ? '+' : ''}${v}%`,
         },
       },
+      color: [t.goldPrimary, t.sapphire, t.crimson],
       series: [
         {
           name: '曜金组合',
           type: 'bar',
           barMaxWidth: 22,
+          itemStyle: { color: t.goldPrimary },
           data: stressResults.map((r) => {
             const selected = r.scenario.id === activeStress.scenario.id;
             const pct = Number((r.portfolioReturn * 100).toFixed(2));
@@ -1216,6 +1218,7 @@ export const SimulationPage: React.FC = () => {
           name: '60/40 基准',
           type: 'bar',
           barMaxWidth: 22,
+          itemStyle: { color: t.sapphire },
           data: stressResults.map((r) => {
             const pct = Number((r.benchmark6040Return * 100).toFixed(2));
             return {
@@ -1232,6 +1235,7 @@ export const SimulationPage: React.FC = () => {
           name: '沪深300',
           type: 'bar',
           barMaxWidth: 22,
+          itemStyle: { color: t.crimson },
           data: stressResults.map((r) => {
             const pct = Number((r.csi300Return * 100).toFixed(2));
             return {
@@ -1263,6 +1267,12 @@ export const SimulationPage: React.FC = () => {
   const stressAttributionOption = useMemo<EChartsOption>(() => {
     const t = chartTheme;
     const sorted = [...activeStress.contributions].sort((a, b) => a.contribution - b.contribution);
+    const contribPcts = sorted.map((c) => Number((c.contribution * 100).toFixed(2)));
+    const minPct = Math.min(0, ...contribPcts);
+    const maxPct = Math.max(0, ...contribPcts);
+    // Generous left/right X-axis headroom so outside negative bar labels never collide with Y-axis labels
+    const xAxisMin = minPct < 0 ? Math.floor(minPct * 1.48 - 2) : 0;
+    const xAxisMax = maxPct > 0 ? Math.ceil(maxPct * 1.38 + 1.5) : 2;
 
     return {
       tooltip: {
@@ -1299,9 +1309,11 @@ export const SimulationPage: React.FC = () => {
           });
         },
       },
-      grid: { left: 108, right: 54, top: 14, bottom: 26 },
+      grid: { left: 124, right: 58, top: 14, bottom: 26 },
       xAxis: {
         type: 'value',
+        min: xAxisMin,
+        max: xAxisMax,
         splitLine: { lineStyle: { color: t.gridLine } },
         axisLabel: {
           color: t.textTertiary,
@@ -1315,7 +1327,7 @@ export const SimulationPage: React.FC = () => {
         data: sorted.map((c) => `${ASSET_MAP[c.assetId].shortNameCn} ${ASSET_MAP[c.assetId].ticker}`),
         axisLine: { lineStyle: { color: t.axisLine } },
         axisTick: { show: false },
-        axisLabel: { color: t.textSecondary, fontSize: 11 },
+        axisLabel: { color: t.textSecondary, fontSize: 11, margin: 12 },
       },
       series: [
         {

@@ -883,12 +883,12 @@ export const AssetsPage: React.FC = () => {
       etfColumnHelper.columns([
         etfColumnHelper.accessor((row) => row.asset.ticker, {
           id: 'ticker',
-          header: '标的 ETF 与大类',
+          header: '标的 ETF',
           cell: ({ row }) => {
             const item = row.original;
             const color = getAssetColor(item.asset.id, theme);
             return (
-              <div className="flex items-center gap-3 min-w-[205px]">
+              <div className="flex items-center gap-2.5 min-w-[162px]">
                 <span
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{
@@ -902,15 +902,15 @@ export const AssetsPage: React.FC = () => {
                       {item.asset.ticker}
                     </span>
                     {item.asset.secondaryTicker && (
-                      <span className="num-tabular text-[10px] text-[var(--text-tertiary)]">
+                      <span className="num-tabular text-[10px] text-[var(--text-tertiary)] hidden 2xl:inline">
                         /{item.asset.secondaryTicker}
                       </span>
                     )}
-                    <span className="inline-flex items-center rounded-md bg-[var(--bg-surface-3)] border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                    <span className="inline-flex items-center rounded-md bg-[var(--bg-surface-3)] border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] whitespace-nowrap">
                       {item.asset.assetClassCn}
                     </span>
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate max-w-[185px] mt-0.5">
+                  <div className="text-[11.5px] text-[var(--text-secondary)] truncate max-w-[148px] 2xl:max-w-[190px] mt-0.5">
                     {item.asset.nameCn}
                   </div>
                 </div>
@@ -925,11 +925,11 @@ export const AssetsPage: React.FC = () => {
             const item = row.original;
             const positive = item.trend90dReturn >= 0;
             return (
-              <div className="flex items-center gap-2.5 min-w-[126px]">
+              <div className="flex items-center gap-2 min-w-[98px]">
                 <MiniSparkline
                   data={item.trend90d}
-                  width={74}
-                  height={28}
+                  width={54}
+                  height={24}
                   theme={theme}
                   tone={positive ? 'emerald' : 'crimson'}
                   strokeWidth={1.6}
@@ -938,7 +938,7 @@ export const AssetsPage: React.FC = () => {
                 />
                 <span
                   className={cn(
-                    'num-tabular text-xs font-medium',
+                    'num-tabular text-xs font-medium whitespace-nowrap',
                     positive
                       ? 'text-[var(--alpha-emerald)]'
                       : 'text-[var(--risk-crimson)]',
@@ -953,7 +953,7 @@ export const AssetsPage: React.FC = () => {
         }),
         etfColumnHelper.accessor('currentWeight', {
           id: 'currentWeight',
-          header: '当前权重 vs 目标',
+          header: '当前 / 目标',
           cell: ({ row }) => {
             const item = row.original;
             const color = getAssetColor(item.asset.id, theme);
@@ -963,11 +963,11 @@ export const AssetsPage: React.FC = () => {
             const absDrift = Math.abs(item.drift);
 
             return (
-              <div className="min-w-[152px] space-y-1.5">
-                <div className="flex items-baseline justify-between gap-2 text-xs">
+              <div className="min-w-[124px] space-y-1.5">
+                <div className="flex items-baseline justify-between gap-1.5 text-xs whitespace-nowrap">
                   <span className="num-tabular font-semibold text-[var(--text-primary)]">
                     {(item.currentWeight * 100).toFixed(1)}%
-                    <span className="text-[10px] font-normal text-[var(--text-tertiary)] mx-1">
+                    <span className="text-[10px] font-normal text-[var(--text-tertiary)] mx-0.5">
                       /
                     </span>
                     <span className="text-[var(--gold-primary)] font-medium">
@@ -1017,7 +1017,7 @@ export const AssetsPage: React.FC = () => {
             const item = row.original;
             const pnl = item.taxLot?.unrealizedPnlCny;
             return (
-              <div className="text-right min-w-[106px]">
+              <div className="text-right min-w-[84px] whitespace-nowrap">
                 <div className="num-tabular text-[13px] font-semibold text-[var(--text-primary)]">
                   {formatDisplayMoney(item.holdingValueCny, currency)}
                 </div>
@@ -1040,11 +1040,11 @@ export const AssetsPage: React.FC = () => {
         }),
         etfColumnHelper.accessor('expectedReturn', {
           id: 'expectedReturn',
-          header: '预期收益 / 波动',
+          header: '收益 / 波动',
           cell: ({ row }) => {
             const item = row.original;
             return (
-              <div className="text-right min-w-[104px]">
+              <div className="text-right min-w-[78px] whitespace-nowrap">
                 <div className="num-tabular text-[13px] font-semibold text-[var(--alpha-emerald)]">
                   +{(item.expectedReturn * 100).toFixed(1)}%
                 </div>
@@ -1057,11 +1057,11 @@ export const AssetsPage: React.FC = () => {
         }),
         etfColumnHelper.accessor('ter', {
           id: 'ter',
-          header: '费率 TER',
+          header: 'TER',
           cell: ({ row }) => {
             const ter = row.original.ter;
             return (
-              <div className="text-right min-w-[74px]">
+              <div className="text-right min-w-[52px] whitespace-nowrap">
                 <span
                   className={cn(
                     'num-tabular text-[13px] font-medium',
@@ -1078,9 +1078,9 @@ export const AssetsPage: React.FC = () => {
         }),
         etfColumnHelper.accessor('dividendYield', {
           id: 'dividendYield',
-          header: '股息 / 票息',
+          header: '股息率',
           cell: ({ row }) => (
-            <div className="text-right min-w-[78px]">
+            <div className="text-right min-w-[54px] whitespace-nowrap">
               <span className="num-tabular text-[13px] text-[var(--text-secondary)]">
                 {(row.original.dividendYield * 100).toFixed(2)}%
               </span>
@@ -1093,13 +1093,13 @@ export const AssetsPage: React.FC = () => {
           cell: ({ row }) => {
             const item = row.original;
             return (
-              <div className="flex items-center justify-center min-w-[82px]">
+              <div className="flex items-center justify-center min-w-[70px]">
                 <StatusBadge
                   tone={getEsgTone(item.esgGrade)}
                   size="xs"
                   className="num-tabular"
                 >
-                  {item.esgGrade} · {item.esgScore}
+                  {item.esgGrade}·{item.esgScore}
                 </StatusBadge>
               </div>
             );
@@ -1109,14 +1109,14 @@ export const AssetsPage: React.FC = () => {
           id: 'actions',
           header: '操作',
           cell: ({ row }) => (
-            <div className="flex justify-end">
+            <div className="flex justify-end min-w-[54px]">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedAssetId(row.original.asset.id);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--gold-primary)] bg-[var(--gold-wash)]/70 hover:bg-[var(--gold-wash)] border border-[var(--border-gold)] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[var(--gold-primary)] bg-[var(--gold-wash)]/70 hover:bg-[var(--gold-wash)] border border-[var(--border-gold)] transition-colors whitespace-nowrap"
               >
                 <span>详情</span>
                 <ArrowRight className="h-3 w-3" />
@@ -1538,7 +1538,7 @@ export const AssetsPage: React.FC = () => {
 
           {/* TanStack React Table */}
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[980px] border-collapse text-left">
+            <table className="w-full min-w-[940px] border-collapse text-left">
               <thead>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <tr
@@ -1562,7 +1562,7 @@ export const AssetsPage: React.FC = () => {
                           key={header.id}
                           scope="col"
                           className={cn(
-                            'px-4 py-3 text-[11px] font-semibold tracking-wide text-[var(--text-tertiary)] uppercase select-none whitespace-nowrap',
+                            'px-2.5 2xl:px-3.5 first:pl-4 last:pr-4 py-3 text-[11px] font-semibold tracking-wide text-[var(--text-tertiary)] uppercase select-none whitespace-nowrap',
                             rightAlign && 'text-right',
                             centerAlign && 'text-center',
                           )}
@@ -1622,7 +1622,10 @@ export const AssetsPage: React.FC = () => {
                         )}
                       >
                         {row.getAllCells().map((cell) => (
-                          <td key={cell.id} className="px-4 py-3.5 align-middle">
+                          <td
+                            key={cell.id}
+                            className="px-2.5 2xl:px-3.5 first:pl-4 last:pr-4 py-3 align-middle"
+                          >
                             <table.FlexRender cell={cell} />
                           </td>
                         ))}
@@ -1722,20 +1725,20 @@ export const AssetsPage: React.FC = () => {
 
           {/* Ledger Table */}
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[920px] border-collapse text-left">
+            <table className="w-full min-w-[880px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-3)]/55 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">
-                  <th className="px-4 py-3 whitespace-nowrap">时间戳 / 流水号</th>
-                  <th className="px-4 py-3 whitespace-nowrap">交易类型</th>
-                  <th className="px-4 py-3 whitespace-nowrap">标的 ETF</th>
-                  <th className="px-4 py-3 text-right whitespace-nowrap">
+                  <th className="px-3 2xl:px-4 first:pl-4 py-3 whitespace-nowrap">时间戳 / 流水号</th>
+                  <th className="px-3 2xl:px-4 py-3 whitespace-nowrap">交易类型</th>
+                  <th className="px-3 2xl:px-4 py-3 whitespace-nowrap">标的 ETF</th>
+                  <th className="px-3 2xl:px-4 py-3 text-right whitespace-nowrap">
                     成交金额 ({currency})
                   </th>
-                  <th className="px-4 py-3 text-right whitespace-nowrap">估算份数</th>
-                  <th className="px-4 py-3 text-right whitespace-nowrap">
+                  <th className="px-3 2xl:px-4 py-3 text-right whitespace-nowrap">估算份数</th>
+                  <th className="px-3 2xl:px-4 py-3 text-right whitespace-nowrap">
                     交易摩擦 / 节税 Alpha
                   </th>
-                  <th className="px-4 py-3 whitespace-nowrap">执行说明与状态</th>
+                  <th className="px-3 2xl:px-4 last:pr-4 py-3 whitespace-nowrap">执行说明与状态</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -1758,7 +1761,7 @@ export const AssetsPage: React.FC = () => {
                         key={tx.id}
                         className="hover:bg-[var(--bg-surface-3)]/60 transition-colors"
                       >
-                        <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 first:pl-4 py-3.5 align-middle whitespace-nowrap">
                           <div className="num-tabular text-xs font-medium text-[var(--text-primary)]">
                             {formatTimestamp(tx.timestamp)}
                           </div>
@@ -1766,12 +1769,12 @@ export const AssetsPage: React.FC = () => {
                             {tx.id}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 py-3.5 align-middle whitespace-nowrap">
                           <StatusBadge tone={meta.tone} size="sm" dot>
                             {meta.label}
                           </StatusBadge>
                         </td>
-                        <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 py-3.5 align-middle whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => setSelectedAssetId(tx.assetId)}
@@ -1801,12 +1804,12 @@ export const AssetsPage: React.FC = () => {
                             </div>
                           </button>
                         </td>
-                        <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 py-3.5 align-middle text-right whitespace-nowrap">
                           <span className="num-tabular text-[13px] font-semibold text-[var(--text-primary)]">
                             {formatDisplayMoney(tx.amountCny, currency)}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 py-3.5 align-middle text-right whitespace-nowrap">
                           <span className="num-tabular text-xs text-[var(--text-secondary)]">
                             {tx.shares.toLocaleString('en-US', {
                               minimumFractionDigits: 2,
@@ -1814,7 +1817,7 @@ export const AssetsPage: React.FC = () => {
                             })}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                        <td className="px-3 2xl:px-4 py-3.5 align-middle text-right whitespace-nowrap">
                           <div className="num-tabular text-xs text-[var(--text-tertiary)]">
                             费 {formatDisplayMoney(tx.feeCny, currency)}
                           </div>
@@ -1828,16 +1831,16 @@ export const AssetsPage: React.FC = () => {
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 align-middle max-w-[300px]">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                        <td className="px-3 2xl:px-4 last:pr-4 py-3.5 align-middle min-w-[200px] max-w-[300px]">
+                          <div className="flex items-start justify-between gap-2.5">
+                            <p className="text-xs text-[var(--text-secondary)] leading-[1.5] whitespace-normal break-words overflow-hidden">
                               {tx.noteCn}
                             </p>
                             <StatusBadge
                               tone="emerald"
                               size="xs"
                               icon={<CheckCircle2 className="h-3 w-3" />}
-                              className="shrink-0"
+                              className="shrink-0 mt-0.5"
                             >
                               Paper
                             </StatusBadge>

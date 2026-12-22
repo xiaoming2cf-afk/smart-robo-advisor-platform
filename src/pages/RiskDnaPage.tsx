@@ -355,13 +355,13 @@ export const RiskDnaPage: React.FC = () => {
       series: [
         {
           type: 'gauge',
-          startAngle: 205,
-          endAngle: -25,
+          startAngle: 200,
+          endAngle: -20,
           min: 0,
           max: 100,
           splitNumber: 5,
-          center: ['50%', '64%'],
-          radius: '84%',
+          center: ['50%', '66%'],
+          radius: '86%',
           progress: {
             show: true,
             width: 12,
@@ -435,7 +435,6 @@ export const RiskDnaPage: React.FC = () => {
               if (v === 40) return 'C3';
               if (v === 60) return 'C4';
               if (v === 80) return 'C5';
-              if (v === 100) return '100';
               return '';
             },
           },
@@ -1375,15 +1374,15 @@ export const RiskDnaPage: React.FC = () => {
             </div>
 
             {/* Semi-Circular ECharts Gauge + Animated NumberFlow Center Readout */}
-            <div className="relative">
-              <EChartContainer
-                option={gaugeOption}
-                theme={theme}
-                height={212}
-                ariaLabel="风险 DNA 量化评分仪表盘"
-              />
-              <div className="pointer-events-none absolute inset-x-0 bottom-2 flex flex-col items-center">
-                <div className="flex items-baseline gap-1">
+            <div className="space-y-1.5">
+              <div className="relative">
+                <EChartContainer
+                  option={gaugeOption}
+                  theme={theme}
+                  height={188}
+                  ariaLabel="风险 DNA 量化评分仪表盘"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-baseline justify-center gap-1">
                   <span
                     data-testid="risk-dna-score"
                     className="num-tabular text-4xl font-semibold text-[var(--text-primary)] leading-none"
@@ -1394,14 +1393,16 @@ export const RiskDnaPage: React.FC = () => {
                     / 100
                   </span>
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-[11px] text-[var(--text-secondary)] num-tabular">
-                  <span>
-                    目标波动 {(riskDnaResult.targetVolRange[0] * 100).toFixed(1)}%–
-                    {(riskDnaResult.targetVolRange[1] * 100).toFixed(1)}%
-                  </span>
-                  <span>·</span>
-                  <span>厌恶 γ={riskDnaResult.riskAversionGamma.toFixed(2)}</span>
-                </div>
+              </div>
+              <div className="flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)] num-tabular">
+                <span className="whitespace-nowrap">
+                  目标波动 {(riskDnaResult.targetVolRange[0] * 100).toFixed(1)}%–
+                  {(riskDnaResult.targetVolRange[1] * 100).toFixed(1)}%
+                </span>
+                <span>·</span>
+                <span className="whitespace-nowrap">
+                  厌恶 γ={riskDnaResult.riskAversionGamma.toFixed(2)}
+                </span>
               </div>
             </div>
 

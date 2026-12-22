@@ -440,10 +440,10 @@ export const PortfolioLabPage: React.FC = () => {
       ...markers.map((m) => m.ret),
     ];
 
-    const xMin = Math.max(0, Math.floor(Math.min(...allVols) - 1.2));
-    const xMax = Math.ceil(Math.max(...allVols) + 2.4);
-    const yMin = Math.max(0, Math.floor(Math.min(...allRets) - 0.8));
-    const yMax = Math.ceil(Math.max(...allRets) + 1.2);
+    const xMin = Math.max(0, Math.floor(Math.min(...allVols) / 3) * 3);
+    const xMax = Math.ceil((Math.max(...allVols) + 1.2) / 3) * 3;
+    const yMin = Math.max(0, Math.floor((Math.min(...allRets) - 0.5) / 2) * 2);
+    const yMax = Math.ceil((Math.max(...allRets) + 0.8) / 2) * 2;
 
     const activeMarker = customFrontierPoint
       ? {
@@ -531,6 +531,7 @@ export const PortfolioLabPage: React.FC = () => {
         },
         min: xMin,
         max: xMax,
+        interval: 3,
         axisLine: { lineStyle: { color: tokens.axisLine } },
         axisTick: { show: false },
         axisLabel: {
@@ -552,6 +553,7 @@ export const PortfolioLabPage: React.FC = () => {
         },
         min: yMin,
         max: yMax,
+        interval: 2,
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: {
@@ -1147,17 +1149,17 @@ export const PortfolioLabPage: React.FC = () => {
           </div>
 
           {/* Risk DNA Fine-Tuning Slider */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 xl:min-w-[330px] xl:max-w-[380px] flex-1">
-            <div className="flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 xl:min-w-[360px] xl:max-w-[440px] flex-1">
+            <div className="flex-1 min-w-[230px]">
               <LuxurySlider
-                label="目标风险偏好 Risk DNA"
+                label="目标风险分"
                 sublabel={`γ=${formatNumber(1.2 + 12 * Math.pow((100 - effectiveRiskScore) / 100, 1.6), 2)}`}
                 value={effectiveRiskScore}
                 min={10}
                 max={95}
                 step={1}
                 onChange={(val) => setRiskDnaOverrideScore(val)}
-                valueFormatter={(v) => `${v} 分 (${getRiskTierFromScore(v).code})`}
+                valueFormatter={(v) => `${v}分 (${getRiskTierFromScore(v).code})`}
               />
             </div>
             {riskDnaOverrideScore !== null && (
@@ -1289,7 +1291,7 @@ export const PortfolioLabPage: React.FC = () => {
 
         <KpiMetric
           eyebrow="TAIL RISK · 95%"
-          label="95% CVaR 尾部风险"
+          label="95% CVaR 风险"
           value={Number((-activeSelection.metrics.cvar95 * 100).toFixed(2))}
           suffix="%"
           format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
@@ -1308,7 +1310,7 @@ export const PortfolioLabPage: React.FC = () => {
 
         <KpiMetric
           eyebrow="WEIGHTED TER"
-          label="组合综合费率 TER"
+          label="组合费率 TER"
           value={Number((activeSelection.metrics.weightedTer * 100).toFixed(2))}
           suffix="%"
           format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}

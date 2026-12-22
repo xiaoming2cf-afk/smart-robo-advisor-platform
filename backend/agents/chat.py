@@ -76,7 +76,7 @@ async def run_advisory_chat(
             f"在 30 天防洗售护栏下预计即刻锁定节税 Alpha ¥{rebal['totalTaxSavingsCny']:,}。"
         )
         swap_text = "\n".join(
-            f"- **{s['sellTicker']} → {s['buySubstituteTicker']}**（相关性 $r={s['correlation']:.3f}$）："
+            f"- **{s['sellTicker']} → {s['buySubstituteTicker']}**（相关性 r={s['correlation']:.3f}）："
             f"浮亏 ¥{s['unrealizedLossCny']:,}，按 {marginal_tax_rate*100:.0f}% 税率节税 **¥{s['estimatedTaxSavingsCny']:,}**。"
             for s in rebal["tlhSwaps"]
         ) or "- 当前账户无显著浮亏批次，建议维持现有税务成本基础。"
@@ -111,12 +111,12 @@ async def run_advisory_chat(
         )
         content_cn = (
             f"### 极端宏观压力测试与下行防线拆解\n\n"
-            f"- **2008 全球金融危机**：组合预估回撤 **`{gfc['portfolioReturn']*100:.1f}%`**（约 `¥{gfc['estimatedPnlCny']:,}`），"
+            f"- **2008 全球金融危机**：组合预估回撤 **{gfc['portfolioReturn']*100:.1f}%**（约 `¥{gfc['estimatedPnlCny']:,}`），"
             f"最佳避风港为 `{gfc['bestContributor']['ticker']}`（贡献 `{gfc['bestContributor']['contribution']*100:+.2f}%`），"
             f"最大拖累为 `{gfc['worstContributor']['ticker']}`。\n"
-            f"- **2022 激进加息股债双杀**：预估回撤 **`{hike['portfolioReturn']*100:.1f}%`**，跑赢传统 60/40 `{hike['defensiveAlphaBps']:+d} bps`。\n"
-            f"- **高通胀滞胀情景**：预估波动 **`{stag['portfolioReturn']*100:.1f}%`**。\n\n"
-            f"若希望进一步压缩尾部回撤，建议切换至全天候风险平价模型（年化波动率仅 **`{rp['metrics']['volatility']*100:.2f}%`**，夏普 **`{rp['metrics']['sharpe']:.2f}`**）。"
+            f"- **2022 激进加息股债双杀**：预估回撤 **{hike['portfolioReturn']*100:.1f}%**，跑赢传统 60/40 `{hike['defensiveAlphaBps']:+d} bps`。\n"
+            f"- **高通胀滞胀情景**：预估波动 **{stag['portfolioReturn']*100:.1f}%**。\n\n"
+            f"若希望进一步压缩尾部回撤，建议切换至全天候风险平价模型（年化波动率仅 **{rp['metrics']['volatility']*100:.2f}%**，夏普 **{rp['metrics']['sharpe']:.2f}**）。"
         )
         metrics_badges = [
             {"labelCn": "2008 危机回撤", "value": f"{gfc['portfolioReturn']*100:.1f}%", "tone": "crimson"},
@@ -154,7 +154,7 @@ async def run_advisory_chat(
         content_cn = (
             f"### 持仓漂移审计与低摩擦再平衡方案\n\n"
             f"您的持仓因前期资产涨跌分化已产生 `{rebal['totalDrift']*100:.2f}%` 的结构偏离，执行纪律再平衡预计将组合夏普比率"
-            f"从 `{rebal['sharpeBefore']:.2f}` 提升至 **`{rebal['sharpeAfter']:.2f}`**（`{rebal['sharpeDelta']:+.3f}`）：\n\n"
+            f"从 `{rebal['sharpeBefore']:.2f}` 提升至 **{rebal['sharpeAfter']:.2f}**（`{rebal['sharpeDelta']:+.3f}`）：\n\n"
             f"{order_lines}\n\n"
             f"全部调仓预估双边换手 `¥{rebal['totalTurnoverCny']:,}`，总交易成本 `¥{rebal['totalExecutionCostCny']:,.0f}`。"
         )
@@ -182,11 +182,11 @@ async def run_advisory_chat(
         content_cn = (
             f"### 曜金虚拟 CIO 实时组合体检报告\n\n"
             f"已接入 Python SciPy 量化后端对您的 **¥{total_capital:,.0f}** 账户（当前引擎 `{active_engine}`）完成实时演算：\n\n"
-            f"1. **风险收益效率**：当前预期净年化收益 **`{curr_m['expectedReturn']*100:.2f}%`**，波动率 **`{curr_m['volatility']*100:.2f}%`**，"
-            f"夏普比率 **`{curr_m['sharpe']:.2f}`**，跨资产分散化比率 `DR = {curr_m['diversificationRatio']:.2f}x`。\n"
-            f"2. **买方费率优势**：底层全球 ETF 综合 TER 仅 **`{curr_m['weightedTer']*100:.2f}%`**，较传统主动基金（1.50%）每年省下 **`{ter_diff_bps} bps`** 隐性费率。\n"
+            f"1. **风险收益效率**：当前预期净年化收益 **{curr_m['expectedReturn']*100:.2f}%**，波动率 **{curr_m['volatility']*100:.2f}%**，"
+            f"夏普比率 **{curr_m['sharpe']:.2f}**，跨资产分散化比率 `DR = {curr_m['diversificationRatio']:.2f}x`。\n"
+            f"2. **买方费率优势**：底层全球 ETF 综合 TER 仅 **{curr_m['weightedTer']*100:.2f}%**，较传统主动基金（1.50%）每年省下 **{ter_diff_bps} bps** 隐性费率。\n"
             f"3. **即时优化抓手**：当前漂移 `{rebal['totalDrift']*100:.2f}%`（再平衡后目标夏普 `{tgt_m['sharpe']:.2f}`），"
-            f"叠加 Black-Litterman 观点后夏普可达 **`{bl['metrics']['sharpe']:.2f}`**，同时存在 **`¥{rebal['totalTaxSavingsCny']:,}`** 的即刻 TLH 节税 Alpha。"
+            f"叠加 Black-Litterman 观点后夏普可达 **{bl['metrics']['sharpe']:.2f}**，同时存在 **¥{rebal['totalTaxSavingsCny']:,}** 的即刻 TLH 节税 Alpha。"
         )
         metrics_badges = [
             {"labelCn": "预期净年化", "value": f"{curr_m['expectedReturn']*100:.2f}%", "tone": "gold"},

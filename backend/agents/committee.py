@@ -338,7 +338,7 @@ async def _execute_committee_pipeline(
         )
         quant_rev_reasoning = (
             f"接受风控官 VETO 挑战，已将全部绑定约束（`{json.dumps(audit_1['bindingConstraints'])}`）"
-            f"写入 `scipy.optimize.SLSQP` 不等式约束并收敛求解修订权重 $\\mathbf{{w}}_{{\\text{{rev}}}}$。\n\n"
+            f"写入 `scipy.optimize.SLSQP` 不等式约束并收敛求解修订权重 `w_rev`。\n\n"
             f"- **关键权重修正**：{delta_str}；防御垫层由 `{quant_init['defensiveWeight']*100:.1f}%` 提升至 `{rev_out['defensiveWeight']*100:.1f}%`。\n"
             f"- **风险收益再平衡**：年化波动率由 `{_fmt_pct(cand_m['volatility'])}` 压缩至 `{_fmt_pct(rev_m['volatility'])}`，"
             f"95% CVaR 由 `{_fmt_pct(cand_m['cvar95'])}` 改善至 `{_fmt_pct(rev_m['cvar95'])}`，"
@@ -396,8 +396,8 @@ async def _execute_committee_pipeline(
 
         risk_reasoning_2 = (
             f"**【复核签批通过 · {re_verdict}】** 修订方案成功消除先前的风控越界项，全部核心指标回归信义安全区间：\n\n"
-            f"- **2008 危机回撤**：由 `{_fmt_pct(gfc_1, True)}` 收窄至 **`{_fmt_pct(gfc_2, True)}`**（减损 `{(gfc_2 - gfc_1)*100:+.1f}%`）；\n"
-            f"- **2022 股债双杀**：由 `{_fmt_pct(hike_1, True)}` 改善至 **`{_fmt_pct(hike_2, True)}`**；\n"
+            f"- **2008 危机回撤**：由 `{_fmt_pct(gfc_1, True)}` 收窄至 **{_fmt_pct(gfc_2, True)}**（减损 `{(gfc_2 - gfc_1)*100:+.1f}%`）；\n"
+            f"- **2022 股债双杀**：由 `{_fmt_pct(hike_1, True)}` 改善至 **{_fmt_pct(hike_2, True)}**；\n"
             f"- **滞胀防御表现**：`{_fmt_pct(stag_2, True)}`；30 天防洗售护栏与最低现金流动性全部合规。\n"
             f"准予移交 `execution-agent` 制定低滑点拆单与节税执行计划。"
         )
@@ -485,7 +485,7 @@ async def _execute_committee_pipeline(
     tlh_lines = (
         "\n".join(
             f"- 卖出 `{s['sellTicker']}` 锁定浮亏 `¥{s['unrealizedLossCny']:,}` → 即刻买入高相关替代标的 "
-            f"`{s['buySubstituteTicker']}`（$r = {s['correlation']:.3f}$），节税 **`¥{s['estimatedTaxSavingsCny']:,}`**（30 天洗售隔离）。"
+            f"`{s['buySubstituteTicker']}`（相关性 r={s['correlation']:.3f}），节税 **¥{s['estimatedTaxSavingsCny']:,}**（30 天洗售隔离）。"
             for s in exec_plan["tlhSwaps"]
         )
         if exec_plan["tlhSwaps"]
@@ -495,9 +495,9 @@ async def _execute_committee_pipeline(
     exec_reasoning = (
         f"已将风控核准权重转化为 **{len(exec_plan['orders'])} 笔可执行拆单指令**（当前组合漂移 `{exec_plan['totalDrift']*100:.2f}%`）：\n\n"
         f"- **交易执行成本建模**：双边总换手 `¥{exec_plan['totalTurnoverCny']:,}`，计入买卖价差、平方根流动性冲击与万 2.5 佣金后，"
-        f"加权执行滑点仅 **`{exec_plan['weightedExecutionCostBps']:.2f} bps`**（预估总摩擦 `¥{exec_plan['totalExecutionCostCny']:,.0f}`，占总资产 `{exec_plan['portfolioDragBps']:.2f} bps`）。\n"
+        f"加权执行滑点仅 **{exec_plan['weightedExecutionCostBps']:.2f} bps**（预估总摩擦 `¥{exec_plan['totalExecutionCostCny']:,.0f}`，占总资产 `{exec_plan['portfolioDragBps']:.2f} bps`）。\n"
         f"- **TLH 税务亏损收割机会**（边际税率 `{marginal_tax_rate*100:.0f}%`）：\n{tlh_lines}\n"
-        f"- **净执行经济效益**：节税收益扣除滑点成本后净增厚 **`¥{exec_plan['netBenefitCny']:+,.0f}`**。"
+        f"- **净执行经济效益**：节税收益扣除滑点成本后净增厚 **¥{exec_plan['netBenefitCny']:+,.0f}**。"
     )
 
     step_idx += 1
@@ -562,10 +562,10 @@ async def _execute_committee_pipeline(
         f"面向 **{persona['nameCn']}（{tier['code']} {tier['nameCn']}，账户规模 ¥{total_capital:,.0f}）**，"
         f"五位智能体完成全链路量化实算与风控博弈，正式签发 **{final_verdict}** 共识决议：\n"
         f"建议采用 `{selected_engine}` 优化方案（核心配置：{_top_weight_summary(approved_weights, 4)}），"
-        f"将组合夏普比率由 `{pre_metrics['sharpe']:.2f}` 优化至 **`{approved_metrics['sharpe']:.2f}`**，"
+        f"将组合夏普比率由 `{pre_metrics['sharpe']:.2f}` 优化至 **{approved_metrics['sharpe']:.2f}**，"
         f"年化波动率锚定在 `{_fmt_pct(approved_metrics['volatility'])}`，综合费率仅 `{approved_metrics['weightedTer']*100:.2f}%`；"
         f"同步执行 `{len(exec_plan['orders'])}` 笔低滑点拆单（`{exec_plan['weightedExecutionCostBps']:.1f} bps`）"
-        f"及 TLH 节税换仓锁定 **`¥{exec_plan['totalTaxSavingsCny']:,}`** 税务 Alpha。"
+        f"及 TLH 节税换仓锁定 **¥{exec_plan['totalTaxSavingsCny']:,}** 税务 Alpha。"
     )
 
     # Optional BYOK LLM Prose Enhancement (strict Tool-First Grounding: numbers untouched!)

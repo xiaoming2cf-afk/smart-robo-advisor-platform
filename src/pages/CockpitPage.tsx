@@ -1007,13 +1007,11 @@ export const CockpitPage: React.FC = () => {
                   <span>夏普比率</span>
                   <MetricTooltip term="sharpe" align="left" />
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num-tabular text-base sm:text-lg font-semibold text-[var(--gold-primary)]">
-                    {currentMetrics.sharpe.toFixed(2)}
-                  </span>
-                  <span className="text-[10px] text-[var(--alpha-emerald)] num-tabular">
-                    目标 {targetMetrics.sharpe.toFixed(2)}
-                  </span>
+                <div className="mt-1 num-tabular text-base sm:text-lg font-semibold leading-tight text-[var(--gold-primary)]">
+                  {currentMetrics.sharpe.toFixed(2)}
+                </div>
+                <div className="mt-0.5 text-[10px] text-[var(--alpha-emerald)] num-tabular whitespace-nowrap">
+                  目标 {targetMetrics.sharpe.toFixed(2)}
                 </div>
               </div>
 
@@ -1022,13 +1020,11 @@ export const CockpitPage: React.FC = () => {
                   <span>索提诺比率</span>
                   <MetricTooltip term="sortino" />
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num-tabular text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                    {currentMetrics.sortino.toFixed(2)}
-                  </span>
-                  <span className="text-[10px] text-[var(--text-tertiary)]">
-                    下行效率
-                  </span>
+                <div className="mt-1 num-tabular text-base sm:text-lg font-semibold leading-tight text-[var(--text-primary)]">
+                  {currentMetrics.sortino.toFixed(2)}
+                </div>
+                <div className="mt-0.5 text-[10px] text-[var(--text-tertiary)] whitespace-nowrap">
+                  下行效率
                 </div>
               </div>
 
@@ -1037,13 +1033,11 @@ export const CockpitPage: React.FC = () => {
                   <span>3Y 最大回撤</span>
                   <MetricTooltip term="cvar" />
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num-tabular text-base sm:text-lg font-semibold text-[var(--risk-crimson)]">
-                    {(navAnalytics.maxDrawdown * 100).toFixed(2)}%
-                  </span>
-                  <span className="text-[10px] text-[var(--text-tertiary)] num-tabular hidden sm:inline">
-                    VaR -{(currentMetrics.var95 * 100).toFixed(1)}%
-                  </span>
+                <div className="mt-1 num-tabular text-base sm:text-lg font-semibold leading-tight text-[var(--risk-crimson)]">
+                  {(navAnalytics.maxDrawdown * 100).toFixed(2)}%
+                </div>
+                <div className="mt-0.5 text-[10px] text-[var(--text-tertiary)] num-tabular whitespace-nowrap">
+                  VaR -{(currentMetrics.var95 * 100).toFixed(1)}%
                 </div>
               </div>
 
@@ -1052,13 +1046,11 @@ export const CockpitPage: React.FC = () => {
                   <span>综合费率 TER</span>
                   <MetricTooltip term="ter" align="right" />
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num-tabular text-base sm:text-lg font-semibold text-[var(--alpha-emerald)]">
-                    {(currentMetrics.weightedTer * 100).toFixed(2)}%
-                  </span>
-                  <span className="text-[10px] text-[var(--alpha-emerald)] num-tabular">
-                    省{cioBriefing.feeSavingsBps}bp
-                  </span>
+                <div className="mt-1 num-tabular text-base sm:text-lg font-semibold leading-tight text-[var(--alpha-emerald)]">
+                  {(currentMetrics.weightedTer * 100).toFixed(2)}%
+                </div>
+                <div className="mt-0.5 text-[10px] text-[var(--alpha-emerald)] num-tabular whitespace-nowrap">
+                  省 {cioBriefing.feeSavingsBps} bps
                 </div>
               </div>
             </div>
@@ -1316,7 +1308,7 @@ export const CockpitPage: React.FC = () => {
         />
 
         <KpiMetric
-          eyebrow="VOLATILITY & DIVERSIFICATION"
+          eyebrow="PORTFOLIO VOLATILITY"
           label="组合年化波动率"
           value={Number((currentMetrics.volatility * 100).toFixed(2))}
           suffix="%"

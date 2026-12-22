@@ -278,20 +278,57 @@ function deriveAgentConfidence(
 }
 
 /**
+ * Sanitizes inline LaTeX ($...$) and nested markdown artifacts so Chinese institutional prose
+ * always renders with crisp typography and zero raw syntax characters.
+ */
+function sanitizeInstitutionalLine(raw: string): string {
+  // Replace inline LaTeX expressions ($...$) with clean readable notation
+  let cleaned = raw.replace(/\$([^$]+)\$/g, (_, expr: string) => {
+    return expr
+      .replace(/\\mathbf\{([^}]+)\}/g, '$1')
+      .replace(/\\text\{([^}]+)\}/g, '$1')
+      .replace(/\\mathrm\{([^}]+)\}/g, '$1')
+      .replace(/\\sigma_p/g, 'σp')
+      .replace(/\\sigma/g, 'σ')
+      .replace(/\\mu/g, 'μ')
+      .replace(/\\gamma/g, 'γ')
+      .replace(/\\tau/g, 'τ')
+      .replace(/\\leq|\\le/g, '≤')
+      .replace(/\\geq|\\ge/g, '≥')
+      .replace(/\\times/g, '×')
+      .replace(/\\rightarrow|\\to/g, '→')
+      .replace(/_\{\s*0\s*\}/g, '₀')
+      .replace(/_0\b/g, '₀')
+      .replace(/_\{\s*([^}]+)\s*\}/g, '_$1')
+      .replace(/[{}]/g, '')
+      .trim();
+  });
+
+  // Unwrap nested backticks inside bold spans (**`0.53`** -> **0.53**)
+  cleaned = cleaned.replace(/\*\*`([^`]+)`\*\*/g, '**$1**');
+  // Unwrap bold inside backticks (`**0.53**` -> `0.53`)
+  cleaned = cleaned.replace(/`\*\*([^*]+)\*\*`/g, '`$1`');
+
+  return cleaned;
+}
+
+/**
  * Cleanly renders institutional Markdown snippets (**bold**, `code`, bullet lists) without raw syntax noise.
  */
 function renderFormattedReasoning(text: string): React.ReactNode {
   const blocks = text.split(/\n\n+/);
   const renderInline = (line: string, keyPrefix: string) => {
-    const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    const normalized = sanitizeInstitutionalLine(line);
+    const parts = normalized.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
+        const inner = part.slice(2, -2).replace(/`/g, '');
         return (
           <strong
             key={`${keyPrefix}-b-${idx}`}
             className="font-semibold text-[var(--text-primary)]"
           >
-            {part.slice(2, -2)}
+            {inner}
           </strong>
         );
       }
@@ -299,7 +336,7 @@ function renderFormattedReasoning(text: string): React.ReactNode {
         return (
           <code
             key={`${keyPrefix}-c-${idx}`}
-            className="num-tabular mx-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--gold-bright)]"
+            className="num-tabular mx-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--gold-primary)]"
           >
             {part.slice(1, -1)}
           </code>
@@ -575,9 +612,24 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
 
       {/* Desktop Directed Flow Beam Ribbon (SVG) + VETO Feedback Arc */}
       <div className="relative">
-        <div className="hidden lg:block relative h-12 mb-1 select-none pointer-events-none">
+        <div className="hidden lg:block relative h-[84px] mb-1.5 select-none pointer-events-none">
+          {/* Crisp HTML Overlay Label positioned cleanly ABOVE the VETO curve apex */}
+          <div className="absolute left-[40%] -translate-x-1/2 top-0 z-10">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition-all',
+                vetoTriggered
+                  ? 'bg-[var(--risk-crimson-soft)] text-[var(--risk-crimson)] border-[color:color-mix(in_srgb,var(--risk-crimson)_40%,transparent)] shadow-[0_0_16px_var(--risk-crimson-soft)]'
+                  : 'bg-[var(--bg-surface-2)] text-[var(--text-tertiary)] border-[var(--border-subtle)]'
+              )}
+            >
+              <RefreshCw className={cn('h-2.5 w-2.5', isVetoRevisingNow && 'animate-spin')} />
+              VETO 驳回重算回路 (Risk → Quant Round 2)
+            </span>
+          </div>
+
           <svg
-            viewBox="0 0 1000 54"
+            viewBox="0 0 1000 84"
             preserveAspectRatio="none"
             className="w-full h-full overflow-visible"
             aria-hidden="true"
@@ -627,9 +679,9 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
               <g key={`beam-${idx}`}>
                 <line
                   x1={seg.x1}
-                  y1={42}
+                  y1={70}
                   x2={seg.x2}
-                  y2={42}
+                  y2={70}
                   stroke="var(--border-default)"
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
@@ -637,9 +689,9 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
                 {seg.active && (
                   <motion.line
                     x1={seg.x1}
-                    y1={42}
+                    y1={70}
                     x2={seg.x2}
-                    y2={42}
+                    y2={70}
                     stroke="url(#goldBeamGrad)"
                     strokeWidth="2.4"
                     markerEnd="url(#arrowGold)"
@@ -651,9 +703,9 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
               </g>
             ))}
 
-            {/* VETO Feedback Loop Arc: Risk (500) -> Quant (300) */}
+            {/* VETO Feedback Loop Arc: Risk (500) -> Quant (300), apex at y=39px well below pill */}
             <path
-              d="M 495 36 C 460 4, 340 4, 305 36"
+              d="M 495 64 C 462 31, 338 31, 305 64"
               fill="none"
               stroke={vetoTriggered ? 'url(#vetoArcGrad)' : 'var(--border-default)'}
               strokeWidth={vetoTriggered ? 2.4 : 1.2}
@@ -663,7 +715,7 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
             />
             {vetoTriggered && (
               <motion.path
-                d="M 495 36 C 460 4, 340 4, 305 36"
+                d="M 495 64 C 462 31, 338 31, 305 64"
                 fill="none"
                 stroke="var(--risk-crimson)"
                 strokeWidth="3.2"
@@ -683,7 +735,7 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
                 <circle
                   key={`anchor-${id}`}
                   cx={cx}
-                  cy={42}
+                  cy={70}
                   r={isAct ? 5.5 : 4}
                   fill={
                     isAct
@@ -698,21 +750,6 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
               );
             })}
           </svg>
-
-          {/* Crisp HTML Overlay Label for VETO Loop */}
-          <div className="absolute left-[40%] -translate-x-1/2 -top-1">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition-all',
-                vetoTriggered
-                  ? 'bg-[var(--risk-crimson-soft)] text-[var(--risk-crimson)] border-[color:color-mix(in_srgb,var(--risk-crimson)_40%,transparent)] shadow-[0_0_16px_var(--risk-crimson-soft)]'
-                  : 'bg-[var(--bg-surface-2)] text-[var(--text-tertiary)] border-[var(--border-subtle)]'
-              )}
-            >
-              <RefreshCw className={cn('h-2.5 w-2.5', isVetoRevisingNow && 'animate-spin')} />
-              VETO 驳回重算回路 (Risk → Quant Round 2)
-            </span>
-          </div>
         </div>
 
         {/* 5 Autonomous Agent Glass Seat Cards */}
@@ -1625,7 +1662,7 @@ export const AgentCouncilPage: React.FC = () => {
                           isVeto ? 'text-[var(--risk-crimson)]' : 'text-[var(--text-primary)]'
                         )}
                       >
-                        {step.headlineCn}
+                        {sanitizeInstitutionalLine(step.headlineCn)}
                       </h4>
 
                       {/* Institutional Reasoning Narrative */}
@@ -1644,7 +1681,7 @@ export const AgentCouncilPage: React.FC = () => {
                                 <span className="num-tabular text-[10px] font-bold text-[var(--risk-crimson)] mt-0.5">
                                   0{idx + 1}
                                 </span>
-                                <span>{reason}</span>
+                                <span>{sanitizeInstitutionalLine(reason)}</span>
                               </li>
                             ))}
                           </ul>
@@ -1833,9 +1870,7 @@ export const AgentCouncilPage: React.FC = () => {
 
                 <div className="rounded-xl bg-[var(--bg-surface-3)]/55 border border-[var(--border-subtle)] p-3">
                   <div className="micro-label mb-1">BULL VS BEAR · 多空辩论收敛</div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {consensus.bullVsBearSummaryCn}
-                  </p>
+                  {renderFormattedReasoning(consensus.bullVsBearSummaryCn)}
                 </div>
               </div>
 

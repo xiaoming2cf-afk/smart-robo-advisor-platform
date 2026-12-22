@@ -265,12 +265,16 @@ def test_agent_committee_run_triggers_real_veto_and_revision() -> None:
     assert len(d["steps"][2]["bindingConstraints"]) >= 1
     assert d["steps"][4]["verdict"] in ("APPROVED", "APPROVED_WITH_CONDITIONS")
 
-    # Verify every step executed real tools
+    # Verify every step executed real tools and has zero raw LaTeX or nested bold-backtick markup
     for step in d["steps"]:
         assert len(step["toolCalls"]) >= 1
+        assert "**`" not in step["reasoningCn"]
+        assert "$" not in step["reasoningCn"]
 
-    # Verify final consensus weights & ticket
+    # Verify final consensus weights, clean narrative, & ticket
     fc = d["finalConsensus"]
+    assert "**`" not in fc["executiveSummaryCn"]
+    assert "$" not in fc["executiveSummaryCn"]
     assert abs(sum(fc["recommendedWeights"].values()) - 1.0) < 1e-4
     # Revised volatility should be lower than initial candidate volatility
     init_vol = d["steps"][1]["toolCalls"][0]["outputs"]["volatility"]

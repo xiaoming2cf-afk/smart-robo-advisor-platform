@@ -102,11 +102,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         {NAV_GROUPS.map((group, groupIdx) => (
           <div key={group.id} className="space-y-1">
             {!collapsed ? (
-              <div className="px-2.5 pb-1.5 flex items-center justify-between">
-                <span className="text-[11px] font-semibold tracking-wide text-[var(--text-tertiary)]">
+              <div className="px-2.5 pb-1.5 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold tracking-wide text-[var(--text-tertiary)] whitespace-nowrap shrink-0">
                   {group.labelCn}
                 </span>
-                <span className="micro-label text-[9px] opacity-70">{group.labelEn}</span>
+                <span className="micro-label text-[9px] opacity-70 whitespace-nowrap truncate">
+                  {group.labelEn}
+                </span>
               </div>
             ) : (
               groupIdx > 0 && (

@@ -113,11 +113,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
               <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.id} className="space-y-1">
-                    <div className="px-2.5 pb-1 flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-[var(--text-tertiary)]">
+                    <div className="px-2.5 pb-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--text-tertiary)] whitespace-nowrap shrink-0">
                         {group.labelCn}
                       </span>
-                      <span className="micro-label text-[9px]">{group.labelEn}</span>
+                      <span className="micro-label text-[9px] whitespace-nowrap truncate">
+                        {group.labelEn}
+                      </span>
                     </div>
                     {group.items.map((item) => {
                       const Icon = item.icon;
