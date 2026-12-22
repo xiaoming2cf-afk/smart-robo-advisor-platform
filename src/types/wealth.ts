@@ -12,9 +12,11 @@ export type PageId =
   | 'portfolio-lab'
   | 'agent-council'
   | 'simulation'
+  | 'quant-ml'
   | 'rebalance'
   | 'assets'
-  | 'copilot';
+  | 'copilot'
+  | 'model-ops';
 
 export type StrategyEngine = 'mvo' | 'black-litterman' | 'risk-parity';
 

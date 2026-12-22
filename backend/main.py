@@ -16,6 +16,8 @@ Endpoints (aligned 100% with `docs/04-agents-and-simulation-architecture.md`):
 
 from __future__ import annotations
 
+import importlib
+import importlib.metadata
 import platform
 import time
 from datetime import datetime, timezone
@@ -42,6 +44,7 @@ from .quant_service import (
     compute_risk_parity,
     run_vectorized_monte_carlo,
 )
+from .routers.enterprise import router as enterprise_router
 from .schemas import (
     AgentChatRequest,
     ClosedLoopSimRequest,
@@ -79,8 +82,40 @@ app.add_middleware(
 )
 
 
+# Mount Enterprise Quant-ML, Hybrid RAG, Warehouse, Memory, Parser, LangGraph & ModelOps routes
+app.include_router(enterprise_router)
+
+
+def _detect_pkg_version(import_name: str, dist_name: Optional[str] = None) -> Optional[str]:
+    try:
+        mod = importlib.import_module(import_name)
+        ver = getattr(mod, "__version__", None)
+        if ver:
+            return str(ver)
+    except Exception:
+        pass
+    try:
+        return importlib.metadata.version(dist_name or import_name)
+    except Exception:
+        return None
+
+
+def _get_enterprise_library_versions() -> Dict[str, Optional[str]]:
+    return {
+        "duckdb": _detect_pkg_version("duckdb"),
+        "faiss": _detect_pkg_version("faiss", "faiss-cpu"),
+        "cvxpy": _detect_pkg_version("cvxpy"),
+        "lightgbm": _detect_pkg_version("lightgbm"),
+        "langgraph": _detect_pkg_version("langgraph"),
+        "hmmlearn": _detect_pkg_version("hmmlearn"),
+        "arch": _detect_pkg_version("arch"),
+        "pymupdf": _detect_pkg_version("fitz", "PyMuPDF"),
+    }
+
+
 @app.get("/api/health")
 async def health_check() -> Dict[str, Any]:
+    ent_libs = _get_enterprise_library_versions()
     return {
         "status": "ok",
         "service": "aurelia-quant-agent-sim-backend",
@@ -90,7 +125,15 @@ async def health_check() -> Dict[str, Any]:
             "scipyQuant": True,
             "agentCouncil": True,
             "markovGarchSim": True,
+            "duckdbWarehouse": ent_libs["duckdb"] is not None,
+            "hybridRag": ent_libs["faiss"] is not None,
+            "quantMlCvxpy": ent_libs["cvxpy"] is not None and ent_libs["lightgbm"] is not None,
+            "langgraphOrchestrator": ent_libs["langgraph"] is not None,
+            "pdfReportParser": ent_libs["pymupdf"] is not None,
+            "sqliteMemory": True,
         },
+        "enterpriseLibraries": ent_libs,
+        "externalLlmDependency": 0,
         "llmProvidersConfigured": get_configured_llm_providers(),
         "timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
     }

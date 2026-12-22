@@ -60,11 +60,18 @@ def test_health_endpoint() -> None:
     data = resp.json()
     assert data["status"] == "ok"
     assert data["service"] == "aurelia-quant-agent-sim-backend"
-    assert data["engines"] == {
-        "scipyQuant": True,
-        "agentCouncil": True,
-        "markovGarchSim": True,
-    }
+    for key in (
+        "scipyQuant",
+        "agentCouncil",
+        "markovGarchSim",
+        "duckdbWarehouse",
+        "hybridRag",
+        "quantMlCvxpy",
+        "langgraphOrchestrator",
+        "pdfReportParser",
+        "sqliteMemory",
+    ):
+        assert data["engines"][key] is True
     assert set(data["llmProvidersConfigured"].keys()) == {"openai", "gemini", "deepseek"}
 
 
