@@ -10,7 +10,7 @@ import { BrandEmblem, StatusBadge } from '@/components/ui';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { CommandPalette } from './CommandPalette';
-import { CopilotDrawer } from './CopilotDrawer';
+import { CopilotDrawer } from '@/components/copilot/CopilotDrawer';
 import { useBackendHealth } from './useBackendHealth';
 import {
   MOBILE_DOCK_IDS,

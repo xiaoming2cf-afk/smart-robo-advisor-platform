@@ -46,13 +46,71 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three')) return 'vendor-three';
-          if (id.includes('node_modules/echarts')) return 'vendor-echarts';
-          if (id.includes('node_modules/lightweight-charts')) return 'vendor-tvcharts';
-          if (id.includes('node_modules/motion')) return 'vendor-motion';
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('/three/') || id.includes('\\three\\')) return 'vendor-three';
+          if (
+            id.includes('/echarts/') ||
+            id.includes('\\echarts\\') ||
+            id.includes('/zrender/') ||
+            id.includes('\\zrender\\')
+          ) {
+            return 'vendor-echarts';
+          }
+          if (
+            id.includes('/lightweight-charts/') ||
+            id.includes('\\lightweight-charts\\') ||
+            id.includes('/fancy-canvas/') ||
+            id.includes('\\fancy-canvas\\')
+          ) {
+            return 'vendor-tvcharts';
+          }
+          if (
+            id.includes('/motion/') ||
+            id.includes('\\motion\\') ||
+            id.includes('/framer-motion/') ||
+            id.includes('\\framer-motion\\') ||
+            id.includes('/motion-dom/') ||
+            id.includes('\\motion-dom\\') ||
+            id.includes('/motion-utils/') ||
+            id.includes('\\motion-utils\\')
+          ) {
+            return 'vendor-motion';
+          }
+          if (
+            id.includes('/react/') ||
+            id.includes('\\react\\') ||
+            id.includes('/react-dom/') ||
+            id.includes('\\react-dom\\') ||
+            id.includes('/scheduler/') ||
+            id.includes('\\scheduler\\') ||
+            id.includes('/zustand/') ||
+            id.includes('\\zustand\\')
+          ) {
+            return 'vendor-react';
+          }
+          if (
+            id.includes('/lucide-react/') ||
+            id.includes('\\lucide-react\\') ||
+            id.includes('/cmdk/') ||
+            id.includes('\\cmdk\\') ||
+            id.includes('/sonner/') ||
+            id.includes('\\sonner\\') ||
+            id.includes('/@tanstack/') ||
+            id.includes('\\@tanstack\\') ||
+            id.includes('/@number-flow/') ||
+            id.includes('\\@number-flow\\') ||
+            id.includes('/number-flow/') ||
+            id.includes('\\number-flow\\') ||
+            id.includes('/@radix-ui/') ||
+            id.includes('\\@radix-ui\\')
+          ) {
+            return 'vendor-ui';
+          }
+          return undefined;
         },
       },
     },
