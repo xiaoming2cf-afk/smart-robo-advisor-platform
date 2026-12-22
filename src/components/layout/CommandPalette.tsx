@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
 import {
   ArrowRight,
+  BrainCircuit,
   Compass,
+  Cpu,
   Moon,
   RefreshCw,
   Scale,
@@ -118,8 +120,8 @@ export const CommandPalette: React.FC = () => {
               </Command.Group>
             )}
 
-            {/* Group 1: 8 Navigation Pages */}
-            <Command.Group heading="页面导航 · Navigation">
+            {/* Group 1: 10 Navigation Pages */}
+            <Command.Group heading="页面导航 · 10 Workspaces">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -346,6 +348,44 @@ export const CommandPalette: React.FC = () => {
                 <span className="num-tabular text-[10px] text-[var(--text-tertiary)]">
                   当前：{currency}
                 </span>
+              </Command.Item>
+
+              <Command.Item
+                value="打开 量化预测与回测 cvxpy lightgbm hmm dcc garch hrp walkforward quant-ml"
+                onSelect={() =>
+                  runAndClose(() => {
+                    setActivePage('quant-ml');
+                    toast.info('已进入量化预测与回测工作台 (CVXPY + LightGBM + HMM)');
+                  })
+                }
+                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-xs cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <BrainCircuit className="h-4 w-4 text-[var(--gold-primary)]" />
+                  <span className="font-medium text-[var(--text-primary)]">
+                    运行 CVXPY 硬约束优化与 156 周样本外回测
+                  </span>
+                </span>
+                <span className="num-tabular text-[10px] text-[var(--gold-primary)]">CVXPY</span>
+              </Command.Item>
+
+              <Command.Item
+                value="打开 qwen3.5 模型工场 modelops rag faiss bm25 langgraph sqlite 10 kpi model-ops"
+                onSelect={() =>
+                  runAndClose(() => {
+                    setActivePage('model-ops');
+                    toast.info('已进入 Qwen3.5-4B 模型工场与混合 RAG 评测中心');
+                  })
+                }
+                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-xs cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Cpu className="h-4 w-4 text-[var(--gold-primary)]" />
+                  <span className="font-medium text-[var(--text-primary)]">
+                    打开 Qwen3.5-4B 模型工场、混合 RAG 与 10 项 KPI 验收台
+                  </span>
+                </span>
+                <span className="num-tabular text-[10px] text-[var(--gold-primary)]">4B</span>
               </Command.Item>
 
               <Command.Item

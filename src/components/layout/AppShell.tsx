@@ -158,6 +158,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
                               {(rebalancePlan.totalDrift * 100).toFixed(1)}%
                             </StatusBadge>
                           )}
+                          {item.badgeTag && (
+                            <StatusBadge tone="gold" size="xs">
+                              {item.badgeTag}
+                            </StatusBadge>
+                          )}
                         </button>
                       );
                     })}

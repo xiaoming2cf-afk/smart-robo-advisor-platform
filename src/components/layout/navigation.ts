@@ -2,7 +2,9 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
   Bot,
+  BrainCircuit,
   Compass,
+  Cpu,
   Layers,
   LayoutDashboard,
   Scale,
@@ -21,12 +23,12 @@ export interface NavItemConfig {
   labelEn: string;
   descriptionCn: string;
   icon: LucideIcon;
-  group: 'wealth-core' | 'agents-sim';
+  group: 'wealth-core' | 'agents-sim' | 'quant-ops';
   badgeTag?: string;
 }
 
 export interface NavGroupConfig {
-  id: 'wealth-core' | 'agents-sim';
+  id: 'wealth-core' | 'agents-sim' | 'quant-ops';
   labelCn: string;
   labelEn: string;
   items: NavItemConfig[];
@@ -117,6 +119,33 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         descriptionCn: '绑定实时持仓的可解释虚拟 CIO 与一键执行建议卡',
         icon: Sparkles,
         group: 'agents-sim',
+      },
+    ],
+  },
+  {
+    id: 'quant-ops',
+    labelCn: '量化与模型',
+    labelEn: 'QUANT & OPS',
+    items: [
+      {
+        id: 'quant-ml',
+        labelCn: '量化预测与回测',
+        shortLabelCn: '量化ML',
+        labelEn: 'Quant ML & Backtest',
+        descriptionCn: 'HMM 状态、LightGBM 预测、DCC-GARCH、CVXPY 硬约束与样本外回测',
+        icon: BrainCircuit,
+        group: 'quant-ops',
+        badgeTag: 'CVXPY',
+      },
+      {
+        id: 'model-ops',
+        labelCn: 'Qwen3.5模型工场',
+        shortLabelCn: '模型工场',
+        labelEn: 'Qwen3.5 ModelOps Hub',
+        descriptionCn: 'Qwen3.5-4B 训练、65K 数据工场、混合 RAG、LangGraph 与 10 项 KPI',
+        icon: Cpu,
+        group: 'quant-ops',
+        badgeTag: '4B',
       },
     ],
   },

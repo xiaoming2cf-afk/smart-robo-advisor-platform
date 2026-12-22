@@ -14,6 +14,8 @@ import { RebalancePage } from '@/pages/RebalancePage';
 import { AssetsPage } from '@/pages/AssetsPage';
 import { AgentCouncilPage } from '@/pages/AgentCouncilPage';
 import { CopilotPage } from '@/pages/CopilotPage';
+import { QuantMlLabPage } from '@/pages/QuantMlLabPage';
+import { ModelOpsHubPage } from '@/pages/ModelOpsHubPage';
 
 export function App() {
   const theme = useWealthStore((s) => s.theme);
@@ -43,6 +45,10 @@ export function App() {
         return <AgentCouncilPage />;
       case 'copilot':
         return <CopilotPage />;
+      case 'quant-ml':
+        return <QuantMlLabPage />;
+      case 'model-ops':
+        return <ModelOpsHubPage />;
       default:
         return <CockpitPage />;
     }

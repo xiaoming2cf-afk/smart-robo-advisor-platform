@@ -97,12 +97,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         </div>
       )}
 
-      {/* Two Grouped Navigation Sections */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
+      {/* Three Grouped Navigation Sections (10 Workspaces) */}
+      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5">
         {NAV_GROUPS.map((group, groupIdx) => (
-          <div key={group.id} className="space-y-1">
+          <div key={group.id} className="space-y-0.5">
             {!collapsed ? (
-              <div className="px-2.5 pb-1.5 flex items-center justify-between gap-2">
+              <div className="px-2.5 pb-1 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold tracking-wide text-[var(--text-tertiary)] whitespace-nowrap shrink-0">
                   {group.labelCn}
                 </span>
@@ -116,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
               )
             )}
 
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activePage === item.id;
@@ -133,8 +133,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
                       className={cn(
                         'group relative w-full flex items-center rounded-xl transition-colors duration-180',
                         collapsed
-                          ? 'justify-center h-11 px-0'
-                          : 'justify-between gap-2.5 px-3 py-2.5 text-left',
+                          ? 'justify-center h-10 px-0'
+                          : 'justify-between gap-2 px-3 py-2 text-left',
                         isActive
                           ? 'text-[var(--text-primary)]'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-3)]/70',
