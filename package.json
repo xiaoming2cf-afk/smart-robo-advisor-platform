@@ -1,0 +1,40 @@
+{
+  "name": "aurelia-wealth-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aurelia Wealth · 曜金智投 — 私人银行级AI智能投顾平台",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@number-flow/react": "latest",
+    "@tanstack/react-table": "latest",
+    "clsx": "latest",
+    "cmdk": "latest",
+    "echarts": "latest",
+    "lightweight-charts": "latest",
+    "lucide-react": "latest",
+    "motion": "latest",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "latest",
+    "tailwind-merge": "latest",
+    "three": "latest",
+    "zustand": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "latest",
+    "@vitejs/plugin-react": "latest",
+    "tailwindcss": "latest",
+    "typescript": "^5.8.3",
+    "vite": "latest"
+  }
+}

@@ -1,0 +1,268 @@
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Cpu, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { cn, LUXURY_EASE } from '@/lib/cn';
+import { CLIENT_PERSONAS, PERSONA_MAP } from '@/data/assets';
+import { useWealthStore } from '@/store/useWealthStore';
+import type { PageId } from '@/types/wealth';
+import { BrandEmblem, StatusBadge } from '@/components/ui';
+import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
+import { CommandPalette } from './CommandPalette';
+import { CopilotDrawer } from './CopilotDrawer';
+import { useBackendHealth } from './useBackendHealth';
+import {
+  MOBILE_DOCK_IDS,
+  NAV_GROUPS,
+  NAV_ITEM_MAP,
+  formatMoneyCompact,
+  type NavPageId,
+} from './navigation';
+
+export interface AppShellProps {
+  children: React.ReactNode;
+  /** Optional override for the floating AI Copilot drawer component */
+  copilotDrawer?: React.ReactNode;
+}
+
+export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) => {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  const activePage = useWealthStore((s) => s.activePage) as NavPageId;
+  const setActivePage = useWealthStore((s) => s.setActivePage);
+  const activePersonaId = useWealthStore((s) => s.activePersonaId);
+  const switchPersona = useWealthStore((s) => s.switchPersona);
+  const rebalancePlan = useWealthStore((s) => s.rebalancePlan);
+  const currency = useWealthStore((s) => s.currency);
+
+  const backendHealth = useBackendHealth();
+
+  const handleNav = (id: NavPageId) => {
+    setActivePage(id as PageId);
+    setMobileDrawerOpen(false);
+  };
+
+  return (
+    <div className="min-h-dvh w-full max-w-[100vw] flex bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-clip">
+      {/* Desktop Sticky Sidebar */}
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+      />
+
+      {/* Main Content Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar
+          onOpenMobileMenu={() => setMobileDrawerOpen(true)}
+          backendHealth={backendHealth}
+        />
+
+        <main className="flex-1 w-full max-w-[1620px] mx-auto px-4 sm:px-6 xl:px-8 py-5 sm:py-6 pb-24 lg:pb-10 min-w-0">
+          {children}
+        </main>
+
+        {/* Fiduciary Compliance Footer */}
+        <footer className="hidden lg:block w-full max-w-[1620px] mx-auto px-6 xl:px-8 pb-6 pt-2">
+          <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-tertiary)]">
+            <span>
+              Aurelia Wealth · 曜金智投 — 基于资本市场长期假设 (CMAs) 与机构量化模型测算，历史模拟表现不代表未来收益保证。
+            </span>
+            <span className="num-tabular flex items-center gap-2">
+              <span>Paper Advisory Execution</span>
+              <span>·</span>
+              <span>Fiduciary Standard</span>
+            </span>
+          </div>
+        </footer>
+      </div>
+
+      {/* Mobile Slide-Over Navigation Drawer (< lg) */}
+      <AnimatePresence>
+        {mobileDrawerOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileDrawerOpen(false)}
+              className="fixed inset-0 z-40 bg-black/55 backdrop-blur-xs lg:hidden"
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.25, ease: LUXURY_EASE }}
+              aria-label="移动端完整导航抽屉"
+              className="fixed inset-y-0 left-0 z-50 w-[300px] max-w-[86vw] bg-[var(--bg-surface-1)] border-r border-[var(--border-gold)] shadow-[var(--shadow-float)] flex flex-col lg:hidden"
+            >
+              <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
+                <BrandEmblem size={32} showWordmark />
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  aria-label="关闭导航菜单"
+                  className="h-9 w-9 rounded-xl flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4.5 w-4.5" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+                {NAV_GROUPS.map((group) => (
+                  <div key={group.id} className="space-y-1">
+                    <div className="px-2.5 pb-1 flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-[var(--text-tertiary)]">
+                        {group.labelCn}
+                      </span>
+                      <span className="micro-label text-[9px]">{group.labelEn}</span>
+                    </div>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activePage === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNav(item.id)}
+                          className={cn(
+                            'w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors',
+                            isActive
+                              ? 'bg-[var(--gold-wash)] border border-[var(--border-gold)] text-[var(--text-primary)]'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-3)]',
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={cn(
+                                'h-4 w-4 shrink-0',
+                                isActive
+                                  ? 'text-[var(--gold-primary)]'
+                                  : 'text-[var(--text-tertiary)]',
+                              )}
+                            />
+                            <span className="truncate">{item.labelCn}</span>
+                          </span>
+                          {item.id === 'rebalance' && rebalancePlan.status !== 'healthy' && (
+                            <StatusBadge
+                              tone={
+                                rebalancePlan.status === 'action-required' ? 'crimson' : 'amber'
+                              }
+                              size="xs"
+                              className="num-tabular"
+                            >
+                              {(rebalancePlan.totalDrift * 100).toFixed(1)}%
+                            </StatusBadge>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+
+                {/* Mobile Persona Switcher */}
+                <div className="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
+                  <div className="px-2.5 text-[11px] font-semibold text-[var(--text-tertiary)]">
+                    切换示范客群
+                  </div>
+                  {CLIENT_PERSONAS.map((p) => {
+                    const selected = p.id === activePersonaId;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          switchPersona(p.id);
+                          setMobileDrawerOpen(false);
+                          toast.success(`已切换客群：${p.nameCn}`);
+                        }}
+                        className={cn(
+                          'w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs text-left',
+                          selected
+                            ? 'bg-[var(--gold-wash)] border border-[var(--border-gold)] text-[var(--text-primary)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-3)]',
+                        )}
+                      >
+                        <span className="truncate">
+                          <strong className="font-semibold text-[var(--text-primary)]">
+                            {p.nameCn}
+                          </strong>{' '}
+                          · {p.segmentCn}
+                        </span>
+                        {selected ? (
+                          <Check className="h-3.5 w-3.5 text-[var(--gold-primary)] shrink-0" />
+                        ) : (
+                          <span className="num-tabular text-[11px] text-[var(--text-tertiary)] shrink-0">
+                            {formatMoneyCompact(p.defaultCapitalCny, currency)}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Engine Status Footer */}
+              <div className="p-3 border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]/70 flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <Cpu className="h-3.5 w-3.5 text-[var(--gold-primary)]" />
+                  {backendHealth.label}
+                </span>
+                <span className="text-[10px] text-[var(--text-tertiary)]">
+                  {PERSONA_MAP[activePersonaId].nameCn}
+                </span>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Floating Glass Bottom Dock (< lg, 390px safe) */}
+      <nav
+        aria-label="移动端底部快捷导航"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/92 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5 h-16 px-1">
+          {MOBILE_DOCK_IDS.map((id) => {
+            const item = NAV_ITEM_MAP[id];
+            const Icon = item.icon;
+            const isActive = activePage === id;
+            const hasDriftAlert =
+              id === 'rebalance' && rebalancePlan.status !== 'healthy';
+
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleNav(id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'relative flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-xl transition-colors',
+                  isActive
+                    ? 'text-[var(--gold-primary)]'
+                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                )}
+              >
+                <span className="relative">
+                  <Icon className="h-5 w-5" strokeWidth={isActive ? 1.9 : 1.55} />
+                  {hasDriftAlert && (
+                    <span className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-[var(--risk-crimson)]" />
+                  )}
+                </span>
+                <span className="text-[10px] font-medium leading-none truncate max-w-full px-0.5">
+                  {item.shortLabelCn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Global Overlays */}
+      <CommandPalette />
+      {copilotDrawer !== undefined ? copilotDrawer : <CopilotDrawer />}
+    </div>
+  );
+};

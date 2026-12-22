@@ -1,0 +1,974 @@
+/**
+ * Aurelia Wealth · 曜金智投 — Unified Reactive Wealth State Store (Zustand v5)
+ *
+ * Single source of truth across all 7 platform views:
+ *   Cockpit · Risk DNA · Portfolio Lab · Monte Carlo & Stress · Rebalance & TLH · Asset Universe · AI Copilot
+ *
+ * All derived quantitative snapshots (`currentMetrics`, `targetMetrics`, `mvoResult`, `blResult`,
+ * `riskParityResult`, `monteCarloResult`, `stressResults`, `rebalancePlan`) are atomically updated
+ * on state transitions so React 19 selectors stay referentially stable with zero unnecessary re-renders.
+ */
+
+import { create } from 'zustand';
+import {
+  ASSETS,
+  ASSET_MAP,
+  DEFAULT_BL_VIEWS,
+  PERSONA_MAP,
+  TRANSACTION_FEE_RATE,
+  buildInitialLedger,
+  buildSeededTaxLots,
+} from '../data/assets';
+import {
+  DEFAULT_DRIFT_THRESHOLD,
+  DEFAULT_MARGINAL_TAX_RATE,
+  computeBlackLitterman,
+  computeMvoAnalysis,
+  computePortfolioMetrics,
+  computeRebalancePlan,
+  computeRiskParity,
+  createInitialCopilotWelcomeMessage,
+  evaluateRiskDna,
+  generateCopilotResponse,
+  runAllStressTests,
+  runMonteCarloSimulation,
+} from '../quant';
+import type {
+  BlackLittermanResult,
+  BlackLittermanView,
+  CopilotActionCard,
+  CopilotLiveContext,
+  CopilotMessage,
+  CurrencyCode,
+  FinancialGoal,
+  LedgerTransaction,
+  MonteCarloParams,
+  MonteCarloResult,
+  MvoResult,
+  PageId,
+  PersonaId,
+  PortfolioMetrics,
+  RebalanceMode,
+  RebalancePlan,
+  RiskDnaAnswers,
+  RiskDnaResult,
+  RiskParityResult,
+  StrategyEngine,
+  StressScenarioId,
+  StressScenarioResult,
+  TaxLot,
+  ThemeMode,
+  WeightMap,
+} from '../types/wealth';
+
+function applyThemeToDocument(theme: ThemeMode): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+}
+
+function addDaysIso(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function makeTxId(prefix: string, seq: number): string {
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `${prefix}-${stamp}-${String(seq).padStart(2, '0')}${rand}`;
+}
+
+function cloneDefaultBlViews(): BlackLittermanView[] {
+  return DEFAULT_BL_VIEWS.map((v) => ({
+    ...v,
+    longAssets: v.longAssets.map((l) => ({ ...l })),
+    shortAssets: v.shortAssets ? v.shortAssets.map((s) => ({ ...s })) : undefined,
+  }));
+}
+
+function buildPersonaMcParams(personaId: PersonaId): MonteCarloParams {
+  const persona = PERSONA_MAP[personaId];
+  const primaryGoal = persona.goals[0];
+  const isRetirement = personaId === 'retirement-preservation';
+  return {
+    initialCapital: persona.defaultCapitalCny,
+    monthlyContribution: persona.monthlyContributionCny,
+    horizonYears: primaryGoal ? Math.max(5, primaryGoal.horizonYears) : 10,
+    goalAmount: primaryGoal
+      ? Math.max(persona.defaultCapitalCny * 1.8, primaryGoal.targetAmountCny)
+      : Math.round(persona.defaultCapitalCny * 2.5),
+    inflationRate: 0.025,
+    realTerms: isRetirement,
+    fatTailMode: false,
+    retirementWithdrawalStartYear: isRetirement ? 6 : null,
+    monthlyRetirementWithdrawal: isRetirement ? 22000 : 0,
+    numPaths: 1200,
+    seed: 20261222,
+  };
+}
+
+export interface WealthStoreState {
+  // UI Shell & Navigation
+  theme: ThemeMode;
+  currency: CurrencyCode;
+  activePage: PageId;
+  copilotOpen: boolean;
+  commandOpen: boolean;
+  backendConnected: boolean;
+
+  // Client Profile & Strategy
+  activePersonaId: PersonaId;
+  activeEngine: StrategyEngine;
+  totalCapital: number;
+  monthlyContribution: number;
+  currentWeights: WeightMap;
+  targetWeights: WeightMap;
+  holdingsLots: TaxLot[];
+
+  // Behavioral Risk DNA & Multi-Goal Funding
+  riskDnaAnswers: RiskDnaAnswers;
+  riskDnaResult: RiskDnaResult;
+  riskDnaOverrideScore: number | null;
+  effectiveRiskScore: number;
+  goals: FinancialGoal[];
+
+  // Quant Engine Parameters
+  blViews: BlackLittermanView[];
+  mcParams: MonteCarloParams;
+  rebalanceMode: RebalanceMode;
+  rebalanceCashInflow: number;
+  driftThreshold: number;
+  marginalTaxRate: number;
+  selectedStressScenarioId: StressScenarioId;
+
+  // Execution Ledger & Tax Alpha Tracking
+  ledgerTransactions: LedgerTransaction[];
+  harvestedTaxTotal: number;
+  lastRebalancedAt: string | null;
+
+  // AI Copilot Thread
+  copilotMessages: CopilotMessage[];
+
+  // Live Derived Quantitative Snapshots (kept atomically synchronized)
+  currentMetrics: PortfolioMetrics;
+  targetMetrics: PortfolioMetrics;
+  mvoResult: MvoResult;
+  blResult: BlackLittermanResult;
+  riskParityResult: RiskParityResult;
+  monteCarloResult: MonteCarloResult;
+  stressResults: StressScenarioResult[];
+  rebalancePlan: RebalancePlan;
+
+  // Actions
+  toggleTheme: () => void;
+  setTheme: (theme: ThemeMode) => void;
+  toggleCurrency: () => void;
+  setCurrency: (currency: CurrencyCode) => void;
+  setActivePage: (page: PageId) => void;
+  setCopilotOpen: (open: boolean) => void;
+  toggleCopilot: () => void;
+  setCommandOpen: (open: boolean) => void;
+  toggleCommand: () => void;
+  setBackendConnected: (connected: boolean) => void;
+
+  switchPersona: (personaId: PersonaId) => void;
+  setActiveEngine: (engine: StrategyEngine) => void;
+  setRiskDnaOverrideScore: (score: number | null) => void;
+  applyTargetWeights: (weights: WeightMap, engine?: StrategyEngine) => void;
+  setTotalCapital: (capital: number) => void;
+
+  setRebalanceMode: (mode: RebalanceMode) => void;
+  setRebalanceCashInflow: (amount: number) => void;
+  setDriftThreshold: (threshold: number) => void;
+  setMarginalTaxRate: (rate: number) => void;
+  executeRebalance: (
+    modeOverride?: RebalanceMode,
+    cashInflowOverride?: number
+  ) => { executedOrders: number; newTotalDrift: number };
+  executeTlhHarvest: (lotId?: string) => { harvestedCount: number; taxSavedCny: number };
+
+  updateRiskDna: (
+    partialAnswers: Partial<RiskDnaAnswers>,
+    applyRecommendedTarget?: boolean
+  ) => void;
+  addGoal: (goal: Omit<FinancialGoal, 'id'>) => void;
+  updateGoal: (goalId: string, patch: Partial<FinancialGoal>) => void;
+  removeGoal: (goalId: string) => void;
+
+  updateBlView: (
+    viewId: string,
+    patch: Partial<Pick<BlackLittermanView, 'enabled' | 'expectedDelta' | 'confidence'>>
+  ) => void;
+  resetBlViews: () => void;
+
+  updateMcParams: (patch: Partial<MonteCarloParams>) => void;
+  resampleMonteCarlo: () => void;
+  setSelectedStressScenario: (scenarioId: StressScenarioId) => void;
+
+  sendCopilotMessage: (text: string) => void;
+  executeCopilotAction: (action: CopilotActionCard) => void;
+  clearCopilotHistory: () => void;
+}
+
+function buildCopilotContext(state: {
+  activePersonaId: PersonaId;
+  totalCapital: number;
+  activeEngine: StrategyEngine;
+  riskDnaResult: RiskDnaResult;
+  currentWeights: WeightMap;
+  targetWeights: WeightMap;
+  currentMetrics: PortfolioMetrics;
+  targetMetrics: PortfolioMetrics;
+  rebalancePlan: RebalancePlan;
+  stressResults: StressScenarioResult[];
+  monteCarloResult: MonteCarloResult;
+  blViews: BlackLittermanView[];
+  blResult: BlackLittermanResult;
+  riskParityResult: RiskParityResult;
+  harvestedTaxTotal: number;
+  monthlyContribution: number;
+}): CopilotLiveContext {
+  return {
+    persona: PERSONA_MAP[state.activePersonaId],
+    totalCapital: state.totalCapital,
+    activeEngine: state.activeEngine,
+    riskDna: state.riskDnaResult,
+    currentWeights: state.currentWeights,
+    targetWeights: state.targetWeights,
+    currentMetrics: state.currentMetrics,
+    targetMetrics: state.targetMetrics,
+    rebalancePlan: state.rebalancePlan,
+    stressResults: state.stressResults,
+    monteCarlo: state.monteCarloResult,
+    blViews: state.blViews,
+    blResult: state.blResult,
+    riskParityResult: state.riskParityResult,
+    harvestedTaxTotal: state.harvestedTaxTotal,
+    monthlyContribution: state.monthlyContribution,
+  };
+}
+
+function buildPersonaState(personaId: PersonaId) {
+  const persona = PERSONA_MAP[personaId];
+  const totalCapital = persona.defaultCapitalCny;
+  const monthlyContribution = persona.monthlyContributionCny;
+  const currentWeights: WeightMap = { ...persona.seededCurrentWeights };
+  const targetWeights: WeightMap = { ...persona.seededTargetWeights };
+  const holdingsLots = buildSeededTaxLots(currentWeights, totalCapital, personaId);
+  const riskDnaAnswers: RiskDnaAnswers = { ...persona.riskDnaAnswers };
+  const riskDnaResult = evaluateRiskDna(riskDnaAnswers);
+  const effectiveRiskScore = riskDnaResult.score;
+  const goals: FinancialGoal[] = persona.goals.map((g) => ({ ...g }));
+  const blViews = cloneDefaultBlViews();
+  const mcParams = buildPersonaMcParams(personaId);
+  const ledgerTransactions = buildInitialLedger(currentWeights, totalCapital, persona.nameCn);
+
+  const currentMetrics = computePortfolioMetrics(currentWeights);
+  const targetMetrics = computePortfolioMetrics(targetWeights);
+  const mvoResult = computeMvoAnalysis({ riskDnaScore: effectiveRiskScore });
+  const blResult = computeBlackLitterman({ views: blViews, riskDnaScore: effectiveRiskScore });
+  const riskParityResult = computeRiskParity({ respectBoxConstraints: true });
+  const stressResults = runAllStressTests(currentWeights, totalCapital);
+  const rebalancePlan = computeRebalancePlan({
+    currentWeights,
+    targetWeights,
+    totalCapital,
+    taxLots: holdingsLots,
+    mode: 'full',
+    cashInflowCny: 50000,
+    driftThreshold: DEFAULT_DRIFT_THRESHOLD,
+    marginalTaxRate: DEFAULT_MARGINAL_TAX_RATE,
+  });
+  const monteCarloResult = runMonteCarloSimulation(targetWeights, mcParams);
+
+  const copilotContext = buildCopilotContext({
+    activePersonaId: personaId,
+    totalCapital,
+    activeEngine: persona.preferredEngine,
+    riskDnaResult,
+    currentWeights,
+    targetWeights,
+    currentMetrics,
+    targetMetrics,
+    rebalancePlan,
+    stressResults,
+    monteCarloResult,
+    blViews,
+    blResult,
+    riskParityResult,
+    harvestedTaxTotal: 0,
+    monthlyContribution,
+  });
+
+  const copilotMessages: CopilotMessage[] = [
+    createInitialCopilotWelcomeMessage(copilotContext),
+  ];
+
+  return {
+    activePersonaId: personaId,
+    activeEngine: persona.preferredEngine,
+    totalCapital,
+    monthlyContribution,
+    currentWeights,
+    targetWeights,
+    holdingsLots,
+    riskDnaAnswers,
+    riskDnaResult,
+    riskDnaOverrideScore: null as number | null,
+    effectiveRiskScore,
+    goals,
+    blViews,
+    mcParams,
+    rebalanceMode: 'full' as RebalanceMode,
+    rebalanceCashInflow: 50000,
+    driftThreshold: DEFAULT_DRIFT_THRESHOLD,
+    marginalTaxRate: DEFAULT_MARGINAL_TAX_RATE,
+    selectedStressScenarioId: 'GFC_2008' as StressScenarioId,
+    ledgerTransactions,
+    harvestedTaxTotal: 0,
+    lastRebalancedAt: null as string | null,
+    copilotMessages,
+    currentMetrics,
+    targetMetrics,
+    mvoResult,
+    blResult,
+    riskParityResult,
+    monteCarloResult,
+    stressResults,
+    rebalancePlan,
+  };
+}
+
+const initialPersonaState = buildPersonaState('affluent-growth');
+applyThemeToDocument('dark');
+
+export const useWealthStore = create<WealthStoreState>((set, get) => ({
+  theme: 'dark',
+  currency: 'CNY',
+  activePage: 'cockpit',
+  copilotOpen: false,
+  commandOpen: false,
+  backendConnected: false,
+  ...initialPersonaState,
+
+  toggleTheme: () =>
+    set((state) => {
+      const next: ThemeMode = state.theme === 'dark' ? 'light' : 'dark';
+      applyThemeToDocument(next);
+      return { theme: next };
+    }),
+
+  setTheme: (theme) => {
+    applyThemeToDocument(theme);
+    set({ theme });
+  },
+
+  toggleCurrency: () =>
+    set((state) => ({
+      currency: state.currency === 'CNY' ? 'USD' : 'CNY',
+    })),
+
+  setCurrency: (currency) => set({ currency }),
+
+  setActivePage: (activePage) => set({ activePage }),
+
+  setCopilotOpen: (copilotOpen) => set({ copilotOpen }),
+
+  toggleCopilot: () => set((state) => ({ copilotOpen: !state.copilotOpen })),
+
+  setCommandOpen: (commandOpen) => set({ commandOpen }),
+
+  toggleCommand: () => set((state) => ({ commandOpen: !state.commandOpen })),
+
+  setBackendConnected: (backendConnected) => set({ backendConnected }),
+
+  switchPersona: (personaId) => {
+    const nextState = buildPersonaState(personaId);
+    set(nextState);
+  },
+
+  setActiveEngine: (activeEngine) => set({ activeEngine }),
+
+  setRiskDnaOverrideScore: (score) =>
+    set((state) => {
+      const clamped = score === null ? null : Math.max(1, Math.min(100, Math.round(score)));
+      const effectiveRiskScore = clamped ?? state.riskDnaResult.score;
+      const mvoResult = computeMvoAnalysis({ riskDnaScore: effectiveRiskScore });
+      const blResult = computeBlackLitterman({
+        views: state.blViews,
+        riskDnaScore: effectiveRiskScore,
+      });
+      return {
+        riskDnaOverrideScore: clamped,
+        effectiveRiskScore,
+        mvoResult,
+        blResult,
+      };
+    }),
+
+  applyTargetWeights: (weights, engine) =>
+    set((state) => {
+      // Normalize cleanly so sum = 1.0
+      const sum = ASSETS.reduce((acc, a) => acc + Math.max(0, weights[a.id] ?? 0), 0);
+      const normalized = {} as WeightMap;
+      for (const a of ASSETS) {
+        normalized[a.id] = sum > 0 ? Number((Math.max(0, weights[a.id] ?? 0) / sum).toFixed(6)) : 0.1;
+      }
+
+      const targetMetrics = computePortfolioMetrics(normalized);
+      const rebalancePlan = computeRebalancePlan({
+        currentWeights: state.currentWeights,
+        targetWeights: normalized,
+        totalCapital: state.totalCapital,
+        taxLots: state.holdingsLots,
+        mode: state.rebalanceMode,
+        cashInflowCny: state.rebalanceCashInflow,
+        driftThreshold: state.driftThreshold,
+        marginalTaxRate: state.marginalTaxRate,
+      });
+      const monteCarloResult = runMonteCarloSimulation(normalized, state.mcParams);
+
+      return {
+        targetWeights: normalized,
+        activeEngine: engine ?? state.activeEngine,
+        targetMetrics,
+        rebalancePlan,
+        monteCarloResult,
+      };
+    }),
+
+  setTotalCapital: (capital) =>
+    set((state) => {
+      const safeCap = Math.max(50000, Math.round(capital));
+      const scale = state.totalCapital > 0 ? safeCap / state.totalCapital : 1;
+      const holdingsLots = state.holdingsLots.map((lot) => {
+        const currentValueCny = Math.round(lot.currentValueCny * scale);
+        const costBasisCny = Math.round(lot.costBasisCny * scale);
+        const unrealizedPnlCny = currentValueCny - costBasisCny;
+        const asset = ASSET_MAP[lot.assetId];
+        return {
+          ...lot,
+          currentValueCny,
+          costBasisCny,
+          unrealizedPnlCny,
+          unrealizedPnlPct: costBasisCny > 0 ? unrealizedPnlCny / costBasisCny : 0,
+          shares: Number((currentValueCny / asset.unitPriceCny).toFixed(2)),
+        };
+      });
+      const mcParams = { ...state.mcParams, initialCapital: safeCap };
+      const stressResults = runAllStressTests(state.currentWeights, safeCap);
+      const rebalancePlan = computeRebalancePlan({
+        currentWeights: state.currentWeights,
+        targetWeights: state.targetWeights,
+        totalCapital: safeCap,
+        taxLots: holdingsLots,
+        mode: state.rebalanceMode,
+        cashInflowCny: state.rebalanceCashInflow,
+        driftThreshold: state.driftThreshold,
+        marginalTaxRate: state.marginalTaxRate,
+      });
+      const monteCarloResult = runMonteCarloSimulation(state.targetWeights, mcParams);
+
+      return {
+        totalCapital: safeCap,
+        holdingsLots,
+        mcParams,
+        stressResults,
+        rebalancePlan,
+        monteCarloResult,
+      };
+    }),
+
+  setRebalanceMode: (rebalanceMode) =>
+    set((state) => ({
+      rebalanceMode,
+      rebalancePlan: computeRebalancePlan({
+        currentWeights: state.currentWeights,
+        targetWeights: state.targetWeights,
+        totalCapital: state.totalCapital,
+        taxLots: state.holdingsLots,
+        mode: rebalanceMode,
+        cashInflowCny: state.rebalanceCashInflow,
+        driftThreshold: state.driftThreshold,
+        marginalTaxRate: state.marginalTaxRate,
+      }),
+    })),
+
+  setRebalanceCashInflow: (amount) =>
+    set((state) => {
+      const rebalanceCashInflow = Math.max(0, Math.round(amount));
+      return {
+        rebalanceCashInflow,
+        rebalancePlan: computeRebalancePlan({
+          currentWeights: state.currentWeights,
+          targetWeights: state.targetWeights,
+          totalCapital: state.totalCapital,
+          taxLots: state.holdingsLots,
+          mode: state.rebalanceMode,
+          cashInflowCny: rebalanceCashInflow,
+          driftThreshold: state.driftThreshold,
+          marginalTaxRate: state.marginalTaxRate,
+        }),
+      };
+    }),
+
+  setDriftThreshold: (threshold) =>
+    set((state) => {
+      const driftThreshold = Math.max(0.01, Math.min(0.1, threshold));
+      return {
+        driftThreshold,
+        rebalancePlan: computeRebalancePlan({
+          currentWeights: state.currentWeights,
+          targetWeights: state.targetWeights,
+          totalCapital: state.totalCapital,
+          taxLots: state.holdingsLots,
+          mode: state.rebalanceMode,
+          cashInflowCny: state.rebalanceCashInflow,
+          driftThreshold,
+          marginalTaxRate: state.marginalTaxRate,
+        }),
+      };
+    }),
+
+  setMarginalTaxRate: (rate) =>
+    set((state) => {
+      const marginalTaxRate = Math.max(0.1, Math.min(0.35, rate));
+      return {
+        marginalTaxRate,
+        rebalancePlan: computeRebalancePlan({
+          currentWeights: state.currentWeights,
+          targetWeights: state.targetWeights,
+          totalCapital: state.totalCapital,
+          taxLots: state.holdingsLots,
+          mode: state.rebalanceMode,
+          cashInflowCny: state.rebalanceCashInflow,
+          driftThreshold: state.driftThreshold,
+          marginalTaxRate,
+        }),
+      };
+    }),
+
+  executeRebalance: (modeOverride, cashInflowOverride) => {
+    const state = get();
+    const mode = modeOverride ?? state.rebalanceMode;
+    const inflow =
+      mode === 'cash-inflow' ? Math.max(0, cashInflowOverride ?? state.rebalanceCashInflow) : 0;
+
+    const plan = computeRebalancePlan({
+      currentWeights: state.currentWeights,
+      targetWeights: state.targetWeights,
+      totalCapital: state.totalCapital,
+      taxLots: state.holdingsLots,
+      mode,
+      cashInflowCny: inflow,
+      driftThreshold: state.driftThreshold,
+      marginalTaxRate: state.marginalTaxRate,
+    });
+
+    if (plan.orders.length === 0) {
+      return { executedOrders: 0, newTotalDrift: plan.totalDrift };
+    }
+
+    const nowIso = new Date().toISOString();
+    const newTotalCapital = state.totalCapital + inflow;
+    const newCurrentWeights: WeightMap = { ...plan.postRebalanceWeights };
+
+    // Update tax lots cleanly while preserving existing unrealized losses & wash-sale flags
+    const lotMap = new Map(state.holdingsLots.map((l) => [l.assetId, { ...l }]));
+    for (const asset of ASSETS) {
+      const targetVal = Math.round(newTotalCapital * (newCurrentWeights[asset.id] ?? 0));
+      const existing = lotMap.get(asset.id);
+      if (existing) {
+        const deltaVal = targetVal - existing.currentValueCny;
+        // Buying adds cost at par; selling proportionally reduces cost basis
+        let newCostBasis = existing.costBasisCny;
+        if (deltaVal > 0) {
+          newCostBasis = existing.costBasisCny + deltaVal;
+        } else if (existing.currentValueCny > 0) {
+          const keepRatio = Math.max(0, targetVal / existing.currentValueCny);
+          newCostBasis = Math.round(existing.costBasisCny * keepRatio);
+        }
+        const unrealizedPnlCny = targetVal - newCostBasis;
+        lotMap.set(asset.id, {
+          ...existing,
+          currentValueCny: targetVal,
+          costBasisCny: newCostBasis,
+          unrealizedPnlCny,
+          unrealizedPnlPct: newCostBasis > 0 ? unrealizedPnlCny / newCostBasis : 0,
+          shares: Number((targetVal / asset.unitPriceCny).toFixed(2)),
+        });
+      } else if (targetVal > 0) {
+        lotMap.set(asset.id, {
+          id: `lot-${state.activePersonaId}-${asset.id.toLowerCase()}`,
+          assetId: asset.id,
+          ticker: asset.ticker,
+          acquiredDate: nowIso.slice(0, 10),
+          shares: Number((targetVal / asset.unitPriceCny).toFixed(2)),
+          costBasisCny: targetVal,
+          currentValueCny: targetVal,
+          unrealizedPnlCny: 0,
+          unrealizedPnlPct: 0,
+          holdingDays: 0,
+          harvested: false,
+        });
+      }
+    }
+
+    const newLots = Array.from(lotMap.values()).filter((l) => l.currentValueCny > 0);
+    const newLedgerEntries: LedgerTransaction[] = plan.orders.map((order, idx) => ({
+      id: makeTxId(mode === 'cash-inflow' ? 'CI' : 'RB', idx + 1),
+      timestamp: nowIso,
+      type:
+        mode === 'cash-inflow'
+          ? 'CASH_INFLOW'
+          : order.action === 'BUY'
+            ? 'REBALANCE_BUY'
+            : 'REBALANCE_SELL',
+      assetId: order.assetId,
+      ticker: order.ticker,
+      amountCny: order.amountCny,
+      shares: order.estimatedShares,
+      feeCny: order.estimatedFeeCny,
+      noteCn:
+        mode === 'cash-inflow'
+          ? `现金流无摩擦再平衡注入 · ${order.ticker} 权重 ${(order.preWeight * 100).toFixed(1)}% → ${(order.postWeight * 100).toFixed(1)}%`
+          : `智能纪律再平衡${order.action === 'BUY' ? '补仓买入' : '超配减仓'} · 权重 ${(order.preWeight * 100).toFixed(1)}% → ${(order.postWeight * 100).toFixed(1)}%`,
+      status: 'EXECUTED_PAPER',
+    }));
+
+    const currentMetrics = computePortfolioMetrics(newCurrentWeights);
+    const stressResults = runAllStressTests(newCurrentWeights, newTotalCapital);
+    const updatedPlan = computeRebalancePlan({
+      currentWeights: newCurrentWeights,
+      targetWeights: state.targetWeights,
+      totalCapital: newTotalCapital,
+      taxLots: newLots,
+      mode: state.rebalanceMode,
+      cashInflowCny: state.rebalanceCashInflow,
+      driftThreshold: state.driftThreshold,
+      marginalTaxRate: state.marginalTaxRate,
+    });
+    const mcParams =
+      inflow > 0 ? { ...state.mcParams, initialCapital: newTotalCapital } : state.mcParams;
+    const monteCarloResult =
+      inflow > 0
+        ? runMonteCarloSimulation(state.targetWeights, mcParams)
+        : state.monteCarloResult;
+
+    set({
+      totalCapital: newTotalCapital,
+      currentWeights: newCurrentWeights,
+      holdingsLots: newLots,
+      ledgerTransactions: [...newLedgerEntries, ...state.ledgerTransactions],
+      lastRebalancedAt: nowIso,
+      currentMetrics,
+      stressResults,
+      rebalancePlan: updatedPlan,
+      mcParams,
+      monteCarloResult,
+    });
+
+    return { executedOrders: newLedgerEntries.length, newTotalDrift: updatedPlan.totalDrift };
+  },
+
+  executeTlhHarvest: (lotId) => {
+    const state = get();
+    const eligible = state.rebalancePlan.tlhOpportunities.filter(
+      (opp) => !opp.isLocked && (!lotId || opp.lotId === lotId)
+    );
+    if (eligible.length === 0) {
+      return { harvestedCount: 0, taxSavedCny: 0 };
+    }
+
+    const nowIso = new Date().toISOString();
+    const lockUntil = addDaysIso(30);
+    const oppByLotId = new Map(eligible.map((o) => [o.lotId, o]));
+
+    let totalTaxSaved = 0;
+    const newLedgerEntries: LedgerTransaction[] = [];
+
+    const updatedLots = state.holdingsLots.map((lot) => {
+      const opp = oppByLotId.get(lot.id);
+      if (!opp) return lot;
+
+      totalTaxSaved += opp.estimatedTaxSavingsCny;
+      const asset = ASSET_MAP[lot.assetId];
+      newLedgerEntries.push({
+        id: makeTxId('TLH', newLedgerEntries.length + 1),
+        timestamp: nowIso,
+        type: 'TLH_HARVEST',
+        assetId: lot.assetId,
+        ticker: lot.ticker,
+        substituteTicker: opp.substitute.ticker,
+        amountCny: lot.currentValueCny,
+        shares: lot.shares,
+        feeCny: Number((lot.currentValueCny * TRANSACTION_FEE_RATE).toFixed(2)),
+        taxSavedCny: opp.estimatedTaxSavingsCny,
+        noteCn: `TLH 税务亏损收割：卖出 ${lot.ticker} 同步买入 ${opp.substitute.ticker} (r=${opp.substitute.correlation.toFixed(3)})，30天防洗售锁定至 ${lockUntil}`,
+        status: 'EXECUTED_PAPER',
+      });
+
+      return {
+        ...lot,
+        costBasisCny: lot.currentValueCny,
+        unrealizedPnlCny: 0,
+        unrealizedPnlPct: 0,
+        harvested: true,
+        washSaleLockedUntil: lockUntil,
+        substitutedWith: opp.substitute.ticker,
+        ticker: opp.substitute.ticker,
+        shares: Number((lot.currentValueCny / asset.unitPriceCny).toFixed(2)),
+      };
+    });
+
+    const updatedPlan = computeRebalancePlan({
+      currentWeights: state.currentWeights,
+      targetWeights: state.targetWeights,
+      totalCapital: state.totalCapital,
+      taxLots: updatedLots,
+      mode: state.rebalanceMode,
+      cashInflowCny: state.rebalanceCashInflow,
+      driftThreshold: state.driftThreshold,
+      marginalTaxRate: state.marginalTaxRate,
+    });
+
+    set({
+      holdingsLots: updatedLots,
+      harvestedTaxTotal: state.harvestedTaxTotal + totalTaxSaved,
+      ledgerTransactions: [...newLedgerEntries, ...state.ledgerTransactions],
+      rebalancePlan: updatedPlan,
+    });
+
+    return { harvestedCount: newLedgerEntries.length, taxSavedCny: totalTaxSaved };
+  },
+
+  updateRiskDna: (partialAnswers, applyRecommendedTarget = false) =>
+    set((state) => {
+      const riskDnaAnswers: RiskDnaAnswers = {
+        ...state.riskDnaAnswers,
+        ...partialAnswers,
+      };
+      const riskDnaResult = evaluateRiskDna(riskDnaAnswers);
+      const effectiveRiskScore = riskDnaResult.score;
+      const mvoResult = computeMvoAnalysis({ riskDnaScore: effectiveRiskScore });
+      const blResult = computeBlackLitterman({
+        views: state.blViews,
+        riskDnaScore: effectiveRiskScore,
+      });
+
+      if (!applyRecommendedTarget) {
+        return {
+          riskDnaAnswers,
+          riskDnaResult,
+          riskDnaOverrideScore: null,
+          effectiveRiskScore,
+          mvoResult,
+          blResult,
+        };
+      }
+
+      const targetWeights = { ...riskDnaResult.recommendedWeights };
+      const targetMetrics = computePortfolioMetrics(targetWeights);
+      const rebalancePlan = computeRebalancePlan({
+        currentWeights: state.currentWeights,
+        targetWeights,
+        totalCapital: state.totalCapital,
+        taxLots: state.holdingsLots,
+        mode: state.rebalanceMode,
+        cashInflowCny: state.rebalanceCashInflow,
+        driftThreshold: state.driftThreshold,
+        marginalTaxRate: state.marginalTaxRate,
+      });
+      const monteCarloResult = runMonteCarloSimulation(targetWeights, state.mcParams);
+
+      return {
+        riskDnaAnswers,
+        riskDnaResult,
+        riskDnaOverrideScore: null,
+        effectiveRiskScore,
+        targetWeights,
+        targetMetrics,
+        mvoResult,
+        blResult,
+        rebalancePlan,
+        monteCarloResult,
+      };
+    }),
+
+  addGoal: (goal) =>
+    set((state) => ({
+      goals: [
+        ...state.goals,
+        {
+          ...goal,
+          id: `goal-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        },
+      ],
+    })),
+
+  updateGoal: (goalId, patch) =>
+    set((state) => ({
+      goals: state.goals.map((g) => (g.id === goalId ? { ...g, ...patch } : g)),
+    })),
+
+  removeGoal: (goalId) =>
+    set((state) => ({
+      goals: state.goals.filter((g) => g.id !== goalId),
+    })),
+
+  updateBlView: (viewId, patch) =>
+    set((state) => {
+      const blViews = state.blViews.map((v) =>
+        v.id === viewId ? { ...v, ...patch } : v
+      );
+      const blResult = computeBlackLitterman({
+        views: blViews,
+        riskDnaScore: state.effectiveRiskScore,
+      });
+      return { blViews, blResult };
+    }),
+
+  resetBlViews: () =>
+    set((state) => {
+      const blViews = cloneDefaultBlViews();
+      const blResult = computeBlackLitterman({
+        views: blViews,
+        riskDnaScore: state.effectiveRiskScore,
+      });
+      return { blViews, blResult };
+    }),
+
+  updateMcParams: (patch) =>
+    set((state) => {
+      const mcParams: MonteCarloParams = { ...state.mcParams, ...patch };
+      const monteCarloResult = runMonteCarloSimulation(state.targetWeights, mcParams);
+      return {
+        mcParams,
+        monthlyContribution:
+          patch.monthlyContribution !== undefined
+            ? patch.monthlyContribution
+            : state.monthlyContribution,
+        monteCarloResult,
+      };
+    }),
+
+  resampleMonteCarlo: () =>
+    set((state) => {
+      const nextSeed = ((state.mcParams.seed * 1664525 + 1013904223) >>> 0) || 987654321;
+      const mcParams: MonteCarloParams = { ...state.mcParams, seed: nextSeed };
+      const monteCarloResult = runMonteCarloSimulation(state.targetWeights, mcParams);
+      return { mcParams, monteCarloResult };
+    }),
+
+  setSelectedStressScenario: (selectedStressScenarioId) => set({ selectedStressScenarioId }),
+
+  sendCopilotMessage: (text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const state = get();
+    const userMsg: CopilotMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      timestamp: new Date().toISOString(),
+      contentCn: trimmed,
+    };
+    const ctx = buildCopilotContext(state);
+    const assistantMsg = generateCopilotResponse(trimmed, ctx);
+
+    set({
+      copilotMessages: [...state.copilotMessages, userMsg, assistantMsg],
+    });
+  },
+
+  executeCopilotAction: (action) => {
+    const state = get();
+    let confirmationNote = '';
+
+    switch (action.type) {
+      case 'APPLY_REBALANCE': {
+        const res = state.executeRebalance('full');
+        confirmationNote = `已为您执行标准完全再平衡（完成 ${res.executedOrders} 笔订单，组合总漂移已归零至 ${(res.newTotalDrift * 100).toFixed(2)}%），完整流水已写入 Execution Ledger。`;
+        break;
+      }
+      case 'APPLY_BL_OPTIMAL': {
+        state.applyTargetWeights(state.blResult.posteriorWeights, 'black-litterman');
+        confirmationNote = `已将当前 Black-Litterman 宏观观点后验权重设为全站目标策略（预期年化 ${(state.blResult.metrics.expectedReturn * 100).toFixed(2)}%，夏普 ${state.blResult.metrics.sharpe.toFixed(2)}）。`;
+        break;
+      }
+      case 'APPLY_RISK_PARITY': {
+        state.applyTargetWeights(state.riskParityResult.weights, 'risk-parity');
+        confirmationNote = `已切换并应用全天候风险平价（Risk Parity ERC）目标策略，组合年化波动率优化至 ${(state.riskParityResult.metrics.volatility * 100).toFixed(2)}%，分散化比率达 ${state.riskParityResult.metrics.diversificationRatio.toFixed(2)}x。`;
+        break;
+      }
+      case 'HARVEST_TAX_LOSS': {
+        const res = state.executeTlhHarvest();
+        confirmationNote =
+          res.harvestedCount > 0
+            ? `已完成 ${res.harvestedCount} 笔 TLH 税务亏损收割换仓，锁定节税 ¥${res.taxSavedCny.toLocaleString('en-US')}，并自动开启 30 天防洗售锁定期。`
+            : '当前所有可用浮亏批次均已处于收割/防洗售锁定期。';
+        break;
+      }
+      case 'NAVIGATE_SIMULATION': {
+        state.setActivePage('simulation');
+        state.setCopilotOpen(false);
+        confirmationNote = '已为您跳转至蒙特卡洛推演与压力测试实验室。';
+        break;
+      }
+      case 'SWITCH_DEFENSIVE': {
+        const defensiveWeights: WeightMap = {
+          US_EQ: 0.14,
+          US_TECH: 0.06,
+          CN_A: 0.07,
+          HK_TECH: 0.03,
+          DEV_INTL: 0.06,
+          US_BOND: 0.2,
+          CN_BOND: 0.22,
+          GOLD: 0.14,
+          REITS: 0.04,
+          CASH: 0.04,
+        };
+        state.applyTargetWeights(defensiveWeights, 'mvo');
+        confirmationNote =
+          '已启用抗滞胀防御护城河配置（黄金 14% + 中美主权国债 42%），极端危机回撤已大幅收窄，可前往再平衡中心一键调仓。';
+        break;
+      }
+      case 'BOOST_MONTHLY_SIP': {
+        const extra = Number(action.payload?.extraMonthly ?? 3000);
+        const nextMonthly = state.mcParams.monthlyContribution + extra;
+        state.updateMcParams({ monthlyContribution: nextMonthly });
+        const updatedProb = get().monteCarloResult.goalAchievementProbability;
+        confirmationNote = `已将月度定投提升至 ¥${nextMonthly.toLocaleString('en-US')}/月，蒙特卡洛目标达成概率已刷新为 ${updatedProb.toFixed(1)}%。`;
+        break;
+      }
+    }
+
+    // Mark action button executed & append confirmation entry
+    set((curr) => ({
+      copilotMessages: [
+        ...curr.copilotMessages.map((msg) =>
+          msg.actions
+            ? {
+                ...msg,
+                actions: msg.actions.map((a) =>
+                  a.id === action.id ? { ...a, executed: true } : a
+                ),
+              }
+            : msg
+        ),
+        {
+          id: `cio-exec-${Date.now()}`,
+          role: 'assistant' as const,
+          timestamp: new Date().toISOString(),
+          summaryCn: '策略指令已实时执行并全站同步',
+          contentCn: confirmationNote,
+        },
+      ],
+    }));
+  },
+
+  clearCopilotHistory: () =>
+    set((state) => ({
+      copilotMessages: [createInitialCopilotWelcomeMessage(buildCopilotContext(state))],
+    })),
+}));
