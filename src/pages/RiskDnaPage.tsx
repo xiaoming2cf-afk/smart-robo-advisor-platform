@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import NumberFlow from '@number-flow/react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { EChartsOption } from 'echarts';
@@ -43,6 +43,11 @@ import {
   runMonteCarloSimulation,
 } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
+import {
+  getScopeSummary,
+  runScopeProjections,
+  type ScopeSummaryData,
+} from '@/services/ledgerApi';
 import type {
   AssetId,
   FinancialGoal,
@@ -251,7 +256,58 @@ export const RiskDnaPage: React.FC = () => {
   const updateMcParams = useWealthStore((s) => s.updateMcParams);
   const navigateToGoalSimulation = useWealthStore((s) => s.navigateToGoalSimulation);
   const activeGoalVersion = useWealthStore((s) => s.activeGoalVersion);
+  const accountScope = useWealthStore((s) => s.accountScope);
+  const activeHouseholdId = useWealthStore((s) => s.activeHouseholdId);
+  const activeAccountId = useWealthStore((s) => s.activeAccountId);
+  const sessionToken = useWealthStore((s) => s.sessionToken);
   const setActivePage = useWealthStore((s) => s.setActivePage);
+
+  const [scopeSummary, setScopeSummary] = useState<ScopeSummaryData | null>(null);
+  const [backendProjNote, setBackendProjNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (accountScope !== 'authorized_family' || !sessionToken) {
+      setScopeSummary(null);
+      return;
+    }
+    const scopeId = activeHouseholdId || activeAccountId;
+    if (!scopeId) return;
+    let cancelled = false;
+    void getScopeSummary(scopeId, { token: sessionToken }).then((res) => {
+      if (!cancelled && res.ok) {
+        setScopeSummary(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountScope, activeHouseholdId, activeAccountId, sessionToken]);
+
+  const handlePreviewGoalBackend = async () => {
+    const scopeId = activeAccountId || activeHouseholdId;
+    if (!scopeId || !sessionToken) {
+      toast.info('当前未连接后端账本，已展示本地蒙特卡洛试算预览');
+      return;
+    }
+    const res = await runScopeProjections(
+      scopeId,
+      {
+        goal_id: `goal_${Date.now()}`,
+        goal_type: 'small_savings',
+        target_fen: Math.max(0, Math.round(newGoalTargetCny * 100)),
+        horizon_years: Math.max(0.25, newGoalHorizon),
+        initial_principal_fen: Math.max(0, Math.round(newGoalAllocatedCny * 100)),
+        current_monthly_fen: Math.max(0, Math.round(newGoalMonthlyCny * 100)),
+      },
+      { token: sessionToken }
+    );
+    if (!res.ok) {
+      toast.error('后端目标测算失败', { description: res.error.messageCn });
+      return;
+    }
+    setBackendProjNote(`后端测算已核验（请求号 ${res.requestId}，小额目标原样保留）`);
+    toast.success('已完成后端目标资金测算（支持小额目标 ¥3,000 原样计算）');
+  };
   const setCopilotOpen = useWealthStore((s) => s.setCopilotOpen);
 
   const [justApplied, setJustApplied] = useState(false);
@@ -1941,7 +1997,14 @@ export const RiskDnaPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <GoldButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => void handlePreviewGoalBackend()}
+                            >
+                              后端核验测算
+                            </GoldButton>
                             <GoldButton
                               variant="ghost"
                               size="sm"
@@ -1958,6 +2021,22 @@ export const RiskDnaPage: React.FC = () => {
                               保存至目标资金桶
                             </GoldButton>
                           </div>
+                        </div>
+                      )}
+                      {backendProjNote && (
+                        <div className="text-[11px] num-tabular text-[var(--alpha-emerald)]">
+                          {backendProjNote}
+                        </div>
+                      )}
+                      {scopeSummary && accountScope === 'authorized_family' && (
+                        <div
+                          data-testid="family-anti-inference-banner"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]/70 px-3 py-2 text-[11px] num-tabular text-[var(--text-secondary)] flex flex-wrap gap-x-3 gap-y-1"
+                        >
+                          <span>授权范围：{scopeSummary.completeness}</span>
+                          <span>可见账户：{scopeSummary.visible_account_count}</span>
+                          <span>隐藏未授权账户：{scopeSummary.hidden_account_count}</span>
+                          <span>anti_inference={String(scopeSummary.anti_inference_protected)}</span>
                         </div>
                       )}
                     </div>

@@ -26,7 +26,11 @@ Verifies all 10 Stage U7 requirements and writes structured S12 records to `eval
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -65,7 +69,60 @@ U7_RESULTS_PATH = EVAL_DIR / "u7_results.json"
 client = TestClient(app)
 
 
-def _record_u7(item_id: str, observed: Dict[str, Any], evidence: str, status: str = "PASS") -> None:
+def _git_meta() -> Dict[str, str]:
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        commit = "unknown"
+    try:
+        diff = subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True, stderr=subprocess.DEVNULL
+        )
+        dirty_digest = hashlib.sha256(diff.encode("utf-8")).hexdigest()[:16]
+    except Exception:
+        dirty_digest = "unknown"
+    return {"commit": commit, "dirty_diff_digest": dirty_digest}
+
+
+_GIT_META = _git_meta()
+_RUN_ID = f"run_u7_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+
+_U7_TEST_FUNCS: Dict[str, str] = {
+    "U7.01": "test_u7_01_pit_fees_macro_revisions_and_settlement",
+    "U7.02": "test_u7_02_anomaly_quarantine_and_selective_recompute",
+    "U7.03": "test_u7_03_staged_fact_disclosure_h1_h3_h5_h6",
+    "U7.04": "test_u7_04_tool_failure_and_stale_receipt_no_backfill",
+    "U7.05": "test_u7_05_auth_actions_hard_veto_and_timeout_handoff",
+    "U7.06": "test_u7_06_model_registry_digests_errors_and_rollback",
+    "U7.07": "test_u7_07_audit_training_manifests_and_isolation",
+    "U7.08": "test_u7_08_entity_filter_injection_sanitizer_and_scope_guard",
+    "U7.09": "test_u7_09_lifecycle_claim_binding_and_consent_revocation",
+    "U7.10": "test_u7_10_paired_eval_and_honest_ablation_summary",
+}
+
+_U7_EXPECTED: Dict[str, str] = {
+    "U7.01": "PIT fee/macro/settlement strictly respects known-as-of date; unknown market returns unsupported.",
+    "U7.02": "Anomalous records quarantined with page locator; clean records stay served; selective recompute works.",
+    "U7.03": "Staged fact disclosure across H1/H3/H5/H6 supersedes old proposal without premature orders.",
+    "U7.04": "Tool failure/stale receipt rejected explicitly with zero fabricated backfill.",
+    "U7.05": "Role authorization enforced; hard veto persists across retries; timeout handoff writes 0 ledger entries.",
+    "U7.06": "Model registry verifies SHA-256 digests for base/smoke100/v2_sft, rejects bad ID/digest, rolls back cleanly.",
+    "U7.07": "Training manifests exclude isolated evals and honestly mark v4 corpus untrained.",
+    "U7.08": "Wrong-entity BET_032 & future doc filtered, prompt injection neutralized, cross-account/write blocked.",
+    "U7.09": "4 lifecycle states bound to receipt_id+field_path+unit; consent revocation invalidates stale cache.",
+    "U7.10": "Paired eval & no-tool ablation grounded strictly in real executed logs with unrun arms marked.",
+}
+
+
+def _record_u7(
+    item_id: str,
+    observed: Dict[str, Any],
+    evidence: str,
+    status: str = "PASS",
+    duration_ms: float = 0.0,
+) -> None:
     existing: Dict[str, Dict[str, Any]] = {}
     if U7_RESULTS_PATH.exists():
         try:
@@ -76,12 +133,27 @@ def _record_u7(item_id: str, observed: Dict[str, Any], evidence: str, status: st
                         existing[str(row["id"])] = row
         except Exception:
             pass
+    tfunc = _U7_TEST_FUNCS.get(item_id, "")
+    now_iso = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     existing[item_id] = {
         "id": item_id,
-        "stage": "U7",
+        "phase": "U7",
         "status": status,
+        "expected": _U7_EXPECTED.get(item_id, "U7 check passes"),
         "observed": observed,
         "evidence": evidence,
+        "command": f"python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k {tfunc}",
+        "commit": _GIT_META["commit"],
+        "dirty_diff_digest": _GIT_META["dirty_diff_digest"],
+        "run_id": _RUN_ID,
+        "seed": 20261223,
+        "data_version": "2026-12-23-u7-v1",
+        "rule_version": "S12-2026-12-23",
+        "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "started_at": now_iso,
+        "duration_ms": round(max(1.0, float(duration_ms)), 2),
+        "error": None if status == "PASS" else str(observed),
+        "next_action": "none" if status == "PASS" else f"Fix {item_id} and rerun pytest",
     }
     ordered = [existing[k] for k in sorted(existing.keys())]
     U7_RESULTS_PATH.write_text(

@@ -30,6 +30,7 @@ import {
   USD_CNY_RATE,
 } from '@/data/assets';
 import { useWealthStore } from '@/store/useWealthStore';
+import { previewScopeAllocations } from '@/services/ledgerApi';
 import type { RebalanceMode } from '@/types/wealth';
 import {
   GlassCard,
@@ -108,7 +109,48 @@ export const RebalancePage: React.FC = () => {
   const executeRebalance = useWealthStore((s) => s.executeRebalance);
   const executeTlhHarvest = useWealthStore((s) => s.executeTlhHarvest);
   const submitUnifiedProposalFlow = useWealthStore((s) => s.submitUnifiedProposalFlow);
+  const activeAccountId = useWealthStore((s) => s.activeAccountId);
+  const sessionToken = useWealthStore((s) => s.sessionToken);
+  const currentWeights = useWealthStore((s) => s.currentWeights);
+  const targetWeights = useWealthStore((s) => s.targetWeights);
   const setActivePage = useWealthStore((s) => s.setActivePage);
+
+  const [allocPreviewMsg, setAllocPreviewMsg] = useState<string | null>(null);
+  const [allocPreviewBusy, setAllocPreviewBusy] = useState(false);
+
+  const handleRunAllocPreview = async () => {
+    if (!activeAccountId || !sessionToken) {
+      toast.info('当前未连接后端账本，仅展示本地再平衡测算');
+      return;
+    }
+    setAllocPreviewBusy(true);
+    try {
+      const holdingsFen: Record<string, number> = {};
+      for (const [aid, w] of Object.entries(currentWeights)) {
+        holdingsFen[aid] = Math.round(totalCapital * 100 * Number(w));
+      }
+      const res = await previewScopeAllocations(
+        activeAccountId,
+        {
+          holdings_fen: holdingsFen,
+          target_weights: targetWeights,
+          inflow_fen: Math.max(0, Math.round(rebalanceCashInflow * 100)),
+          include_multi_strategy: true,
+        },
+        { token: sessionToken }
+      );
+      if (!res.ok) {
+        toast.error('穿透与仅用入金再平衡预览失败', { description: res.error.messageCn });
+        return;
+      }
+      setAllocPreviewMsg(
+        `已返回后端只读预览（mutated=${String(res.data.mutated)} · 请求号 ${res.requestId}）`
+      );
+      toast.success('已完成后端穿透与仅用入金再平衡预览（未改账）');
+    } finally {
+      setAllocPreviewBusy(false);
+    }
+  };
 
   const [isExecutingRebalance, setIsExecutingRebalance] = useState(false);
   const [harvestingLotId, setHarvestingLotId] = useState<string | null>(null);
@@ -1219,6 +1261,14 @@ export const RebalancePage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <GoldButton
+              variant="secondary"
+              size="xs"
+              loading={allocPreviewBusy}
+              onClick={() => void handleRunAllocPreview()}
+            >
+              穿透与仅用入金预览
+            </GoldButton>
             {(
               [
                 { decision: 'ACCEPT', label: '明示同意 (ACCEPT)', variant: 'primary' },
@@ -1263,6 +1313,11 @@ export const RebalancePage: React.FC = () => {
               </GoldButton>
             ))}
           </div>
+          {allocPreviewMsg && (
+            <div className="text-[11px] num-tabular text-[var(--analytics-sapphire)]">
+              {allocPreviewMsg}
+            </div>
+          )}
         </div>
 
         {/* Primary Execution Bar */}

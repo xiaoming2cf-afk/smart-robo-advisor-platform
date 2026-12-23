@@ -1,13 +1,13 @@
 {
   "id": "U9.10_OPENAPI",
-  "total_openapi_paths": 60,
-  "required_v2_paths_checked": 25,
+  "total_openapi_paths": 86,
+  "required_v2_paths_checked": 51,
   "missing_v2_paths": [],
   "probes": {
     "success_200": {
-      "endpoint": "GET /api/v2/accounts/acct_d04b4200cd9e/snapshot",
+      "endpoint": "GET /api/v2/accounts/acct_4ef5a033e021/snapshot",
       "status_code": 200,
-      "request_id": "req_d395ab4f45b9"
+      "request_id": "req_8c4cb1d39593"
     },
     "reject_403": {
       "cross_household_status": 403,

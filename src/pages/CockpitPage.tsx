@@ -31,7 +31,20 @@ import {
 } from '@/data/assets';
 import { computeRiskContributions } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
-import { formatFenToYuan, type DemoStartingPointId, type LedgerBillItem } from '@/services/ledgerApi';
+import {
+  createAutoPlan,
+  formatFenToYuan,
+  getFollowups,
+  getLedgerStatementCsv,
+  listAutoPlans,
+  pauseAutoPlan,
+  resumeAutoPlan,
+  skipAutoOccurrence,
+  type AutoPlanItem,
+  type DemoStartingPointId,
+  type FollowupItem,
+  type LedgerBillItem,
+} from '@/services/ledgerApi';
 import type { AssetId, PersonaId, StrategyEngine } from '@/types/wealth';
 import {
   GlassCard,
@@ -204,10 +217,174 @@ export const CockpitPage: React.FC = () => {
   const skipNextAutoSavings = useWealthStore((s) => s.skipNextAutoSavings);
   const resumeAutoSavingsPlan = useWealthStore((s) => s.resumeAutoSavingsPlan);
   const accountSnapshot = useWealthStore((s) => s.accountSnapshot);
+  const sessionToken = useWealthStore((s) => s.sessionToken);
+  const activeAccountId = useWealthStore((s) => s.activeAccountId);
   const createHousehold = useWealthStore((s) => s.createHousehold);
   const selectBillForAction = useWealthStore((s) => s.selectBillForAction);
   const clockAt = useWealthStore((s) => s.clockAt);
   const [creatingHousehold, setCreatingHousehold] = useState(false);
+
+  // Wave B: Real SQLite-persisted auto-savings plans & followups
+  const [persistedPlan, setPersistedPlan] = useState<AutoPlanItem | null>(null);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [lastPauseReceipt, setLastPauseReceipt] = useState<{
+    cancelled_occurrence_ids: string[];
+    in_flight_occurrence_ids: string[];
+    next_bill_cash_preserved_fen: number;
+    allow_catchup: boolean;
+  } | null>(null);
+  const [followups, setFollowups] = useState<FollowupItem[]>([]);
+
+  useEffect(() => {
+    if (!sessionToken || !activeAccountId) {
+      setPersistedPlan(null);
+      setFollowups([]);
+      return;
+    }
+    let cancelled = false;
+    void listAutoPlans(activeAccountId, { token: sessionToken }).then(async (res) => {
+      if (cancelled || !res.ok) return;
+      if (res.data.plans.length > 0) {
+        setPersistedPlan(res.data.plans[0]);
+      } else {
+        const created = await createAutoPlan(
+          activeAccountId,
+          {
+            plan_type: 'fixed',
+            amount_fen: Math.max(10_000, Math.round(autoSavingsPlan.monthlyAmountCny * 100)),
+            reserve_fen: 300_000,
+            next_scheduled_date: autoSavingsPlan.nextRunDate || '2027-02-05',
+            allow_catchup: false,
+            seed_walkthrough_occurrences: true,
+          },
+          { token: sessionToken }
+        );
+        if (!cancelled && created.ok) {
+          setPersistedPlan(created.data);
+        }
+      }
+    });
+    void getFollowups(activeAccountId, 95, { token: sessionToken }).then((res) => {
+      if (!cancelled && res.ok) {
+        setFollowups(res.data.followups);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionToken, activeAccountId]);
+
+  const isPlanPaused = persistedPlan
+    ? persistedPlan.pause_kind === 'USER_ACTIVE'
+    : autoSavingsPlan.paused;
+
+  const handlePausePlanReal = async () => {
+    if (!persistedPlan || !sessionToken) {
+      pauseAutoSavingsPlan();
+      toast.info('已执行「先停一下」（离线本地状态）：下期未扣款计划已暂停，不会自动补扣');
+      return;
+    }
+    setPlanBusy(true);
+    try {
+      const res = await pauseAutoPlan(persistedPlan.plan_id, { token: sessionToken });
+      if (!res.ok) {
+        toast.error('暂停计划失败', { description: `${res.error.messageCn} (${res.requestId})` });
+        return;
+      }
+      setLastPauseReceipt({
+        cancelled_occurrence_ids: res.data.cancelled_occurrence_ids,
+        in_flight_occurrence_ids: res.data.in_flight_occurrence_ids,
+        next_bill_cash_preserved_fen: res.data.next_bill_cash_preserved_fen,
+        allow_catchup: res.data.allow_catchup,
+      });
+      pauseAutoSavingsPlan();
+      if (activeAccountId) {
+        const refreshed = await listAutoPlans(activeAccountId, { token: sessionToken });
+        if (refreshed.ok && refreshed.data.plans.length > 0) {
+          setPersistedPlan(refreshed.data.plans[0]);
+        }
+      }
+      toast.info('已持久化「先停一下」到 SQLite', {
+        description: `已取消待扣 ${res.data.cancelled_occurrence_ids.length} 期 · 保留在途 ${res.data.in_flight_occurrence_ids.length} 期 · allow_catchup=${res.data.allow_catchup}`,
+      });
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  const handleSkipNextReal = async () => {
+    const scheduledOcc = persistedPlan?.occurrences.find((o) => o.state === 'SCHEDULED');
+    if (!scheduledOcc || !sessionToken) {
+      skipNextAutoSavings();
+      toast.info('已跳过下一期自动计划（不补扣）');
+      return;
+    }
+    setPlanBusy(true);
+    try {
+      const res = await skipAutoOccurrence(scheduledOcc.occurrence_id, { token: sessionToken });
+      if (!res.ok) {
+        toast.error('跳过期次失败', { description: res.error.messageCn });
+        return;
+      }
+      skipNextAutoSavings();
+      if (activeAccountId) {
+        const refreshed = await listAutoPlans(activeAccountId, { token: sessionToken });
+        if (refreshed.ok && refreshed.data.plans.length > 0) {
+          setPersistedPlan(refreshed.data.plans[0]);
+        }
+      }
+      toast.info(`已跳过期次 ${scheduledOcc.occurrence_id}（不补扣）`);
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  const handleResumePlanReal = async () => {
+    if (!persistedPlan || !sessionToken) {
+      resumeAutoSavingsPlan();
+      toast.success('已恢复自动计划');
+      return;
+    }
+    setPlanBusy(true);
+    try {
+      const res = await resumeAutoPlan(persistedPlan.plan_id, { token: sessionToken });
+      if (!res.ok) {
+        toast.error('恢复计划失败', { description: res.error.messageCn });
+        return;
+      }
+      resumeAutoSavingsPlan();
+      setLastPauseReceipt(null);
+      if (activeAccountId) {
+        const refreshed = await listAutoPlans(activeAccountId, { token: sessionToken });
+        if (refreshed.ok && refreshed.data.plans.length > 0) {
+          setPersistedPlan(refreshed.data.plans[0]);
+        }
+      }
+      toast.success('已恢复自动计划（历史错过期次不会补扣）');
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  const handleDownloadStatementCsv = async () => {
+    if (!activeAccountId || !sessionToken) {
+      toast.error('后端账本服务未连接，无法导出服务端 CSV 对账单');
+      return;
+    }
+    const res = await getLedgerStatementCsv(activeAccountId, { token: sessionToken });
+    if (!res.ok) {
+      toast.error('导出 CSV 对账单失败', { description: res.messageCn });
+      return;
+    }
+    const blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`已从服务端导出对账单 ${res.filename}`);
+  };
   const setActivePage = useWealthStore((s) => s.setActivePage);
   const setCopilotOpen = useWealthStore((s) => s.setCopilotOpen);
 
@@ -907,12 +1084,12 @@ export const CockpitPage: React.FC = () => {
                 <StatusBadge tone="sapphire" size="xs">
                   {accountScope === 'personal' ? '个人账户独立可用' : '已授权家庭范围'}
                 </StatusBadge>
-                <StatusBadge tone={autoSavingsPlan.paused ? 'amber' : 'emerald'} size="xs" dot>
-                  {autoSavingsPlan.paused
+                <StatusBadge tone={isPlanPaused ? 'amber' : 'emerald'} size="xs" dot>
+                  {isPlanPaused
                     ? '自动计划已暂停（不补扣）'
                     : autoSavingsPlan.skippedNext
                       ? '已跳过下一期定投'
-                      : `自动计划运行中 · 下次 ${autoSavingsPlan.nextRunDate}`}
+                      : `自动计划运行中 · 下次 ${persistedPlan?.next_scheduled_date ?? autoSavingsPlan.nextRunDate}`}
                 </StatusBadge>
               </div>
               <p
@@ -923,36 +1100,59 @@ export const CockpitPage: React.FC = () => {
               </p>
               <div className="text-[11px] text-[var(--text-tertiary)] flex flex-wrap gap-x-3 gap-y-1">
                 <span>
-                  点击「先停一下」将取消：下期未扣款计划（{formatCurrency(autoSavingsPlan.monthlyAmountCny, { currency })}）
+                  点击「先停一下」将取消：下期未扣款计划（{formatCurrency((persistedPlan ? persistedPlan.amount_fen / 100 : autoSavingsPlan.monthlyAmountCny), { currency })}）
                 </span>
                 <span>
-                  仍在途不受影响：{formatCurrency(autoSavingsPlan.inFlightAmountCny, { currency })}
+                  仍在途不受影响：{formatCurrency(
+                    persistedPlan
+                      ? persistedPlan.occurrences
+                          .filter((o) => o.state === 'IN_FLIGHT' || o.state === 'SUBMITTED')
+                          .reduce((acc, o) => acc + o.amount_fen, 0) / 100
+                      : autoSavingsPlan.inFlightAmountCny,
+                    { currency }
+                  )}
                 </span>
-                <span>是否补扣：{autoSavingsPlan.catchUpAllowed ? '允许补扣' : '不自动补扣'}</span>
+                <span>
+                  是否补扣：{(persistedPlan?.allow_catchup ?? autoSavingsPlan.catchUpAllowed) ? '允许补扣' : '不自动补扣'}
+                </span>
+                {persistedPlan && (
+                  <span className="num-tabular text-[var(--alpha-emerald)]">
+                    SQLite 计划 {persistedPlan.plan_id}
+                  </span>
+                )}
               </div>
+              {lastPauseReceipt && (
+                <div
+                  data-testid="pause-receipt-summary"
+                  className="text-[10.5px] num-tabular text-[var(--gold-primary)] bg-[var(--bg-inset)]/70 border border-[var(--border-gold)]/50 rounded-lg px-2.5 py-1 inline-flex flex-wrap gap-x-2.5"
+                >
+                  <span>已取消期次：{lastPauseReceipt.cancelled_occurrence_ids.length}</span>
+                  <span>保留在途：{lastPauseReceipt.in_flight_occurrence_ids.length}</span>
+                  <span>
+                    保留下期现金：{formatFenToYuan(lastPauseReceipt.next_bill_cash_preserved_fen)}
+                  </span>
+                  <span>allow_catchup={String(lastPauseReceipt.allow_catchup)}</span>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-              {!autoSavingsPlan.paused ? (
+              {!isPlanPaused ? (
                 <>
                   <GoldButton
                     variant="secondary"
                     size="xs"
+                    loading={planBusy}
                     data-testid="btn-pause-plan"
-                    onClick={() => {
-                      pauseAutoSavingsPlan();
-                      toast.info('已执行「先停一下」：下期未扣款计划已暂停，不会自动补扣，在途资金不受影响');
-                    }}
+                    onClick={() => void handlePausePlanReal()}
                   >
                     先停一下
                   </GoldButton>
                   <GoldButton
                     variant="ghost"
                     size="xs"
-                    onClick={() => {
-                      skipNextAutoSavings();
-                      toast.info('已跳过下一期自动计划（不补扣）');
-                    }}
+                    loading={planBusy}
+                    onClick={() => void handleSkipNextReal()}
                   >
                     跳过下期
                   </GoldButton>
@@ -961,14 +1161,19 @@ export const CockpitPage: React.FC = () => {
                 <GoldButton
                   variant="primary"
                   size="xs"
-                  onClick={() => {
-                    resumeAutoSavingsPlan();
-                    toast.success('已恢复自动计划');
-                  }}
+                  loading={planBusy}
+                  onClick={() => void handleResumePlanReal()}
                 >
                   恢复计划
                 </GoldButton>
               )}
+              <GoldButton
+                variant="ghost"
+                size="xs"
+                onClick={() => void handleDownloadStatementCsv()}
+              >
+                导出对账单 CSV
+              </GoldButton>
               <GoldButton
                 variant="ghost"
                 size="xs"
@@ -978,6 +1183,22 @@ export const CockpitPage: React.FC = () => {
               </GoldButton>
             </div>
           </div>
+
+          {followups.length > 0 && (
+            <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+              <span>复访观察窗：</span>
+              {followups.map((f) => (
+                <StatusBadge
+                  key={f.horizon_days}
+                  tone={f.observation_kind === 'SIMULATED' ? 'emerald' : 'neutral'}
+                  size="xs"
+                  className="num-tabular"
+                >
+                  {f.horizon_days}日 · {f.observation_kind}
+                </StatusBadge>
+              ))}
+            </div>
+          )}
 
           {/* 6 Resettable Isolated Demo Starting Points */}
           <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-1.5 flex-wrap">

@@ -930,3 +930,348 @@ def submit_unified_execution_intent(
                 now_utc,
             )
     return result
+
+
+# =============================================================================
+# Wave A Audit Remediation: SQLite Persistence for Platform v2 Upgrades
+# (`auto_plans`, `auto_occurrences`, `family_invitations`, `family_grants`,
+#  `research_experiments`, `exit_requests`, `decision_revisits`)
+# =============================================================================
+
+def ensure_platform_v2_tables(ledger: HouseholdLedger) -> None:
+    """Idempotently create platform v2 persistence tables inside the SAME ledger SQLite DB."""
+    ddl = """
+    CREATE TABLE IF NOT EXISTS auto_plans (
+        plan_id TEXT PRIMARY KEY,
+        household_id TEXT NOT NULL,
+        account_id TEXT NOT NULL,
+        plan_type TEXT NOT NULL CHECK(plan_type IN ('fixed','paycheck_split','surplus_sweep','round_up')),
+        amount_fen INTEGER NOT NULL CHECK(amount_fen >= 0),
+        reserve_fen INTEGER NOT NULL DEFAULT 300000,
+        next_scheduled_date TEXT NOT NULL,
+        autopay_authorized INTEGER NOT NULL DEFAULT 1,
+        reminder_enabled INTEGER NOT NULL DEFAULT 1,
+        pause_kind TEXT,
+        allow_catchup INTEGER NOT NULL DEFAULT 0,
+        config_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS auto_occurrences (
+        occurrence_id TEXT PRIMARY KEY,
+        plan_id TEXT NOT NULL REFERENCES auto_plans(plan_id),
+        account_id TEXT NOT NULL,
+        due_date TEXT NOT NULL,
+        amount_fen INTEGER NOT NULL CHECK(amount_fen >= 0),
+        state TEXT NOT NULL CHECK(state IN ('SCHEDULED','CANCELLED','SKIPPED','SKIPPED_LOW_BALANCE','SUBMITTED','IN_FLIGHT','SETTLED','BLOCKED_NO_AUTH')),
+        receipt_note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS family_invitations (
+        invitation_id TEXT PRIMARY KEY,
+        household_id TEXT NOT NULL,
+        inviter_principal TEXT NOT NULL,
+        invitee_principal TEXT NOT NULL,
+        proposed_scope TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('PENDING','ACCEPTED','DECLINED','REVOKED')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS family_grants (
+        grant_id TEXT PRIMARY KEY,
+        household_id TEXT NOT NULL,
+        membership_id TEXT NOT NULL,
+        grantor_principal TEXT NOT NULL,
+        grantee_principal TEXT NOT NULL,
+        grant_scope TEXT NOT NULL CHECK(grant_scope IN ('commitment_only','goal_only','summary_only','dual_sign')),
+        target_account_id TEXT,
+        target_goal_id TEXT,
+        max_amount_fen INTEGER,
+        status TEXT NOT NULL CHECK(status IN ('ACTIVE','REVOKED')),
+        created_at TEXT NOT NULL,
+        revoked_at TEXT,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS research_experiments (
+        experiment_id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('DRAFT','REPLAYED','PUBLISHED','ROLLED_BACK')),
+        config_json TEXT NOT NULL,
+        result_json TEXT NOT NULL DEFAULT '{}',
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS exit_requests (
+        exit_id TEXT PRIMARY KEY,
+        household_id TEXT NOT NULL,
+        account_id TEXT NOT NULL,
+        principal TEXT NOT NULL,
+        exit_path TEXT NOT NULL,
+        pending_settlements_fen INTEGER NOT NULL DEFAULT 0,
+        unvested_bonus_fen INTEGER NOT NULL DEFAULT 0,
+        result_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS decision_revisits (
+        revisit_id TEXT PRIMARY KEY,
+        household_id TEXT NOT NULL,
+        account_id TEXT NOT NULL,
+        proposal_id TEXT,
+        horizon_days INTEGER NOT NULL,
+        observation_kind TEXT NOT NULL CHECK(observation_kind IN ('IMMATURE','SIMULATED','OBSERVED')),
+        status TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        schema_version TEXT NOT NULL
+    );
+    """
+    with ledger._write_tx() as conn:
+        for stmt in ddl.strip().split(";"):
+            s = stmt.strip()
+            if s:
+                conn.execute(s + ";")
+
+
+def create_auto_plan(
+    ledger: HouseholdLedger,
+    token: str,
+    account_id: str,
+    *,
+    plan_type: str = "fixed",
+    amount_fen: int = 200_000,
+    reserve_fen: int = 300_000,
+    next_scheduled_date: str = "2027-02-05",
+    allow_catchup: bool = False,
+    config: Optional[Dict[str, Any]] = None,
+    seed_walkthrough_occurrences: bool = False,
+) -> Dict[str, Any]:
+    if plan_type not in ("fixed", "paycheck_split", "surplus_sweep", "round_up"):
+        raise LedgerError("INVALID_PLAN_TYPE", f"非法计划类型: {plan_type}", 422)
+    ensure_platform_v2_tables(ledger)
+    with ledger._write_tx() as conn:
+        sess = ledger._authenticate_tx(conn, token)
+        acct = ledger._authorize_account_tx(conn, sess, account_id)
+        now_utc = to_utc_iso(acct["clock_at"])
+        pid = new_id("pln")
+        conn.execute(
+            """
+            INSERT INTO auto_plans(
+                plan_id, household_id, account_id, plan_type, amount_fen, reserve_fen,
+                next_scheduled_date, autopay_authorized, reminder_enabled, pause_kind,
+                allow_catchup, config_json, created_at, updated_at, schema_version
+            ) VALUES (?,?,?,?,?,?,?,1,1,NULL,?,?,?,?,?)
+            """,
+            (
+                pid, acct["household_id"], account_id, plan_type, int(amount_fen), int(reserve_fen),
+                next_scheduled_date, 1 if allow_catchup else 0, canonical_json(config or {}),
+                now_utc, now_utc, SCHEMA_VERSION,
+            ),
+        )
+        occs: List[Dict[str, Any]] = []
+        if seed_walkthrough_occurrences:
+            oid_inf = new_id("occ")
+            oid_sch = new_id("occ")
+            conn.execute(
+                """
+                INSERT INTO auto_occurrences(
+                    occurrence_id, plan_id, account_id, due_date, amount_fen,
+                    state, receipt_note, created_at, updated_at, schema_version
+                ) VALUES (?,?,?,?,?,'IN_FLIGHT','已发起扣款，等待通道回执',?,?,?)
+                """,
+                (oid_inf, pid, account_id, "2027-01-05", int(amount_fen), now_utc, now_utc, SCHEMA_VERSION),
+            )
+            conn.execute(
+                """
+                INSERT INTO auto_occurrences(
+                    occurrence_id, plan_id, account_id, due_date, amount_fen,
+                    state, receipt_note, created_at, updated_at, schema_version
+                ) VALUES (?,?,?,?,?,'SCHEDULED','待触发期次',?,?,?)
+                """,
+                (oid_sch, pid, account_id, next_scheduled_date, int(amount_fen), now_utc, now_utc, SCHEMA_VERSION),
+            )
+            occs = [
+                {"occurrence_id": oid_inf, "due_date": "2027-01-05", "amount_fen": int(amount_fen), "state": "IN_FLIGHT"},
+                {"occurrence_id": oid_sch, "due_date": next_scheduled_date, "amount_fen": int(amount_fen), "state": "SCHEDULED"},
+            ]
+        else:
+            oid_sch = new_id("occ")
+            conn.execute(
+                """
+                INSERT INTO auto_occurrences(
+                    occurrence_id, plan_id, account_id, due_date, amount_fen,
+                    state, receipt_note, created_at, updated_at, schema_version
+                ) VALUES (?,?,?,?,?,'SCHEDULED','待触发期次',?,?,?)
+                """,
+                (oid_sch, pid, account_id, next_scheduled_date, int(amount_fen), now_utc, now_utc, SCHEMA_VERSION),
+            )
+            occs = [
+                {"occurrence_id": oid_sch, "due_date": next_scheduled_date, "amount_fen": int(amount_fen), "state": "SCHEDULED"},
+            ]
+        return {
+            "plan_id": pid,
+            "account_id": account_id,
+            "plan_type": plan_type,
+            "amount_fen": int(amount_fen),
+            "reserve_fen": int(reserve_fen),
+            "next_scheduled_date": next_scheduled_date,
+            "pause_kind": None,
+            "allow_catchup": bool(allow_catchup),
+            "occurrences": occs,
+        }
+
+
+def list_auto_plans(ledger: HouseholdLedger, token: str, account_id: str) -> List[Dict[str, Any]]:
+    ensure_platform_v2_tables(ledger)
+    with ledger._read_conn() as conn:
+        sess = ledger._authenticate_tx(conn, token)
+        ledger._authorize_account_tx(conn, sess, account_id)
+        plans = conn.execute(
+            "SELECT * FROM auto_plans WHERE account_id = ? ORDER BY updated_at DESC, created_at DESC, rowid DESC",
+            (account_id,),
+        ).fetchall()
+        out: List[Dict[str, Any]] = []
+        for p in plans:
+            occs = [
+                dict(o)
+                for o in conn.execute(
+                    "SELECT * FROM auto_occurrences WHERE plan_id = ? ORDER BY due_date ASC, occurrence_id ASC",
+                    (p["plan_id"],),
+                ).fetchall()
+            ]
+            out.append({
+                "plan_id": p["plan_id"],
+                "account_id": p["account_id"],
+                "plan_type": p["plan_type"],
+                "amount_fen": int(p["amount_fen"]),
+                "reserve_fen": int(p["reserve_fen"]),
+                "next_scheduled_date": p["next_scheduled_date"],
+                "autopay_authorized": bool(p["autopay_authorized"]),
+                "reminder_enabled": bool(p["reminder_enabled"]),
+                "pause_kind": p["pause_kind"],
+                "allow_catchup": bool(p["allow_catchup"]),
+                "config": json.loads(p["config_json"] or "{}"),
+                "occurrences": occs,
+            })
+        return out
+
+
+def pause_auto_plan(ledger: HouseholdLedger, token: str, plan_id: str) -> Dict[str, Any]:
+    """
+    USER_ACTIVE pause ('先停一下'): preserves IN_FLIGHT occurrences honestly,
+    cancels SCHEDULED occurrences, sets allow_catchup=False, persists to SQLite.
+    """
+    ensure_platform_v2_tables(ledger)
+    with ledger._write_tx() as conn:
+        sess = ledger._authenticate_tx(conn, token)
+        p = conn.execute("SELECT * FROM auto_plans WHERE plan_id = ?", (plan_id,)).fetchone()
+        if not p:
+            raise LedgerError("PLAN_NOT_FOUND", "自动计划不存在", 404)
+        acct = ledger._authorize_account_tx(conn, sess, p["account_id"])
+        now_utc = to_utc_iso(acct["clock_at"])
+
+        conn.execute(
+            "UPDATE auto_plans SET pause_kind = 'USER_ACTIVE', allow_catchup = 0, updated_at = ? WHERE plan_id = ?",
+            (now_utc, plan_id),
+        )
+        occs = conn.execute("SELECT * FROM auto_occurrences WHERE plan_id = ?", (plan_id,)).fetchall()
+        cancelled_ids: List[str] = []
+        in_flight_ids: List[str] = []
+        preserved_cash_fen = 0
+        for o in occs:
+            if o["state"] == "SCHEDULED":
+                conn.execute(
+                    "UPDATE auto_occurrences SET state = 'CANCELLED', receipt_note = '客户主动暂停(先停一下)，已发起前取消', updated_at = ? WHERE occurrence_id = ?",
+                    (now_utc, o["occurrence_id"]),
+                )
+                cancelled_ids.append(o["occurrence_id"])
+                preserved_cash_fen += int(o["amount_fen"])
+            elif o["state"] in ("SUBMITTED", "IN_FLIGHT"):
+                in_flight_ids.append(o["occurrence_id"])
+        return {
+            "plan_id": plan_id,
+            "account_id": p["account_id"],
+            "pause_kind": "USER_ACTIVE",
+            "allow_catchup": False,
+            "cancelled_occurrence_ids": cancelled_ids,
+            "in_flight_occurrence_ids": in_flight_ids,
+            "in_flight_recalled": False,
+            "next_bill_cash_preserved_fen": preserved_cash_fen,
+            "goal_progress_delta_fen": -preserved_cash_fen,
+        }
+
+
+def resume_auto_plan(ledger: HouseholdLedger, token: str, plan_id: str) -> Dict[str, Any]:
+    ensure_platform_v2_tables(ledger)
+    with ledger._write_tx() as conn:
+        sess = ledger._authenticate_tx(conn, token)
+        p = conn.execute("SELECT * FROM auto_plans WHERE plan_id = ?", (plan_id,)).fetchone()
+        if not p:
+            raise LedgerError("PLAN_NOT_FOUND", "自动计划不存在", 404)
+        acct = ledger._authorize_account_tx(conn, sess, p["account_id"])
+        now_utc = to_utc_iso(acct["clock_at"])
+        conn.execute(
+            "UPDATE auto_plans SET pause_kind = NULL, allow_catchup = 0, updated_at = ? WHERE plan_id = ?",
+            (now_utc, plan_id),
+        )
+        return {
+            "plan_id": plan_id,
+            "account_id": p["account_id"],
+            "pause_kind": None,
+            "allow_catchup": False,
+            "past_missed_backfilled": False,
+        }
+
+
+def skip_or_cancel_occurrence(
+    ledger: HouseholdLedger,
+    token: str,
+    occurrence_id: str,
+    action: str,
+) -> Dict[str, Any]:
+    """action in ('SKIP', 'CANCEL'). Never recalls already IN_FLIGHT transfers."""
+    if action not in ("SKIP", "CANCEL"):
+        raise LedgerError("INVALID_ACTION", f"非法期次操作: {action}", 422)
+    ensure_platform_v2_tables(ledger)
+    with ledger._write_tx() as conn:
+        sess = ledger._authenticate_tx(conn, token)
+        o = conn.execute("SELECT * FROM auto_occurrences WHERE occurrence_id = ?", (occurrence_id,)).fetchone()
+        if not o:
+            raise LedgerError("OCCURRENCE_NOT_FOUND", "期次记录不存在", 404)
+        acct = ledger._authorize_account_tx(conn, sess, o["account_id"])
+        now_utc = to_utc_iso(acct["clock_at"])
+        if o["state"] in ("SUBMITTED", "IN_FLIGHT"):
+            return {
+                "occurrence_id": occurrence_id,
+                "plan_id": o["plan_id"],
+                "state": o["state"],
+                "status": "ALREADY_SUBMITTED_AWAITING_RECEIPT",
+                "recalled_in_flight": False,
+            }
+        new_state = "SKIPPED" if action == "SKIP" else "CANCELLED"
+        note = "客户跳过本期" if action == "SKIP" else "客户取消本期"
+        conn.execute(
+            "UPDATE auto_occurrences SET state = ?, receipt_note = ?, updated_at = ? WHERE occurrence_id = ?",
+            (new_state, note, now_utc, occurrence_id),
+        )
+        return {
+            "occurrence_id": occurrence_id,
+            "plan_id": o["plan_id"],
+            "state": new_state,
+            "status": f"{new_state}_OK",
+            "recalled_in_flight": False,
+        }
+

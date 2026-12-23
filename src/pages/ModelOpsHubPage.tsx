@@ -34,6 +34,7 @@ import {
 import { cn, LUXURY_EASE, SPRING_TACTILE } from '@/lib/cn';
 import { PERSONA_MAP, USD_CNY_RATE } from '@/data/assets';
 import { useWealthStore } from '@/store/useWealthStore';
+import { getModelRegistry, type ModelRegistryData } from '@/services/ledgerApi';
 import {
   adoptPortfolioApi,
   analyzeFinancialReportApi,
@@ -275,8 +276,26 @@ export const ModelOpsHubPage: React.FC = () => {
   const theme = useWealthStore((s) => s.theme);
   const currency = useWealthStore((s) => s.currency);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
+  const portalRole = useWealthStore((s) => s.portalRole);
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
+  const [modelRegistry, setModelRegistry] = useState<ModelRegistryData | null>(null);
+
+  useEffect(() => {
+    if (portalRole !== 'researcher') {
+      setModelRegistry(null);
+      return;
+    }
+    let cancelled = false;
+    void getModelRegistry().then((res) => {
+      if (!cancelled && res.ok) {
+        setModelRegistry(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [portalRole]);
 
   const persona = PERSONA_MAP[activePersonaId];
   const chartTheme = getChartTheme(theme);
@@ -881,6 +900,15 @@ export const ModelOpsHubPage: React.FC = () => {
                       {fmt}
                     </span>
                   ))}
+                  {modelRegistry && (
+                    <StatusBadge
+                      tone={modelRegistry.v4_corpus_trained ? 'emerald' : 'amber'}
+                      size="xs"
+                      className="num-tabular"
+                    >
+                      注册表已加载 · v4_corpus_trained={String(modelRegistry.v4_corpus_trained)}
+                    </StatusBadge>
+                  )}
                 </div>
               </div>
 

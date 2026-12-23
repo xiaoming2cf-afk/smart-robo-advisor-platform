@@ -591,3 +591,382 @@ export function getCapabilitiesApi(
 ): Promise<LedgerApiResult<AnyRecord>> {
   return requestLedgerV2('/capabilities', 'GET', undefined, opts);
 }
+
+// =============================================================================
+// Wave B — Platform v2 Complete Client (`backend/routers/platform_v2.py`)
+// =============================================================================
+
+export interface AutoPlanOccurrence {
+  occurrence_id: string;
+  plan_id?: string;
+  account_id?: string;
+  due_date: string;
+  amount_fen: number;
+  state: 'SCHEDULED' | 'IN_FLIGHT' | 'SUBMITTED' | 'SETTLED' | 'SKIPPED' | 'CANCELLED' | string;
+  receipt_note?: string;
+}
+
+export interface AutoPlanItem {
+  plan_id: string;
+  account_id: string;
+  plan_type: 'fixed' | 'paycheck_split' | 'surplus_sweep' | 'round_up' | string;
+  amount_fen: number;
+  reserve_fen: number;
+  next_scheduled_date: string;
+  autopay_authorized?: boolean;
+  reminder_enabled?: boolean;
+  pause_kind: string | null;
+  allow_catchup: boolean;
+  config?: Record<string, unknown>;
+  occurrences: AutoPlanOccurrence[];
+}
+
+export interface PauseAutoPlanResponse {
+  plan_id: string;
+  account_id: string;
+  pause_kind: string;
+  allow_catchup: boolean;
+  cancelled_occurrence_ids: string[];
+  in_flight_occurrence_ids: string[];
+  in_flight_recalled: boolean;
+  next_bill_cash_preserved_fen: number;
+  goal_progress_delta_fen: number;
+}
+
+export interface ScopeSummaryData {
+  scope_id: string;
+  scope_kind: 'household' | 'personal_account' | string;
+  visible_account_ids: string[];
+  visible_account_count: number;
+  hidden_account_count: number;
+  completeness: 'complete' | 'partial_authorized_only' | string;
+  anti_inference_protected: boolean;
+  visible_available_cash_fen: number;
+  visible_net_worth_fen: number;
+  household_total_disclosed: boolean;
+}
+
+export interface FeesQuoteData {
+  fee_model_comparison: AnyRecord;
+  fiduciary_product_ranking: AnyRecord[];
+  switch_fee_diff_bps: number;
+  switch_fee_diff_fen: number;
+  negative_fee_diff_preserved: boolean;
+}
+
+export interface FollowupItem {
+  horizon_days: number;
+  status: 'READY' | 'PENDING' | string;
+  observation_kind: 'SIMULATED' | 'IMMATURE' | 'OBSERVED' | string;
+  account_id: string;
+  note_cn: string;
+}
+
+export interface ModelRegistryData {
+  active_status: AnyRecord;
+  registered: AnyRecord;
+  v4_corpus_trained: boolean;
+}
+
+export function listAutoPlans(
+  accountId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<{ plans: AutoPlanItem[] }>> {
+  return requestLedgerV2<{ plans: AutoPlanItem[] }>(
+    `/accounts/${encodeURIComponent(accountId)}/plans`,
+    'GET',
+    undefined,
+    opts
+  );
+}
+
+export function createAutoPlan(
+  accountId: string,
+  payload: {
+    plan_type?: 'fixed' | 'paycheck_split' | 'surplus_sweep' | 'round_up';
+    amount_fen?: number;
+    reserve_fen?: number;
+    next_scheduled_date?: string;
+    allow_catchup?: boolean;
+    config?: Record<string, unknown>;
+    seed_walkthrough_occurrences?: boolean;
+  },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AutoPlanItem>> {
+  return requestLedgerV2<AutoPlanItem>(
+    `/accounts/${encodeURIComponent(accountId)}/plans`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function pauseAutoPlan(
+  planId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<PauseAutoPlanResponse>> {
+  return requestLedgerV2<PauseAutoPlanResponse>(
+    `/plans/${encodeURIComponent(planId)}/pause`,
+    'POST',
+    undefined,
+    opts
+  );
+}
+
+export function resumeAutoPlan(
+  planId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/plans/${encodeURIComponent(planId)}/resume`,
+    'POST',
+    undefined,
+    opts
+  );
+}
+
+export function skipAutoOccurrence(
+  occurrenceId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/occurrences/${encodeURIComponent(occurrenceId)}/skip`,
+    'POST',
+    undefined,
+    opts
+  );
+}
+
+export function cancelAutoOccurrence(
+  occurrenceId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/occurrences/${encodeURIComponent(occurrenceId)}/cancel`,
+    'POST',
+    undefined,
+    opts
+  );
+}
+
+export function previewAutoSavings(
+  accountId: string,
+  payload: Record<string, unknown>,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/accounts/${encodeURIComponent(accountId)}/auto-savings/preview`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function getScopeSummary(
+  scopeId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<ScopeSummaryData>> {
+  return requestLedgerV2<ScopeSummaryData>(
+    `/scopes/${encodeURIComponent(scopeId)}/summary`,
+    'GET',
+    undefined,
+    opts
+  );
+}
+
+export function runScopeComparisons(
+  scopeId: string,
+  payload: { calculator: string; params: Record<string, unknown> },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/scopes/${encodeURIComponent(scopeId)}/comparisons`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function runScopeProjections(
+  scopeId: string,
+  payload: {
+    goal_id?: string;
+    goal_type?: string;
+    target_fen: number;
+    horizon_years: number;
+    initial_principal_fen: number;
+    current_monthly_fen: number;
+    willingness_max_drawdown?: number;
+    investable_assets_fen?: number;
+    rigid_obligations_3m_fen?: number;
+    income_stable?: boolean;
+    emergency_months_funded?: number;
+  },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/scopes/${encodeURIComponent(scopeId)}/projections`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function previewScopeAllocations(
+  scopeId: string,
+  payload: {
+    holdings_fen?: Record<string, number>;
+    target_weights?: Record<string, number>;
+    inflow_fen?: number;
+    direct_stocks_fen?: Record<string, number>;
+    etf_holdings_fen?: Record<string, number>;
+    etf_constituents?: Record<string, Record<string, number>>;
+    employer_ticker?: string;
+    restricted_tickers?: string[];
+    self_directed_locked?: string[];
+    jurisdiction?: string;
+    account_type?: string;
+    unrealized_loss_fen?: number;
+    external_trades_known?: boolean;
+    include_multi_strategy?: boolean;
+    max_equity_cap?: number;
+    min_defensive_weight?: number;
+  },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/scopes/${encodeURIComponent(scopeId)}/allocations/preview`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function getProductsPit(
+  params?: { as_of_date?: string; currency?: string; order_amount_fen?: number },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  const qs = new URLSearchParams();
+  if (params?.as_of_date) qs.set('as_of_date', params.as_of_date);
+  if (params?.currency) qs.set('currency', params.currency);
+  if (params?.order_amount_fen !== undefined) qs.set('order_amount_fen', String(params.order_amount_fen));
+  const q = qs.toString();
+  return requestLedgerV2<AnyRecord>(`/products${q ? `?${q}` : ''}`, 'GET', undefined, opts);
+}
+
+export function getFeesQuote(
+  params?: {
+    balance_fen?: number;
+    monthly_flat_fen?: number;
+    annual_ad_valorem_pct?: string;
+    candidate_fee_bps?: number;
+    current_fee_bps?: number;
+  },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<FeesQuoteData>> {
+  const qs = new URLSearchParams();
+  if (params?.balance_fen !== undefined) qs.set('balance_fen', String(params.balance_fen));
+  if (params?.monthly_flat_fen !== undefined) qs.set('monthly_flat_fen', String(params.monthly_flat_fen));
+  if (params?.annual_ad_valorem_pct) qs.set('annual_ad_valorem_pct', params.annual_ad_valorem_pct);
+  if (params?.candidate_fee_bps !== undefined) qs.set('candidate_fee_bps', String(params.candidate_fee_bps));
+  if (params?.current_fee_bps !== undefined) qs.set('current_fee_bps', String(params.current_fee_bps));
+  const q = qs.toString();
+  return requestLedgerV2<FeesQuoteData>(`/fees/quote${q ? `?${q}` : ''}`, 'GET', undefined, opts);
+}
+
+export function getLedgerStatement(
+  accountId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/statements?account_id=${encodeURIComponent(accountId)}&format=json`,
+    'GET',
+    undefined,
+    opts
+  );
+}
+
+export async function getLedgerStatementCsv(
+  accountId: string,
+  opts?: LedgerRequestOptions
+): Promise<{ ok: true; csv: string; filename: string } | { ok: false; messageCn: string; requestId: string }> {
+  const reqId = opts?.requestId ?? makeRequestId('csv');
+  const headers: Record<string, string> = { 'X-Request-Id': reqId };
+  if (opts?.token) headers['X-Session-Token'] = opts.token;
+  try {
+    const res = await fetch(
+      `${LEDGER_V2_BASE}/statements?account_id=${encodeURIComponent(accountId)}&format=csv`,
+      { method: 'GET', headers }
+    );
+    if (!res.ok) {
+      return {
+        ok: false,
+        requestId: reqId,
+        messageCn: `导出对账单 CSV 失败 (HTTP ${res.status})`,
+      };
+    }
+    const csvText = await res.text();
+    return {
+      ok: true,
+      csv: csvText,
+      filename: `statement_${accountId}.csv`,
+    };
+  } catch {
+    return {
+      ok: false,
+      requestId: reqId,
+      messageCn: '后端账本服务离线，无法从服务端导出对账单 CSV。',
+    };
+  }
+}
+
+export function getFollowups(
+  accountId: string,
+  elapsedDays = 95,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<{ account_id: string; elapsed_days: number; followups: FollowupItem[] }>> {
+  return requestLedgerV2(
+    `/followups?account_id=${encodeURIComponent(accountId)}&elapsed_days=${elapsedDays}`,
+    'GET',
+    undefined,
+    opts
+  );
+}
+
+export function submitExitPath(
+  accountId: string,
+  payload: { exit_path: string; pending_settlements_fen?: number; unvested_bonus_fen?: number },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/accounts/${encodeURIComponent(accountId)}/exit-paths`,
+    'POST',
+    payload,
+    opts
+  );
+}
+
+export function createExperiment(
+  payload: { title: string; config?: Record<string, unknown> },
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>('/experiments', 'POST', payload, opts);
+}
+
+export function replayExperiment(
+  experimentId: string,
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<AnyRecord>> {
+  return requestLedgerV2<AnyRecord>(
+    `/experiments/${encodeURIComponent(experimentId)}/replay`,
+    'POST',
+    undefined,
+    opts
+  );
+}
+
+export function getModelRegistry(
+  opts?: LedgerRequestOptions
+): Promise<LedgerApiResult<ModelRegistryData>> {
+  return requestLedgerV2<ModelRegistryData>('/models/registry', 'GET', undefined, opts);
+}

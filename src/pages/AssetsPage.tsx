@@ -46,6 +46,13 @@ import {
 } from '@/data/assets';
 import { computeRiskContributions } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
+import {
+  formatFenToYuan,
+  getFeesQuote,
+  getLedgerStatementCsv,
+  submitExitPath,
+  type FeesQuoteData,
+} from '@/services/ledgerApi';
 import type {
   AssetDefinition,
   AssetId,
@@ -1234,6 +1241,48 @@ export const AssetsPage: React.FC = () => {
     );
   };
 
+  const sessionToken = useWealthStore((s) => s.sessionToken);
+  const activeAccountId = useWealthStore((s) => s.activeAccountId);
+  const [feesQuote, setFeesQuote] = useState<FeesQuoteData | null>(null);
+  const [exitReceipt, setExitReceipt] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getFeesQuote({
+      balance_fen: Math.max(100_000, Math.round(totalCapital * 100)),
+      current_fee_bps: 5,
+      candidate_fee_bps: 10,
+    }).then((res) => {
+      if (!cancelled && res.ok) {
+        setFeesQuote(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [totalCapital]);
+
+  const handleServerStatementCsv = async () => {
+    if (!activeAccountId || !sessionToken) {
+      handleExportCsv();
+      return;
+    }
+    const res = await getLedgerStatementCsv(activeAccountId, { token: sessionToken });
+    if (!res.ok) {
+      toast.error('服务端导出 CSV 失败，改用本地流水导出', { description: res.messageCn });
+      handleExportCsv();
+      return;
+    }
+    const blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`已从服务端导出对账单 ${res.filename}`);
+  };
+
   const terSavingsBps = Math.round(
     (TRADITIONAL_ACTIVE_TER - currentMetrics.weightedTer) * 10000,
   );
@@ -1907,11 +1956,21 @@ export const AssetsPage: React.FC = () => {
             <GoldButton
               variant="ghost"
               size="xs"
-              onClick={() => handleExportCsv()}
+              onClick={() => void handleServerStatementCsv()}
             >
-              按当前范围导出 CSV 对账单
+              导出服务端对账单 CSV
             </GoldButton>
           </div>
+          {feesQuote && (
+            <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] num-tabular text-[var(--text-secondary)] flex flex-wrap gap-x-3 gap-y-1">
+              <span>
+                切换费差：{feesQuote.switch_fee_diff_bps} bps（{formatFenToYuan(feesQuote.switch_fee_diff_fen)}）
+              </span>
+              <span className="text-[var(--text-tertiary)]">
+                负费差保留={String(feesQuote.negative_fee_diff_preserved)}
+              </span>
+            </div>
+          )}
         </GlassCard>
 
         <GlassCard variant="default" padding="md" className="xl:col-span-6 space-y-3">
@@ -1932,21 +1991,25 @@ export const AssetsPage: React.FC = () => {
             {[
               {
                 id: 'keep-invest-stop-service',
+                apiKey: 'UNSUBSCRIBE_KEEP_INVESTMENTS',
                 label: '保留投资但停订服务',
                 msg: '已记录：保留全部模拟持仓，停订投顾增值服务（不强平任何资产）',
               },
               {
                 id: 'decline-proposal',
+                apiKey: 'DECLINE_PROPOSAL',
                 label: '拒绝当前方案',
                 msg: '已记录：拒绝当前投顾提案，账户维持现状不变',
               },
               {
                 id: 'request-human',
+                apiKey: 'REQUEST_HUMAN',
                 label: '请求人工顾问接手',
                 msg: '已生成人工交接单，等待人工顾问核对与接续处理',
               },
               {
                 id: 'close-and-export',
+                apiKey: 'CLOSE_ACCOUNT',
                 label: '关户并导出全部数据',
                 msg: '已触发模拟关户预检与全量对账单导出（不涉及真实资金划转）',
               },
@@ -1955,9 +2018,24 @@ export const AssetsPage: React.FC = () => {
                 key={path.id}
                 type="button"
                 data-testid={`exit-path-${path.id}`}
-                onClick={() => {
+                onClick={async () => {
                   if (path.id === 'close-and-export') {
-                    handleExportCsv();
+                    await handleServerStatementCsv();
+                  }
+                  if (activeAccountId && sessionToken) {
+                    const res = await submitExitPath(
+                      activeAccountId,
+                      { exit_path: path.apiKey },
+                      { token: sessionToken }
+                    );
+                    if (res.ok) {
+                      const eid = String(res.data.exit_id ?? res.resourceId);
+                      setExitReceipt(eid);
+                      toast.success(`${path.label} 已写入审计账本`, {
+                        description: `回执号 ${eid}`,
+                      });
+                      return;
+                    }
                   }
                   toast.info(path.msg);
                 }}
@@ -1967,6 +2045,11 @@ export const AssetsPage: React.FC = () => {
               </button>
             ))}
           </div>
+          {exitReceipt && (
+            <div className="text-[10.5px] num-tabular text-[var(--alpha-emerald)]">
+              最近退出路径审计回执：{exitReceipt}
+            </div>
+          )}
         </GlassCard>
       </div>
 

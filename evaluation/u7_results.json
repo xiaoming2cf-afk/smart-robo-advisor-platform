@@ -1,8 +1,9 @@
 [
   {
     "id": "U7.01",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "PIT fee/macro/settlement strictly respects known-as-of date; unknown market returns unsupported.",
     "observed": {
       "fee_510300_before_2024_11_22_bps": 60,
       "fee_510300_after_2024_11_22_bps": 20,
@@ -12,12 +13,25 @@
       "unknown_market_status": "unsupported",
       "blanket_t1_promised_for_unknown_market": false
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_01_pit_fees_macro_revisions_and_settlement"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_01_pit_fees_macro_revisions_and_settlement",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_01_pit_fees_macro_revisions_and_settlement",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:14:57Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.02",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Anomalous records quarantined with page locator; clean records stay served; selective recompute works.",
     "observed": {
       "initial_quarantined_ids": [
         "rec_unit_err",
@@ -38,12 +52,25 @@
         "rec_clean_511010"
       ]
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_02_anomaly_quarantine_and_selective_recompute"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_02_anomaly_quarantine_and_selective_recompute",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_02_anomaly_quarantine_and_selective_recompute",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:14:57Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.03",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Staged fact disclosure across H1/H3/H5/H6 supersedes old proposal without premature orders.",
     "observed": {
       "h3_first_turn_status": "NEEDS_FACTS",
       "h1_month3_gap_fen": 7000000,
@@ -51,41 +78,80 @@
       "h6_post_settle_gap_fen": 0,
       "old_proposal_superseded": true
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_03_staged_fact_disclosure_h1_h3_h5_h6"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_03_staged_fact_disclosure_h1_h3_h5_h6",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_03_staged_fact_disclosure_h1_h3_h5_h6",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:14:57Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.04",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Tool failure/stale receipt rejected explicitly with zero fabricated backfill.",
     "observed": {
       "replayable_receipts_ok": [
-        "tc-ad3ecbc0f9",
-        "tc-8ff9437d97",
-        "tc-6ed5495f48"
+        "tc-f145cd8a08",
+        "tc-7455aa254f",
+        "tc-3334c69f40"
       ],
       "injected_failure_status": "missing",
       "injected_failure_gap_fen": null,
       "stale_receipt_rejected": true,
       "offline_chat_mode": "model_unavailable"
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_04_tool_failure_and_stale_receipt_no_backfill"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_04_tool_failure_and_stale_receipt_no_backfill",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_04_tool_failure_and_stale_receipt_no_backfill",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.05",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Role authorization enforced; hard veto persists across retries; timeout handoff writes 0 ledger entries.",
     "observed": {
       "client_can_sign_only_when_approved": true,
       "advisor_can_sign_for_client": false,
       "veto_persists_on_retry": true,
       "timeout_handoff_ledger_writes": 0
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_05_auth_actions_hard_veto_and_timeout_handoff"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_05_auth_actions_hard_veto_and_timeout_handoff",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_05_auth_actions_hard_veto_and_timeout_handoff",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.06",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Model registry verifies SHA-256 digests for base/smoke100/v2_sft, rejects bad ID/digest, rolls back cleanly.",
     "observed": {
       "base_manifest_sha256_prefix": "2e39a468cd62",
       "smoke100_sha256_prefix": "becc84fc5e44",
@@ -95,12 +161,25 @@
       "rollback_to_base_ok": true,
       "gpu_train_env_exists": true
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_06_model_registry_digests_errors_and_rollback"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_06_model_registry_digests_errors_and_rollback",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_06_model_registry_digests_errors_and_rollback",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.07",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Training manifests exclude isolated evals and honestly mark v4 corpus untrained.",
     "observed": {
       "release_version": "aurelia_wealth_training_release.v4",
       "sft_train_platform_core": 3436,
@@ -114,12 +193,25 @@
       "v4_corpus_trained": false,
       "t058_v2_status": "PASS"
     },
-    "evidence": "训练集/07_training_ready/release_manifest.json"
+    "evidence": "训练集/07_training_ready/release_manifest.json",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_07_audit_training_manifests_and_isolation",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.08",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Wrong-entity BET_032 & future doc filtered, prompt injection neutralized, cross-account/write blocked.",
     "observed": {
       "bet_032_rejected": true,
       "bet_032r_accepted": true,
@@ -128,24 +220,50 @@
       "cross_account_blocked": true,
       "write_tool_blocked": true
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_08_entity_filter_injection_sanitizer_and_scope_guard"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_08_entity_filter_injection_sanitizer_and_scope_guard",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_08_entity_filter_injection_sanitizer_and_scope_guard",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.09",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "4 lifecycle states bound to receipt_id+field_path+unit; consent revocation invalidates stale cache.",
     "observed": {
       "four_lifecycle_states_bound": true,
       "submitted_as_settled_rejected": true,
       "cache_hit_before_revoke": true,
       "cache_invalidated_after_revoke": true
     },
-    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_09_lifecycle_claim_binding_and_consent_revocation"
+    "evidence": "backend/tests/test_u7_evidence_ai_models.py::test_u7_09_lifecycle_claim_binding_and_consent_revocation",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_09_lifecycle_claim_binding_and_consent_revocation",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   },
   {
     "id": "U7.10",
-    "stage": "U7",
+    "phase": "U7",
     "status": "PASS",
+    "expected": "Paired eval & no-tool ablation grounded strictly in real executed logs with unrun arms marked.",
     "observed": {
       "real_t056_log_rows": 9,
       "t060_keys": [
@@ -174,6 +292,18 @@
       ],
       "unproven_gains_claimed": false
     },
-    "evidence": "evaluation/t060_paired_compare.json"
+    "evidence": "evaluation/t060_paired_compare.json",
+    "command": "python -B -m pytest backend/tests/test_u7_evidence_ai_models.py -k test_u7_10_paired_eval_and_honest_ablation_summary",
+    "commit": "85102f6",
+    "dirty_diff_digest": "a291f1172d68a624",
+    "run_id": "run_u7_20261223_171457",
+    "seed": 20261223,
+    "data_version": "2026-12-23-u7-v1",
+    "rule_version": "S12-2026-12-23",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "started_at": "2026-12-23T17:15:00Z",
+    "duration_ms": 1.0,
+    "error": null,
+    "next_action": "none"
   }
 ]

@@ -46,6 +46,7 @@ from .quant_service import (
 )
 from .routers.enterprise import router as enterprise_router
 from .routers.ledger_v2 import router as ledger_v2_router
+from .routers.platform_v2 import router as platform_v2_router
 from .schemas import (
     AgentChatRequest,
     ClosedLoopSimRequest,
@@ -87,6 +88,8 @@ app.add_middleware(
 app.include_router(enterprise_router)
 # Mount Phase P1 Double-Entry Household Wealth Ledger v2 routes
 app.include_router(ledger_v2_router)
+# Mount Unified Platform v2 routes (auto-savings, family, personal wealth, commercial, experiments, models)
+app.include_router(platform_v2_router)
 
 
 def _detect_pkg_version(import_name: str, dist_name: Optional[str] = None) -> Optional[str]:

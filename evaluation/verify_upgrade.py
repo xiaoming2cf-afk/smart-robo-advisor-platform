@@ -152,6 +152,20 @@ STAGE_RUNNERS: Dict[str, List[Dict[str, Any]]] = {
     ],
     "U9": [
         {
+            "key": "test_platform_v2_api",
+            "cmd": [sys.executable, "-B", "-m", "pytest", "backend/tests/test_platform_v2_api.py", "-q"],
+            "file_check": REPO_ROOT / "backend" / "tests" / "test_platform_v2_api.py",
+            "results": [],
+            "is_ui": False,
+        },
+        {
+            "key": "s12_perf_benchmark",
+            "cmd": [sys.executable, "-B", "evaluation/perf_benchmark.py"],
+            "file_check": EVAL_DIR / "perf_benchmark.py",
+            "results": [],
+            "is_ui": False,
+        },
+        {
             "key": "test_u9_experiments",
             "cmd": [sys.executable, "-B", "-m", "pytest", "backend/tests/test_u9_experiments.py", "-q"],
             "file_check": REPO_ROOT / "backend" / "tests" / "test_u9_experiments.py",
@@ -478,7 +492,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     if rec["id"].startswith(st + "."):
                         collected_raw[rec["id"]] = rec
 
-    # Build U9.09 dynamically when U9 is selected (or --all)
+    # Load optional S12 performance benchmark summary
+    perf_summary: Optional[Dict[str, Any]] = None
+    perf_path = EVAL_DIR / "s12_perf_benchmark.json"
+    if perf_path.exists():
+        try:
+            perf_summary = json.loads(perf_path.read_text(encoding="utf-8"))
+        except Exception:
+            perf_summary = {"error": "failed to parse s12_perf_benchmark.json"}
+
+    # Build U9.09 dynamically when U9 is selected (or --all), enforcing strict S12 completeness!
     legacy_summary = load_legacy_t001_t072() if args.include_legacy else {"total": 0, "status_counts": {}}
     if "U9" in selected_stages:
         exec_runs = [v for v in runner_exec_log.values() if not v.get("skipped")]
@@ -494,7 +517,42 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if k.startswith("U9.") and k != "U9.09" and v.get("status") == "PASS"
         )
         legacy_pass = legacy_summary.get("status_counts", {}).get("PASS", 0)
-        u909_ok = all_rc_ok and (u0_u8_pass == 90) and (u9_other_pass == 9) and (legacy_pass == 72)
+
+        # Strict S12 completeness audit across all 99 non-U9.09 records
+        s12_violations: List[Dict[str, Any]] = []
+        for item in spec_items:
+            cid = item["id"]
+            if cid == "U9.09":
+                continue
+            raw_r = collected_raw.get(cid)
+            if raw_r is None:
+                s12_violations.append({"id": cid, "issue": "missing_record"})
+                continue
+            missing_keys = [f for f in S12_FIELDS if f not in raw_r]
+            empty_cmd = not str(raw_r.get("command") or "").strip()
+            empty_ev = not str(raw_r.get("evidence") or "").strip()
+            if missing_keys or empty_cmd or empty_ev:
+                s12_violations.append(
+                    {
+                        "id": cid,
+                        "missing_keys": missing_keys,
+                        "empty_command": empty_cmd,
+                        "empty_evidence": empty_ev,
+                    }
+                )
+
+        s12_complete = len(s12_violations) == 0
+        perf_ok = True
+        if perf_summary is not None and "all_passed" in perf_summary:
+            perf_ok = bool(perf_summary["all_passed"])
+        u909_ok = all_rc_ok and (u0_u8_pass == 90) and (u9_other_pass == 9) and (legacy_pass == 72) and s12_complete and perf_ok
+        u909_error = None
+        if not s12_complete:
+            u909_error = f"S12 completeness violations on {len(s12_violations)} record(s)"
+        elif not perf_ok:
+            u909_error = "S12 performance benchmark targets failed"
+        elif not all_rc_ok:
+            u909_error = "One or more runners exited non-zero"
         collected_raw["U9.09"] = {
             "id": "U9.09",
             "phase": "U9",
@@ -505,11 +563,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "u0_u8_passed": u0_u8_pass,
                 "u9_other_passed": u9_other_pass,
                 "legacy_t001_t072": legacy_summary.get("status_counts"),
+                "s12_completeness_ok": s12_complete,
+                "s12_violations_count": len(s12_violations),
+                "s12_violations_sample": s12_violations[:5],
+                "s12_perf_benchmark_ok": perf_ok,
             },
             "evidence": str(out_path),
             "command": " ".join(sys.argv),
             "started_at": run_started,
             "duration_ms": round(sum(float(v.get("duration_ms", 0.0)) for v in exec_runs), 2),
+            "error": u909_error,
         }
 
     # Normalize all 100 authoritative IDs to strict S12 schema
@@ -569,6 +632,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "by_stage": per_stage,
         },
         "legacy_t001_t072": legacy_summary,
+        "s12_perf_benchmark": perf_summary,
         "category_tables": build_category_tables(final_records, legacy_summary),
         "runner_executions": runner_exec_log,
         "records": final_records,

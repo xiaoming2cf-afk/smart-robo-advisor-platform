@@ -452,34 +452,63 @@ def run_suite() -> int:
                 page.wait_for_timeout(350)
                 exit_ids = ["keep-invest-stop-service", "decline-proposal", "request-human", "close-and-export"]
                 exit_btns_present = all(page.locator(f'[data-testid="exit-path-{eid}"]').is_visible() for eid in exit_ids)
-                # Click stop service (keep investments, cancel subscription)
+                # Click stop service (keep investments, cancel subscription) & verify real persisted POST /exit-paths
+                calls_before_exit = len(api_calls)
                 page.locator('[data-testid="exit-path-keep-invest-stop-service"]').click()
-                page.wait_for_timeout(350)
-                # Verify pause auto-plan works on cockpit too
+                page.wait_for_timeout(800)
+                exit_calls = [c for c in api_calls[calls_before_exit:] if "/exit-paths" in c]
+                exit_api_ok = len(exit_calls) > 0
+                fees_quote_ok = any("/fees/quote" in c for c in api_calls)
+                # Verify pause auto-plan hits real SQLite-persisted POST /plans/{id}/pause
                 page.locator('[data-testid="nav-cockpit"]').click()
-                wait_settle(page, 500)
+                wait_settle(page, 700)
+                resume_if_paused_u2 = page.get_by_role("button", name="恢复计划")
+                if resume_if_paused_u2.count() > 0 and resume_if_paused_u2.is_visible():
+                    resume_if_paused_u2.click()
+                    page.wait_for_timeout(500)
+                calls_before_pause_u2 = len(api_calls)
                 pause_btn = page.locator('[data-testid="btn-pause-plan"]')
                 pause_btn.click()
-                page.wait_for_timeout(250)
-                paused_ok = "自动计划已暂停（不补扣）" in page.locator("main").inner_text()
-                u802_ok = has_import_preview and exit_btns_present and paused_ok
+                page.wait_for_timeout(800)
+                pause_calls_u2 = [c for c in api_calls[calls_before_pause_u2:] if "/plans/" in c and "/pause" in c]
+                paused_ok = "自动计划已暂停（不补扣）" in page.locator("main").inner_text() and len(pause_calls_u2) > 0
+                # Reload and verify SQLite pause survives full reload for the SAME client role/account!
+                page.reload(wait_until="domcontentloaded", timeout=30000)
+                wait_settle(page, 900)
+                set_role(page, "client", 1440)
+                try:
+                    page.wait_for_function(
+                        "(pid) => document.querySelector('main')?.innerText.includes(pid)",
+                        arg=pause_calls_u2[0].split("/plans/")[1].split("/pause")[0] if pause_calls_u2 else "SQLite 计划",
+                        timeout=6000,
+                    )
+                except Exception:
+                    pass
+                page.wait_for_timeout(300)
+                paused_after_reload = "自动计划已暂停（不补扣）" in page.locator("main").inner_text()
+                exit_status_ok = not any("/exit-paths" in e for e in http_4xx) and not any("/exit-paths" in e for e in http_5xx)
+                u802_ok = has_import_preview and exit_btns_present and exit_api_ok and exit_status_ok and fees_quote_ok and paused_ok and paused_after_reload
                 results.append(make_record(
                     "U8.02",
                     "PASS" if u802_ok else "FAIL",
-                    "Su Yan import preview (mutated=false), all 4 equal exit paths, and turning off auto-plan work cleanly.",
+                    "Su Yan import preview (mutated=false), live /fees/quote, all 4 equal exit paths persisted via POST /exit-paths, and SQLite-persisted pause surviving reload.",
                     {
                         "importPreviewMutatedFalse": has_import_preview,
                         "all4EqualExitPathsVisible": exit_btns_present,
+                        "exitPathApiCalled": exit_api_ok,
+                        "feesQuoteApiCalled": fees_quote_ok,
                         "autoPlanPausedNoCatchup": paused_ok,
+                        "pausePersistedAcrossReload": paused_after_reload,
+                        "pauseApiCalls": pause_calls_u2[:3],
                     },
                     "E:\\智能投顾平台\\scripts\\visual_u8.py",
                     st0,
                     int((time.time() - t0) * 1000),
                     commit, dirty_digest, run_id,
-                    error=None if u802_ok else f"U8.02 check failed: import={has_import_preview}, exits={exit_btns_present}, paused={paused_ok}",
-                    next_action="Check AssetsPage import preview and exit paths plus CockpitPage pause control.",
+                    error=None if u802_ok else f"U8.02 check failed: import={has_import_preview}, exits={exit_btns_present}, exit_api={exit_api_ok}, fees={fees_quote_ok}, paused={paused_ok}, reload={paused_after_reload}",
+                    next_action="Check AssetsPage exit paths/fees quote and CockpitPage SQLite pause persistence.",
                 ))
-                print(f"  [{'PASS' if u802_ok else 'FAIL'}] U8.02 import={has_import_preview} exits={exit_btns_present} paused={paused_ok}")
+                print(f"  [{'PASS' if u802_ok else 'FAIL'}] U8.02 import={has_import_preview} exits={exit_btns_present} exit_api={exit_api_ok} fees={fees_quote_ok} paused={paused_ok} reload={paused_after_reload}")
 
                 # ==================================================================
                 # U8.03: Lin Zhixing tuition bill, "先停一下" quick-control, scope switcher & screenshot
@@ -635,9 +664,14 @@ def run_suite() -> int:
                 wait_settle(page, 300)
                 res_nav_ids = page.locator('aside nav [data-testid^="nav-"]').evaluate_all("els => els.map(e => e.getAttribute('data-testid'))")
                 page.locator('[data-testid="nav-cockpit"]').click()
-                wait_settle(page, 500)
+                wait_settle(page, 1000)
+                try:
+                    page.wait_for_function("() => document.querySelector('[data-testid=\"hero-total-aum\"]') != null", timeout=5000)
+                except Exception:
+                    pass
                 aum_before = page.locator('[data-testid="engine-status-pill"]').inner_text()
-                bill_status_before = page.locator("main").inner_text()[:400]
+                hero_aum_before = page.locator('[data-testid="hero-total-aum"]').inner_text()
+                bill_status_before = page.locator('[data-testid="bills-empty-state"], [data-testid^="cockpit-bill-"]').first.inner_text() if page.locator('[data-testid="bills-empty-state"], [data-testid^="cockpit-bill-"]').count() > 0 else ""
                 page.locator('[data-testid="nav-simulation"]').click()
                 wait_settle(page, 800)
                 sim_ok = "仿真" in page.locator("main").inner_text()
@@ -645,22 +679,26 @@ def run_suite() -> int:
                 wait_settle(page, 900)
                 qml_ok = "CVXPY" in page.locator("main").inner_text()
                 page.locator('[data-testid="nav-model-ops"]').click()
-                wait_settle(page, 800)
-                mops_ok = "Qwen3.5" in page.locator("main").inner_text()
+                wait_settle(page, 1000)
+                mops_txt = page.locator("main").inner_text()
+                mops_ok = "Qwen3.5" in mops_txt
+                model_registry_called = any("/models/registry" in c for c in api_calls)
                 page.locator('[data-testid="nav-cockpit"]').click()
-                wait_settle(page, 500)
-                bill_status_after = page.locator("main").inner_text()[:400]
-                ledger_unchanged = bill_status_before == bill_status_after
-                u806_ok = len(res_nav_ids) == 10 and sim_ok and qml_ok and mops_ok and ledger_unchanged
+                wait_settle(page, 800)
+                hero_aum_after = page.locator('[data-testid="hero-total-aum"]').inner_text()
+                bill_status_after = page.locator('[data-testid="bills-empty-state"], [data-testid^="cockpit-bill-"]').first.inner_text() if page.locator('[data-testid="bills-empty-state"], [data-testid^="cockpit-bill-"]').count() > 0 else ""
+                ledger_unchanged = (hero_aum_before == hero_aum_after) and (bill_status_before == bill_status_after)
+                u806_ok = len(res_nav_ids) == 10 and sim_ok and qml_ok and mops_ok and model_registry_called and ledger_unchanged
                 results.append(make_record(
                     "U8.06",
                     "PASS" if u806_ok else "FAIL",
-                    "Researcher portal accesses all 10 workspaces (simulation, quant-ml, model-ops) without mutating the client cockpit/ledger summary.",
+                    "Researcher portal accesses all 10 workspaces (simulation, quant-ml, model-ops with /models/registry) without mutating the client cockpit/ledger summary.",
                     {
                         "researcherNavCount": len(res_nav_ids),
                         "simulationLoaded": sim_ok,
                         "quantMlLoaded": qml_ok,
                         "modelOpsLoaded": mops_ok,
+                        "modelRegistryApiCalled": model_registry_called,
                         "clientLedgerSummaryUnchanged": ledger_unchanged,
                         "computeSourcePill": aum_before.replace("\n", " "),
                     },
@@ -668,10 +706,10 @@ def run_suite() -> int:
                     st0,
                     int((time.time() - t0) * 1000),
                     commit, dirty_digest, run_id,
-                    error=None if u806_ok else f"U8.06 failed: nav={len(res_nav_ids)}, sim={sim_ok}, qml={qml_ok}, mops={mops_ok}, unchg={ledger_unchanged}",
-                    next_action="Ensure researcher simulation/quant runs remain isolated from client ledger summary.",
+                    error=None if u806_ok else f"U8.06 failed: nav={len(res_nav_ids)}, sim={sim_ok}, qml={qml_ok}, mops={mops_ok}, reg={model_registry_called}, unchg={ledger_unchanged}",
+                    next_action="Ensure researcher simulation/quant runs remain isolated from client ledger summary and /models/registry loads cleanly.",
                 ))
-                print(f"  [{'PASS' if u806_ok else 'FAIL'}] U8.06 nav={len(res_nav_ids)} sim={sim_ok} qml={qml_ok} mops={mops_ok} unchg={ledger_unchanged}")
+                print(f"  [{'PASS' if u806_ok else 'FAIL'}] U8.06 nav={len(res_nav_ids)} sim={sim_ok} qml={qml_ok} mops={mops_ok} reg={model_registry_called} unchg={ledger_unchanged}")
 
                 # ==================================================================
                 # U8.07: 10 pages × 4 viewports (1440/1920/390/320) × dark/light + keyboard + WebGL-disabled fallback
