@@ -249,6 +249,8 @@ export const RiskDnaPage: React.FC = () => {
   const addGoal = useWealthStore((s) => s.addGoal);
   const removeGoal = useWealthStore((s) => s.removeGoal);
   const updateMcParams = useWealthStore((s) => s.updateMcParams);
+  const navigateToGoalSimulation = useWealthStore((s) => s.navigateToGoalSimulation);
+  const activeGoalVersion = useWealthStore((s) => s.activeGoalVersion);
   const setActivePage = useWealthStore((s) => s.setActivePage);
   const setCopilotOpen = useWealthStore((s) => s.setCopilotOpen);
 
@@ -643,8 +645,8 @@ export const RiskDnaPage: React.FC = () => {
       horizonYears: Math.max(1, Math.min(30, goal.horizonYears)),
       goalAmount: goal.targetAmountCny,
     });
-    setActivePage('simulation');
-    toast.info(`已将「${goal.nameCn}」参数载入蒙特卡洛推演实验室`);
+    navigateToGoalSimulation(goal.id);
+    toast.info(`已将「${goal.nameCn}」(目标版本 v${activeGoalVersion}) 载入蒙特卡洛推演`);
   };
 
   // Personalized behavioral drawdown scenario figures (15% half-year shock on live capital!)

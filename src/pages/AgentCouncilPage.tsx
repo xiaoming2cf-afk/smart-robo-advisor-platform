@@ -910,6 +910,7 @@ export const AgentCouncilPage: React.FC = () => {
   const holdingsLots = useWealthStore((s) => s.holdingsLots);
   const marginalTaxRate = useWealthStore((s) => s.marginalTaxRate);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
+  const submitUnifiedProposalFlow = useWealthStore((s) => s.submitUnifiedProposalFlow);
   const setActivePage = useWealthStore((s) => s.setActivePage);
 
   const persona = PERSONA_MAP[activePersonaId];
@@ -1186,15 +1187,24 @@ export const AgentCouncilPage: React.FC = () => {
     setUserPrompt(preset.defaultPrompt);
   };
 
-  const handleApplyConsensus = () => {
+  const handleApplyConsensus = async () => {
     if (!consensus) return;
+    const flow = await submitUnifiedProposalFlow({
+      reason: `投研讨论采纳投委会决议 ${consensus.executableTicket.ticketId}（非实盘交易）`,
+    });
+    if (!flow.ok) {
+      toast.error('未通过统一提案审核确认流程，禁止旁路采纳', {
+        description: flow.messageCn,
+      });
+      return;
+    }
     applyTargetWeights(
       consensus.executableTicket.targetWeights,
       consensus.recommendedEngine
     );
     setAppliedTicketId(consensus.executableTicket.ticketId);
-    toast.success('已采纳投委会决议并更新全站目标配置', {
-      description: `目标策略已切换为 ${consensus.recommendedEngine.toUpperCase()}（预期年化 ${formatPercent(consensus.postMetrics.expectedReturn)} · 夏普 ${consensus.postMetrics.sharpe.toFixed(2)}），可前往再平衡中心一键调仓。`,
+    toast.success('已通过审核确认并采纳投委会决议（非实盘交易）', {
+      description: `${flow.messageCn} · 策略 ${consensus.recommendedEngine.toUpperCase()}（预期年化 ${formatPercent(consensus.postMetrics.expectedReturn)} · 夏普 ${consensus.postMetrics.sharpe.toFixed(2)}）`,
     });
   };
 

@@ -49,7 +49,14 @@ def build_regime_observation_matrix(weekly_returns: pd.DataFrame) -> Tuple[np.nd
       col 3: rolling 12-week US_EQ vs US_BOND correlation (positive in stagflation, negative in crisis)
     """
     eq = get_equity_composite_series(weekly_returns)
-    roll_vol = eq.rolling(4, min_periods=2).std().fillna(eq.std()) * math.sqrt(52.0)
+    # STRICTLY CAUSAL realized volatility: NEVER use full-sample `eq.std()` or `.bfill()`!
+    # Leading row(s) with <2 observations fall back to a constant historical prior (15% ann. vol).
+    roll_vol = (
+        eq.rolling(4, min_periods=2)
+        .std()
+        .fillna(0.15 / math.sqrt(52.0))
+        * math.sqrt(52.0)
+    )
     gold_bond_spread = (
         (weekly_returns["GOLD"] - weekly_returns["US_BOND"]).rolling(4, min_periods=1).sum()
     )
@@ -69,7 +76,7 @@ def build_regime_observation_matrix(weekly_returns: pd.DataFrame) -> Tuple[np.nd
             "stock_bond_corr": sb_corr,
         },
         index=weekly_returns.index,
-    ).bfill().ffill()
+    ).ffill().fillna(0.0)
 
     return feat_df.to_numpy(dtype=np.float64), feat_df.index, feat_df
 

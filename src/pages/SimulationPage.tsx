@@ -281,12 +281,32 @@ export const SimulationPage: React.FC = () => {
   const resampleMonteCarlo = useWealthStore((s) => s.resampleMonteCarlo);
   const selectedStressScenarioId = useWealthStore((s) => s.selectedStressScenarioId);
   const setSelectedStressScenario = useWealthStore((s) => s.setSelectedStressScenario);
+  const simulationInitialTab = useWealthStore((s) => s.simulationInitialTab);
+  const setSimulationInitialTab = useWealthStore((s) => s.setSimulationInitialTab);
+  const activeGoalVersion = useWealthStore((s) => s.activeGoalVersion);
+  const setComputeSource = useWealthStore((s) => s.setComputeSource);
 
   const persona = PERSONA_MAP[activePersonaId];
   const chartTheme = getChartTheme(theme);
 
-  // Active Top Tab
-  const [activeTab, setActiveTab] = useState<SimLabTabId>('closed-loop');
+  // Active Top Tab (T028: respects simulationInitialTab from RiskDna "模拟目标")
+  const [activeTab, setActiveTab] = useState<SimLabTabId>(
+    simulationInitialTab === 'monte-carlo'
+      ? 'montecarlo'
+      : simulationInitialTab === 'stress'
+        ? 'stress'
+        : 'closed-loop'
+  );
+
+  useEffect(() => {
+    if (simulationInitialTab === 'monte-carlo') {
+      setActiveTab('montecarlo');
+      setSimulationInitialTab('closed-loop');
+    } else if (simulationInitialTab === 'stress') {
+      setActiveTab('stress');
+      setSimulationInitialTab('closed-loop');
+    }
+  }, [simulationInitialTab, setSimulationInitialTab]);
 
   // ==========================================================================
   // TAB 1 STATE: Closed-Loop Dynamic Simulation (Markov + GARCH 3-Track)
@@ -350,6 +370,7 @@ export const SimulationPage: React.FC = () => {
     setCursorMonth((prev) => Math.min(prev, initialSimReq.horizonMonths) || initialSimReq.horizonMonths);
 
     if (!backendConnected) {
+      setComputeSource('backend_offline');
       setSimLoading(false);
       return;
     }
@@ -359,11 +380,14 @@ export const SimulationPage: React.FC = () => {
       .then((res) => {
         if (seq !== simRunSeqRef.current) return;
         setSimResult(res);
+        setComputeSource(
+          res.engineSource === 'python-backend' ? 'backend_quant' : 'local_preview'
+        );
       })
       .finally(() => {
         if (seq === simRunSeqRef.current) setSimLoading(false);
       });
-  }, [initialSimReq, backendConnected]);
+  }, [initialSimReq, backendConnected, setComputeSource]);
 
   // Adjust cursor when horizon shrinks
   useEffect(() => {
@@ -1384,18 +1408,26 @@ export const SimulationPage: React.FC = () => {
       <SectionHeader
         editorial
         eyebrow="AURELIA SIMLAB · DYNAMIC QUANT SIMULATION"
-        title="实时闭环仿真与压力测试实验室"
-        subtitle={`当前受托账户：${persona.nameCn}（${riskDnaResult.tierCode} ${riskDnaResult.tierNameCn} · 本金 ${formatMoney(totalCapital, currency, true)}）`}
+        title="市场模拟与压力测试"
+        subtitle={`当前受托账户：${persona.nameCn}（${riskDnaResult.tierCode} ${riskDnaResult.tierNameCn} · 本金 ${formatMoney(totalCapital, currency, true)} · 目标版本 v${activeGoalVersion}）`}
         badge={
           <StatusBadge
-            tone={simResult.engineSource === 'python-backend' ? 'emerald' : 'gold'}
+            tone={
+              simResult.engineSource === 'python-backend'
+                ? 'emerald'
+                : backendConnected
+                  ? 'gold'
+                  : 'crimson'
+            }
             size="sm"
             dot
             pulse={simResult.engineSource === 'python-backend'}
           >
             {simResult.engineSource === 'python-backend'
-              ? 'Python FastAPI Markov+GARCH Live'
-              : 'Local Quant Markov+GARCH 内核'}
+              ? '后端实时求解（Python Markov+GARCH）'
+              : backendConnected
+                ? '本地试算预览（非正式后端求解）'
+                : '后端离线 · 仅本地试算预览'}
           </StatusBadge>
         }
       />

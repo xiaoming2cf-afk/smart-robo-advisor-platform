@@ -15,7 +15,8 @@ Strictly follows `docs/投顾流程与市场模拟.md` Section 3.1:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import hashlib
 from typing import Any, Dict, List, Optional, Tuple
 import math
 import numpy as np
@@ -181,6 +182,151 @@ def _build_regime_parameters() -> Dict[str, Dict[str, Any]]:
 REGIME_PARAMS: Dict[str, Dict[str, Any]] = _build_regime_parameters()
 
 
+# Canonical independent exogenous RNG stream names (never include strategy/arm name!)
+RNG_STREAM_NAMES: Tuple[str, ...] = (
+    "market_rng",
+    "income_rng",
+    "life_event_rng",
+    "disclosure_rng",
+    "settlement_rng",
+    "response_rng",
+    "model_rng",
+)
+
+
+def derive_stream_seed(
+    base_seed: int,
+    stream_name: str,
+    step: int = 0,
+    *,
+    household_id: str = "default",
+    path_id: str = "p0",
+    slot: int = 0,
+) -> int:
+    """
+    Deterministic cross-process cryptographic seed derivation via SHA-256 over
+    (base_seed, household_id, path_id, stream_name, step, slot).
+    Never uses Python's randomized built-in `hash()`, and excludes policy/arm labels
+    so paired counterfactual runs share identical non-market random streams.
+    """
+    payload = f"{int(base_seed)}|{household_id}|{path_id}|{stream_name}|{int(step)}|{int(slot)}"
+    digest = hashlib.sha256(payload.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], byteorder="big", signed=False)
+
+
+def make_stream_rng(
+    base_seed: int,
+    stream_name: str,
+    step: int = 0,
+    *,
+    household_id: str = "default",
+    path_id: str = "p0",
+    slot: int = 0,
+) -> np.random.Generator:
+    """Creates an isolated NumPy Generator seeded from a SHA-256 stream key."""
+    return np.random.default_rng(
+        derive_stream_seed(
+            base_seed=base_seed,
+            stream_name=stream_name,
+            step=step,
+            household_id=household_id,
+            path_id=path_id,
+            slot=slot,
+        )
+    )
+
+
+def _digest_array_hex(arr: Any) -> str:
+    raw = str(arr).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def generate_exogenous_streams(
+    horizon_months: int,
+    base_seed: int,
+    *,
+    household_id: str = "default",
+    path_id: str = "p0",
+    monthly_income_cny: float = 0.0,
+    income_shocks: Optional[List[Dict[str, Any]]] = None,
+    annual_bonus_month: int = 12,
+    annual_bonus_cny: float = 0.0,
+    life_event_probability: float = 0.0,
+) -> Dict[str, Any]:
+    """
+    Generates independent paired exogenous streams (`income_rng`, `life_event_rng`,
+    `disclosure_rng`, `settlement_rng`, `response_rng`, `model_rng`) completely decoupled
+    from market shock toggles. Returns draws plus SHA-256 stream digests.
+    """
+    T = max(1, int(horizon_months))
+    income_draws: List[float] = []
+    income_multipliers: List[float] = []
+    bonus_amounts: List[float] = []
+    life_event_uniforms: List[float] = []
+    disclosure_uniforms: List[float] = []
+    settlement_delay_uniforms: List[float] = []
+    response_uniforms: List[float] = []
+    model_uniforms: List[float] = []
+
+    shock_mult_by_month: Dict[int, float] = {}
+    for sh in income_shocks or []:
+        if not sh.get("enabled", True):
+            continue
+        start_m = int(sh.get("stepMonth", sh.get("startMonth", sh.get("month", 1))))
+        dur = max(1, int(sh.get("durationMonths", 1)))
+        mult = float(sh.get("multiplier", 0.0))
+        for m in range(start_m, min(T + 1, start_m + dur)):
+            shock_mult_by_month[m] = min(shock_mult_by_month.get(m, 1.0), mult)
+
+    for step in range(T):
+        month_num = step + 1
+        # Independent per-stream, per-step SHA-256 RNGs
+        inc_rng = make_stream_rng(base_seed, "income_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        life_rng = make_stream_rng(base_seed, "life_event_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        disc_rng = make_stream_rng(base_seed, "disclosure_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        sett_rng = make_stream_rng(base_seed, "settlement_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        resp_rng = make_stream_rng(base_seed, "response_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        mod_rng = make_stream_rng(base_seed, "model_rng", step, household_id=household_id, path_id=path_id, slot=0)
+
+        inc_u = float(inc_rng.uniform(0.0, 1.0))
+        inc_mult = float(shock_mult_by_month.get(month_num, 1.0))
+        income_draws.append(round(inc_u, 12))
+        income_multipliers.append(inc_mult)
+        # Bonus depends strictly on calendar & income multiplier, NEVER on market regime buttons
+        if annual_bonus_cny > 0.0 and ((month_num - 1) % 12 + 1) == annual_bonus_month:
+            bonus_amounts.append(round(float(annual_bonus_cny) * inc_mult, 2))
+        else:
+            bonus_amounts.append(0.0)
+
+        life_event_uniforms.append(round(float(life_rng.uniform(0.0, 1.0)), 12))
+        disclosure_uniforms.append(round(float(disc_rng.uniform(0.0, 1.0)), 12))
+        settlement_delay_uniforms.append(round(float(sett_rng.uniform(0.0, 1.0)), 12))
+        response_uniforms.append(round(float(resp_rng.uniform(0.0, 1.0)), 12))
+        model_uniforms.append(round(float(mod_rng.uniform(0.0, 1.0)), 12))
+
+    stream_payloads = {
+        "income_rng": {
+            "uniforms": income_draws,
+            "multipliers": income_multipliers,
+            "monthly_income_cny": float(monthly_income_cny),
+            "bonus_amounts_cny": bonus_amounts,
+        },
+        "life_event_rng": {
+            "uniforms": life_event_uniforms,
+            "trigger_probability": float(life_event_probability),
+        },
+        "disclosure_rng": {"uniforms": disclosure_uniforms},
+        "settlement_rng": {"uniforms": settlement_delay_uniforms},
+        "response_rng": {"uniforms": response_uniforms},
+        "model_rng": {"uniforms": model_uniforms},
+    }
+    digests = {name: _digest_array_hex(data) for name, data in stream_payloads.items()}
+    return {
+        "streams": stream_payloads,
+        "digests": digests,
+    }
+
+
 @dataclass
 class SimulatedMarketPath:
     seed: int
@@ -191,6 +337,8 @@ class SimulatedMarketPath:
     garch_vols_ann: np.ndarray  # shape (horizon_months, 10) annualized conditional asset vols
     market_vol_ann: List[float]  # equity-weighted annualized conditional market volatility
     regime_breakdown: Dict[str, int]
+    stream_digests: Dict[str, str] = field(default_factory=dict)
+    shock_config: Dict[str, Any] = field(default_factory=dict)
 
 
 def _month_date_label(start_year: int, start_month: int, step_idx: int) -> str:
@@ -208,26 +356,45 @@ def simulate_market_path(
     inject_shock: Optional[Dict[str, Any]] = None,
     start_year: int = 2027,
     start_month: int = 1,
+    *,
+    household_id: str = "default",
+    path_id: str = "p0",
+    scenario_mode: Optional[str] = None,
 ) -> SimulatedMarketPath:
     """
     Simulates a single reproducible multi-asset monthly return path using:
       Markov(4 regimes) + GARCH(1,1) volatility clustering + Correlated Student-t(df) innovations.
+
+    Uses per-step, per-slot SHA-256 `market_rng` substreams so modifying a single shock step
+    NEVER shifts any subsequent step's random slots or any non-market exogenous stream.
+
+    Supports independently toggleable market regimes/shocks WITHOUT forced 4-month recovery:
+      - `scenario_mode` / `inject_shock["mode"]`:
+          * None / "markov": standard Markov switching
+          * "sustained_drawdown": sustained drawdown regime with negative drift override
+          * "sideways": low-drift range-bound market
+          * "recovery": explicit recovery window
+          * "joint": market shock (income disruption handled independently in income_rng!)
+      - `inject_shock["recoveryMonths"]`: defaults to 0 (NO forced post-shock recovery!).
     """
     T = max(12, min(180, int(horizon_months)))
     df = max(3, min(30, int(fat_tail_df)))
     init_reg = initial_regime.upper() if initial_regime.upper() in REGIME_INDEX else "EXPANSION"
-
-    rng = np.random.default_rng(int(seed))
     n = len(ASSET_IDS)
 
-    shock_enabled = bool(inject_shock and inject_shock.get("enabled", False))
-    shock_start = int(inject_shock.get("stepMonth", 18)) if shock_enabled else -1
-    shock_dur = max(1, int(inject_shock.get("durationMonths", 6))) if shock_enabled else 0
+    shock_cfg = dict(inject_shock or {})
+    mode = str(scenario_mode or shock_cfg.get("mode") or "markov").lower()
+    shock_enabled = bool(shock_cfg.get("enabled", False))
+    shock_start = int(shock_cfg.get("stepMonth", 18)) if shock_enabled else -1
+    shock_dur = max(1, int(shock_cfg.get("durationMonths", 6))) if shock_enabled else 0
+    # Default 0: NO hardcoded forced 4-month recovery! Callers must explicitly request it.
+    recovery_months = max(0, int(shock_cfg.get("recoveryMonths", 0))) if shock_enabled else 0
     shock_regime = (
-        str(inject_shock.get("regime", "CRISIS")).upper()
-        if shock_enabled and str(inject_shock.get("regime", "CRISIS")).upper() in REGIME_INDEX
+        str(shock_cfg.get("regime", "CRISIS")).upper()
+        if shock_enabled and str(shock_cfg.get("regime", "CRISIS")).upper() in REGIME_INDEX
         else "CRISIS"
     )
+    shock_return_shift = float(shock_cfg.get("returnShiftPerMonth", 0.0)) if shock_enabled else 0.0
 
     regimes: List[str] = []
     date_labels: List[str] = []
@@ -236,6 +403,11 @@ def simulate_market_path(
     market_vol_ann: List[float] = []
 
     curr_regime = init_reg
+    if mode == "sustained_drawdown":
+        curr_regime = "CRISIS"
+    elif mode == "recovery":
+        curr_regime = "RECOVERY"
+
     # Initialize GARCH(1,1) conditional monthly variance h_{i,0}
     k0 = float(REGIME_PARAMS[curr_regime]["k_vol"])
     h = ((k0 * VOLATILITIES) ** 2) / 12.0
@@ -248,23 +420,51 @@ def simulate_market_path(
         month_num = step + 1  # 1-indexed
         date_labels.append(_month_date_label(start_year, start_month, step))
 
-        # Step 1: Regime transition (with optional mid-path forced shock injection)
-        if shock_enabled and shock_start <= month_num < shock_start + shock_dur:
+        # Per-step, per-slot SHA-256 RNGs -> changing step k shock NEVER shifts step k+1 slots!
+        reg_rng = make_stream_rng(seed, "market_rng", step, household_id=household_id, path_id=path_id, slot=0)
+        z_rng = make_stream_rng(seed, "market_rng", step, household_id=household_id, path_id=path_id, slot=1)
+        chi_rng = make_stream_rng(seed, "market_rng", step, household_id=household_id, path_id=path_id, slot=2)
+
+        # Step 1: Regime transition (independent explicit shock window, NO forced 4-month recovery)
+        if mode == "sustained_drawdown":
+            curr_regime = "CRISIS"
+        elif mode == "sideways":
+            curr_regime = "EXPANSION"
+        elif mode == "recovery":
+            curr_regime = "RECOVERY"
+        elif shock_enabled and shock_start <= month_num < shock_start + shock_dur:
             curr_regime = shock_regime
-        elif shock_enabled and shock_start + shock_dur <= month_num < shock_start + shock_dur + 4:
-            # Natural post-shock policy-stimulus recovery phase
+        elif (
+            shock_enabled
+            and recovery_months > 0
+            and shock_start + shock_dur <= month_num < shock_start + shock_dur + recovery_months
+        ):
+            # Only entered when caller explicitly sets recoveryMonths > 0
             curr_regime = "RECOVERY"
         elif step > 0:
             probs = TRANSITION_MATRIX[REGIME_INDEX[curr_regime]]
-            curr_regime = REGIMES[int(rng.choice(len(REGIMES), p=probs))]
+            curr_regime = REGIMES[int(reg_rng.choice(len(REGIMES), p=probs))]
 
         regimes.append(curr_regime)
         breakdown[curr_regime] += 1
 
         rp = REGIME_PARAMS[curr_regime]
-        mu_vec: np.ndarray = rp["mu"]
-        k_vol: float = rp["k_vol"]
+        mu_vec: np.ndarray = rp["mu"].copy()
+        k_vol: float = float(rp["k_vol"])
         chol: np.ndarray = rp["chol"]
+
+        if mode == "sideways":
+            # Range-bound market: near-zero drift for risky assets, moderate vol
+            mu_vec = np.zeros(n, dtype=np.float64)
+            mu_vec[ASSET_INDEX["CASH"]] = float(rp["mu"][ASSET_INDEX["CASH"]])
+            k_vol = 0.65
+        elif mode == "sustained_drawdown":
+            # Ensure equities sustain downward drift throughout the scenario
+            for eq_i in EQUITY_INDICES:
+                mu_vec[eq_i] = min(float(mu_vec[eq_i]), -0.24)
+        if shock_enabled and shock_start <= month_num < shock_start + shock_dur and abs(shock_return_shift) > 0.0:
+            for eq_i in EQUITY_INDICES:
+                mu_vec[eq_i] += shock_return_shift * 12.0
 
         # Step 2: GARCH(1,1) conditional monthly variance update
         target_monthly_var = ((k_vol * VOLATILITIES) ** 2) / 12.0
@@ -281,9 +481,9 @@ def simulate_market_path(
         market_vol_ann.append(round(mkt_v, 4))
 
         # Step 3: Correlated unit-variance multivariate Student-t (df) innovation
-        z = rng.standard_normal(n)
+        z = z_rng.standard_normal(n)
         corr_z = chol @ z
-        chi2 = float(rng.chisquare(df))
+        chi2 = float(chi_rng.chisquare(df))
         t_scale = math.sqrt((df - 2.0) / max(0.35, chi2))
         eta = t_scale * corr_z
 
@@ -294,6 +494,7 @@ def simulate_market_path(
         returns[step, :] = r_month
         prev_eps_sq = np.clip(eps * eps, 0.0, target_monthly_var * 9.0)
 
+    market_digest = _digest_array_hex(np.round(returns, 12).tolist())
     return SimulatedMarketPath(
         seed=int(seed),
         horizon_months=T,
@@ -303,4 +504,14 @@ def simulate_market_path(
         garch_vols_ann=garch_vols_ann,
         market_vol_ann=market_vol_ann,
         regime_breakdown=breakdown,
+        stream_digests={"market_rng": market_digest},
+        shock_config={
+            "mode": mode,
+            "enabled": shock_enabled,
+            "stepMonth": shock_start,
+            "durationMonths": shock_dur,
+            "regime": shock_regime,
+            "recoveryMonths": recovery_months,
+            "returnShiftPerMonth": shock_return_shift,
+        },
     )

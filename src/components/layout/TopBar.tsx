@@ -3,6 +3,7 @@ import NumberFlow from '@number-flow/react';
 import {
   Check,
   ChevronDown,
+  Clock,
   Command as CommandIcon,
   Menu,
   Moon,
@@ -23,10 +24,13 @@ import { useWealthStore } from '@/store/useWealthStore';
 import type { PageId, PersonaId } from '@/types/wealth';
 import { BrandEmblem, StatusBadge } from '@/components/ui';
 import {
+  PORTAL_ROLE_LABELS,
+  ROLE_VISIBLE_PAGES,
   convertCurrency,
   currencySymbol,
   formatMoneyCompact,
 } from './navigation';
+import type { ComputeSourceMode, PortalRole } from '@/services/ledgerApi';
 import type { BackendHealthState } from './useBackendHealth';
 
 export interface TopBarProps {
@@ -47,10 +51,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const riskDnaResult = useWealthStore((s) => s.riskDnaResult);
   const currentMetrics = useWealthStore((s) => s.currentMetrics);
+  const activePage = useWealthStore((s) => s.activePage);
   const setActivePage = useWealthStore((s) => s.setActivePage);
   const setCommandOpen = useWealthStore((s) => s.setCommandOpen);
   const copilotOpen = useWealthStore((s) => s.copilotOpen);
   const toggleCopilot = useWealthStore((s) => s.toggleCopilot);
+  const portalRole = useWealthStore((s) => s.portalRole);
+  const setPortalRole = useWealthStore((s) => s.setPortalRole);
+  const clockAt = useWealthStore((s) => s.clockAt);
+  const computeSource = useWealthStore((s) => s.computeSource);
+  const lastRunId = useWealthStore((s) => s.lastRunId);
+  const activeAccountId = useWealthStore((s) => s.activeAccountId);
 
   const [personaDropdownOpen, setPersonaDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -117,42 +128,82 @@ export const TopBar: React.FC<TopBarProps> = ({
     });
   };
 
+  const handleSelectRole = (role: PortalRole) => {
+    setPortalRole(role);
+    const allowed = ROLE_VISIBLE_PAGES[role];
+    if (!allowed.includes(activePage)) {
+      setActivePage(allowed[0]);
+    }
+    toast.info(`已切换视图角色：${PORTAL_ROLE_LABELS[role].labelCn}`);
+  };
+
+  const effectiveComputeSource: ComputeSourceMode =
+    backendHealth.status === 'live'
+      ? computeSource === 'backend_offline'
+        ? 'backend_quant'
+        : computeSource
+      : computeSource === 'backend_quant'
+        ? 'backend_offline'
+        : computeSource;
+
+  const computeBadgeMeta: Record<
+    ComputeSourceMode,
+    { labelCn: string; dotClass: string; textClass: string }
+  > = {
+    backend_quant: {
+      labelCn: '后端实时求解',
+      dotClass: 'bg-[var(--alpha-emerald)]',
+      textClass: 'text-[var(--alpha-emerald)]',
+    },
+    local_preview: {
+      labelCn: '本地试算预览',
+      dotClass: 'bg-[var(--gold-primary)]',
+      textClass: 'text-[var(--gold-primary)]',
+    },
+    backend_offline: {
+      labelCn: '后端离线',
+      dotClass: 'bg-[var(--risk-crimson)]',
+      textClass: 'text-[var(--risk-crimson)]',
+    },
+  };
+  const activeBadge = computeBadgeMeta[effectiveComputeSource];
+
   return (
-    <header className="sticky top-0 z-30 h-14 lg:h-16 w-full bg-[var(--bg-surface-1)]/82 backdrop-blur-xl border-b border-[var(--border-subtle)]">
-      <div className="h-full max-w-[1620px] mx-auto px-3 sm:px-5 xl:px-8 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-30 h-14 lg:h-16 w-full max-w-full bg-[var(--bg-surface-1)]/82 backdrop-blur-xl border-b border-[var(--border-subtle)] overflow-x-clip">
+      <div className="h-full max-w-[1620px] mx-auto px-2 sm:px-5 xl:px-8 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
         {/* Left: Mobile Menu + Brand OR Desktop Live Net Worth Pill */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="打开导航菜单"
-            className="lg:hidden h-9 w-9 shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="lg:hidden h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
-            <Menu className="h-4.5 w-4.5" strokeWidth={1.7} />
+            <Menu className="h-4 w-4 sm:h-4.5 sm:w-4.5" strokeWidth={1.7} />
           </button>
 
           <button
             type="button"
             onClick={() => setActivePage('cockpit')}
-            className="lg:hidden shrink-0"
+            className="hidden min-[360px]:inline-flex lg:hidden shrink-0"
             aria-label="Aurelia Wealth 曜金智投首页"
           >
-            <BrandEmblem size={32} />
+            <BrandEmblem size={30} />
           </button>
 
           {/* Live Portfolio Net Worth & Daily P&L Pill */}
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 px-2.5 sm:px-3 py-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 px-2 sm:px-3 py-1 sm:py-1.5 min-w-0">
             <button
               type="button"
               onClick={toggleCurrency}
               title="点击切换 CNY ¥ / USD $ 计价币种"
-              className="flex items-baseline gap-1 text-left group min-w-0"
+              className="flex items-baseline gap-0.5 sm:gap-1 text-left group min-w-0"
             >
               <span className="hidden xl:inline text-[11px] text-[var(--text-tertiary)] mr-1">
                 组合净值
               </span>
-              <span className="text-xs font-medium text-[var(--gold-primary)]">{sym}</span>
-              <span className="num-tabular text-xs sm:text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--gold-bright)] transition-colors">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--gold-primary)]">{sym}</span>
+              <span className="num-tabular text-xs sm:text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--gold-bright)] transition-colors truncate">
                 <NumberFlow value={displayCapital} locales="en-US" />
               </span>
             </button>
@@ -185,42 +236,73 @@ export const TopBar: React.FC<TopBarProps> = ({
             </span>
           </div>
 
-          {/* Live Engine Status Pill (Python FastAPI vs Local Quant Engine) */}
+          {/* Honest Compute Source Pill (后端实时求解 / 本地试算预览 / 后端离线) + RunId */}
           <button
             type="button"
             onClick={() => {
               backendHealth.refresh();
-              toast.info(backendHealth.label, { description: backendHealth.detail });
+              toast.info(`计算来源：${activeBadge.labelCn}`, {
+                description: `${backendHealth.detail}${lastRunId ? ` · 请求号 ${lastRunId}` : ''}${activeAccountId ? ` · 账户 ${activeAccountId}` : ''}`,
+              });
             }}
-            title={backendHealth.detail}
+            title={`${activeBadge.labelCn} · ${backendHealth.detail}${lastRunId ? ` · Run ${lastRunId}` : ''}`}
             data-testid="engine-status-pill"
             className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/75 hover:border-[var(--border-gold)] px-2.5 py-1 text-[11px] font-medium transition-colors shrink-0"
           >
             <span className="relative flex h-2 w-2 shrink-0">
-              {backendHealth.status === 'live' && (
+              {effectiveComputeSource === 'backend_quant' && (
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--alpha-emerald)] opacity-65" />
               )}
-              <span
-                className={cn(
-                  'relative inline-flex rounded-full h-2 w-2',
-                  backendHealth.status === 'live'
-                    ? 'bg-[var(--alpha-emerald)]'
-                    : 'bg-[var(--gold-primary)]',
-                )}
-              />
+              <span className={cn('relative inline-flex rounded-full h-2 w-2', activeBadge.dotClass)} />
             </span>
             <Cpu className="h-3 w-3 text-[var(--text-tertiary)]" strokeWidth={1.7} />
-            <span className="text-[var(--text-secondary)]">{backendHealth.label}</span>
-            {backendHealth.latencyMs !== null && (
-              <span className="num-tabular text-[10px] text-[var(--alpha-emerald)]">
-                {backendHealth.latencyMs}ms
+            <span className={activeBadge.textClass}>{activeBadge.labelCn}</span>
+            {lastRunId && (
+              <span className="num-tabular text-[10px] text-[var(--text-tertiary)] max-w-[84px] truncate">
+                #{lastRunId.slice(-8)}
               </span>
             )}
           </button>
+
+          {/* Simulated Clock Pill */}
+          <div
+            data-testid="simulated-clock-pill"
+            title={`当前模拟账本时钟：${clockAt}`}
+            className="hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-inset)]/80 px-2.5 py-1 text-[10.5px] num-tabular text-[var(--text-secondary)] shrink-0"
+          >
+            <Clock className="h-3 w-3 text-[var(--gold-primary)] shrink-0" />
+            <span>{clockAt.slice(0, 10)}</span>
+          </div>
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Role Portal Switcher (client / advisor / researcher) */}
+          <div
+            role="group"
+            aria-label="三端角色切换"
+            data-testid="role-portal-switcher"
+            className="hidden lg:inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 p-0.5"
+          >
+            {(['client', 'advisor', 'researcher'] as const).map((role) => {
+              const active = portalRole === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => handleSelectRole(role)}
+                  className={cn(
+                    'rounded-lg px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap',
+                    active
+                      ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
+                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] border border-transparent'
+                  )}
+                >
+                  {PORTAL_ROLE_LABELS[role].shortCn}
+                </button>
+              );
+            })}
+          </div>
           {/* Risk Tier C1-C5 Badge */}
           <button
             type="button"

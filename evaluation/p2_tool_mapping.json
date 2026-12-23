@@ -1,0 +1,104 @@
+{
+  "registry_version": "2.0.0",
+  "schema_sha256": "e0814e2adfba94f8a5ccca38c2d3b48d42b75a65195b92d3b72bf17f66ee2922",
+  "canonical_allowed_tools": [
+    "calculate_cash_gap",
+    "get_account_snapshot",
+    "get_instrument_snapshot",
+    "get_market_snapshot",
+    "get_portfolio_snapshot",
+    "get_stress_test_snapshot",
+    "query_treasury_spread",
+    "review_portfolio_constraints",
+    "search_knowledge_base",
+    "simulate_scenario"
+  ],
+  "mappings": [
+    {
+      "training_tool": "compute_cash_gap_fen",
+      "canonical_tool": "calculate_cash_gap",
+      "status": "mapped",
+      "field_map": {
+        "cash_fen": "cash_fen",
+        "deposit_fen": "deposit_fen",
+        "deposit_maturity_month": "deposit_maturity_months",
+        "deposit_early_withdrawable": "deposit_early_withdrawable",
+        "early_withdrawal_terms": "early_withdrawal_terms",
+        "emergency_reserve_fen": "emergency_reserve_fen",
+        "emergency_included_in_cash": "reserve_included_in_cash",
+        "payment_fen": "payment_fen",
+        "payment_month": "payment_months"
+      },
+      "notes": "Preserves deposit_early_withdrawable & early_withdrawal_terms; requires terms when early withdrawable."
+    },
+    {
+      "training_tool": "query_us_treasury_spread",
+      "canonical_tool": "query_treasury_spread",
+      "status": "mapped",
+      "field_map": {
+        "date": "date"
+      },
+      "notes": "Strict ISO date parsing, 10Y - 2Y Decimal math (0.03 pct pts = 3 bp), null never coerced to 0."
+    },
+    {
+      "training_tool": "query_account_snapshot",
+      "canonical_tool": "get_account_snapshot",
+      "status": "mapped",
+      "field_map": {
+        "account_ref": "account_id",
+        "as_of_date": "as_of",
+        "idempotency_key": "idempotency_key"
+      },
+      "notes": "Distinct from get_portfolio_snapshot; preserves available/locked/in_transit & missing fields."
+    },
+    {
+      "training_tool": "query_etf_factsheet_and_bar",
+      "canonical_tool": "get_instrument_snapshot",
+      "status": "mapped",
+      "field_map": {
+        "symbol": "symbol",
+        "trade_date": "trade_date",
+        "kyp_terms": "kyp_terms"
+      },
+      "notes": "Distinguishes secondary close vs NAV, fee version, currency, exchange, and missing fields."
+    },
+    {
+      "training_tool": "verify_portfolio_constraints",
+      "canonical_tool": "review_portfolio_constraints",
+      "status": "mapped",
+      "field_map": {
+        "weights": "weights",
+        "single_asset_cap": "single_asset_cap",
+        "equity_cap": "equity_cap",
+        "cvar_95_limit": "cvar_95_limit",
+        "cvar_95_est": "cvar_95_est"
+      },
+      "notes": "Read-only independent recomputation; final approval saved separately by business service."
+    },
+    {
+      "training_tool": "run_counterfactual_shock",
+      "canonical_tool": "simulate_scenario",
+      "status": "mapped",
+      "field_map": {
+        "portfolio_value_fen": "portfolio_value_fen",
+        "equity_weight": "equity_weight",
+        "equity_shock_pct": "equity_shock_pct",
+        "bond_weight": "bond_weight",
+        "bond_shock_pct": "bond_shock_pct",
+        "monthly_expense_fen": "monthly_expense_fen",
+        "reserve_months": "reserve_months"
+      },
+      "notes": "Exact integer-fen shock math; distinct from get_stress_test_snapshot."
+    },
+    {
+      "training_tool": "query_spx_vix_snapshot",
+      "canonical_tool": "get_market_snapshot",
+      "status": "mapped",
+      "field_map": {
+        "instrument": "instrument",
+        "date": "date"
+      },
+      "notes": "Distinct from CN ETF bars; tags currency, index, and close price."
+    }
+  ]
+}

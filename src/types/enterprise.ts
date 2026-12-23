@@ -175,7 +175,8 @@ export interface MemoryFeedbackResponse {
     chosen: string;
     rejected: string;
   };
-  status: 'recorded';
+  status: 'recorded' | 'offline_failed';
+  errorCn?: string;
 }
 
 // ============================================================================

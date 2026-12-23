@@ -1,0 +1,126 @@
+{
+  "phase": "P5",
+  "tests": {
+    "T061": {
+      "id": "T061",
+      "status": "PASS",
+      "observed": {
+        "executed_arms": [
+          "A",
+          "B",
+          "C"
+        ],
+        "not_run_arms": [
+          "D",
+          "E",
+          "F",
+          "G0",
+          "G1"
+        ],
+        "schema_validated_manifests": 8,
+        "arrears_rate_A": 0.5625,
+        "arrears_rate_C": 0.35
+      },
+      "evidence": "evaluation/p5_arms_manifest.json (8/8 run_manifest.v1 valid, D/E/F/G0/G1 honestly NOT_RUN)"
+    },
+    "T062": {
+      "id": "T062",
+      "status": "PASS",
+      "observed": {
+        "empty_denom_returns": "NA",
+        "eligible_denominator": 5,
+        "zero_bill_excluded_count": 1,
+        "primary_arrears_rate": 0.8,
+        "revised_plan_arrears_rate": 0.6,
+        "cured_did_not_erase_overdue": true
+      },
+      "evidence": "Verified missed inquiry, reschedule, zero-bill, infeasible start, late cure, and zero-denominator NA"
+    },
+    "T063": {
+      "id": "T063",
+      "status": "PASS",
+      "observed": {
+        "cell_arrears_rates": {
+          "brief_fixed": 0.5625,
+          "brief_proactive": 0.35,
+          "full_fixed": 0.35,
+          "full_proactive": 0.35
+        },
+        "delta_brief": 0.21250000000000002,
+        "delta_full": 0.0,
+        "did_interaction": 0.21250000000000002,
+        "did_ci_95": [
+          0.05,
+          0.4083333333333333
+        ]
+      },
+      "evidence": "2x2 opening x inquiry experiment with comparable facts and paired DiD interaction"
+    },
+    "T064": {
+      "id": "T064",
+      "status": "PASS",
+      "observed": {
+        "paired_bootstrap": {
+          "mean_diff": 0.2125,
+          "ci_95_low": 0.05614583333333334,
+          "ci_95_high": 0.4083333333333333,
+          "n_households": 20,
+          "n_paths": 12,
+          "n_pairs": 240,
+          "n_boot": 500,
+          "seed": 202612,
+          "pairing_preserved": true
+        },
+        "grid_refusal": {
+          "row_count": 120,
+          "inference_kind": "conditional_deterministic_grid_only",
+          "empirical_probability": "NOT_APPLICABLE",
+          "p_value": "NOT_APPLICABLE",
+          "independent_significance_allowed": false,
+          "refusal_reason": "The 120-row H1-H4 fixture is a deterministic synthetic factorial grid, not an i.i.d. random sample; empirical probabilities and independent-sample p-values are invalid and strictly refused."
+        }
+      },
+      "evidence": "Two-way paired cluster bootstrap verified; deterministic 120-row grid strictly refuses p-values/probabilities"
+    },
+    "T065": {
+      "id": "T065",
+      "status": "PASS",
+      "observed": {
+        "protocol_status": "NOT_RUN",
+        "tasks": [
+          "human_advisor_crossover",
+          "real_client_execution"
+        ],
+        "itt_pipeline_retains_decline_and_partial": true
+      },
+      "evidence": "evaluation/p5_human_protocol.json (NOT_RUN with ready ITT pipeline preserving DECLINE & PARTIAL)"
+    },
+    "T066": {
+      "id": "T066",
+      "status": "PASS",
+      "observed": {
+        "scenarios": {
+          "proxy_neutral_fiduciary": {
+            "institutional_revenue_fen": 4620936,
+            "client_fee_fen": 4620936,
+            "client_arrears_rate": 0.35,
+            "is_real_competitor": false
+          },
+          "proxy_aum_retention": {
+            "institutional_revenue_fen": 10609062,
+            "client_fee_fen": 1543334,
+            "client_arrears_rate": 0.5625,
+            "is_real_competitor": false
+          },
+          "proxy_fee_maximization": {
+            "institutional_revenue_fen": 28887304,
+            "client_fee_fen": 22778460,
+            "client_arrears_rate": 0.9,
+            "is_real_competitor": false
+          }
+        }
+      },
+      "evidence": "evaluation/p5_incentives.json (separate revenue/fee/arrears, strictly proxy-labeled)"
+    }
+  }
+}

@@ -151,6 +151,12 @@ export const CopilotDrawer: React.FC = () => {
     }
   }, [copilotOpen, copilotMessages.length, pendingPrompt]);
 
+  // T030: Clear unsent draft & pending bubble immediately when switching household/persona
+  useEffect(() => {
+    setInput('');
+    setPendingPrompt(null);
+  }, [activePersonaId]);
+
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {

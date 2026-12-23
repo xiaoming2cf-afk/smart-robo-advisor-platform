@@ -1,0 +1,283 @@
+{
+  "task_id": "T001",
+  "timestamp_utc": "2026-12-23T09:05:50.776150+00:00",
+  "repo": "E:\\智能投顾平台",
+  "output_directory": "E:\\智能投顾平台\\evaluation",
+  "git": {
+    "branch": "main",
+    "head_commit": "87541a161e3df6f77d9679d71f2a3c7c56042146",
+    "head_short": "87541a1",
+    "untracked_files": [
+      "docs/NEON.json",
+      "evaluation/neon.py"
+    ],
+    "modified_tracked_files": []
+  },
+  "running_processes": [
+    {
+      "ProcessName": "node",
+      "Id": 396,
+      "StartTime": "/Date(1798005262361)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 1544,
+      "StartTime": "/Date(1798007070934)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 14472,
+      "StartTime": "/Date(1797999580981)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 23672,
+      "StartTime": "/Date(1798005262819)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 42064,
+      "StartTime": "/Date(1797999476531)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 43588,
+      "StartTime": "/Date(1798005262820)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 49572,
+      "StartTime": "/Date(1797999476555)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 50156,
+      "StartTime": "/Date(1797999563233)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 52404,
+      "StartTime": "/Date(1798005262804)/"
+    },
+    {
+      "ProcessName": "node",
+      "Id": 57448,
+      "StartTime": "/Date(1798016638903)/"
+    },
+    {
+      "ProcessName": "node_repl",
+      "Id": 3444,
+      "StartTime": "/Date(1797999580959)/"
+    },
+    {
+      "ProcessName": "node_repl",
+      "Id": 47560,
+      "StartTime": "/Date(1797999580948)/"
+    },
+    {
+      "ProcessName": "node_repl",
+      "Id": 51108,
+      "StartTime": "/Date(1797999580927)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 11904,
+      "StartTime": "/Date(1797927217662)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 14900,
+      "StartTime": "/Date(1798016660474)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 23904,
+      "StartTime": "/Date(1797927217738)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 25656,
+      "StartTime": "/Date(1797927213621)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26272,
+      "StartTime": "/Date(1797927217185)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26320,
+      "StartTime": "/Date(1797927217248)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26364,
+      "StartTime": "/Date(1797927217301)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26408,
+      "StartTime": "/Date(1797927217363)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26452,
+      "StartTime": "/Date(1797927217423)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 26496,
+      "StartTime": "/Date(1797927217482)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 30316,
+      "StartTime": "/Date(1798016515688)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 35692,
+      "StartTime": "/Date(1798016660197)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 39632,
+      "StartTime": "/Date(1798016237793)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 43692,
+      "StartTime": "/Date(1798016659669)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 48940,
+      "StartTime": "/Date(1798016408830)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 50908,
+      "StartTime": "/Date(1798016659926)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 51324,
+      "StartTime": "/Date(1798016659352)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 52264,
+      "StartTime": "/Date(1798005282227)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 52780,
+      "StartTime": "/Date(1798006443572)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 53572,
+      "StartTime": "/Date(1798016065054)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 55476,
+      "StartTime": "/Date(1798016635272)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 56480,
+      "StartTime": "/Date(1798016659265)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 56932,
+      "StartTime": "/Date(1798016659807)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 57824,
+      "StartTime": "/Date(1798016659486)/"
+    },
+    {
+      "ProcessName": "python3.13",
+      "Id": 58084,
+      "StartTime": "/Date(1798016744472)/"
+    },
+    {
+      "ProcessName": "pythonw3.13",
+      "Id": 16080,
+      "StartTime": "/Date(1797927191310)/"
+    }
+  ],
+  "original_artifacts": {
+    "smoke_adapter_safetensors": {
+      "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
+      "exists": true,
+      "size_bytes": 42504600,
+      "mtime_utc": "2026-12-23T07:17:34+00:00",
+      "sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471"
+    },
+    "smoke_verify_json": {
+      "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json",
+      "exists": true,
+      "size_bytes": 33313,
+      "mtime_utc": "2026-12-23T07:20:16+00:00",
+      "sha256": "18788fd87bcfb8c85c684ed4ca43abf8c8a13d29e2cd5eed7336df4086c00f52"
+    },
+    "train_jsonl": {
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl",
+      "exists": true,
+      "size_bytes": 5309688,
+      "mtime_utc": "2026-12-23T05:04:54+00:00",
+      "sha256": "4f71118873dafb1f0f8aef8fab3638e6b5b07fc06a7989f1ee9cfdb1ec11d700"
+    },
+    "dev_jsonl": {
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl",
+      "exists": true,
+      "size_bytes": 1317382,
+      "mtime_utc": "2026-12-23T05:04:54+00:00",
+      "sha256": "375cc0432b7822a7a3a2b47a02246f2ea0eb5e0d4b7b882c8d4ff789dab5e194"
+    },
+    "test_jsonl": {
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl",
+      "exists": true,
+      "size_bytes": 1321809,
+      "mtime_utc": "2026-12-23T05:04:54+00:00",
+      "sha256": "e0d23219e75c0f3459bd274c908919248b188c92a011fa3b2808052736cebc9f"
+    },
+    "six_cases_jsonl": {
+      "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl",
+      "exists": true,
+      "size_bytes": 21979,
+      "mtime_utc": "2026-12-23T05:20:22+00:00",
+      "sha256": "bcc07b961f21a9ca77353063f17f91f021125c72abe474d569fccee5f16dd52f"
+    },
+    "neon_py": {
+      "path": "E:\\智能投顾平台\\evaluation\\neon.py",
+      "exists": true,
+      "size_bytes": 6143,
+      "mtime_utc": "2026-12-23T07:48:08+00:00",
+      "sha256": "51c7ec788aee44fc4956ecb7505734aba6aaee7daa223b22a5e8e16c9612006a"
+    },
+    "neon_json_exists_only": {
+      "path": "E:\\智能投顾平台\\docs\\NEON.json",
+      "exists": true,
+      "size_bytes": 114021
+    }
+  },
+  "diff_vs_baseline_reference": {
+    "reference_review_commit": "61baf93",
+    "reference_training_commit": "87541a1",
+    "reference_as_of": "2026-12-23",
+    "head_matches_training_commit": true,
+    "smoke_adapter_sha256_matches_baseline": true,
+    "expected_adapter_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "actual_adapter_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "new_untracked_since_87541a1": [
+      "docs/NEON.json",
+      "evaluation/neon.py"
+    ],
+    "tracked_working_tree_clean": true
+  }
+}

@@ -570,10 +570,17 @@ export const ModelOpsHubPage: React.FC = () => {
         correction: fbCorrection.trim(),
       });
       setLastDpoResponse(res);
+      if (res.status !== 'recorded' || res.source !== 'python-backend') {
+        toast.error('反馈持久化失败：后端 SQLite 服务离线', {
+          description:
+            res.errorCn ?? '未写入 SQLite 数据库，也未导出 DPO 偏好对，请启动后端后重试。',
+        });
+        return;
+      }
       const updatedMem = await getInvestorMemoryApi(activePersonaId);
       setMemoryData(updatedMem);
-      toast.success('反馈已写入 SQLite WAL 并自动导出 DPO 微调样本', {
-        description: `累计 DPO 偏好对：${res.dpoExportCount} 条 · 已就绪用于 Qwen3.5-4B 增量优化`,
+      toast.success('反馈保存回执与 DPO 导出回执已分别确认', {
+        description: `SQLite 反馈回执 #${res.feedbackId} · DPO 导出状态：${res.dpoPairGenerated ? `已导出（累计 ${res.dpoExportCount} 对）` : '未导出'}`,
       });
     } finally {
       setFbSubmitting(false);
@@ -2176,16 +2183,42 @@ export const ModelOpsHubPage: React.FC = () => {
                   </form>
 
                   {lastDpoResponse && (
-                    <div className="rounded-xl bg-[var(--alpha-emerald-soft)] border border-[color:color-mix(in_srgb,var(--alpha-emerald)_32%,transparent)] p-3 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[var(--alpha-emerald)]">
-                        <span>最新导出 DPO 样本 #{lastDpoResponse.feedbackId}</span>
+                    <div
+                      className={cn(
+                        'rounded-xl border p-3 space-y-1.5',
+                        lastDpoResponse.status === 'recorded'
+                          ? 'bg-[var(--alpha-emerald-soft)] border-[color:color-mix(in_srgb,var(--alpha-emerald)_32%,transparent)]'
+                          : 'bg-[var(--risk-crimson-soft)] border-[color:color-mix(in_srgb,var(--risk-crimson)_40%,transparent)]'
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          'flex items-center justify-between text-xs font-semibold',
+                          lastDpoResponse.status === 'recorded'
+                            ? 'text-[var(--alpha-emerald)]'
+                            : 'text-[var(--risk-crimson)]'
+                        )}
+                      >
+                        <span>
+                          {lastDpoResponse.status === 'recorded'
+                            ? `反馈保存回执 #${lastDpoResponse.feedbackId}`
+                            : '反馈持久化失败（后端离线）'}
+                        </span>
                         <span className="num-tabular">
-                          累计 {lastDpoResponse.dpoExportCount} 对
+                          {lastDpoResponse.status === 'recorded'
+                            ? `DPO 导出 ${lastDpoResponse.dpoExportCount} 对`
+                            : '未写入 SQLite · 未导出 DPO'}
                         </span>
                       </div>
-                      <pre className="num-tabular text-[10.5px] leading-relaxed text-[var(--text-secondary)] overflow-x-auto whitespace-pre-wrap break-all">
-                        {JSON.stringify(lastDpoResponse.dpoPreview, null, 2)}
-                      </pre>
+                      {lastDpoResponse.errorCn ? (
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          {lastDpoResponse.errorCn}
+                        </p>
+                      ) : (
+                        <pre className="num-tabular text-[10.5px] leading-relaxed text-[var(--text-secondary)] overflow-x-auto whitespace-pre-wrap break-all">
+                          {JSON.stringify(lastDpoResponse.dpoPreview, null, 2)}
+                        </pre>
+                      )}
                     </div>
                   )}
                 </GlassCard>

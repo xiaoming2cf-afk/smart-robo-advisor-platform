@@ -760,30 +760,20 @@ export async function recordMemoryFeedbackApi(
     };
   }
 
-  const slot = localFeedbackStore[req.persona_id] ?? { feedbackCount: 3, dpoCount: 6, memories: [] };
-  slot.feedbackCount += 1;
-  slot.dpoCount += 1;
-  slot.memories.unshift({
-    id: Date.now() % 100000,
-    timestamp: new Date().toISOString(),
-    category: '用户反馈纠偏 (DPO)',
-    summaryCn: `已吸收反馈：${req.correction.slice(0, 88)}`,
-    citationTag: '[SRC-DPO-LIVE]',
-  });
-  localFeedbackStore[req.persona_id] = slot;
-
+  // T030: When backend is offline, NEVER falsely claim SQLite saved or DPO exported!
   return {
     source: 'local-snapshot',
-    feedbackId: slot.feedbackCount + 100,
-    dpoPairGenerated: true,
-    dpoExportCount: slot.dpoCount,
-    totalFeedbackCount: slot.feedbackCount,
+    feedbackId: 0,
+    dpoPairGenerated: false,
+    dpoExportCount: 0,
+    totalFeedbackCount: 0,
     dpoPreview: {
       prompt: req.prompt,
       chosen: req.correction || req.original_response,
       rejected: req.original_response,
     },
-    status: 'recorded',
+    status: 'offline_failed',
+    errorCn: '后端 SQLite 记忆服务当前离线：未写入数据库，也未导出 DPO 偏好样本。',
   };
 }
 

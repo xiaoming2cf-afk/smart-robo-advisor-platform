@@ -31,6 +31,7 @@ import {
 } from '@/data/assets';
 import { computeRiskContributions } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
+import { formatFenToYuan } from '@/services/ledgerApi';
 import type { AssetId, PersonaId, StrategyEngine } from '@/types/wealth';
 import {
   GlassCard,
@@ -194,6 +195,11 @@ export const CockpitPage: React.FC = () => {
   const monteCarloResult = useWealthStore((s) => s.monteCarloResult);
   const driftThreshold = useWealthStore((s) => s.driftThreshold);
   const harvestedTaxTotal = useWealthStore((s) => s.harvestedTaxTotal);
+  const accountSnapshot = useWealthStore((s) => s.accountSnapshot);
+  const createHousehold = useWealthStore((s) => s.createHousehold);
+  const selectBillForAction = useWealthStore((s) => s.selectBillForAction);
+  const clockAt = useWealthStore((s) => s.clockAt);
+  const [creatingHousehold, setCreatingHousehold] = useState(false);
   const setActivePage = useWealthStore((s) => s.setActivePage);
   const setCopilotOpen = useWealthStore((s) => s.setCopilotOpen);
 
@@ -819,6 +825,53 @@ export const CockpitPage: React.FC = () => {
     });
   };
 
+  const handleCreateNewHousehold = async () => {
+    setCreatingHousehold(true);
+    try {
+      const res = await createHousehold({
+        template_id: 'H_BASE',
+        name: `${persona.nameCn}家庭账户`,
+      });
+      if (res.ok) {
+        toast.success(res.messageCn);
+      } else {
+        toast.error('新建家庭账户失败', { description: res.messageCn });
+      }
+    } finally {
+      setCreatingHousehold(false);
+    }
+  };
+
+  const upcomingBills = useMemo(() => {
+    if (accountSnapshot?.bills && accountSnapshot.bills.length > 0) {
+      return accountSnapshot.bills;
+    }
+    return [
+      {
+        bill_id: 'demo-tuition',
+        purpose: '子女学费刚性支出',
+        amount_fen: 18000000,
+        remaining_fen: 18000000,
+        gap_fen: 7000000,
+        due_at: '2026-07-01',
+        priority: 1,
+        hard: true,
+        source: '家庭默认模板（待后端同步）',
+      },
+      {
+        bill_id: 'demo-mortgage',
+        purpose: '月度房贷刚性还款',
+        amount_fen: 2200000,
+        remaining_fen: 2200000,
+        gap_fen: 0,
+        due_at: '2026-05-01',
+        priority: 1,
+        hard: true,
+        source: '家庭默认模板（待后端同步）',
+      },
+    ];
+  }, [accountSnapshot]);
+
   return (
     <motion.div
       variants={STAGGER_CONTAINER}
@@ -826,6 +879,78 @@ export const CockpitPage: React.FC = () => {
       animate="show"
       className="space-y-5 xl:space-y-6 min-w-0"
     >
+      {/* T027: Clickable Upcoming Rigid Bills & Household Fact Summary Strip */}
+      <motion.section variants={STAGGER_ITEM} className="min-w-0">
+        <GlassCard variant="default" padding="md" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="micro-label text-[var(--gold-primary)]">
+                HOUSEHOLD CASH CALENDAR &amp; RIGID BILLS · 账本时点 {clockAt.slice(0, 10)}
+              </div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                即将到期刚性账单与资金缺口（点击直达对应账单与筹资调整）
+              </h2>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <StatusBadge tone={accountSnapshot ? 'emerald' : 'gold'} size="xs" dot>
+                {accountSnapshot
+                  ? `账户 ${accountSnapshot.account_id} · v${accountSnapshot.account_version}`
+                  : '本地预览模板'}
+              </StatusBadge>
+              <GoldButton
+                variant="secondary"
+                size="xs"
+                loading={creatingHousehold}
+                onClick={() => void handleCreateNewHousehold()}
+              >
+                新建家庭账户
+              </GoldButton>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            {upcomingBills.slice(0, 3).map((bill) => {
+              const gapFen = bill.gap_fen ?? 0;
+              return (
+                <button
+                  key={bill.bill_id}
+                  type="button"
+                  data-testid={`cockpit-bill-${bill.bill_id}`}
+                  onClick={() => {
+                    selectBillForAction(
+                      bill.bill_id.startsWith('demo-') ? null : bill.bill_id,
+                      'rebalance'
+                    );
+                    toast.info(`已定位账单「${bill.purpose}」`, {
+                      description: `金额 ${formatFenToYuan(bill.amount_fen)} · 到期 ${bill.due_at ?? '待确认'} · 剩余缺口 ${formatFenToYuan(gapFen)}`,
+                    });
+                  }}
+                  className="text-left rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-gold)] bg-[var(--bg-surface-2)]/85 p-3 transition-colors space-y-1.5 min-w-0"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                      {bill.purpose}
+                    </span>
+                    <StatusBadge tone={gapFen > 0 ? 'crimson' : 'emerald'} size="xs" className="num-tabular shrink-0">
+                      {gapFen > 0 ? `缺口 ${formatFenToYuan(gapFen, true)}` : '资金已覆'}
+                    </StatusBadge>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] num-tabular text-[var(--text-secondary)]">
+                    <span>金额：{formatFenToYuan(bill.amount_fen)}</span>
+                    <span>到期：{bill.due_at ?? (bill.due_month ? `第${bill.due_month}个月` : '待补充')}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+                    <span className="truncate">来源：{bill.source ?? '客户已确认事实'}</span>
+                    <span className="text-[var(--gold-primary)] shrink-0 inline-flex items-center gap-0.5">
+                      直达处理 <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </GlassCard>
+      </motion.section>
       {/* =====================================================================
           1. HERO SPLIT SHOWCASE (7:5 Golden Ratio on Desktop)
           Left: Executive Net Worth, Metrics Strip & Live Drift Warning Ribbon

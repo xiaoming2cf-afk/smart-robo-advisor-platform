@@ -1,0 +1,118 @@
+{
+  "task_id": "T004",
+  "timestamp_utc": "2026-12-23T09:22:09.034693+00:00",
+  "defects": {
+    "T006_switch_persona": {
+      "defect_id": "T006",
+      "topic": "换客状态重置",
+      "file": "E:\\智能投顾平台\\src\\store\\useWealthStore.ts",
+      "switchPersona_body": "const nextState = buildPersonaState(personaId);\n    set(nextState);",
+      "calls_buildPersonaState_directly": true,
+      "calls_backend_read": false,
+      "defect_reproduced": true
+    },
+    "T012_large_withdrawal": {
+      "defect_id": "T012",
+      "topic": "大额提现吞掉8万欠款差额",
+      "initial_capital_cny": 100000.0,
+      "outflow_a_cny": -120000.0,
+      "outflow_b_cny": -200000.0,
+      "final_wealth_12w": 6449,
+      "final_wealth_20w": 6449,
+      "wealth_diff_cny": 0,
+      "has_arrears_field": false,
+      "expected_arrears_diff_cny": 80000.0,
+      "defect_reproduced": true
+    },
+    "T039_behavioral_switch": {
+      "defect_id": "T039",
+      "topic": "行为开关缺失与固定比例虚构收益",
+      "seeds_tested": 32,
+      "seed_range": "202612..202643",
+      "has_enable_behavioral_guardrail_param": false,
+      "seeds_with_guardrail_events": 26,
+      "total_guardrail_events": 68,
+      "fixed_3_5pct_impact_matches": 68,
+      "defect_reproduced": true
+    },
+    "T053_split_leakage": {
+      "defect_id": "T053",
+      "topic": "样本分区泄漏核验 (v1 1200/300/300)",
+      "counts": {
+        "train": 1200,
+        "dev": 300,
+        "test": 300
+      },
+      "dev_by_task": {
+        "cash": 50,
+        "portfolio": 50,
+        "tools": 50,
+        "documents": 50,
+        "markets": 50,
+        "stress": 50
+      },
+      "dev_user_prompt_overlap_with_train_by_task": {
+        "portfolio": 41
+      },
+      "dev_user_prompt_overlap_total": 41,
+      "dev_exact_pair_overlap_total": 41,
+      "test_user_prompt_overlap_total": 40,
+      "defect_reproduced": true
+    },
+    "T045_future_perturbation": {
+      "defect_id": "T045",
+      "topic": "未来13周扰动与早期36次调仓因果隔离核验",
+      "fixed_prefix_weeks": 247,
+      "perturbed_tail_weeks": 13,
+      "early_oos_weeks_checked": 143,
+      "max_early_stress_prob_diff": 0.0,
+      "max_early_equity_curve_diff": 0.0,
+      "has_unnecessary_full_sample_hmm_fit_call": false,
+      "early_prob_leak_detected": false,
+      "early_equity_leak_detected": false
+    },
+    "T052_old_scorer_new_dev": {
+      "defect_id": "T052",
+      "topic": "旧评分器直接读新开发集格式固定错答复现",
+      "dev_file": "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl",
+      "dev_rows_total": 300,
+      "sample_keys": [
+        "asOf",
+        "checks",
+        "dataVersion",
+        "dateBucket",
+        "entityId",
+        "evidenceRefs",
+        "executionLog",
+        "expectedAction",
+        "familyId",
+        "forbiddenActions",
+        "messages",
+        "numericCheck",
+        "reason",
+        "replayCheck",
+        "requiredFields",
+        "reviewer",
+        "rights",
+        "sampleId",
+        "sourceCheck",
+        "sourceKind",
+        "sourceRefs",
+        "split",
+        "status",
+        "task",
+        "templateGroup",
+        "timeCheck",
+        "tolerances",
+        "tools",
+        "variant"
+      ],
+      "old_scorer_full_pass": 0,
+      "old_scorer_failed": 300,
+      "old_scorer_exceptions": 0,
+      "new_scorer_on_raw_v1_dev_pass": 0,
+      "new_scorer_on_raw_v1_dev_failed": 300,
+      "defect_reproduced": true
+    }
+  }
+}

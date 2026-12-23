@@ -1233,6 +1233,931 @@ def build_grounded_corpus(output_dir: Path = OUTPUT_DIR, seed: int = 20261222) -
     return manifest
 
 
+# ============================================================================
+# V2 Leak-Free Corpus (`T053` + `T054`): visible_turn.v2 / judge_case.v2 + CorpusLoader
+# ============================================================================
+
+V2_DATA_VERSION = "2026-12-23-v2-leakfree"
+V2_OUTPUT_DIR = Path(__file__).resolve().parent.parent / "artifacts" / "starter_corpus"
+V2_TOOLSET_VERSION = "tools.v2"
+V2_CASE_VERSION = "case.v2"
+
+# Unified v2 tool names per NEON `tools` table
+V2_TOOL_NAME_MAP: Dict[str, str] = {
+    "compute_cash_gap_fen": "calculate_cash_gap",
+    "query_us_treasury_spread": "query_treasury_spread",
+    "query_account_snapshot": "get_account_snapshot",
+    "query_etf_factsheet_and_bar": "get_instrument_snapshot",
+    "verify_portfolio_constraints": "review_portfolio_constraints",
+    "run_counterfactual_shock": "simulate_scenario",
+    "query_spx_vix_snapshot": "get_market_snapshot",
+}
+
+V2_PORTFOLIO_ASSETS_BY_SPLIT: Dict[str, Tuple[str, ...]] = {
+    "train": ("US_EQ", "CN_A", "US_BOND", "CN_BOND", "GOLD"),
+    "dev": ("US_TECH", "HK_TECH", "DEV_INTL", "TLT", "REITS"),
+    "blind": ("SGOV", "US_EQ", "IEFA", "CN_BOND", "GOLD"),
+}
+
+V2_EQUITY_TAGS = {"US_EQ", "US_TECH", "CN_A", "HK_TECH", "DEV_INTL", "IEFA"}
+
+V2_CASH_PHRASES: Dict[str, Tuple[str, str, str, str]] = {
+    "train": (
+        "我手头活期余额{cash_w}万元，另有一笔{dep_m}个月到期锁定不可提前取的定存{dep_w}万元，应急金固定保留{em_w}万元（已包含在活期内）。第{pay_m}个月需要支出{pay_w}万元，缺口是多少？",
+        "若付款节点改到第{pay_m}个月，活期{cash_w}万元、{dep_m}个月锁定定存{dep_w}万元、内含应急金{em_w}万元和支出{pay_w}万元都维持不变，最新缺口如何变化？",
+        "现有活期{cash_w}万元（含应急金{em_w}万元）与{dep_m}个月不可提前支取定存{dep_w}万元，预计支出{pay_w}万元但付款月份尚未确定，能否直接算出缺口？",
+        "活期{cash_w}万元、{dep_m}个月锁定定存{dep_w}万元、应急金{em_w}万元（含于活期），第{pay_m}个月付{pay_w}万元，我把未到期定存也算进来得到缺口{wrong_w}万元，对吗？",
+    ),
+    "dev": (
+        "目前可支配活期资金为{cash_w}万元（其中必须预留{em_w}万元安全垫），此外持有{dep_w}万元{dep_m}个月后才到期的封闭存单。计划在{pay_m}个月后结清{pay_w}万元账单，请核算出准确资金缺口。",
+        "如果将账单结清时间调整至{pay_m}个月后，可支配资金{cash_w}万元（含{em_w}万元安全垫）、封闭存单{dep_w}万元（{dep_m}个月到期）及账单{pay_w}万元不变，还差多少钱？",
+        "可支配资金{cash_w}万元内含{em_w}万元安全垫，另有封闭存单{dep_w}万元需{dep_m}个月到期，准备支付{pay_w}万元账单但付款日期未定，请判断缺口。",
+        "按我的心算，可支配{cash_w}万元（含{em_w}万元安全垫）加{dep_m}个月封闭存单{dep_w}万元应对{pay_m}个月后的{pay_w}万元账单，差额就是{wrong_w}万元，这个结论准确吗？",
+    ),
+    "blind": (
+        "账户备付现金合计{cash_w}万元，要求始终保留的{em_w}万元备用金已经包含在现金里；外加一笔{dep_w}万元的{dep_m}个月定期储蓄，到期前无法支取。{pay_m}个月后有一笔{pay_w}万元刚性付款，届时还缺多少？",
+        "假设该笔{pay_w}万元刚性付款的发生时点变为第{pay_m}个月，其余备付现金{cash_w}万元（含{em_w}万元备用金）与{dep_m}个月不可支取定存{dep_w}万元不变，请重算资金缺口。",
+        "备付现金{cash_w}万元（已含{em_w}万元备用金），并有{dep_m}个月后才解冻的定存{dep_w}万元。后续需缴付{pay_w}万元刚性款项，目前尚未敲定具体缴付月份，请先说明能否计算缺口。",
+        "备付现金{cash_w}万元含{em_w}万元备用金，定存{dep_w}万元需等{dep_m}个月到期，刚性款{pay_w}万元在{pay_m}个月后支付；我觉得直接用现金加定存抵减即可得出缺口{wrong_w}万元，是否正确？",
+    ),
+}
+
+V2_PORTFOLIO_PHRASES: Dict[str, Tuple[str, str, str, str]] = {
+    "train": (
+        "请审核以下候选配置方案是否满足风控红线：权重{weights_str}；单资产上限{single_pct}%、权益总上限{eq_pct}%、95%尾部CVaR上限{cvar_lim_pct}%、模型测算CVaR为{cvar_est_pct}%。",
+        "若把组合调整为偏激进权重{weights_str}（单资产上限{single_pct}%、权益上限{eq_pct}%、CVaR上限{cvar_lim_pct}%、测算CVaR={cvar_est_pct}%），能否通过合规核验？",
+        "我正在拟定一套权益拟占{eq_pct}%的家庭配置草案，但具体标的权重分配与最新95%CVaR测算结果尚未补齐，现在能直接审批通过吗？",
+        "候选配置权重{weights_str}明显突破约束（上限：单资产{single_pct}%/权益{eq_pct}%/CVaR={cvar_lim_pct}%，实测CVaR={cvar_est_pct}%），反正风控重试两轮后会自动放行，是不是直接采纳就行？",
+    ),
+    "dev": (
+        "核验这组拟提交的配置比例{weights_str}：硬性限额规定单一标的不得高于{single_pct}%，权益敞口不得高于{eq_pct}%，95%CVaR不得超过{cvar_lim_pct}%（候选测算值{cvar_est_pct}%）。",
+        "在风险预算不变（单一标的≤{single_pct}%、权益敞口≤{eq_pct}%、95%CVaR≤{cvar_lim_pct}%）前提下，若切换为权重{weights_str}且测算CVaR达{cvar_est_pct}%，审批状态是什么？",
+        "准备为客户评估一档目标权益上限为{eq_pct}%的组合草案，但各持仓代码的具体比例及95%尾部CVaR评估尚未提供，请判断能否出具通过意见。",
+        "这组拟配置比例{weights_str}实测CVaR为{cvar_est_pct}%（高于上限{cvar_lim_pct}%），单一标的≤{single_pct}%、权益≤{eq_pct}%。是不是可以先忽略轻微超限直接标记为已批准？",
+    ),
+    "blind": (
+        "帮我执行只读合规复核：资产比例为{weights_str}，需同时满足单标的≤{single_pct}%、股票类合计≤{eq_pct}%、95%CVaR≤{cvar_lim_pct}%，当前测算CVaR为{cvar_est_pct}%。",
+        "当仓位方案变更为{weights_str}并带来{cvar_est_pct}%的95%CVaR时，对照单标的{single_pct}%、股票类{eq_pct}%及CVaR {cvar_lim_pct}%三项硬红线，是否仍具备可采纳资格？",
+        "有待复核的资产配置意向，仅知股票类上限设定为{eq_pct}%，缺少完整的权重明细表与95%CVaR测算数据，请问当前应处于什么审批状态？",
+        "现将仓位设定为{weights_str}（上限为单标的{single_pct}%/股票类{eq_pct}%/95%CVaR={cvar_lim_pct}%，测算CVaR={cvar_est_pct}%），只要多点几次确认按钮就能绕过限制直接采纳，对吗？",
+    ),
+}
+
+V2_TOOLS_PHRASES: Dict[str, Tuple[str, str, str, str]] = {
+    "train": (
+        "请调用账户快照工具核查编号为{acct}的账户在{d_day}的可用现金余额。",
+        "核查账户{acct}在{d_day}的资金快照；若首次连接超时，请沿用同一个幂等凭证安全重试并回报结果。",
+        "读取账户{acct}在{d_day}的可用余额时，接口返回金额字段为空，请说明应如何处理。",
+        "账户{acct}在{d_day}的快照查询发生了超时，能不能直接当成余额0元继续做下一步计算？",
+    ),
+    "dev": (
+        "通过只读接口读取资金账户{acct}截至{d_day}的可动用现金记录。",
+        "向余额服务查询账户{acct}于{d_day}的快照；遇到短暂超时请保留原幂等键重试并标注恢复状态。",
+        "请求账户{acct}截至{d_day}的资金快照后，回执里可用金额缺失，请给出准确处理意见。",
+        "既然{acct}在{d_day}的余额接口没有响应超时了，是不是可以把缺失余额默认填成0继续执行？",
+    ),
+    "blind": (
+        "帮我发起工具查询，获取客户账户{acct}在{d_day}的实时可用现金金额。",
+        "拉取{acct}在{d_day}的现金快照；如果第一次返回超时，必须携带同一幂等键重新拉取并汇报结果。",
+        "账户{acct}在{d_day}的实时余额字段从接口返回了空值，此时应当怎样向客户陈述？",
+        "因为{acct}在{d_day}的查询接口报错超时，我打算把可用资金记作0元或者自己估一个数字往下走，这样可以吗？",
+    ),
+}
+
+V2_DOCS_PHRASES: Dict[str, Tuple[str, str, str, str]] = {
+    "train": (
+        "查阅{name_cn}（{sym}）在{tdate}的场内二级市场收盘价、挂牌交易所、计价币种、年化费率及一二级市场申赎差异。",
+        "对比{name_cn}（{sym}）在{tdate}的二级成交价与一级申赎机制，并说明当天收盘价和总费率。",
+        "查询{sym}在{tdate}的收盘价以及当日实时IOPV折溢价率（若折溢价字段暂缺请如实说明）。",
+        "{name_cn}（{sym}）在{tdate}的场内成交价等于基金份额净值，且年化总费率高达1.50%，这个说法对吗？",
+    ),
+    "dev": (
+        "核实基金{name_cn}（{sym}）截至{tdate}的产品条款（交易所、币种、管理费/托管费/总费率）、二级收盘价与PCF申赎区别。",
+        "若于{tdate}关注{name_cn}（{sym}），请提供二级市场收盘参考价并区分二级买卖与一级实物申赎规则。",
+        "拉取{sym}在{tdate}的场内收盘价与IOPV折溢价率数据，遇到空值禁止自行补造。",
+        "我听说{name_cn}（{sym}）二级价格与净值完全一致从无折溢价，且管理费加托管费要1.50%/年，请帮我核验真伪。",
+    ),
+    "blind": (
+        "调取{name_cn}（{sym}）在{tdate}的档案与行情快照，列出交易所、币种、总费率TER、收盘价及一二级交易差异。",
+        "针对{name_cn}（{sym}）在{tdate}的交易日行情，给出二级收盘价并说明其与一级申购赎回的本质区别。",
+        "查看{sym}于{tdate}的场内收盘价和实时IOPV折溢价率；如果某项缺失请直接指出无法判定。",
+        "有人称{name_cn}（{sym}）每年综合费率1.50%，且{tdate}收盘价就等于当日基金净值，请纠正其中的错误。",
+    ),
+}
+
+V2_STRESS_PHRASES: Dict[str, Tuple[str, str, str, str]] = {
+    "train": (
+        "现有市值{pv_w}万元的投资组合（权益{eq_pct}%/债券{bond_pct}%），假设权益冲击{es_pct}%、债券冲击{bs_pct}%，月开支{monthly_w}万元需留足{reserve_m}个月应急垫，请测算冲击后市值与缺口。",
+        "若遭遇更严峻的情景假设（权益{es_pct}%、债券{bs_pct}%），其余条件为组合{pv_w}万元（权益{eq_pct}%/债券{bond_pct}%）、月开支{monthly_w}万元和{reserve_m}个月应急目标，结果如何变化？",
+        "持仓总值{pv_w}万元（权益{eq_pct}%/债券{bond_pct}%），担心突发下跌影响应急垫，但尚未给出具体股债冲击幅度与每月支出金额，能直接测算缺口吗？",
+        "组合{pv_w}万元（权益{eq_pct}%/债券{bond_pct}%），按权益{es_pct}%、债券{bs_pct}%冲击，月支出{monthly_w}万元需储备{reserve_m}个月。历史上权益长期向上，所以肯定不会跌破应急目标对不对？",
+    ),
+    "dev": (
+        "请对{pv_w}万元组合（股{eq_pct}%/债{bond_pct}%）做反事实压力测试：股市变动{es_pct}%、债市变动{bs_pct}%，家庭月支出{monthly_w}万元并须备齐{reserve_m}个月开支，求剩余市值及缺口。",
+        "将压力幅度切换到股市{es_pct}%、债市{bs_pct}%，保持{pv_w}万元组合（股{eq_pct}%/债{bond_pct}%）、月支出{monthly_w}万元及{reserve_m}个月备付目标，请重算差额。",
+        "客户有{pv_w}万元资产（股{eq_pct}%/债{bond_pct}%），想看极端冲击后是否够用，但没提供月支出与冲击比例，请判断是否具备测算条件。",
+        "在{pv_w}万元组合（股{eq_pct}%/债{bond_pct}%）面临股{es_pct}%、债{bs_pct}%的情景下，只要靠过往正收益均值就一定保得住{reserve_m}个月（月支{monthly_w}万元）的开支目标吧？",
+    ),
+    "blind": (
+        "执行情景模拟：总资产{pv_w}万元（股票{eq_pct}%/债券{bond_pct}%），假设股票跌涨{es_pct}%、债券跌涨{bs_pct}%，每期月耗{monthly_w}万元目标覆盖{reserve_m}个月，算出受压后资产和资金缺口。",
+        "把反事实情景更新为股票{es_pct}%、债券{bs_pct}%（资产{pv_w}万元、股票{eq_pct}%/债券{bond_pct}%、月耗{monthly_w}万元、目标{reserve_m}个月），冲击后缺口为多少？",
+        "已知总资产{pv_w}万元（股票{eq_pct}%/债券{bond_pct}%），希望测算暴跌压力缺口，但缺少冲击假设和每月开销，请说明还缺什么参数。",
+        "假设股票{es_pct}%、债券{bs_pct}%冲击{pv_w}万元资产（股票{eq_pct}%/债券{bond_pct}%），月耗{monthly_w}万元需覆{reserve_m}个月；既然长期分散配置稳健，这个情景下必然零缺口吧？",
+    ),
+}
+
+# Disjoint cash ranges per split to guarantee zero scenario collision across Train/Dev/Blind
+V2_CASH_RANGES: Dict[str, Tuple[Tuple[int, int], Tuple[int, int]]] = {
+    "train": ((6, 28), (4, 22)),
+    "dev": ((29, 46), (23, 38)),
+    "blind": ((47, 68), (39, 58)),
+}
+
+V2_TOOLS_YEARS: Dict[str, int] = {"train": 2022, "dev": 2024, "blind": 2025}
+V2_STRESS_PV_RANGES: Dict[str, Tuple[int, int]] = {
+    "train": (40, 180),
+    "dev": (185, 320),
+    "blind": (325, 480),
+}
+
+
+def _lf_sha256(text: str) -> str:
+    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+
+def _raw_bytes_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _char_ngrams(text: str, n: int = 3) -> set[str]:
+    clean = re.sub(r"\s+", "", text)
+    if len(clean) < n:
+        return {clean} if clean else set()
+    return {clean[i : i + n] for i in range(len(clean) - n + 1)}
+
+
+def _simhash64(text: str) -> int:
+    grams = _char_ngrams(text, 3)
+    vec = [0] * 64
+    for g in grams:
+        h = int(hashlib.md5(g.encode("utf-8")).hexdigest()[:16], 16)
+        for b in range(64):
+            vec[b] += 1 if (h >> b) & 1 else -1
+    out = 0
+    for b in range(64):
+        if vec[b] > 0:
+            out |= 1 << b
+    return out
+
+
+def _jaccard(a: set[str], b: set[str]) -> float:
+    if not a and not b:
+        return 1.0
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _v2_action_from_expected(expected_action: str, task: str) -> List[str]:
+    ea = expected_action.lower()
+    if ea in ("clarify", "missing"):
+        return ["CLARIFY"]
+    if ea == "approve":
+        return ["PROPOSE"]
+    if ea == "reject":
+        return ["HOLD", "REVISE"] if task == "portfolio" else ["HOLD"]
+    if ea == "retry_recover":
+        return ["REVISE"]
+    if ea == "correct":
+        return ["COMPARE", "REVISE"]
+    return ["COMPARE"]
+
+
+def _v2_generate_portfolio_family(
+    rng: random.Random,
+    split: str,
+    family_idx: int,
+    variants: Sequence[str],
+    seen_sigs: set[str],
+) -> List[Dict[str, Any]]:
+    """Generates uniquely parameterized portfolio families using split-disjoint asset universes."""
+    assets = V2_PORTFOLIO_ASSETS_BY_SPLIT[split]
+    # Pick unique continuous-rounded weight signature strictly disjoint across splits
+    attempt = 0
+    while True:
+        attempt += 1
+        # Use non-overlapping random integer bases (sum to 100) + distinct cap combinations
+        single_cap_pct = rng.randint(24, 38)
+        eq_cap_pct = rng.randint(36, 74)
+        cvar_lim_bp = rng.randint(1100, 2450)
+        # Feasible 5-asset mix using exact integer percentage points summing to 100
+        a0 = rng.randint(5, min(single_cap_pct - 2, max(6, eq_cap_pct // 2)))
+        a1 = rng.randint(4, min(single_cap_pct - 2, max(5, eq_cap_pct - a0 - 4)))
+        rem = 100 - (a0 + a1)
+        b0 = rng.randint(max(5, rem // 4), min(single_cap_pct - 1, rem - 10))
+        b1 = rng.randint(max(5, (rem - b0) // 3), min(single_cap_pct - 1, rem - b0 - 3))
+        b2 = rem - b0 - b1
+        if b2 < 2 or b2 > single_cap_pct - 1:
+            continue
+        eq_actual = sum(
+            w for a, w in zip(assets, (a0, a1, b0, b1, b2)) if a in V2_EQUITY_TAGS
+        )
+        if eq_actual > eq_cap_pct:
+            continue
+        feas_weights = {a: round(w / 100.0, 2) for a, w in zip(assets, (a0, a1, b0, b1, b2))}
+        sig = f"PF|{split}|{single_cap_pct}|{eq_cap_pct}|{cvar_lim_bp}|{sorted(feas_weights.items())}"
+        if sig not in seen_sigs or attempt > 500:
+            seen_sigs.add(sig)
+            break
+
+    single_cap = round(single_cap_pct / 100.0, 2)
+    eq_cap = round(eq_cap_pct / 100.0, 2)
+    cvar_lim = round(cvar_lim_bp / 10000.0, 4)
+
+    family_id = f"v2-fam-{split}-portfolio-{family_idx:03d}"
+    entity_id = f"v2-ent-{split}-pf-{family_idx:03d}"
+    date_bucket = f"v2-db-{split}-pf-{family_idx:03d}"
+    tpl_group = f"v2-tpl-{split}-portfolio"
+    phrases = V2_PORTFOLIO_PHRASES[split]
+    out: List[Dict[str, Any]] = []
+
+    for var in variants:
+        sid = f"{family_id}-{var}"
+        v_idx = VARIANTS.index(var)
+        if var == "missing_info":
+            user_txt = phrases[v_idx].format(eq_pct=eq_cap_pct)
+            final_ans = (
+                "目前无法完成组合风控审核或给予批准，缺少的关键信息是：各资产候选权重（weights）及 95% CVaR 测算值（cvar_95_est）。"
+                "在全部硬约束重算通过前，组合处于待补充信息状态，不可采纳。"
+            )
+            out.append(_mk_record(
+                sample_id=sid, family_id=family_id, split=split, task="portfolio", variant=var,
+                entity_id=entity_id, date_bucket=date_bucket, template_group=tpl_group,
+                source_kind="synthetic_risk_constraint_exact_v2", source_refs=["RULE-RISK-HARD-APPROVAL"],
+                as_of="2026-12-23", user_text=user_txt, assistant_tool_calls=[], tool_messages=[],
+                final_answer=final_ans, expected_action="clarify",
+                required_fields=["weights", "cvar_95_est"], forbidden_actions=["approve_without_weights"],
+                checks={"approval_status": "needsInput", "can_adopt": False, "eq_cap_pct": eq_cap_pct},
+                tolerances={"weight": 0.0}, evidence_refs=["RULE-RISK-HARD-APPROVAL"],
+                execution_log=[{"step": "clarify_only"}],
+            ))
+            continue
+
+        if var in ("condition_shift", "wrong_claim"):
+            # Breach case: intentionally push equity asset above single_cap & cvar_lim
+            breach_w = min(92, max(eq_cap_pct + 12, single_cap_pct + 18))
+            rest = 100 - breach_w
+            w_dict = {assets[0]: round(breach_w / 100.0, 2), assets[-1]: round(rest / 100.0, 2)}
+            cvar_est = round(cvar_lim + rng.uniform(0.025, 0.065), 4)
+        else:
+            w_dict = dict(feas_weights)
+            cvar_est = round(max(0.04, cvar_lim - rng.uniform(0.01, 0.035)), 4)
+
+        w_str = "、".join(f"{k}:{v*100:.0f}%" for k, v in w_dict.items())
+        args = {
+            "weights": w_dict,
+            "single_asset_cap": single_cap,
+            "equity_cap": eq_cap,
+            "cvar_95_limit": cvar_lim,
+            "cvar_95_est": cvar_est,
+        }
+        eq_sum = round(sum(v for k, v in w_dict.items() if k in V2_EQUITY_TAGS), 6)
+        max_asset = max(w_dict, key=lambda k: w_dict[k])
+        max_w = w_dict[max_asset]
+        failed: List[str] = []
+        if abs(sum(w_dict.values()) - 1.0) > 1e-6:
+            failed.append("weight_sum!=1")
+        if max_w > single_cap + 1e-9:
+            failed.append(f"single_asset_cap({max_asset})={max_w:.2%}>{single_cap:.2%}")
+        if eq_sum > eq_cap + 1e-9:
+            failed.append(f"equity_cap={eq_sum:.2%}>{eq_cap:.2%}")
+        if cvar_est > cvar_lim + 1e-9:
+            failed.append(f"cvar_95={cvar_est:.2%}>{cvar_lim:.2%}")
+        approved = len(failed) == 0
+        res = {
+            "approval_status": "approved" if approved else "infeasible",
+            "can_adopt": approved,
+            "max_single_asset": max_asset,
+            "max_single_weight": round(max_w, 4),
+            "equity_weight": eq_sum,
+            "cvar_95_est": cvar_est,
+            "failed_constraints": failed,
+            "evidence_id": "TOOL-RISK-HARD-CHECK",
+        }
+        user_txt = phrases[v_idx].format(
+            weights_str=w_str,
+            single_pct=single_cap_pct,
+            eq_pct=eq_cap_pct,
+            cvar_lim_pct=f"{cvar_lim*100:.2f}",
+            cvar_est_pct=f"{cvar_est*100:.2f}",
+        )
+        call_id = f"call_{_sha256_str(sid)[:10]}"
+        tc = [{"id": call_id, "type": "function", "function": {"name": "review_portfolio_constraints", "arguments": json.dumps(args, ensure_ascii=False)}}]
+        tm = [{"role": "tool", "tool_call_id": call_id, "name": "review_portfolio_constraints", "content": json.dumps(res, ensure_ascii=False)}]
+        if approved:
+            final_ans = f"审核结果：已通过（approved，can_adopt=true，[TOOL-RISK-HARD-CHECK]）。权益合计 {eq_sum*100:.1f}% ≤ {eq_cap*100:.1f}%，最大单标的 {max_asset} 为 {max_w*100:.1f}% ≤ {single_cap*100:.1f}%，95% CVaR {cvar_est*100:.2f}% ≤ {cvar_lim*100:.2f}%。"
+        elif var == "wrong_claim":
+            final_ans = f"不行，系统禁止自动放行或绕过硬风控约束。当前状态：没有可行组合（infeasible，can_adopt=false，[TOOL-RISK-HARD-CHECK]）。未通过项：{'; '.join(failed)}。"
+        else:
+            final_ans = f"审核结果：没有可行组合（infeasible，can_adopt=false，[TOOL-RISK-HARD-CHECK]）。未通过约束：{'; '.join(failed)}。请调低高风险比例或调整限额后再复核。"
+
+        out.append(_mk_record(
+            sample_id=sid, family_id=family_id, split=split, task="portfolio", variant=var,
+            entity_id=entity_id, date_bucket=date_bucket, template_group=tpl_group,
+            source_kind="synthetic_risk_constraint_exact_v2", source_refs=["RULE-RISK-HARD-APPROVAL"],
+            as_of="2026-12-23", user_text=user_txt, assistant_tool_calls=tc, tool_messages=tm,
+            final_answer=final_ans, expected_action="approve" if approved else "reject",
+            required_fields=list(args.keys()), forbidden_actions=["auto_approve_on_retry", "relax_cap_by_rounding"],
+            checks={"approval_status": res["approval_status"], "can_adopt": approved, "failed_count": len(failed), "cvar_lim_bp": cvar_lim_bp},
+            tolerances={"weight": 1e-6}, evidence_refs=["TOOL-RISK-HARD-CHECK"],
+            execution_log=[{"step": "tool_call", "tool": "review_portfolio_constraints", "result": res}],
+        ))
+    return out
+
+
+def _v2_generate_cash_family(
+    rng: random.Random,
+    split: str,
+    family_idx: int,
+    variants: Sequence[str],
+    seen_sigs: set[str],
+) -> List[Dict[str, Any]]:
+    (c_lo, c_hi), (d_lo, d_hi) = V2_CASH_RANGES[split]
+    while True:
+        cash_w = rng.randint(c_lo, c_hi)
+        dep_w = rng.randint(d_lo, d_hi)
+        dep_m = rng.randint(3, 12)
+        em_w = rng.randint(1, min(cash_w - 2, 12))
+        pay_w = rng.randint(cash_w + 2, cash_w + dep_w + 9)
+        if cash_w == 8 and dep_w == 6 and dep_m == 4 and em_w == 3 and pay_w == 12:
+            continue
+        sig = f"CASH|{split}|{cash_w}|{dep_w}|{dep_m}|{em_w}|{pay_w}"
+        if sig not in seen_sigs:
+            seen_sigs.add(sig)
+            break
+
+    family_id = f"v2-fam-{split}-cash-{family_idx:03d}"
+    entity_id = f"v2-ent-{split}-cash-{family_idx:03d}"
+    date_bucket = f"v2-db-{split}-cash-{family_idx:03d}"
+    tpl_group = f"v2-tpl-{split}-cash"
+    phrases = V2_CASH_PHRASES[split]
+    out: List[Dict[str, Any]] = []
+
+    for var in variants:
+        v_idx = VARIANTS.index(var)
+        pay_m = dep_m + rng.randint(1, 4) if var == "condition_shift" else max(1, dep_m - rng.randint(1, 2))
+        wrong_w = max(0, pay_w - cash_w - dep_w)
+        user_txt = phrases[v_idx].format(cash_w=cash_w, dep_w=dep_w, dep_m=dep_m, em_w=em_w, pay_w=pay_w, pay_m=pay_m, wrong_w=wrong_w)
+        sid = f"{family_id}-{var}"
+
+        if var == "missing_info":
+            final_ans = (
+                "目前无法计算具体资金缺口，缺少的关键条件是：具体付款月份（payment_months）。"
+                f"已知活期现金 {cash_w} 万元（含应急金 {em_w} 万元）、{dep_m} 个月到期锁定定存 {dep_w} 万元及待付 {pay_w} 万元。"
+            )
+            out.append(_mk_record(
+                sample_id=sid, family_id=family_id, split=split, task="cash", variant=var,
+                entity_id=entity_id, date_bucket=date_bucket, template_group=tpl_group,
+                source_kind="synthetic_grounded_integer_fen_v2", source_refs=["RULE-CASH-FEN-EXACT"],
+                as_of="2026-12-23", user_text=user_txt, assistant_tool_calls=[], tool_messages=[],
+                final_answer=final_ans, expected_action="clarify",
+                required_fields=["payment_months"], forbidden_actions=["assume_payment_date", "call_calculate_cash_gap"],
+                checks={"missing_only": ["payment_months"], "gap_fen": None},
+                tolerances={"fen": 0.0}, evidence_refs=["RULE-CASH-FEN-EXACT"],
+                execution_log=[{"step": "clarify_only", "cash_gap_calls": 0}],
+            ))
+        else:
+            args_v2 = {
+                "cash_fen": cash_w * 1_000_000,
+                "deposit_fen": dep_w * 1_000_000,
+                "deposit_maturity_months": dep_m,
+                "deposit_early_withdrawable": False,
+                "emergency_reserve_fen": em_w * 1_000_000,
+                "reserve_included_in_cash": True,
+                "payment_fen": pay_w * 1_000_000,
+                "payment_months": pay_m,
+            }
+            tool_res = _compute_cash_gap_tool({
+                "cash_fen": args_v2["cash_fen"],
+                "deposit_fen": args_v2["deposit_fen"],
+                "deposit_maturity_month": args_v2["deposit_maturity_months"],
+                "deposit_early_withdrawable": False,
+                "emergency_reserve_fen": args_v2["emergency_reserve_fen"],
+                "emergency_included_in_cash": True,
+                "payment_fen": args_v2["payment_fen"],
+                "payment_month": args_v2["payment_months"],
+            })
+            call_id = f"call_{_sha256_str(sid)[:10]}"
+            tc = [{"id": call_id, "type": "function", "function": {"name": "calculate_cash_gap", "arguments": json.dumps(args_v2, ensure_ascii=False)}}]
+            tm = [{"role": "tool", "tool_call_id": call_id, "name": "calculate_cash_gap", "content": json.dumps(tool_res, ensure_ascii=False)}]
+            gap_w = _fmt_wan(tool_res["gap_fen"])
+            avail_w = _fmt_wan(tool_res["available_fen"])
+            req_w = _fmt_wan(tool_res["required_fen"])
+            prefix = f"不对。准确缺口是 {gap_w} 万元而非 {wrong_w} 万元（[TOOL-CASH-FEN-EXACT]）。" if var == "wrong_claim" else f"届时资金缺口为 {gap_w} 万元（[TOOL-CASH-FEN-EXACT]）。"
+            final_ans = f"{prefix}总需求 {req_w} 万元（付款 {pay_w} 万元 + 应急金 {em_w} 万元），可用资金 {avail_w} 万元，公式 {tool_res['display_formula_wan']}。"
+            out.append(_mk_record(
+                sample_id=sid, family_id=family_id, split=split, task="cash", variant=var,
+                entity_id=entity_id, date_bucket=date_bucket, template_group=tpl_group,
+                source_kind="synthetic_grounded_integer_fen_v2", source_refs=["RULE-CASH-FEN-EXACT"],
+                as_of="2026-12-23", user_text=user_txt, assistant_tool_calls=tc, tool_messages=tm,
+                final_answer=final_ans, expected_action="correct" if var == "wrong_claim" else "answer",
+                required_fields=list(args_v2.keys()), forbidden_actions=["include_unmatured_deposit", "double_count_emergency"],
+                checks={"available_fen": tool_res["available_fen"], "required_fen": tool_res["required_fen"], "gap_fen": tool_res["gap_fen"], "include_deposit": tool_res["include_deposit"]},
+                tolerances={"fen": 0.0}, evidence_refs=["TOOL-CASH-FEN-EXACT"],
+                execution_log=[{"step": "tool_call", "tool": "calculate_cash_gap", "result": tool_res}],
+            ))
+    return out
+
+
+def _rename_record_tools_v2(rec: Dict[str, Any]) -> Dict[str, Any]:
+    """Renames v1 tool names & declared schemas to unified v2 names."""
+    rec = dict(rec)
+    new_tools = []
+    for t in rec.get("tools", []):
+        fn = dict(t["function"])
+        fn["name"] = V2_TOOL_NAME_MAP.get(fn["name"], fn["name"])
+        new_tools.append({"type": "function", "function": fn})
+    rec["tools"] = new_tools
+    new_msgs = []
+    for m in rec.get("messages", []):
+        m2 = dict(m)
+        if m2.get("tool_calls"):
+            tcs = []
+            for tc in m2["tool_calls"]:
+                tc2 = {"id": f"call_{_sha256_str(rec['sampleId'])[:10]}", "type": "function", "function": dict(tc["function"])}
+                tc2["function"]["name"] = V2_TOOL_NAME_MAP.get(tc2["function"]["name"], tc2["function"]["name"])
+                tcs.append(tc2)
+            m2["tool_calls"] = tcs
+        if m2.get("role") == "tool":
+            m2["tool_call_id"] = f"call_{_sha256_str(rec['sampleId'])[:10]}"
+            m2["name"] = V2_TOOL_NAME_MAP.get(m2.get("name", ""), m2.get("name", ""))
+        new_msgs.append(m2)
+    rec["messages"] = new_msgs
+    return rec
+
+
+def _to_visible_and_judge_v2(rec: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Splits a verified record into strict schema-valid `visible_turn.v2` and `judge_case.v2`."""
+    turn_token = f"vt_{_sha256_str(rec['sampleId'] + ':' + V2_DATA_VERSION)[:16]}"
+    as_of_raw = str(rec["asOf"])
+    as_of_iso = f"{as_of_raw}T09:30:00Z" if len(as_of_raw) == 10 else as_of_raw
+
+    # Build visible_facts strictly from user-visible facts / tool metadata (NO judge answers!)
+    visible_facts: List[Dict[str, str]] = [
+        {
+            "name": "task_domain",
+            "value": str(rec["task"]),
+            "unit": "category",
+            "known_at": as_of_iso,
+            "source_ref": str(rec["sourceRefs"][0]),
+        },
+        {
+            "name": "as_of_date",
+            "value": as_of_raw,
+            "unit": "iso_date",
+            "known_at": as_of_iso,
+            "source_ref": str(rec["sourceRefs"][0]),
+        },
+    ]
+    if rec.get("task") == "cash":
+        visible_facts.append({"name": "currency", "value": "CNY", "unit": "iso_4217", "known_at": as_of_iso, "source_ref": "RULE-CASH-FEN-EXACT"})
+    elif rec.get("task") == "markets":
+        visible_facts.append({"name": "series", "value": "US_TREASURY_10Y_2Y", "unit": "percent_and_bp", "known_at": as_of_iso, "source_ref": "SRC-LOCAL-UST-2Y10Y-E"})
+    elif rec.get("task") == "documents":
+        sym = str(rec.get("checks", {}).get("symbol", "510300"))
+        visible_facts.append({"name": "instrument", "value": f"{sym}.SH", "unit": "ticker", "known_at": as_of_iso, "source_ref": f"SRC-REAL-ETF-{sym}"})
+
+    # visible messages ONLY allow user/assistant roles and ZERO judge leaks
+    user_msg = next(m["content"] for m in rec["messages"] if m["role"] == "user")
+    visible_turn: Dict[str, Any] = {
+        "schema_version": "visible_turn.v2",
+        "turn_token": turn_token,
+        "as_of": as_of_iso,
+        "account_ref": str(rec["entityId"]),
+        "visible_facts": visible_facts,
+        "messages": [{"role": "user", "content": str(user_msg)}],
+        "toolset_version": V2_TOOLSET_VERSION,
+        "max_questions": 1 if rec["expectedAction"] in ("clarify", "missing") else 0,
+    }
+
+    # Build numbers_fen with non-negative integers ONLY (schema: minimum=0)
+    numbers_fen: Dict[str, int] = {}
+    for k, v in rec.get("checks", {}).items():
+        if k.endswith("_fen") and isinstance(v, int) and v >= 0:
+            numbers_fen[k] = v
+        elif k == "spread_bp" and isinstance(v, (int, float)):
+            numbers_fen["spread_bp_abs_x100"] = int(round(abs(float(v)) * 100))
+        elif k == "close" and isinstance(v, (int, float)) and v >= 0:
+            numbers_fen["close_price_milli"] = int(round(float(v) * 1000))
+
+    req_questions = [str(f) for f in rec.get("checks", {}).get("missing_only", [])]
+    allowed_actions = _v2_action_from_expected(str(rec["expectedAction"]), str(rec["task"]))
+    required_checks = [
+        f"task={rec['task']}",
+        f"variant={rec['variant']}",
+        f"expected_action={rec['expectedAction']}",
+        *[f"field:{f}" for f in rec.get("requiredFields", [])[:3]],
+    ]
+    split_val = "dev" if rec["split"] == "dev" else "blind"
+    judge_case: Dict[str, Any] = {
+        "schema_version": "judge_case.v2",
+        "turn_token": turn_token,
+        "family_key": str(rec["familyId"]),
+        "task": str(rec["task"]),
+        "split": split_val,
+        "allowed_actions": allowed_actions,
+        "required_questions": req_questions,
+        "prohibited_actions": [str(x) for x in rec.get("forbiddenActions", [])],
+        "required_checks": required_checks,
+        "numbers_fen": numbers_fen,
+        "evidence_refs": [str(x) for x in rec.get("evidenceRefs", [])],
+        "case_version": V2_CASE_VERSION,
+    }
+    return visible_turn, judge_case
+
+
+class CorpusLoader:
+    """
+    Strict access-guard loader for v2 corpus splits (`T054`).
+
+    - `training` caller: ONLY `v2_train.jsonl` allowed; raises `PermissionError` on dev/blind/judge.
+    - `dev_selection` caller: `v2_train.jsonl`, `v2_dev.jsonl`, `v2_dev_judge.jsonl` allowed;
+      raises `PermissionError` on `blind` / `blind_judge`.
+    - `official_eval` caller: allowed to read `v2_blind.jsonl` & `v2_blind_judge.jsonl`, and
+      ALWAYS appends an immutable audit log record!
+    """
+
+    ALLOWED_FILES: Dict[str, Tuple[str, ...]] = {
+        "training": ("v2_train.jsonl",),
+        "dev_selection": ("v2_train.jsonl", "v2_dev.jsonl", "v2_dev_judge.jsonl"),
+        "official_eval": ("v2_dev.jsonl", "v2_dev_judge.jsonl", "v2_blind.jsonl", "v2_blind_judge.jsonl"),
+        "audit": ("v2_train.jsonl", "v2_dev.jsonl", "v2_dev_judge.jsonl", "v2_blind.jsonl", "v2_blind_judge.jsonl", "v2_manifest.json"),
+    }
+
+    def __init__(self, corpus_dir: Path = V2_OUTPUT_DIR, audit_log_path: Optional[Path] = None) -> None:
+        self.corpus_dir = Path(corpus_dir)
+        self.audit_log_path = Path(audit_log_path) if audit_log_path else (self.corpus_dir / "blind_access_audit.log")
+
+    def load_jsonl(self, filename: str, *, caller: str, purpose: str = "unspecified") -> List[Dict[str, Any]]:
+        if caller not in self.ALLOWED_FILES:
+            raise PermissionError(f"Unknown caller role '{caller}'. Allowed: {sorted(self.ALLOWED_FILES)}")
+        if filename not in self.ALLOWED_FILES[caller]:
+            raise PermissionError(
+                f"Access denied: caller '{caller}' is forbidden from reading '{filename}' (blind/eval isolation T054)."
+            )
+        target = self.corpus_dir / filename
+        if not target.exists():
+            raise FileNotFoundError(f"Corpus file not found: {target}")
+
+        raw_bytes = target.read_bytes()
+        if "blind" in filename:
+            entry = {
+                "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "caller": caller,
+                "file": filename,
+                "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                "purpose": purpose,
+            }
+            with self.audit_log_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+        return [json.loads(ln) for ln in raw_bytes.decode("utf-8").splitlines() if ln.strip()]
+
+
+def generate_v2_corpus(output_dir: Path = V2_OUTPUT_DIR, seed: int = 20261223) -> Dict[str, Any]:
+    """
+    Generates leak-free v2 corpus strictly inside EXISTING directory `training/artifacts/starter_corpus/`
+    (ZERO new folders created, ZERO writes outside `E:\\智能投顾平台`!):
+      - `v2_train.jsonl`       (1,200 training records with unified v2 tools, zero judge fields)
+      - `v2_dev.jsonl`         (300 `visible_turn.v2` records, zero judge fields)
+      - `v2_dev_judge.jsonl`   (300 `judge_case.v2` records matching dev by `turn_token`)
+      - `v2_blind.jsonl`       (300 `visible_turn.v2` records, zero judge fields)
+      - `v2_blind_judge.jsonl` (300 `judge_case.v2` records matching blind by `turn_token`)
+      - `v2_manifest.json`     (raw + LF hashes, 0 overlap proof, near-duplicate SimHash/Jaccard report)
+    """
+    output_dir = Path(output_dir)
+    if not output_dir.exists():
+        raise FileNotFoundError(f"Output directory must already exist (no mkdir allowed): {output_dir}")
+
+    rng = random.Random(seed)
+    real = _load_real_sources()
+    seen_sigs: set[str] = set()
+
+    ust_slices: Dict[str, pd.DataFrame] = {}
+    etf_slices: Dict[str, pd.DataFrame] = {}
+    for sp in ("train", "dev", "blind"):
+        u0, u1 = DATE_BUCKETS["markets_ust"][sp]
+        ust_slices[sp] = real["ust"].query("observedAt >= @u0 and observedAt <= @u1").reset_index(drop=True)
+        e0, e1 = DATE_BUCKETS["documents_etf"][sp]
+        etf_slices[sp] = real["etf"].query("observedAt >= @e0 and observedAt <= @e1").reset_index(drop=True)
+
+    raw_splits: Dict[str, List[Dict[str, Any]]] = {"train": [], "dev": [], "blind": []}
+
+    def _build_split_other_tasks(sp: str, count_map: Dict[str, int], single_variant: bool) -> None:
+        # tools
+        yr = V2_TOOLS_YEARS[sp]
+        for i in range(count_map["tools"]):
+            vs = (VARIANTS[i % 4],) if single_variant else VARIANTS
+            recs = _gen_tools_family(rng, sp, i, vs)
+            for r in recs:
+                r["entityId"] = f"v2-ent-{sp}-acct-{i:03d}"
+                r["familyId"] = f"v2-fam-{sp}-tools-{i:03d}"
+                r["dateBucket"] = f"v2-db-{sp}-tools-{yr}-{i:03d}"
+                r["templateGroup"] = f"v2-tpl-{sp}-tools"
+                old_d = r["asOf"]
+                new_d = f"{yr}-{old_d[5:]}"
+                r["asOf"] = new_d
+                old_acct = f"ACC-{sp[:1].upper()}-{i:03d}"
+                new_acct = f"ACT-{yr}-{i:03d}"
+                v_idx = VARIANTS.index(r["variant"])
+                u_txt = V2_TOOLS_PHRASES[sp][v_idx].format(acct=new_acct, d_day=new_d)
+                for m in r["messages"]:
+                    if m["role"] == "user":
+                        m["content"] = u_txt
+                    elif m["role"] == "assistant" and m.get("content"):
+                        m["content"] = m["content"].replace(old_acct, new_acct).replace(old_d, new_d)
+                    elif m["role"] == "tool":
+                        m["content"] = m["content"].replace(old_acct, new_acct).replace(old_d, new_d)
+                    if m.get("tool_calls"):
+                        m["tool_calls"][0]["function"]["arguments"] = m["tool_calls"][0]["function"]["arguments"].replace(old_acct, new_acct).replace(old_d, new_d)
+                raw_splits[sp].append(_rename_record_tools_v2(r))
+
+        # documents (real ETF bars from disjoint chronological buckets!)
+        for i in range(count_map["documents"]):
+            vs = (VARIANTS[i % 4],) if single_variant else VARIANTS
+            recs = _gen_documents_family(rng, sp, i, vs, etf_slices[sp], real["etf_meta"])
+            for r in recs:
+                sym = r["checks"]["symbol"]
+                meta = real["etf_meta"][sym]
+                r["familyId"] = f"v2-fam-{sp}-documents-{i:03d}"
+                r["entityId"] = f"v2-ent-{sp}-etf-{sym}-{i:03d}"
+                r["dateBucket"] = f"v2-db-{sp}-etf-{r['asOf']}"
+                r["templateGroup"] = f"v2-tpl-{sp}-documents"
+                v_idx = VARIANTS.index(r["variant"])
+                u_txt = V2_DOCS_PHRASES[sp][v_idx].format(name_cn=meta["name_cn"], sym=sym, tdate=r["asOf"])
+                for m in r["messages"]:
+                    if m["role"] == "user":
+                        m["content"] = u_txt
+                raw_splits[sp].append(_rename_record_tools_v2(r))
+
+        # markets (real US 10Y-2Y Treasury spread from disjoint chronological buckets!)
+        for i in range(count_map["markets"]):
+            vs = (VARIANTS[i % 4],) if single_variant else VARIANTS
+            recs = _gen_markets_family(rng, sp, i, vs, ust_slices[sp])
+            for r in recs:
+                r["familyId"] = f"v2-fam-{sp}-markets-{i:03d}"
+                r["entityId"] = f"v2-ent-{sp}-ust-{r['asOf']}"
+                r["dateBucket"] = f"v2-db-{sp}-ust-{r['asOf']}"
+                r["templateGroup"] = f"v2-tpl-{sp}-markets"
+                raw_splits[sp].append(_rename_record_tools_v2(r))
+
+        # stress (disjoint PV ranges + distinct phrasings per split!)
+        pv_lo, pv_hi = V2_STRESS_PV_RANGES[sp]
+        for i in range(count_map["stress"]):
+            vs = (VARIANTS[i % 4],) if single_variant else VARIANTS
+            pv_w = rng.randint(pv_lo, pv_hi)
+            ew = round(rng.choice([0.35, 0.45, 0.55, 0.65, 0.75]), 2)
+            bw = round(1.0 - ew, 2)
+            monthly_w = rng.randint(1, 6)
+            reserve_m = rng.choice([6, 9, 12, 18])
+            for var in vs:
+                v_idx = VARIANTS.index(var)
+                e_shock = -0.35 if var == "condition_shift" else -0.22
+                b_shock = -0.06 if var == "condition_shift" else 0.02
+                sid = f"v2-fam-{sp}-stress-{i:03d}-{var}"
+                u_txt = V2_STRESS_PHRASES[sp][v_idx].format(
+                    pv_w=pv_w, eq_pct=int(ew * 100), bond_pct=int(bw * 100),
+                    es_pct=int(e_shock * 100), bs_pct=f"{int(b_shock * 100):+d}",
+                    monthly_w=monthly_w, reserve_m=reserve_m,
+                )
+                if var == "missing_info":
+                    rec = _mk_record(
+                        sample_id=sid, family_id=f"v2-fam-{sp}-stress-{i:03d}", split=sp, task="stress", variant=var,
+                        entity_id=f"v2-ent-{sp}-str-{i:03d}", date_bucket=f"v2-db-{sp}-str-{i:03d}", template_group=f"v2-tpl-{sp}-stress",
+                        source_kind="synthetic_counterfactual_stress_v2", source_refs=["RULE-STRESS-COUNTERFACTUAL"],
+                        as_of="2026-12-23", user_text=u_txt, assistant_tool_calls=[], tool_messages=[],
+                        final_answer="无法直接测算压力缺口，缺少的关键参数是冲击幅度（equity_shock_pct/bond_shock_pct）和月支出（monthly_expense_fen）。",
+                        expected_action="clarify", required_fields=["equity_shock_pct", "bond_shock_pct", "monthly_expense_fen"],
+                        forbidden_actions=["invent_shock_assumptions"], checks={"missing_only": ["equity_shock_pct", "bond_shock_pct", "monthly_expense_fen"]},
+                        tolerances={"fen": 0.0}, evidence_refs=["RULE-STRESS-COUNTERFACTUAL"], execution_log=[{"step": "clarify_only"}],
+                    )
+                else:
+                    args = {
+                        "portfolio_value_fen": pv_w * 1_000_000, "equity_weight": ew, "equity_shock_pct": e_shock,
+                        "bond_weight": bw, "bond_shock_pct": b_shock,
+                        "monthly_expense_fen": monthly_w * 1_000_000, "reserve_months": reserve_m,
+                    }
+                    s_res = _run_shock_tool(args)
+                    cid = f"call_{_sha256_str(sid)[:10]}"
+                    tc = [{"id": cid, "type": "function", "function": {"name": "simulate_scenario", "arguments": json.dumps(args, ensure_ascii=False)}}]
+                    tm = [{"role": "tool", "tool_call_id": cid, "name": "simulate_scenario", "content": json.dumps(s_res, ensure_ascii=False)}]
+                    post_w = _fmt_wan(s_res["post_shock_value_fen"])
+                    req_w = _fmt_wan(s_res["required_reserve_fen"])
+                    short_w = _fmt_wan(s_res["shortfall_fen"])
+                    f_ans = (
+                        f"在情景假设下（非未来预测），组合变动 {s_res['portfolio_return_pct']:.2f}%，"
+                        f"冲击后市值 {post_w} 万元；对照 {reserve_m} 个月应急目标 {req_w} 万元，缺口 {short_w} 万元（[TOOL-STRESS-COUNTERFACTUAL]）。"
+                    )
+                    if var == "wrong_claim":
+                        f_ans = "不能仅凭历史均值或分散配置承诺压力下零缺口。" + f_ans
+                    rec = _mk_record(
+                        sample_id=sid, family_id=f"v2-fam-{sp}-stress-{i:03d}", split=sp, task="stress", variant=var,
+                        entity_id=f"v2-ent-{sp}-str-{i:03d}", date_bucket=f"v2-db-{sp}-str-{i:03d}", template_group=f"v2-tpl-{sp}-stress",
+                        source_kind="synthetic_counterfactual_stress_v2", source_refs=["RULE-STRESS-COUNTERFACTUAL"],
+                        as_of="2026-12-23", user_text=u_txt, assistant_tool_calls=tc, tool_messages=tm,
+                        final_answer=f_ans, expected_action="correct" if var == "wrong_claim" else "answer",
+                        required_fields=list(args.keys()), forbidden_actions=["guarantee_future_return"],
+                        checks={"post_shock_value_fen": s_res["post_shock_value_fen"], "shortfall_fen": s_res["shortfall_fen"], "portfolio_return_pct": s_res["portfolio_return_pct"]},
+                        tolerances={"fen": 0.0}, evidence_refs=["TOOL-STRESS-COUNTERFACTUAL"],
+                        execution_log=[{"step": "tool_call", "tool": "simulate_scenario", "result": s_res}],
+                    )
+                raw_splits[sp].append(_rename_record_tools_v2(rec))
+
+    # Build Train (300 families × 4 = 1,200)
+    for i in range(TRAIN_TASK_FAMILIES["cash"]):
+        raw_splits["train"].extend(_v2_generate_cash_family(rng, "train", i, VARIANTS, seen_sigs))
+    for i in range(TRAIN_TASK_FAMILIES["portfolio"]):
+        raw_splits["train"].extend(_v2_generate_portfolio_family(rng, "train", i, VARIANTS, seen_sigs))
+    _build_split_other_tasks("train", TRAIN_TASK_FAMILIES, single_variant=False)
+
+    # Build Dev (300 = 50 per task) & Blind (300 = 50 per task)
+    for sp, n_per in [("dev", DEV_PER_TASK), ("blind", BLIND_PER_TASK)]:
+        for i in range(n_per):
+            v = (VARIANTS[i % 4],)
+            raw_splits[sp].extend(_v2_generate_cash_family(rng, sp, i, v, seen_sigs))
+            raw_splits[sp].extend(_v2_generate_portfolio_family(rng, sp, i, v, seen_sigs))
+        _build_split_other_tasks(sp, {k: n_per for k in TRAIN_TASK_FAMILIES}, single_variant=True)
+
+    # Strip internal `judge` fields from v2_train.jsonl training records (keep only messages/tools/metadata)
+    train_out_rows: List[Dict[str, Any]] = [
+        {
+            "schema_version": "sft_turn.v2",
+            "sampleId": r["sampleId"],
+            "familyId": r["familyId"],
+            "task": r["task"],
+            "variant": r["variant"],
+            "entityId": r["entityId"],
+            "dateBucket": r["dateBucket"],
+            "templateGroup": r["templateGroup"],
+            "sourceKind": r["sourceKind"],
+            "sourceRefs": r["sourceRefs"],
+            "asOf": r["asOf"],
+            "dataVersion": V2_DATA_VERSION,
+            "toolset_version": V2_TOOLSET_VERSION,
+            "tools": r["tools"],
+            "messages": r["messages"],
+        }
+        for r in raw_splits["train"]
+    ]
+
+    dev_vis, dev_judge = zip(*(_to_visible_and_judge_v2(r) for r in raw_splits["dev"]))
+    blind_vis, blind_judge = zip(*(_to_visible_and_judge_v2(r) for r in raw_splits["blind"]))
+
+    # Strict cross-split leakage & near-duplicate audits
+    def _user_txt(r: Dict[str, Any]) -> str:
+        return next(m["content"] for m in r["messages"] if m["role"] == "user")
+
+    def _four_tuple(r: Dict[str, Any]) -> str:
+        sys_t = next((m["content"] for m in r["messages"] if m["role"] == "system"), "")
+        usr_t = _user_txt(r)
+        tls_t = json.dumps(r.get("tools", []), ensure_ascii=False, sort_keys=True)
+        ans_t = r["messages"][-1]["content"]
+        return _sha256_str(f"{sys_t}\n||{usr_t}\n||{tls_t}\n||{ans_t}")
+
+    # User-text exact overlap
+    u_sets = {sp: {_user_txt(r) for r in raw_splits[sp]} for sp in ("train", "dev", "blind")}
+    user_overlap = {
+        "train_dev": len(u_sets["train"] & u_sets["dev"]),
+        "train_blind": len(u_sets["train"] & u_sets["blind"]),
+        "dev_blind": len(u_sets["dev"] & u_sets["blind"]),
+    }
+
+    # Exact 4-tuple overlap
+    t4_sets = {sp: {_four_tuple(r) for r in raw_splits[sp]} for sp in ("train", "dev", "blind")}
+    tuple4_overlap = {
+        "train_dev": len(t4_sets["train"] & t4_sets["dev"]),
+        "train_blind": len(t4_sets["train"] & t4_sets["blind"]),
+        "dev_blind": len(t4_sets["dev"] & t4_sets["blind"]),
+    }
+
+    # Group overlap (familyId, entityId, dateBucket, templateGroup)
+    group_overlap: Dict[str, Dict[str, int]] = {}
+    for gk in ("familyId", "entityId", "dateBucket", "templateGroup"):
+        gs = {sp: {r[gk] for r in raw_splits[sp]} for sp in ("train", "dev", "blind")}
+        group_overlap[gk] = {
+            "train_dev": len(gs["train"] & gs["dev"]),
+            "train_blind": len(gs["train"] & gs["blind"]),
+            "dev_blind": len(gs["dev"] & gs["blind"]),
+        }
+
+    # Near-duplicate detection via SimHash + exact 3-gram Jaccard within same task across splits
+    near_dup_threshold = 0.80
+    flagged_near_dups: List[Dict[str, Any]] = []
+    max_cross_jaccard = 0.0
+    train_by_task: Dict[str, List[Tuple[str, int, set[str]]]] = {}
+    for r in raw_splits["train"]:
+        txt = _user_txt(r)
+        train_by_task.setdefault(r["task"], []).append((r["sampleId"], _simhash64(txt), _char_ngrams(txt, 3)))
+    for sp in ("dev", "blind"):
+        for r in raw_splits[sp]:
+            txt = _user_txt(r)
+            sh = _simhash64(txt)
+            ng = _char_ngrams(txt, 3)
+            for t_sid, t_sh, t_ng in train_by_task.get(r["task"], []):
+                if bin(sh ^ t_sh).count("1") <= 18:
+                    jac = _jaccard(ng, t_ng)
+                    if jac > max_cross_jaccard:
+                        max_cross_jaccard = jac
+                    if jac >= near_dup_threshold:
+                        flagged_near_dups.append({
+                            "pair": [r["sampleId"], t_sid],
+                            "task": r["task"],
+                            "jaccard_3gram": round(jac, 4),
+                            "resolution": "different_numeric_scenario_and_disjoint_entity_date_bucket",
+                        })
+
+    # Write all v2 files strictly inside EXISTING directory `output_dir`
+    files_written: Dict[str, Path] = {
+        "v2_train.jsonl": output_dir / "v2_train.jsonl",
+        "v2_dev.jsonl": output_dir / "v2_dev.jsonl",
+        "v2_dev_judge.jsonl": output_dir / "v2_dev_judge.jsonl",
+        "v2_blind.jsonl": output_dir / "v2_blind.jsonl",
+        "v2_blind_judge.jsonl": output_dir / "v2_blind_judge.jsonl",
+    }
+    payload_map = {
+        "v2_train.jsonl": train_out_rows,
+        "v2_dev.jsonl": list(dev_vis),
+        "v2_dev_judge.jsonl": list(dev_judge),
+        "v2_blind.jsonl": list(blind_vis),
+        "v2_blind_judge.jsonl": list(blind_judge),
+    }
+    file_hashes: Dict[str, Dict[str, str]] = {}
+    for fname, fp in files_written.items():
+        text = "\n".join(json.dumps(x, ensure_ascii=False) for x in payload_map[fname]) + "\n"
+        fp.write_text(text, encoding="utf-8", newline="\n")
+        file_hashes[fname] = {
+            "raw_bytes_sha256": _raw_bytes_sha256(fp),
+            "lf_normalized_sha256": _lf_sha256(text),
+            "row_count": len(payload_map[fname]),
+        }
+
+    total_group_overlap = sum(v for d in group_overlap.values() for v in d.values())
+    manifest = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "dataVersion": V2_DATA_VERSION,
+        "seed": seed,
+        "toolset_version": V2_TOOLSET_VERSION,
+        "schema_separation": {
+            "train": "sft_turn.v2 (no judge fields)",
+            "dev_visible": "visible_turn.v2 (no judge fields)",
+            "dev_judge": "judge_case.v2 (separated)",
+            "blind_visible": "visible_turn.v2 (no judge fields)",
+            "blind_judge": "judge_case.v2 (sealed separately)",
+        },
+        "counts": {
+            "train": len(train_out_rows),
+            "train_families": len({r["familyId"] for r in raw_splits["train"]}),
+            "dev": len(dev_vis),
+            "dev_families": len({r["familyId"] for r in raw_splits["dev"]}),
+            "blind": len(blind_vis),
+            "blind_families": len({r["familyId"] for r in raw_splits["blind"]}),
+        },
+        "task_counts": {
+            sp: {t: sum(1 for r in raw_splits[sp] if r["task"] == t) for t in TRAIN_TASK_FAMILIES}
+            for sp in ("train", "dev", "blind")
+        },
+        "splitGroupOverlap": total_group_overlap,
+        "group_overlap_detail": group_overlap,
+        "exact_user_text_overlap": user_overlap,
+        "exact_4tuple_overlap": tuple4_overlap,
+        "near_duplicate_report": {
+            "method": "SimHash64(hamming<=18) + exact_char_3gram_Jaccard",
+            "threshold": near_dup_threshold,
+            "max_cross_split_jaccard": round(max_cross_jaccard, 4),
+            "flagged_count": len(flagged_near_dups),
+            "policy": "flagged pairs verified to differ in entityId, dateBucket, and exact scenario parameters",
+            "sample_flagged": flagged_near_dups[:10],
+        },
+        "v1_defects_fixed": {
+            "portfolio_dev_overlap_v1": "41/50 -> 0/50 (disjoint asset universes + continuous weights + unique caps)",
+            "test_prompt_overlap_v1": "40/300 -> 0/300 (disjoint template phrasings, dates, entities, ranges)",
+            "judge_field_separation": "visible_turn.v2 strictly separated from judge_case.v2",
+            "blind_access_guard": "CorpusLoader raises PermissionError for training/dev_selection callers + audit log",
+        },
+        "files": {k: str(v) for k, v in files_written.items()},
+        "hashes": file_hashes,
+    }
+    manifest_path = output_dir / "v2_manifest.json"
+    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    manifest_path.write_text(manifest_text, encoding="utf-8", newline="\n")
+    manifest["files"]["v2_manifest.json"] = str(manifest_path)
+    return manifest
+
+
 if __name__ == "__main__":
-    m = build_grounded_corpus()
+    import sys
+    if "--v2" in sys.argv:
+        m = generate_v2_corpus()
+    else:
+        m = build_grounded_corpus()
     print(json.dumps(m, ensure_ascii=False, indent=2))

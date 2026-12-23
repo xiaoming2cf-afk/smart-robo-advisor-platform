@@ -1,0 +1,81 @@
+{
+  "id": "T072",
+  "status": "PASS",
+  "startup_capabilities": {
+    "ledger_engine": "sqlite_wal_double_entry",
+    "brokerage_connected": false,
+    "simulated_trading_only": true,
+    "schemas": [
+      "proposal.v1",
+      "event.v1",
+      "tool_receipt.v1"
+    ],
+    "currency_unit": "fen",
+    "calendar_tz": "Asia/Shanghai"
+  },
+  "scenarios": {
+    "H1": {
+      "account_id": "acct_d81d959b179c",
+      "events_exported": 7,
+      "live_digest": "d53392ea8bb5e40f1d177a1e47cdfa11a57ffff7fdb2e2d726efd56c7daffcfb",
+      "restored_digest": "d53392ea8bb5e40f1d177a1e47cdfa11a57ffff7fdb2e2d726efd56c7daffcfb",
+      "digest_exact_match": true,
+      "net_worth_fen": 11992993,
+      "demand_cash_fen": 3000000,
+      "available_cash_fen": 0,
+      "journal_balanced": true,
+      "net_gap_fen": 7000000,
+      "gross_fen": 7007007,
+      "fee_fen": 7007,
+      "charge_state": "PAID_ON_TIME"
+    },
+    "H5": {
+      "account_id": "acct_bc046e1d844c",
+      "events_exported": 4,
+      "live_digest": "aeac04604899db399a141b7f61bb59a37127a5e4248ad7143d5c2e90c21e46ef",
+      "restored_digest": "aeac04604899db399a141b7f61bb59a37127a5e4248ad7143d5c2e90c21e46ef",
+      "digest_exact_match": true,
+      "net_worth_fen": 24000000,
+      "demand_cash_fen": 8000000,
+      "available_cash_fen": 5000000,
+      "journal_balanced": true,
+      "old_proposal_superseded_status": 409,
+      "new_net_gap_fen": 1000000,
+      "new_gross_fen": 1001001,
+      "orders_count": 0
+    },
+    "H6": {
+      "account_id": "acct_1596186f3872",
+      "events_exported": 10,
+      "live_digest": "43bdb1d87ae3472a27f8753f81d7f73d03d75b9ef10a337eb2b9f367030f6e2d",
+      "restored_digest": "43bdb1d87ae3472a27f8753f81d7f73d03d75b9ef10a337eb2b9f367030f6e2d",
+      "digest_exact_match": true,
+      "net_worth_fen": 11992993,
+      "demand_cash_fen": 9000000,
+      "available_cash_fen": 6000000,
+      "journal_balanced": true,
+      "recomputed_net_gap_fen": 0,
+      "free_cash_after_bill_fen": 6000000,
+      "orders_count": 1
+    },
+    "T022_overdue_cured": {
+      "account_id": "acct_521976fdb407",
+      "events_exported": 8,
+      "live_digest": "91a74f5daea6aaa6004d6be5e59e5fcdc813a33baca5c41050dc7b73ee1e7f47",
+      "restored_digest": "91a74f5daea6aaa6004d6be5e59e5fcdc813a33baca5c41050dc7b73ee1e7f47",
+      "digest_exact_match": true,
+      "net_worth_fen": 11992993,
+      "demand_cash_fen": 3000000,
+      "available_cash_fen": 0,
+      "journal_balanced": true,
+      "due_state": "OVERDUE",
+      "due_outstanding_fen": 7000000,
+      "cured_state": "CURED",
+      "cured_outstanding_fen": 0,
+      "original_due_shortfall_fen": 7000000
+    }
+  },
+  "all_restores_digest_exact_match": true,
+  "observed": "Clean :memory: DB startup verified (/api/v2/capabilities, brokerage_connected=False); H1 (gap=7000000, gross=7007007, fee=7007, PAID_ON_TIME), H5 (old SUPERSEDED 409, new gap=1000000, 0 orders), H6 (gap=0, free_cash=6000000 fen, 1 order), and T022 overdue->cured (due OVERDUE 7000000 -> next-day CURED 0 with original_due_shortfall=7000000 preserved) all exported and rebuilt into a second clean :memory: DB with 4/4 identical SHA-256 digests.",
+  "evidence": "evaluation/t072_clean_replay.json, evaluation/acceptance.csv, evaluation/acceptance_summary.json, backend/tests/test_p6_final_delivery.py"
+}

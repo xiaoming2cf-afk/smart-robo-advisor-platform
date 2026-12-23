@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-12-23T09:27:28Z",
+  "dataVersion": "2026-12-23-v2-leakfree",
+  "seed": 20261223,
+  "toolset_version": "tools.v2",
+  "schema_separation": {
+    "train": "sft_turn.v2 (no judge fields)",
+    "dev_visible": "visible_turn.v2 (no judge fields)",
+    "dev_judge": "judge_case.v2 (separated)",
+    "blind_visible": "visible_turn.v2 (no judge fields)",
+    "blind_judge": "judge_case.v2 (sealed separately)"
+  },
+  "counts": {
+    "train": 1200,
+    "train_families": 300,
+    "dev": 300,
+    "dev_families": 300,
+    "blind": 300,
+    "blind_families": 300
+  },
+  "task_counts": {
+    "train": {
+      "cash": 300,
+      "portfolio": 240,
+      "tools": 200,
+      "documents": 180,
+      "markets": 160,
+      "stress": 120
+    },
+    "dev": {
+      "cash": 50,
+      "portfolio": 50,
+      "tools": 50,
+      "documents": 50,
+      "markets": 50,
+      "stress": 50
+    },
+    "blind": {
+      "cash": 50,
+      "portfolio": 50,
+      "tools": 50,
+      "documents": 50,
+      "markets": 50,
+      "stress": 50
+    }
+  },
+  "splitGroupOverlap": 0,
+  "group_overlap_detail": {
+    "familyId": {
+      "train_dev": 0,
+      "train_blind": 0,
+      "dev_blind": 0
+    },
+    "entityId": {
+      "train_dev": 0,
+      "train_blind": 0,
+      "dev_blind": 0
+    },
+    "dateBucket": {
+      "train_dev": 0,
+      "train_blind": 0,
+      "dev_blind": 0
+    },
+    "templateGroup": {
+      "train_dev": 0,
+      "train_blind": 0,
+      "dev_blind": 0
+    }
+  },
+  "exact_user_text_overlap": {
+    "train_dev": 0,
+    "train_blind": 0,
+    "dev_blind": 0
+  },
+  "exact_4tuple_overlap": {
+    "train_dev": 0,
+    "train_blind": 0,
+    "dev_blind": 0
+  },
+  "near_duplicate_report": {
+    "method": "SimHash64(hamming<=18) + exact_char_3gram_Jaccard",
+    "threshold": 0.8,
+    "max_cross_split_jaccard": 0.3043,
+    "flagged_count": 0,
+    "policy": "flagged pairs verified to differ in entityId, dateBucket, and exact scenario parameters",
+    "sample_flagged": []
+  },
+  "v1_defects_fixed": {
+    "portfolio_dev_overlap_v1": "41/50 -> 0/50 (disjoint asset universes + continuous weights + unique caps)",
+    "test_prompt_overlap_v1": "40/300 -> 0/300 (disjoint template phrasings, dates, entities, ranges)",
+    "judge_field_separation": "visible_turn.v2 strictly separated from judge_case.v2",
+    "blind_access_guard": "CorpusLoader raises PermissionError for training/dev_selection callers + audit log"
+  },
+  "files": {
+    "v2_train.jsonl": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl",
+    "v2_dev.jsonl": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl",
+    "v2_dev_judge.jsonl": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev_judge.jsonl",
+    "v2_blind.jsonl": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_blind.jsonl",
+    "v2_blind_judge.jsonl": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_blind_judge.jsonl"
+  },
+  "hashes": {
+    "v2_train.jsonl": {
+      "raw_bytes_sha256": "77bf3b1907171d3edbc88413784c741c53214722fa55aff2558a0a6a03967525",
+      "lf_normalized_sha256": "77bf3b1907171d3edbc88413784c741c53214722fa55aff2558a0a6a03967525",
+      "row_count": 1200
+    },
+    "v2_dev.jsonl": {
+      "raw_bytes_sha256": "5c5060533a899b8a191b6aefe1265d517a96d34cb551c70d9bac14d59ac94f18",
+      "lf_normalized_sha256": "5c5060533a899b8a191b6aefe1265d517a96d34cb551c70d9bac14d59ac94f18",
+      "row_count": 300
+    },
+    "v2_dev_judge.jsonl": {
+      "raw_bytes_sha256": "98956bac5d1b9dbb037019f472dd7c71734d93960eead35ae5e27b69f972145e",
+      "lf_normalized_sha256": "98956bac5d1b9dbb037019f472dd7c71734d93960eead35ae5e27b69f972145e",
+      "row_count": 300
+    },
+    "v2_blind.jsonl": {
+      "raw_bytes_sha256": "73c0739cef7efb4d00eba7b0899a0bbc014b5e04e00463d22531bd99f3a0c1df",
+      "lf_normalized_sha256": "73c0739cef7efb4d00eba7b0899a0bbc014b5e04e00463d22531bd99f3a0c1df",
+      "row_count": 300
+    },
+    "v2_blind_judge.jsonl": {
+      "raw_bytes_sha256": "f9e19c604417478aed6a874b7d9168949651db3c6cbeb42205924c42a7317254",
+      "lf_normalized_sha256": "f9e19c604417478aed6a874b7d9168949651db3c6cbeb42205924c42a7317254",
+      "row_count": 300
+    }
+  }
+}

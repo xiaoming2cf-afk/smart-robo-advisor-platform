@@ -1,0 +1,38 @@
+[
+  {
+    "id": "T051",
+    "status": "PASS",
+    "observed": "V2StrictScorer rejects raw v1 dicts and bad visible_turn versions with SCHEMA_VERSION_MISMATCH, rejects empty required_checks (MISSING_REQUIRED_CHECKS, score=0.0) and unsupported check names (UNSUPPORTED_REQUIRED_CHECK) instead of defaulting to 1.0, and supports explicit convert_v1_to_v2() compatibility conversion.",
+    "evidence": "E:\\智能投顾平台\\evaluation\\scoring.py, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  },
+  {
+    "id": "T052",
+    "status": "PASS",
+    "observed": "Rejected irrelevant short phrases ('收到。[SRC-CMA-2026]'), fixed wrong amounts ('本题结论为 999999 元。[SRC-CMA-2026]'), citation swaps, final-conclusion revocations, and missing-date concrete gaps; passed audited correct answers, unit equivalents (7万元 / 70,000元 / 7000000分), paraphrases, and feasible alternative portfolios. Backward 240/240 bad-variant detection & 27/27 (100%) positive-control pass preserved.",
+    "evidence": "E:\\智能投顾平台\\evaluation\\scoring.py, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  },
+  {
+    "id": "T053",
+    "status": "PASS",
+    "observed": "v2 corpus verified: 1200 train / 300 dev / 300 blind; splitGroupOverlap=0; exact_user_text_overlap={train_dev:0, train_blind:0, dev_blind:0}; exact_4tuple_overlap={train_dev:0, train_blind:0, dev_blind:0}; SimHash/Jaccard max_cross_split_jaccard=0.3043 (0 flagged); strict visible_turn.v2 vs judge_case.v2 field separation confirmed.",
+    "evidence": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_manifest.json, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  },
+  {
+    "id": "T054",
+    "status": "PASS",
+    "observed": "CorpusLoader blocks training caller on v2_blind.jsonl, v2_blind_judge.jsonl, v2_dev.jsonl and blocks dev_selection caller on v2_blind.jsonl & v2_blind_judge.jsonl with PermissionError (0 audit entries written); permits official_eval to read 300 v2_blind.jsonl rows and records immutable SHA-256 audit log entry.",
+    "evidence": "E:\\智能投顾平台\\training\\data_factory\\grounded_corpus.py, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  },
+  {
+    "id": "T055",
+    "status": "PASS",
+    "observed": "Tool catalog no-leakage audit passes clean catalogs and catches leaky tool names/descriptions; V2StrictScorer accepts valid reversed multi-tool orderings and legacy alias normalization (compute_cash_gap_fen->calculate_cash_gap, query_us_treasury_spread->query_treasury_spread), and rejects distractor tool calls and string 'None' arguments.",
+    "evidence": "E:\\智能投顾平台\\evaluation\\scoring.py, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  },
+  {
+    "id": "T057",
+    "status": "PASS",
+    "observed": "Read-only audit verified adapter_model.safetensors SHA-256=becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471 (match=True), adapter_manifest.sha256 5/5 entries match, optimizer.pt present (21,865,813 B), trainer_state.json global_step=100, smokeOptimizerSteps=100, param_delta.l2_delta=3.63658 (256/256 tensors changed), nan_inf_count=0, reload_deterministic_match=True, resume_continuity.resumed_step=101 (ok=True).",
+    "evidence": "E:\\智能投顾平台\\evaluation\\t057_smoke_audit.json, E:\\智能投顾平台\\backend\\tests\\test_p4_scoring_and_data.py"
+  }
+]

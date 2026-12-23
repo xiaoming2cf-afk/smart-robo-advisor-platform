@@ -12,9 +12,33 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { CurrencyCode, PageId } from '@/types/wealth';
+import type { PortalRole } from '@/services/ledgerApi';
 import { USD_CNY_RATE } from '@/data/assets';
 
 export type NavPageId = PageId;
+
+export const PORTAL_ROLE_LABELS: Record<PortalRole, { labelCn: string; shortCn: string }> = {
+  client: { labelCn: '客户入口', shortCn: '客户' },
+  advisor: { labelCn: '顾问工作台', shortCn: '顾问' },
+  researcher: { labelCn: '研究与全览', shortCn: '研究者' },
+};
+
+export const ROLE_VISIBLE_PAGES: Record<PortalRole, readonly NavPageId[]> = {
+  client: ['cockpit', 'risk-dna', 'portfolio-lab', 'copilot'],
+  advisor: ['cockpit', 'portfolio-lab', 'rebalance', 'assets', 'agent-council', 'copilot'],
+  researcher: [
+    'cockpit',
+    'risk-dna',
+    'portfolio-lab',
+    'rebalance',
+    'assets',
+    'agent-council',
+    'simulation',
+    'copilot',
+    'quant-ml',
+    'model-ops',
+  ],
+};
 
 export interface NavItemConfig {
   id: NavPageId;

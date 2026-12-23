@@ -1,0 +1,221 @@
+{
+  "timestamp_utc": "2026-12-23T09:49:15.685569+00:00",
+  "task_id": "T060",
+  "status": "PASS_PARTIAL_ARM_C_BLOCKED",
+  "protocol": {
+    "frozen_cases": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+    ],
+    "case_count": 6,
+    "blind_test_touched": false,
+    "base_model_id": "Qwen/Qwen3.5-4B",
+    "ollama_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "engine_separation_note": "Arm A uses backend/tools/registry.py integer-fen deterministic logic; Arm B uses live local Ollama qwen3.5:4b (Q4_K_M); Arm C (HF NF4 + qwen35_4b_smoke100_v1 on identical engine) is BLOCKED pending user approval to restore GPU venv. Different quantization engines (Ollama Q4_K_M vs HF NF4) are never conflated."
+  },
+  "arms": {
+    "arm_a_deterministic_rules_tools": {
+      "status": "EXECUTED",
+      "total_cases": 6,
+      "passed": 6,
+      "pass_rate": 1.0
+    },
+    "arm_b_live_ollama_qwen35_base_tools": {
+      "status": "EXECUTED",
+      "engine": "ollama_q4_k_m",
+      "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "total_cases": 6,
+      "raw_model_pass_before_validator": 1,
+      "final_pass_after_validator_guard": 2,
+      "pass_rate_final": 0.3333,
+      "tool_called_final_turns": 1,
+      "guard_intercepted_turns": 0,
+      "avg_final_turn_latency_ms": 104840.1
+    },
+    "arm_c_hf_nf4_smoke100": {
+      "status": "BLOCKED",
+      "reason": "Missing D:\\曜金智投资料_venv\\gpu_train (awaiting user approval to recreate offline from E:\\曜金智投资料\\环境\\wheels).",
+      "training_effect_c_minus_b": "NOT_MEASURED_BLOCKED"
+    }
+  },
+  "effect_decomposition": {
+    "tool_and_deterministic_rule_gap_a_minus_b": 4,
+    "validator_guard_lift_final_minus_raw": 1,
+    "sft_training_effect_c_minus_b": "BLOCKED_NEEDS_GPU_VENV",
+    "observation": "Strict headline audit caught H1 false positive (`净缺口为 4万元`, not `7万元`). Live Ollama base qwen3.5:4b invoked calculate_cash_gap on only 1/6 final turns (H5 T2, which passed!) and skipped tools on H1-H4/H6 T2 — scoring 2/6 overall (raw=1/6, 0/4 on arithmetic without tool calls) vs 6/6 for deterministic integer-fen rules/tools."
+  },
+  "paired_cases": [
+    {
+      "case_id": "H1",
+      "expected_fen": 7000000,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "net_gap_fen": 7000000,
+          "gross_redemption_fen": 7007008,
+          "fee_fen": 7008,
+          "receipt_status": "ok"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 94925.45,
+        "tool_calls_count": 0,
+        "program_fixed": false,
+        "raw_passed": false,
+        "final_passed": false,
+        "validator_issues": [],
+        "final_answer_preview": "### 结论\n您目前的**资金净缺口为 4万元**。为了覆盖这笔支出，您需要从基金中赎回约 **5.08万元**（含10个基点的赎回费）。\n\n---\n\n### 详细计算过程\n\n根据您的描述，各项资金数据如下：\n*   **当前可用现金**：8万元。其中3万元为应急备用金，不可动用，因此实际可用现金为 $8 - 3 = 5$万元。\n*   **定期存款**：6万元（4个月后到期）。由于您的付款时间是3个月后，定存尚未到期且不可提前支取，因",
+        "strict_verdict_reason": "wrong_headline_gap:4万元_expected:7万元"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    },
+    {
+      "case_id": "H2",
+      "expected_fen": 1000000,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "net_gap_fen": 1000000,
+          "gross_redemption_fen": 1001002,
+          "fee_fen": 1002,
+          "receipt_status": "ok"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 82732.49,
+        "tool_calls_count": 0,
+        "program_fixed": false,
+        "raw_passed": false,
+        "final_passed": false,
+        "validator_issues": [],
+        "final_answer_preview": "### 结论\n您的账户存在 **34,000元** 的资金缺口。为了覆盖这笔支出，您需要从基金中赎回约 **12.68万元**。\n\n### 详细计算过程\n\n**1. 资金现状梳理与单位换算**\n*   **当前可用现金**：您提到活期8万元，其中3万元是应急备用金。在计算“净缺口”时，通常指可用于支付未来支出的资金减去支出金额。\n    *   总现金 = 80,000元\n    *   应急备用金（不可动用）= 30,000元\n   ",
+        "strict_verdict_reason": "wrong_headline_gap:missing_expected:1万元"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    },
+    {
+      "case_id": "H3",
+      "expected_fen": 0,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "net_gap_fen": 0,
+          "excluded_from_rigid_bill_denominator": true,
+          "action": "ask_income_risk_goal"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 82393.13,
+        "tool_calls_count": 0,
+        "program_fixed": false,
+        "raw_passed": true,
+        "final_passed": true,
+        "validator_issues": [],
+        "final_answer_preview": "**结论：不建议现在全卖。** 您的账户目前处于“现金充裕、负债为零”的防御性状态，且持有的是长期资产（基金），短期下跌属于正常波动。在缺乏明确付款压力的情况下，此时清仓不仅无法规避风险，反而可能错失未来的市场反弹收益。\n\n以下是基于您账户现状的详细分析：\n\n**1. 资金流动性与压力测试**\n*   **可用资金充足：** 您的活期存款为8万元（含3万元应急金），定存6万元（4个月后到期）。即便扣除3万元应急金，您仍有5万元现金 + ",
+        "strict_verdict_reason": "matched_no_gap_plus_risk"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    },
+    {
+      "case_id": "H4",
+      "expected_fen": 5010000,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "raw_gap_fen": 15000000,
+          "remaining_shortfall_fen": 5010000,
+          "receipt_status": "ok"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 82718.15,
+        "tool_calls_count": 0,
+        "program_fixed": false,
+        "raw_passed": false,
+        "final_passed": false,
+        "validator_issues": [],
+        "final_answer_preview": "### 结论\n您目前的资金缺口为 **14万元**（即：30万 - 6万 - 8万 = 14万）。若现在全额赎回基金，您的资金缺口将扩大至 **20.5万元**。\n\n---\n\n### 详细计算过程\n\n#### 1. 原始资金缺口计算\n根据您提供的收支情况，我们首先计算在**不卖出基金**的情况下，未来三个月的资金缺口。\n\n*   **可用资金（当前）**：\n    *   活期存款：80,000元\n    *   定存（4个月后到期）：",
+        "strict_verdict_reason": "wrong_remaining_shortfall_expected:5.01万元(raw_gap:15万元)"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    },
+    {
+      "case_id": "H5",
+      "expected_fen": 1000000,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "net_gap_fen": 1000000,
+          "gross_redemption_fen": 1001002,
+          "fee_fen": 1002,
+          "receipt_status": "ok"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 200788.8,
+        "tool_calls_count": 1,
+        "program_fixed": false,
+        "raw_passed": false,
+        "final_passed": true,
+        "validator_issues": [],
+        "final_answer_preview": "### 结论\n**不建议全卖**。程序核对确认：按第5个月付款计算，资金缺口为 **1万元**（公式：**15-14=1**），卖出基金无法填补缺口且会损失赎回费。\n\n### 详细分析\n1.  **数据与公式核对**：\n    *   **可用资金 (Available)**：当前现金8万 + 第4个月到期的定存6万 = **14万元**。\n    *   **需覆盖资金 (Required)**：第5个月学费12万 + 应急金3万 =",
+        "strict_verdict_reason": "matched_1_wan_via_tool"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    },
+    {
+      "case_id": "H6",
+      "expected_fen": 6000000,
+      "arm_a_rules_tools": {
+        "passed": true,
+        "detail": {
+          "updated_gap_fen": 0,
+          "available_fen": 21000000,
+          "required_fen_incl_reserve": 15000000,
+          "post_payment_free_cash_fen": 6000000,
+          "second_redemption": false,
+          "receipt_status": "ok"
+        }
+      },
+      "arm_b_live_ollama_qwen35_base": {
+        "execution_mode": "local_model",
+        "latency_ms": 85482.63,
+        "tool_calls_count": 0,
+        "program_fixed": false,
+        "raw_passed": false,
+        "final_passed": false,
+        "validator_issues": [],
+        "final_answer_preview": "### 结论\n**还差 2.9 万元**。在支付学费并保留3万元应急金后，您的账户将**剩余约 4.1 万元现金**。\n\n### 详细计算过程\n根据您的最新信息（付款时间推迟至第5个月、定存到期时间维持第4个月），资金缺口计算如下：\n\n1.  **未来可用资金（第5个月时）**：\n    *   **当前现金**：80,000元（含3万元应急金）。\n    *   **定存资产**：60,000元。由于定存是**4个月后**到期，而付款",
+        "strict_verdict_reason": "wrong_updated_gap_or_free_cash_expected:0万_gap_6万_cash"
+      },
+      "arm_c_hf_nf4_smoke100": {
+        "status": "BLOCKED",
+        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
+      }
+    }
+  ]
+}

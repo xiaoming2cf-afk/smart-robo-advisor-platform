@@ -1,0 +1,203 @@
+[
+  {
+    "id": "T027",
+    "status": "PASS",
+    "observed": {
+      "roleSwitcherText": "客户 顾问 研究者",
+      "navCounts": {
+        "client": 4,
+        "advisor": 6,
+        "researcher": 10
+      },
+      "billCardsCount": 2,
+      "firstBillSummary": "子女学费刚性支出 | 缺口 ¥7.00万 | 金额：¥180,000 | 到期：2026-07-01 | 来源：家庭默认模板（待后端同步） | 直达处理",
+      "deepLinkedToRebalance": true,
+      "v2ApiCallsCount": 9,
+      "sampleV2Calls": [
+        "POST /v2/sessions/issue",
+        "GET /v2/households",
+        "POST /v2/sessions/issue",
+        "GET /v2/households",
+        "POST /v2/sessions/issue",
+        "GET /v2/households",
+        "POST /v2/sessions/issue",
+        "GET /v2/households"
+      ]
+    },
+    "evidence": "E:\\智能投顾平台\\docs\\screenshots\\p6_t027_cockpit_bills_1440.png"
+  },
+  {
+    "id": "T028",
+    "status": "PASS",
+    "observed": {
+      "goalNavToSimulation": true,
+      "monteCarloTabSelected": true,
+      "portfolioLabProposalCalls": [
+        "POST /v2/accounts/acct_614f102040d4/proposals",
+        "POST /v2/proposals/prop_3b1fd2aaa5f8/review",
+        "POST /v2/proposals/prop_3b1fd2aaa5f8/choices"
+      ],
+      "agentCouncilProposalCalls": [
+        "POST /v2/accounts/acct_614f102040d4/proposals",
+        "POST /v2/proposals/prop_6af7961ff0b9/review",
+        "POST /v2/proposals/prop_6af7961ff0b9/choices"
+      ]
+    },
+    "evidence": "E:\\智能投顾平台\\scripts\\visual_p6.py"
+  },
+  {
+    "id": "T030",
+    "status": "PASS",
+    "observed": {
+      "messageInHouseholdA": true,
+      "leakedToHouseholdB": false,
+      "preservedInHouseholdA": true,
+      "drawerSharesThread": true,
+      "offlineFeedbackFailedHonestly": true,
+      "offlineFalselyClaimedSaved": false
+    },
+    "evidence": "E:\\智能投顾平台\\docs\\screenshots\\p6_t030_offline_feedback_1440.png"
+  },
+  {
+    "id": "T031",
+    "status": "PASS",
+    "observed": {
+      "onlinePillText": "后端实时求解 #q-ry7emo",
+      "onlineShowsBackendLive": true,
+      "offlinePillText": "后端离线",
+      "offlineNeverClaimsBackendLive": true,
+      "clockAtDisplayed": "2026-04-01"
+    },
+    "evidence": "E:\\智能投顾平台\\scripts\\visual_p6.py"
+  },
+  {
+    "id": "T067",
+    "status": "PASS",
+    "observed": {
+      "checksPassed": "6/6",
+      "matrix": [
+        {
+          "viewport": "1440x900",
+          "theme": "dark",
+          "role": "researcher",
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "overflowPx": 0,
+          "ok": true
+        },
+        {
+          "viewport": "1440x900",
+          "theme": "light",
+          "role": "researcher",
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "overflowPx": 0,
+          "ok": true
+        },
+        {
+          "viewport": "1920x1080",
+          "theme": "dark",
+          "role": "advisor",
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "overflowPx": 0,
+          "ok": true
+        },
+        {
+          "viewport": "390x844",
+          "theme": "dark",
+          "role": "client",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflowPx": 0,
+          "ok": true
+        },
+        {
+          "viewport": "320x568",
+          "theme": "dark",
+          "role": "client",
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "overflowPx": 0,
+          "ok": true
+        },
+        {
+          "viewport": "320x568",
+          "theme": "light",
+          "role": "researcher",
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "overflowPx": 0,
+          "ok": true
+        }
+      ]
+    },
+    "evidence": "E:\\智能投顾平台\\docs\\screenshots\\p6_t067_mobile_320_dark.png, p6_t067_mobile_320_light.png"
+  },
+  {
+    "id": "T068",
+    "status": "PASS",
+    "observed": {
+      "pagesPassed": "10/10",
+      "commandPaletteOk": true,
+      "copilotDrawerOk": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "httpErrors": 0,
+      "httpErrorSamples": [],
+      "pages": {
+        "cockpit": {
+          "overflowPx": 0,
+          "contentChars": 2174,
+          "ok": true
+        },
+        "risk-dna": {
+          "overflowPx": 0,
+          "contentChars": 2900,
+          "ok": true
+        },
+        "portfolio-lab": {
+          "overflowPx": 0,
+          "contentChars": 2931,
+          "ok": true
+        },
+        "rebalance": {
+          "overflowPx": 0,
+          "contentChars": 2676,
+          "ok": true
+        },
+        "assets": {
+          "overflowPx": 0,
+          "contentChars": 1899,
+          "ok": true
+        },
+        "agent-council": {
+          "overflowPx": 0,
+          "contentChars": 6833,
+          "ok": true
+        },
+        "simulation": {
+          "overflowPx": 0,
+          "contentChars": 6376,
+          "ok": true
+        },
+        "copilot": {
+          "overflowPx": 0,
+          "contentChars": 1689,
+          "ok": true
+        },
+        "quant-ml": {
+          "overflowPx": 0,
+          "contentChars": 3012,
+          "ok": true
+        },
+        "model-ops": {
+          "overflowPx": 0,
+          "contentChars": 288,
+          "ok": true
+        }
+      }
+    },
+    "evidence": "E:\\智能投顾平台\\scripts\\visual_p6.py"
+  }
+]

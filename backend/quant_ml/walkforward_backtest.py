@@ -19,7 +19,7 @@ Zero Look-Ahead Guarantee:
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 import math
 import numpy as np
 import pandas as pd
@@ -249,6 +249,8 @@ def _run_walkforward_impl(
     weekly_macro_df: Optional[pd.DataFrame] = None,
     apply_ter_drag: bool = True,
     include_reconciliation_ledger: bool = False,
+    strategies_filter: Optional[Sequence[str]] = None,
+    hmm_refit_mode: str = "warmup",
 ) -> Dict[str, Any]:
     if weekly_returns_df is None or weekly_macro_df is None:
         panel = get_canonical_market_panel(n_weeks=260)
@@ -265,21 +267,21 @@ def _run_walkforward_impl(
     cpi_arr = weekly_macro_df["us_cpi"].to_numpy(dtype=np.float64)
     oos_dates = [d.strftime("%Y-%m-%d") for d in weekly_returns_df.index[start_idx:]]
 
-    # Fit HMM on the warmup history strictly BEFORE the OOS window (`weekly_returns_df.iloc[:start_idx]`)
-    # then run the strictly causal Hamilton forward filter across the entire series -> ZERO lookahead!
-    hmm_warmup = fit_hmm_regime_model(weekly_returns=weekly_returns_df.iloc[:start_idx], seed=42)
-    # Also compute causal filtered stress probabilities on each OOS step using expanding/causal Hamilton filter
-    # with parameters estimated ONLY on the warmup period!
-    hmm_full_eval = fit_hmm_regime_model(weekly_returns=weekly_returns_df, seed=42)
-    # To uphold 100% zero look-ahead, run causal Hamilton filter using warmup-fitted HMM parameters on OOS features!
+    # STRICT ZERO LOOK-AHEAD:
+    # Fit HMM strictly on the warmup prefix `weekly_returns_df.iloc[:start_idx]` (never full sample!).
+    # Causal observation features depend strictly on data <= t; `hamilton_forward_filter` depends
+    # strictly on x_{1:t}. When `hmm_refit_mode == "expanding"`, HMM is re-estimated strictly on
+    # `weekly_returns_df.iloc[:t]` at each rebalance step t.
     from .regime_hmm import build_regime_observation_matrix, hamilton_forward_filter
+
+    hmm_warmup = fit_hmm_regime_model(weekly_returns=weekly_returns_df.iloc[:start_idx], seed=42)
     X_all_raw, _, _ = build_regime_observation_matrix(weekly_returns_df)
     X_warm_raw = X_all_raw[:start_idx]
     warm_mu = np.mean(X_warm_raw, axis=0)
     warm_sd = np.where(np.std(X_warm_raw, axis=0) < 1e-8, 1.0, np.std(X_warm_raw, axis=0))
     X_all_std = (X_all_raw - warm_mu) / warm_sd
 
-    # Reconstruct canonical warmup state means & diagonal/full covs from warmup filtered posteriors
+    # Reconstruct canonical warmup state means & full covs from warmup filtered posteriors
     warm_probs = hmm_warmup["_filtered_probs_array"]
     K = 4
     d_feat = X_all_std.shape[1]
@@ -296,12 +298,20 @@ def _run_walkforward_impl(
 
     causal_filtered_all, _ = hamilton_forward_filter(X_all_std, w_start, w_trans, w_means, w_covs)
 
-    strategies = [
+    all_strategies = [
         ("regime_meta", "Regime Meta-Allocator (BL+HRP+CVaR)"),
         ("bl_cvxpy", "Black-Litterman CVXPY"),
         ("hrp", "HRP 层次风险平价"),
         ("benchmark_6040", "传统 60/40 基准"),
     ]
+    if strategies_filter is not None:
+        allowed = set(strategies_filter)
+        strategies = [s for s in all_strategies if s[0] in allowed]
+        if not strategies:
+            raise ValueError(f"strategies_filter produced empty set: {strategies_filter}")
+    else:
+        strategies = list(all_strategies)
+    strategy_id_set = {sid for sid, _ in strategies}
     n_strat = len(strategies)
 
     # State arrays per strategy
@@ -319,6 +329,8 @@ def _run_walkforward_impl(
     hard_cvar_satisfied_steps = 0
     oos_regime_labels: List[str] = []
     oos_stress_probs: List[float] = []
+    oos_stress_probs_exact: List[float] = []
+    rebalance_records: List[Dict[str, Any]] = []
     ledger_rows: List[Dict[str, Any]] = []
     # Track period-by-period transaction cost & gross/net attribution cleanly
     period_tx_drag: Dict[str, np.ndarray] = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
@@ -334,11 +346,18 @@ def _run_walkforward_impl(
     for step in range(n_oos):
         t = start_idx + step
         # Strictly causal filtered stress prob using information ONLY up to t - 1!
-        prev_probs = causal_filtered_all[t - 1]
+        if hmm_refit_mode == "expanding" and step % rebalance_freq_weeks == 0:
+            hmm_t = fit_hmm_regime_model(weekly_returns=weekly_returns_df.iloc[:t], seed=42)
+            prev_probs = np.asarray(hmm_t["_filtered_probs_array"][-1], dtype=np.float64)
+            reg_labels_ref = hmm_t["regimes"]
+        else:
+            prev_probs = causal_filtered_all[t - 1]
+            reg_labels_ref = hmm_warmup["regimes"]
         p_stress = float(prev_probs[1] + prev_probs[2])
         reg_idx = int(np.argmax(prev_probs))
-        oos_regime_labels.append(hmm_warmup["regimes"][reg_idx])
+        oos_regime_labels.append(reg_labels_ref[reg_idx])
         oos_stress_probs.append(round(p_stress, 4))
+        oos_stress_probs_exact.append(p_stress)
 
         step_rebalanced = False
         # Rebalance every `rebalance_freq_weeks` using strictly past returns `ret_mat[:t]`
@@ -349,49 +368,87 @@ def _run_walkforward_impl(
             hist_cpi = cpi_arr[:t]
             cov_t, views_t = _estimate_causal_cov_and_views(hist_ret, hist_cpi)
 
-            # Solve Meta-Allocator (which internally produces BL-CVXPY + HRP + blended Meta in one pass!)
-            meta_res = solve_regime_meta_allocation(
-                risk_dna_score=risk_dna_score,
-                regime_stress_prob=p_stress,
-                views=views_t,
-                cov=cov_t,
-                prev_weights=cur_weights["regime_meta"] if step > 0 else None,
-                max_cvar_95=cvar_cap,
-                max_equity_cap=eq_cap,
-                turnover_penalty_bps=12.0,
-                n_scenarios=260,
-                seed=20260401 + step,
-            )
-            if meta_res["hard_constraints_satisfied"]:
-                hard_cvar_satisfied_steps += 1
+            # Solve EACH strategy strictly independently using its OWN previous holdings & cost!
+            w_targets: Dict[str, np.ndarray] = {}
+            if "regime_meta" in strategy_id_set:
+                meta_res = solve_regime_meta_allocation(
+                    risk_dna_score=risk_dna_score,
+                    regime_stress_prob=p_stress,
+                    views=views_t,
+                    cov=cov_t,
+                    prev_weights=cur_weights["regime_meta"] if step > 0 else None,
+                    max_cvar_95=cvar_cap,
+                    max_equity_cap=eq_cap,
+                    turnover_penalty_bps=12.0,
+                    n_scenarios=260,
+                    seed=20260401 + step,
+                )
+                if meta_res["hard_constraints_satisfied"]:
+                    hard_cvar_satisfied_steps += 1
+                w_targets["regime_meta"] = np.array([meta_res["weights"][aid] for aid in ASSET_IDS], dtype=np.float64)
 
-            w_targets = {
-                "regime_meta": np.array([meta_res["weights"][aid] for aid in ASSET_IDS], dtype=np.float64),
-                "bl_cvxpy": np.array([meta_res["components"]["bl_cvxpy"]["weights"][aid] for aid in ASSET_IDS], dtype=np.float64),
-                "hrp": np.array([meta_res["components"]["hrp"]["weights"][aid] for aid in ASSET_IDS], dtype=np.float64),
-                "benchmark_6040": BENCHMARK_6040_WEIGHTS.copy(),
-            }
+            if "bl_cvxpy" in strategy_id_set:
+                # Independent BL solve using BL's OWN previous holdings (`cur_weights["bl_cvxpy"]`)!
+                bl_indep = solve_bl_cvxpy_cvar(
+                    risk_dna_score=risk_dna_score,
+                    views=views_t,
+                    cov=cov_t,
+                    prev_weights=cur_weights["bl_cvxpy"] if step > 0 else None,
+                    max_cvar_95=cvar_cap,
+                    max_equity_cap=eq_cap,
+                    turnover_penalty_bps=12.0,
+                    n_scenarios=260,
+                    seed=20260401 + step,
+                )
+                w_targets["bl_cvxpy"] = np.array([bl_indep["weights"][aid] for aid in ASSET_IDS], dtype=np.float64)
 
+            if "hrp" in strategy_id_set:
+                hrp_indep = solve_hrp_allocation(cov=cov_t)
+                w_targets["hrp"] = np.array([hrp_indep["weights"][aid] for aid in ASSET_IDS], dtype=np.float64)
+
+            if "benchmark_6040" in strategy_id_set:
+                w_targets["benchmark_6040"] = BENCHMARK_6040_WEIGHTS.copy()
+
+            step_weights_log: Dict[str, Dict[str, float]] = {}
+            step_trades_log: Dict[str, Dict[str, float]] = {}
             for sid, _ in strategies:
                 w_tgt = w_targets[sid]
+                prev_w = cur_weights[sid]
                 if step == 0:
                     # Initial portfolio deployment: half initial friction
                     delta = np.abs(w_tgt)
+                    trade_delta = w_tgt.copy()
                     one_way_turn = 0.0
                     tx_drag = float(np.sum(delta * ONE_WAY_TX_RATE_VEC)) * 0.5
                 else:
-                    delta = np.abs(w_tgt - cur_weights[sid])
+                    trade_delta = w_tgt - prev_w
+                    delta = np.abs(trade_delta)
                     one_way_turn = float(0.5 * np.sum(delta))
                     tx_drag = float(np.sum(delta * ONE_WAY_TX_RATE_VEC))
                 if tx_drag >= 1.0:
-                    raise ValueError(f"Unrealistic transaction cost drag {tx_drag:.4f} >= 100% at step {step} for {sid}")
+                    raise ValueError(f"Unrealistic transaction cost drag {tx_drag:.4f} >= 100% for {sid}")
                 total_turnover[sid] += one_way_turn
                 total_tx_cost[sid] += tx_drag
                 period_turnover[sid][step] = one_way_turn
                 period_tx_drag[sid][step] = tx_drag
                 # Legacy bug reproduction: mutating nav[step] without adjusting weekly_rets[step]
                 legacy_nav[sid][step] *= max(0.95, 1.0 - tx_drag)
+                step_weights_log[sid] = {ASSET_IDS[i]: float(w_tgt[i]) for i in range(len(ASSET_IDS))}
+                step_trades_log[sid] = {ASSET_IDS[i]: float(trade_delta[i]) for i in range(len(ASSET_IDS))}
                 cur_weights[sid] = w_tgt.copy()
+
+            rebalance_records.append(
+                {
+                    "rebalance_idx": rebalance_count - 1,
+                    "step": step,
+                    "t": t,
+                    "date": oos_dates[step],
+                    "regime": reg_labels_ref[reg_idx],
+                    "stress_prob": p_stress,
+                    "weights": step_weights_log,
+                    "trades": step_trades_log,
+                }
+            )
 
         # Realize out-of-sample week `t` asset returns
         r_week = ret_mat[t]
@@ -507,9 +564,19 @@ def _run_walkforward_impl(
         )
         strategy_summaries.append(summary)
 
-    # Sort copy or keep canonical order and highlight meta vs 60/40 delta
-    meta_sum = next(s for s in strategy_summaries if s["strategy_id"] == "regime_meta")
-    bench_sum = next(s for s in strategy_summaries if s["strategy_id"] == "benchmark_6040")
+    # Sort copy or keep canonical order and highlight meta vs 60/40 delta (when both present)
+    meta_sum = next((s for s in strategy_summaries if s["strategy_id"] == "regime_meta"), None)
+    bench_sum = next((s for s in strategy_summaries if s["strategy_id"] == "benchmark_6040"), None)
+    delta_block = (
+        {
+            "sharpe_delta": round(meta_sum["sharpe_ratio"] - bench_sum["sharpe_ratio"], 4),
+            "max_drawdown_improvement": round(meta_sum["max_drawdown"] - bench_sum["max_drawdown"], 5),
+            "calmar_delta": round(meta_sum["calmar_ratio"] - bench_sum["calmar_ratio"], 4),
+            "dsr_meta": meta_sum["deflated_sharpe_ratio"],
+        }
+        if meta_sum is not None and bench_sum is not None
+        else {}
+    )
 
     result: Dict[str, Any] = {
         "config": {
@@ -518,24 +585,25 @@ def _run_walkforward_impl(
             "rebalance_freq_weeks": int(rebalance_freq_weeks),
             "rebalance_events": int(rebalance_count),
             "warmup_weeks": int(start_idx),
+            "hmm_refit_mode": hmm_refit_mode,
             "anti_lookahead_verified": True,
-            "hard_cvar_compliance_rate": round(hard_cvar_satisfied_steps / max(1, rebalance_count), 4),
+            "hard_cvar_compliance_rate": round(hard_cvar_satisfied_steps / max(1, rebalance_count), 4)
+            if "regime_meta" in strategy_id_set
+            else 1.0,
             "ter_deducted_externally": bool(apply_ter_drag),
             "reconciliation_all_passed": all(r["reconciled"] for r in reconciliation_audit.values()),
             "start_date": oos_dates[0],
             "end_date": oos_dates[-1],
+            "strategies_included": [sid for sid, _ in strategies],
         },
         "reconciliation_audit": reconciliation_audit,
         "strategies": strategy_summaries,
-        "meta_vs_6040_delta": {
-            "sharpe_delta": round(meta_sum["sharpe_ratio"] - bench_sum["sharpe_ratio"], 4),
-            "max_drawdown_improvement": round(meta_sum["max_drawdown"] - bench_sum["max_drawdown"], 5),
-            "calmar_delta": round(meta_sum["calmar_ratio"] - bench_sum["calmar_ratio"], 4),
-            "dsr_meta": meta_sum["deflated_sharpe_ratio"],
-        },
+        "meta_vs_6040_delta": delta_block,
         "dates": oos_dates,
         "regime_labels": oos_regime_labels,
         "stress_probabilities": oos_stress_probs,
+        "oos_stress_probabilities": oos_stress_probs_exact,
+        "rebalance_records": rebalance_records,
         "equity_curves": equity_curves_out,
         "underwater_drawdowns": drawdown_curves_out,
         "rolling_sharpe_26w": rolling_sharpe_out,
@@ -546,6 +614,219 @@ def _run_walkforward_impl(
     return result
 
 
+def reconcile_portfolio_ledger(
+    periods: Sequence[Dict[str, Any]],
+    *,
+    nav_is_net_of_fee: bool = False,
+    tolerance: float = 1e-9,
+) -> Dict[str, Any]:
+    """
+    Reconciles multi-period portfolio ledger supporting external cashflows, internal transfers
+    (zero net NAV impact across sub-accounts), dividends, FX conversion to base currency, and
+    explicit management-fee/TER double-deduction prevention (`nav_is_net_of_fee=True`).
+    """
+    twr_factor = 1.0
+    max_identity_err = 0.0
+    rows_out: List[Dict[str, Any]] = []
+    double_deduction_prevented = 0
+
+    for idx, p in enumerate(periods):
+        fx_beg = float(p.get("fx_rate_beg", 1.0))
+        fx_end = float(p.get("fx_rate_end", fx_beg))
+        beg_nav_base = float(p["beg_nav"]) * fx_beg
+        ext_cf_base = float(p.get("ext_cashflow", 0.0)) * fx_end
+        int_xfer_in = float(p.get("internal_transfer_in", 0.0)) * fx_end
+        int_xfer_out = float(p.get("internal_transfer_out", 0.0)) * fx_end
+        net_internal_xfer = int_xfer_in - int_xfer_out
+        if abs(net_internal_xfer) > tolerance:
+            raise ValueError(
+                f"Period {idx}: unbalanced internal transfer ({int_xfer_in} vs {int_xfer_out})"
+            )
+        div_base = float(p.get("dividend", 0.0)) * fx_end
+        price_pnl_base = float(p.get("price_pnl", 0.0)) * fx_end
+        fx_pnl_base = float(p["beg_nav"]) * (fx_end - fx_beg)
+        explicit_mgmt_fee = float(p.get("mgmt_fee", 0.0)) * fx_end
+        tx_fee_base = float(p.get("tx_fee", 0.0)) * fx_end
+
+        if nav_is_net_of_fee and explicit_mgmt_fee > 0.0:
+            applied_mgmt_fee = 0.0
+            double_deduction_prevented += 1
+        else:
+            applied_mgmt_fee = explicit_mgmt_fee
+
+        expected_end_base = (
+            beg_nav_base
+            + ext_cf_base
+            + net_internal_xfer
+            + div_base
+            + price_pnl_base
+            + fx_pnl_base
+            - tx_fee_base
+            - applied_mgmt_fee
+        )
+        reported_end_base = float(p["end_nav"]) * fx_end
+        identity_err = abs(expected_end_base - reported_end_base)
+        max_identity_err = max(max_identity_err, identity_err)
+
+        # Period TWR return strips external cashflow (start-of-period flow convention)
+        denom = beg_nav_base + ext_cf_base
+        period_twr = ((reported_end_base / denom) - 1.0) if denom > 1e-15 else 0.0
+        twr_factor *= 1.0 + period_twr
+
+        rows_out.append(
+            {
+                "period": p.get("date", idx),
+                "beg_nav_base": round(beg_nav_base, 10),
+                "ext_cashflow_base": round(ext_cf_base, 10),
+                "net_internal_transfer_base": round(net_internal_xfer, 10),
+                "dividend_base": round(div_base, 10),
+                "price_pnl_base": round(price_pnl_base, 10),
+                "fx_pnl_base": round(fx_pnl_base, 10),
+                "tx_fee_base": round(tx_fee_base, 10),
+                "applied_mgmt_fee_base": round(applied_mgmt_fee, 10),
+                "end_nav_base": round(reported_end_base, 10),
+                "identity_err": identity_err,
+                "period_twr": period_twr,
+            }
+        )
+
+    return {
+        "period_count": len(rows_out),
+        "twr_cumulative_factor": twr_factor,
+        "twr_cumulative_return": twr_factor - 1.0,
+        "max_identity_err": max_identity_err,
+        "reconciled": max_identity_err <= tolerance,
+        "nav_is_net_of_fee": bool(nav_is_net_of_fee),
+        "double_deduction_prevented_count": double_deduction_prevented,
+        "rows": rows_out,
+    }
+
+
+def filter_tradable_point_in_time_quotes(
+    quotes: Sequence[Dict[str, Any]],
+    as_of_ts: str,
+    fx_rates: Optional[Dict[str, Dict[str, Any]]] = None,
+    base_currency: str = "CNY",
+) -> Dict[str, Any]:
+    """
+    Strictly point-in-time market data & tradability filter.
+    Rejects (never fabricates fill prices for!):
+      - missing / NaN / non-positive prices (`MISSING_PRICE`)
+      - closed markets (`MARKET_CLOSED`)
+      - halted instruments (`HALTED`)
+      - not-yet-published quotes (`NOT_YET_PUBLISHED`: published_at > as_of_ts)
+      - unreleased revisions (`UNRELEASED_REVISION`: revised_at > as_of_ts, falls back to prior_price ONLY if valid at as_of_ts)
+      - missing FX rate for non-base currency (`MISSING_FX`)
+    Explicitly separates `real_records` from `synthetic_records` in the audit output.
+    """
+    tradable: List[Dict[str, Any]] = []
+    rejected: List[Dict[str, Any]] = []
+    real_records: List[Dict[str, Any]] = []
+    synthetic_records: List[Dict[str, Any]] = []
+    fx_map = fx_rates or {}
+
+    for q in quotes:
+        sym = str(q.get("symbol", "UNKNOWN"))
+        src_kind = str(q.get("source_kind", "real")).lower()
+        if src_kind not in ("real", "synthetic"):
+            src_kind = "synthetic" if "synth" in src_kind else "real"
+
+        published_at = str(q.get("published_at") or "")
+        revised_at = q.get("revised_at")
+        market_open = bool(q.get("market_open", True))
+        halted = bool(q.get("halted", False))
+        currency = str(q.get("currency", base_currency)).upper()
+        price_raw = q.get("price")
+
+        def _reject(reason: str, detail: str) -> None:
+            rec = {
+                "symbol": sym,
+                "status": "REJECTED",
+                "reason": reason,
+                "detail": detail,
+                "source_kind": src_kind,
+                "fabricated_price": None,
+            }
+            rejected.append(rec)
+            (real_records if src_kind == "real" else synthetic_records).append(rec)
+
+        if published_at and published_at > as_of_ts:
+            _reject("NOT_YET_PUBLISHED", f"published_at={published_at} > as_of={as_of_ts}")
+            continue
+        if revised_at and str(revised_at) > as_of_ts:
+            prior_price = q.get("prior_price")
+            prior_pub = str(q.get("prior_published_at") or "")
+            if prior_price is None or (prior_pub and prior_pub > as_of_ts):
+                _reject("UNRELEASED_REVISION", f"revised_at={revised_at} > as_of={as_of_ts}, no valid prior")
+                continue
+            price_raw = prior_price
+            effective_revision_note = "used_prior_as_of_revision"
+        else:
+            effective_revision_note = "as_of_current"
+
+        if not market_open:
+            _reject("MARKET_CLOSED", "exchange closed at as_of")
+            continue
+        if halted:
+            _reject("HALTED", "instrument halted at as_of")
+            continue
+
+        try:
+            price_val = float(price_raw) if price_raw is not None else float("nan")
+        except (TypeError, ValueError):
+            price_val = float("nan")
+        if (not math.isfinite(price_val)) or price_val <= 0.0:
+            _reject("MISSING_PRICE", f"invalid price={price_raw!r}")
+            continue
+
+        fx_val = 1.0
+        if currency != base_currency.upper():
+            pair = f"{currency}/{base_currency.upper()}"
+            fx_entry = fx_map.get(pair)
+            if not fx_entry:
+                _reject("MISSING_FX", f"missing FX pair {pair}")
+                continue
+            fx_pub = str(fx_entry.get("published_at") or "")
+            try:
+                fx_val = float(fx_entry.get("rate"))
+            except (TypeError, ValueError):
+                fx_val = float("nan")
+            if (fx_pub and fx_pub > as_of_ts) or (not math.isfinite(fx_val)) or fx_val <= 0.0:
+                _reject("MISSING_FX", f"invalid or unreleased FX pair {pair}")
+                continue
+
+        rec = {
+            "symbol": sym,
+            "status": "TRADABLE",
+            "reason": effective_revision_note,
+            "price_local": price_val,
+            "currency": currency,
+            "fx_to_base": fx_val,
+            "price_base": price_val * fx_val,
+            "source_kind": src_kind,
+            "as_of_ts": as_of_ts,
+        }
+        tradable.append(rec)
+        (real_records if src_kind == "real" else synthetic_records).append(rec)
+
+    return {
+        "as_of_ts": as_of_ts,
+        "base_currency": base_currency.upper(),
+        "tradable": tradable,
+        "rejected": rejected,
+        "real_records": real_records,
+        "synthetic_records": synthetic_records,
+        "summary": {
+            "total": len(quotes),
+            "tradable_count": len(tradable),
+            "rejected_count": len(rejected),
+            "real_count": len(real_records),
+            "synthetic_count": len(synthetic_records),
+            "fabricated_prices_count": 0,
+        },
+    }
+
+
 def run_walkforward_backtest(
     risk_dna_score: float = 64.0,
     oos_weeks: int = 156,
@@ -554,6 +835,8 @@ def run_walkforward_backtest(
     weekly_macro_df: Optional[pd.DataFrame] = None,
     apply_ter_drag: bool = True,
     include_reconciliation_ledger: bool = False,
+    strategies_filter: Optional[Sequence[str]] = None,
+    hmm_refit_mode: str = "warmup",
 ) -> Dict[str, Any]:
     """Public entry point for strict point-in-time 156-week 4-strategy walk-forward backtest."""
     if (
@@ -561,6 +844,8 @@ def run_walkforward_backtest(
         and weekly_macro_df is None
         and apply_ter_drag
         and not include_reconciliation_ledger
+        and strategies_filter is None
+        and hmm_refit_mode == "warmup"
     ):
         return _cached_walkforward(int(round(risk_dna_score)), int(oos_weeks), int(rebalance_freq_weeks))
     return _run_walkforward_impl(
@@ -571,4 +856,6 @@ def run_walkforward_backtest(
         weekly_macro_df=weekly_macro_df,
         apply_ter_drag=apply_ter_drag,
         include_reconciliation_ledger=include_reconciliation_ledger,
+        strategies_filter=strategies_filter,
+        hmm_refit_mode=hmm_refit_mode,
     )

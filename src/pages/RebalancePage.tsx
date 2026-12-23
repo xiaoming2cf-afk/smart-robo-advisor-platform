@@ -579,18 +579,26 @@ export const RebalancePage: React.FC = () => {
       const result = executeRebalance(rebalanceMode, rebalanceCashInflow);
       setIsExecutingRebalance(false);
       if (result.executedOrders > 0) {
+        const rejectNote =
+          result.rejectedOrders > 0
+            ? `（另有 ${result.rejectedOrders} 笔低于 ¥1,000 最小交易单位已拒绝，未强制对齐持仓）`
+            : '';
         toast.success(
           rebalanceMode === 'cash-inflow'
-            ? `现金流无税再平衡执行成功 · ${result.executedOrders} 笔买入已入账`
-            : `全量精准智能再平衡执行成功 · ${result.executedOrders} 笔指令已入账`,
+            ? `模拟调仓回执 · ${result.executedOrders} 笔买入已入账${rejectNote}`
+            : `模拟调仓回执 · ${result.executedOrders} 笔指令已入账${rejectNote}`,
           {
-            description: `组合总漂移已收敛至 ${(result.newTotalDrift * 100).toFixed(2)}%，完整审计流水已同步写入 Execution Ledger。`,
+            description: `组合总漂移更新为 ${(result.newTotalDrift * 100).toFixed(2)}%，完整模拟审计流水已写入账本（非实盘交易）。`,
             action: {
-              label: '查看审计账本',
+              label: '查看资产与基金流水',
               onClick: () => setActivePage('assets'),
             },
           }
         );
+      } else if (result.rejectedOrders > 0) {
+        toast.warning(`全部 ${result.rejectedOrders} 笔调仓金额低于 ¥1,000 最小交易单位，已拒绝执行`, {
+          description: '持仓保持原样（mutated=false），未强制对齐至目标权重。',
+        });
       }
     }, 320);
   }, [

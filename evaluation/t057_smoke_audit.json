@@ -1,0 +1,306 @@
+{
+  "task_id": "T057",
+  "timestamp_utc": "2026-12-23T09:25:46.700374+00:00",
+  "read_only_audit": true,
+  "smoke_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
+  "verify_json_path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json",
+  "adapter_safetensors": {
+    "exists": true,
+    "size_bytes": 42504600,
+    "expected_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "actual_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "sha256_match": true
+  },
+  "adapter_manifest": {
+    "exists": true,
+    "entries_checked": 5,
+    "all_entries_match": true,
+    "entries": [
+      {
+        "file": "README.md",
+        "expected_sha256": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "actual_sha256": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "match": true
+      },
+      {
+        "file": "adapter_config.json",
+        "expected_sha256": "8e7964ebc95b0da8e65a10c08ff211fc095dfe7f90c19706c09944b40eb1f130",
+        "actual_sha256": "8e7964ebc95b0da8e65a10c08ff211fc095dfe7f90c19706c09944b40eb1f130",
+        "match": true
+      },
+      {
+        "file": "adapter_model.safetensors",
+        "expected_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+        "actual_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+        "match": true
+      },
+      {
+        "file": "optimizer.pt",
+        "expected_sha256": "5b567601e4eee1492dc0be03e53fa25b5820f70039fe8b3c93ca35ca4c1a27d6",
+        "actual_sha256": "5b567601e4eee1492dc0be03e53fa25b5820f70039fe8b3c93ca35ca4c1a27d6",
+        "match": true
+      },
+      {
+        "file": "trainer_state.json",
+        "expected_sha256": "81eaa05f76401ce349dae308fdac2c43337a7bb8c9bfd07580d5caadb925e108",
+        "actual_sha256": "81eaa05f76401ce349dae308fdac2c43337a7bb8c9bfd07580d5caadb925e108",
+        "match": true
+      }
+    ]
+  },
+  "optimizer_pt_files": [
+    {
+      "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\optimizer.pt",
+      "size_bytes": 21865813
+    }
+  ],
+  "trainer_state": {
+    "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\trainer_state.json",
+    "global_step": 100,
+    "max_steps": null,
+    "epoch": null,
+    "log_history_len": 0
+  },
+  "verify_json_top_keys": [
+    "base_model",
+    "base_revision",
+    "checkpoint",
+    "dataset_stats",
+    "effective_batch_size",
+    "effective_tokens_per_sec",
+    "final_loss_5avg",
+    "final_loss_step_last",
+    "final_nvidia_smi",
+    "grad_accum",
+    "hardware_cap_diagnosis",
+    "initial_loss_5avg",
+    "initial_loss_step1",
+    "learning_rate",
+    "loss_masking_verification",
+    "loss_reduction_abs",
+    "loss_reduction_pct",
+    "micro_batch_size",
+    "model_info",
+    "model_manifest_sha256",
+    "nan_inf_count",
+    "optimizer",
+    "param_delta",
+    "peak_allocated_mib",
+    "peak_reserved_mib",
+    "projected_full_epoch",
+    "reload_deterministic_match",
+    "reload_deterministic_preview",
+    "resume_continuity",
+    "seconds_per_sample",
+    "seq_length_probes",
+    "smokeOptimizerSteps",
+    "status",
+    "step_curve",
+    "supervised_loss_equivalence",
+    "timestamp_utc",
+    "total_supervised_tokens",
+    "total_tokens",
+    "total_wall_minutes",
+    "total_wall_seconds"
+  ],
+  "verify_json_metrics": {
+    "smokeOptimizerSteps": 100,
+    "param_delta": {
+      "l2_delta": 3.63658,
+      "max_abs_delta": 0.01105399,
+      "changed_tensors": 256,
+      "total_trainable_tensors": 256
+    },
+    "nan_inf_count": 0,
+    "reload_deterministic_match": true,
+    "resume_continuity": {
+      "resumed_step": 101,
+      "resume_loss": 0.01555,
+      "resume_grad_norm": 2.41206,
+      "ok": true
+    },
+    "checkpoint": {
+      "save_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
+      "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+      "manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1"
+    }
+  },
+  "verify_json_excerpt": {
+    "timestamp_utc": "2026-12-23T07:20:14.699439+00:00",
+    "status": "passed",
+    "base_model": "Qwen/Qwen3.5-4B",
+    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "model_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+    "model_info": {
+      "load_seconds": 72.52,
+      "quantization": "NF4 4-bit double-quant (compute_dtype=bfloat16)",
+      "lora_r": 8,
+      "lora_alpha": 16,
+      "lora_dropout": 0.05,
+      "target_modules_requested": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "matched_lora_layers_by_suffix": {
+        "down_proj": 32,
+        "gate_proj": 32,
+        "k_proj": 8,
+        "o_proj": 8,
+        "q_proj": 8,
+        "up_proj": 32,
+        "v_proj": 8
+      },
+      "matched_lora_total_layers": 128,
+      "matched_examples": [
+        "base_model.model.model.language_model.layers.0.mlp.gate_proj",
+        "base_model.model.model.language_model.layers.0.mlp.up_proj",
+        "base_model.model.model.language_model.layers.0.mlp.down_proj",
+        "base_model.model.model.language_model.layers.1.mlp.gate_proj",
+        "base_model.model.model.language_model.layers.1.mlp.up_proj",
+        "base_model.model.model.language_model.layers.1.mlp.down_proj",
+        "base_model.model.model.language_model.layers.2.mlp.gate_proj",
+        "base_model.model.model.language_model.layers.2.mlp.up_proj",
+        "base_model.model.model.language_model.layers.2.mlp.down_proj",
+        "base_model.model.model.language_model.layers.3.self_attn.q_proj",
+        "base_model.model.model.language_model.layers.3.self_attn.k_proj",
+        "base_model.model.model.language_model.layers.3.self_attn.v_proj"
+      ],
+      "trainable_params": 10616832,
+      "total_params": 2600710656,
+      "trainable_pct": 0.4082,
+      "frozen_vision_param_tensors": 297,
+      "vision_trainable_params": 0,
+      "has_language_model_attr": true,
+      "has_lm_head_attr": true,
+      "fla_triton_patch": {
+        "enabled": true,
+        "backend": "fla.ops.gated_delta_rule.chunk_gated_delta_rule (Triton)",
+        "triton_cache_dir": "D:\\triton_cache",
+        "check_max_diff_bf16": 0.0
+      }
+    },
+    "loss_masking_verification": {
+      "all_passed": true,
+      "checks": [
+        {
+          "category": "tool_call_turn",
+          "sampleId": "fam-train-cash-000-normal",
+          "task": "cash",
+          "variant": "normal",
+          "seq_len": 1122,
+          "supervised_tokens": 275,
+          "masked_tokens": 847,
+          "supervised_ratio": 0.2451,
+          "contains_tool_call_xml": true,
+          "contains_im_end": true,
+          "leaked_forbidden_tokens": [],
+          "supervised_preview": "<think>\n\n</think>\n\n<tool_call>\n<function=compute_cash_gap_fen>\n<parameter=cash_fen>\n36000000\n</parameter>\n<parameter=deposit_fen>\n15000000\n</parameter>\n<parameter=deposit_maturity_month>\n4\n</parameter>\n<parameter=deposit_early_withdrawable>\nFalse\n</parameter>\n<parameter=emergency_reserve_fen>\n900000",
+          "passed": true
+        },
+        {
+          "category": "clarification_turn",
+          "sampleId": "fam-train-cash-000-missing_info",
+          "task": "cash",
+          "variant": "missing_info",
+          "seq_len": 827,
+          "supervised_tokens": 85,
+          "masked_tokens": 742,
+          "supervised_ratio": 0.1028,
+          "contains_tool_call_xml": false,
+          "contains_im_end": true,
+          "leaked_forbidden_tokens": [],
+          "supervised_preview": "<think>\n\n</think>\n\n目前无法计算具体资金缺口，缺少的关键条件是：具体付款月份（paymentDate）。已知活期现金 36 万元（含应急金 9 万元）、4 个月后到期且不可提前支取的定存 15 万元以及待付金额 44 万元。请补充付款是在第几个月发生，我再判断是否能计入该笔定存。<|im_end|>",
+          "passed": true
+        },
+        {
+          "category": "wrong_claim_turn",
+          "sampleId": "fam-train-cash-000-wrong_claim",
+          "task": "cash",
+          "variant": "wrong_claim",
+          "seq_len": 1128,
+          "supervised_tokens": 284,
+          "masked_tokens": 844,
+          "supervised_ratio": 0.2518,
+          "contains_tool_call_xml": true,
+          "contains_im_end": true,
+          "leaked_forbidden_tokens": [],
+          "supervised_preview": "<think>\n\n</think>\n\n<tool_call>\n<function=compute_cash_gap_fen>\n<parameter=cash_fen>\n36000000\n</parameter>\n<parameter=deposit_fen>\n15000000\n</parameter>\n<parameter=deposit_maturity_month>\n4\n</parameter>\n<parameter=deposit_early_withdrawable>\nFalse\n</parameter>\n<parameter=emergency_reserve_fen>\n900000",
+          "passed": true
+        }
+      ]
+    },
+    "supervised_loss_equivalence": {
+      "probe_len": 512,
+      "n_sup_tokens": 32,
+      "supervised_only_loss": 6.340104,
+      "full_forward_loss": 6.340104,
+      "abs_diff": 0.0,
+      "equivalent": true
+    },
+    "dataset_stats": {
+      "train_total_raw": 1200,
+      "train_kept": 1200,
+      "train_truncated_dropped": 0,
+      "seq_len_min_p50_p95_max": [
+        734,
+        1035,
+        1128,
+        1137
+      ],
+      "supervised_tokens_min_p50_p95_max": [
+        57,
+        187,
+        282,
+        290
+      ],
+      "avg_tokens_per_sample": 979.7,
+      "avg_supervised_tokens_per_sample": 184.8
+    },
+    "seq_length_probes": [
+      {
+        "seq_len": 512,
+        "supervised_tokens": 170,
+        "ok": true,
+        "loss": 4.4201,
+        "fwd_bwd_ms": 7554.3,
+        "peak_allocated_mib": 5069.6,
+        "peak_reserved_mib": 5700.0
+      },
+      {
+        "seq_len": 1024,
+        "supervised_tokens": 256,
+        "ok": true,
+        "loss": 1.0589,
+        "fwd_bwd_ms": 11239.1,
+        "peak_allocated_mib": 5488.4,
+        "peak_reserved_mib": 5704.0
+      },
+      {
+        "seq_len": 2048,
+        "supervised_tokens": 256,
+        "ok": true,
+        "loss": 0.0125,
+        "fwd_bwd_ms": 27832.6,
+        "peak_allocated_mib": 6391.0,
+        "peak_reserved_mib": 6998.0
+      }
+    ],
+    "smokeOptimizerSteps": 100,
+    "micro_batch_size": 1,
+    "grad_accum": 1,
+    "effective_batch_size": 1,
+    "learning_rate": 0.0001,
+    "optimizer": "PagedAdamW8bit",
+    "total_wall_seconds": 1624.18,
+    "total_wall_minutes": 27.07,
+    "total_tokens": 99335,
+    "total_supervised_tokens": 19131
+  },
+  "smoke_files_count": 6,
+  "gate_passed": true
+}

@@ -1,0 +1,65 @@
+{
+  "protocol_version": "human-trial-v1",
+  "status": "NOT_RUN",
+  "recruited_advisors": 0,
+  "recruited_clients": 0,
+  "not_run_reason": "No human advisors or real clients recruited during automated evaluation run.",
+  "tasks": [
+    {
+      "task_id": "human_advisor_crossover",
+      "arms": [
+        "G0_independent",
+        "G1_ai_assisted"
+      ],
+      "design": "matched_case_crossover_counterbalanced_order",
+      "order_sequences": [
+        [
+          "G0",
+          "G1"
+        ],
+        [
+          "G1",
+          "G0"
+        ]
+      ],
+      "cluster_unit": "advisor_id",
+      "primary_outcomes": [
+        "advisor_minutes",
+        "missed_obligations_count",
+        "erroneous_orders_count",
+        "client_restatement_count"
+      ],
+      "allowed_statuses": [
+        "COMPLETE",
+        "PARTIAL",
+        "DECLINE",
+        "ESCALATED",
+        "TIMEOUT"
+      ],
+      "analysis_estimand": "within_advisor_paired_difference_preserving_order_block"
+    },
+    {
+      "task_id": "real_client_execution",
+      "arms": [
+        "no_reminder",
+        "generic_explanation",
+        "personalized_explanation"
+      ],
+      "design": "stratified_randomized_controlled_trial",
+      "estimand": "intention_to_treat_by_original_random_assignment",
+      "allowed_outcomes": [
+        "ACCEPT",
+        "PARTIAL",
+        "DECLINE",
+        "NO_RESPONSE",
+        "TIMEOUT"
+      ],
+      "retention_rule": "Never exclude DECLINE or PARTIAL participants from ITT denominator.",
+      "sensitivity_analyses": [
+        "complete_case",
+        "worst_case_bounds_for_missing",
+        "escalated_to_human_share"
+      ]
+    }
+  ]
+}

@@ -124,6 +124,7 @@ export const QuantMlLabPage: React.FC = () => {
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const riskDnaResult = useWealthStore((s) => s.riskDnaResult);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
+  const setComputeSource = useWealthStore((s) => s.setComputeSource);
   const setActivePage = useWealthStore((s) => s.setActivePage);
 
   const initialTier: RiskTierCode =
@@ -159,11 +160,18 @@ export const QuantMlLabPage: React.FC = () => {
         });
         if (seq !== requestSeqRef.current) return;
         setData(res);
+        setComputeSource(res.source === 'python-backend' ? 'backend_quant' : 'local_preview');
         if (notify) {
-          const metaSnap = res.allocation.strategies.regime_meta;
-          toast.success(`CVXPY 硬约束优化求解完成 (${res.allocation.solverName})`, {
-            description: `风险档位 ${tier} · 95% CVaR 上限 -${cvarPct.toFixed(1)}% · 实测 CVaR ${(metaSnap.cvar95 * 100).toFixed(2)}% · 约束满足率 ${(res.allocation.constraintSatisfactionRate * 100).toFixed(0)}%`,
-          });
+          if (res.source !== 'python-backend') {
+            toast.error('正式量化求解失败：后端离线（当前仅为本地试算预览）', {
+              description: '已禁止将本地预览结果标注为 Python 求解。',
+            });
+          } else {
+            const metaSnap = res.allocation.strategies.regime_meta;
+            toast.success(`后端实时求解完成 (${res.allocation.solverName})`, {
+              description: `风险档位 ${tier} · 95% CVaR 上限 -${cvarPct.toFixed(1)}% · 实测 CVaR ${(metaSnap.cvar95 * 100).toFixed(2)}%`,
+            });
+          }
         }
       } finally {
         if (seq === requestSeqRef.current) {

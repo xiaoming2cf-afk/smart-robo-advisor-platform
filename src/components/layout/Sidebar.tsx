@@ -12,6 +12,7 @@ import type { PageId } from '@/types/wealth';
 import { BrandEmblem, StatusBadge } from '@/components/ui';
 import {
   NAV_GROUPS,
+  ROLE_VISIBLE_PAGES,
   formatMoneyCompact,
   type NavPageId,
 } from './navigation';
@@ -24,11 +25,18 @@ export interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
   const activePage = useWealthStore((s) => s.activePage) as NavPageId;
   const setActivePage = useWealthStore((s) => s.setActivePage);
+  const portalRole = useWealthStore((s) => s.portalRole);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
   const riskDnaResult = useWealthStore((s) => s.riskDnaResult);
   const rebalancePlan = useWealthStore((s) => s.rebalancePlan);
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const currency = useWealthStore((s) => s.currency);
+
+  const visiblePages = ROLE_VISIBLE_PAGES[portalRole];
+  const visibleGroups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((it) => visiblePages.includes(it.id)),
+  })).filter((g) => g.items.length > 0);
 
   const persona = PERSONA_MAP[activePersonaId];
   const driftPct = (rebalancePlan.totalDrift * 100).toFixed(1);
@@ -97,9 +105,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         </div>
       )}
 
-      {/* Three Grouped Navigation Sections (10 Workspaces) */}
+      {/* Grouped Navigation Sections filtered by Portal Role */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5">
-        {NAV_GROUPS.map((group, groupIdx) => (
+        {visibleGroups.map((group, groupIdx) => (
           <div key={group.id} className="space-y-0.5">
             {!collapsed ? (
               <div className="px-2.5 pb-1 flex items-center justify-between gap-2">

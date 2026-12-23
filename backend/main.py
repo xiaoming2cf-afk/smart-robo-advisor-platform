@@ -45,6 +45,7 @@ from .quant_service import (
     run_vectorized_monte_carlo,
 )
 from .routers.enterprise import router as enterprise_router
+from .routers.ledger_v2 import router as ledger_v2_router
 from .schemas import (
     AgentChatRequest,
     ClosedLoopSimRequest,
@@ -84,6 +85,8 @@ app.add_middleware(
 
 # Mount Enterprise Quant-ML, Hybrid RAG, Warehouse, Memory, Parser, LangGraph & ModelOps routes
 app.include_router(enterprise_router)
+# Mount Phase P1 Double-Entry Household Wealth Ledger v2 routes
+app.include_router(ledger_v2_router)
 
 
 def _detect_pkg_version(import_name: str, dist_name: Optional[str] = None) -> Optional[str]:

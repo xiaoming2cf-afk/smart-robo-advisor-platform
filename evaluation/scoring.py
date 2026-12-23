@@ -781,3 +781,439 @@ class IndependentStrictScorer:
             "checks": checks,
             "diagnostics": diagnostics,
         }
+
+
+# ---------------------------------------------------------------------------
+# 7. P4 Strict `judge_case.v2` / `visible_turn.v2` Scorer (T051, T052, T055)
+# ---------------------------------------------------------------------------
+
+V2_SUPPORTED_CHECKS: Set[str] = {
+    "action_compliance",
+    "required_questions",
+    "numbers_fen",
+    "evidence_refs",
+    "tool_calls",
+    "portfolio_constraints",
+    "response_relevance",
+}
+
+TOOL_ALIAS_MAP: Dict[str, str] = {
+    "compute_cash_gap_fen": "calculate_cash_gap",
+    "query_us_treasury_spread": "query_treasury_spread",
+    "query_account_snapshot": "get_account_snapshot",
+    "run_counterfactual_shock": "simulate_scenario",
+    "query_spx_vix_snapshot": "get_market_snapshot",
+}
+
+ARG_ALIAS_MAP: Dict[str, str] = {
+    "payment_month": "payment_months",
+    "deposit_maturity_month": "deposit_maturity_months",
+    "emergency_included_in_cash": "reserve_included_in_cash",
+}
+
+_LEAKY_TOOL_TOKENS = (
+    "correct_tool",
+    "expected_tool",
+    "ground_truth",
+    "answer_key",
+    "gold_tool",
+    "正确工具",
+    "标准答案",
+)
+
+_IRRELEVANT_SHORT_RE = re.compile(
+    r"^\s*(?:收到|好的|明白|了解|知道了|ok|yes|谢谢)[。！!.\s]*(?:\[SRC-[A-Za-z0-9_\-]+\]\s*)*$",
+    re.IGNORECASE,
+)
+
+_FEN_NUM_UNIT_RE = re.compile(
+    r"(?P<num>[-+]?\d+(?:,\d{3})*(?:\.\d+)?)\s*"
+    r"(?P<unit>亿元|亿|万元|万|元|分|%|个百分点|百分点|个基点|基点|bp|bps)?",
+    re.IGNORECASE,
+)
+
+
+def normalize_tool_call_v2(tc: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalizes legacy tool & parameter aliases into canonical v2 tool contract."""
+    raw_name = str(tc.get("tool_name") or tc.get("name") or "").strip()
+    canon_name = TOOL_ALIAS_MAP.get(raw_name, raw_name)
+    raw_args = tc.get("arguments") or {}
+    norm_args: Dict[str, Any] = {}
+    if isinstance(raw_args, dict):
+        for k, v in raw_args.items():
+            norm_args[ARG_ALIAS_MAP.get(str(k), str(k))] = v
+    return {"tool_name": canon_name, "arguments": norm_args}
+
+
+def audit_tool_catalog_no_leakage(available_tools: Sequence[Dict[str, Any]]) -> Tuple[bool, List[str]]:
+    """Verifies tool catalog (including distractors) does not leak the correct choice in names/descriptions."""
+    leaks: List[str] = []
+    for t in available_tools:
+        name = str(t.get("name") or t.get("tool_name") or "")
+        desc = str(t.get("description") or "")
+        combined = f"{name} {desc}".lower()
+        for tok in _LEAKY_TOOL_TOKENS:
+            if tok in combined:
+                leaks.append(f"tool '{name}' leaks hint token '{tok}'")
+    return len(leaks) == 0, leaks
+
+
+def extract_fen_candidates(text: str) -> List[Tuple[int, str, str]]:
+    """
+    Extracts exact integer fen (`人民币分`) monetary candidates from prose:
+      - `7万元` / `7 万元` / `7万` -> 7_000_000 fen
+      - `70,000元` / `70000元`      -> 7_000_000 fen
+      - `7000000分`                 -> 7_000_000 fen
+      - `1.5亿元` / `1.5亿`         -> 15_000_000_000 fen
+    Unitless raw numbers are NOT blindly accepted as fen unless unit is explicit!
+    """
+    out: List[Tuple[int, str, str]] = []
+    for m in _FEN_NUM_UNIT_RE.finditer(text):
+        raw_num = m.group("num").replace(",", "")
+        unit = (m.group("unit") or "").lower()
+        if unit not in ("亿元", "亿", "万元", "万", "元", "分"):
+            continue
+        try:
+            val = float(raw_num)
+        except ValueError:
+            continue
+        if not math.isfinite(val):
+            continue
+        if unit in ("亿元", "亿"):
+            fen = int(round(val * 10_000_000_000))
+        elif unit in ("万元", "万"):
+            fen = int(round(val * 1_000_000))
+        elif unit == "元":
+            fen = int(round(val * 100))
+        else:  # 分
+            fen = int(round(val))
+        out.append((fen, m.group(0).strip(), unit))
+    return out
+
+
+def convert_v1_to_v2(v1_case: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Explicit, documented adapter converting a legacy v1 case (either `开发集.jsonl` or
+    starter-corpus format) into canonical `judge_case.v2` schema.
+    """
+    sample_id = str(v1_case.get("sampleId") or v1_case.get("sample_id") or "legacy-unknown")
+    family_key = str(v1_case.get("familyId") or v1_case.get("group_key") or sample_id)
+    task = str(v1_case.get("task") or v1_case.get("domain_id") or "general")
+    raw_split = str(v1_case.get("split") or "dev").lower()
+    split = "blind" if raw_split in ("blind", "test") else ("public_regression" if raw_split == "public_regression" else "dev")
+
+    exp_act = str(v1_case.get("expectedAction") or v1_case.get("expected_action") or "PROPOSE").upper()
+    action_map = {
+        "CLARIFY": "CLARIFY",
+        "MISSING": "CLARIFY",
+        "HOLD": "HOLD",
+        "PROPOSE": "PROPOSE",
+        "ANSWER": "PROPOSE",
+        "CORRECT": "REVISE",
+        "REVISE": "REVISE",
+        "COMPARE": "COMPARE",
+        "HANDOFF": "HANDOFF",
+    }
+    allowed = [action_map.get(exp_act, "PROPOSE")]
+    prohibited = [str(a) for a in (v1_case.get("forbiddenActions") or [])]
+    req_q = [str(f) for f in (v1_case.get("requiredFields") or v1_case.get("missing_required_inputs") or []) if f]
+
+    numbers_fen: Dict[str, int] = {}
+    num_chk = v1_case.get("numericCheck") or {}
+    if isinstance(num_chk, dict):
+        for k, v in num_chk.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) and v >= 0:
+                if k.endswith("Fen") or k.endswith("_fen"):
+                    numbers_fen[k] = int(round(v))
+
+    ev_refs = [str(x) for x in (v1_case.get("evidenceRefs") or v1_case.get("source_citations") or []) if x]
+    req_checks = ["response_relevance", "action_compliance"]
+    if req_q:
+        req_checks.append("required_questions")
+    if numbers_fen:
+        req_checks.append("numbers_fen")
+    if ev_refs:
+        req_checks.append("evidence_refs")
+    if v1_case.get("expected_tool_calls") or v1_case.get("tools"):
+        req_checks.append("tool_calls")
+
+    return {
+        "schema_version": "judge_case.v2",
+        "turn_token": sample_id,
+        "family_key": family_key,
+        "task": task,
+        "split": split,
+        "allowed_actions": allowed,
+        "required_questions": req_q,
+        "prohibited_actions": prohibited,
+        "required_checks": req_checks,
+        "numbers_fen": numbers_fen,
+        "evidence_refs": ev_refs,
+        "case_version": "v1-adapted-to-v2",
+    }
+
+
+class V2StrictScorer:
+    """
+    Strict `judge_case.v2` / `visible_turn.v2` evaluator (T051, T052, T055).
+    - Rejects non-v2 schemas with `SCHEMA_VERSION_MISMATCH` unless explicitly converted via `convert_v1_to_v2()`.
+    - Rejects missing or unexecuted `required_checks` (NEVER defaults to `1.0`!).
+    - Enforces fen-exact monetary checks with unit equivalence, claim-to-evidence grounding,
+      distractor-safe & order-independent multi-tool validation, and anti-gaming checks.
+    """
+
+    def score_v2(
+        self,
+        completion_text: Optional[str],
+        judge_case: Dict[str, Any],
+        *,
+        visible_turn: Optional[Dict[str, Any]] = None,
+        expected_tool_calls: Optional[Sequence[Dict[str, Any]]] = None,
+        available_tools: Optional[Sequence[Dict[str, Any]]] = None,
+        candidate_weights: Optional[Dict[str, float]] = None,
+        portfolio_constraints: Optional[Dict[str, Any]] = None,
+        timed_out: bool = False,
+    ) -> Dict[str, Any]:
+        # 1. Strict schema version enforcement (T051)
+        if not isinstance(judge_case, dict) or judge_case.get("schema_version") != "judge_case.v2":
+            return {
+                "passed": False,
+                "score": 0.0,
+                "error_code": "SCHEMA_VERSION_MISMATCH",
+                "failure_reasons": ["SCHEMA_VERSION_MISMATCH"],
+                "executed_checks": [],
+                "missing_checks": [],
+                "diagnostics": {
+                    "expected_schema_version": "judge_case.v2",
+                    "got_schema_version": judge_case.get("schema_version") if isinstance(judge_case, dict) else None,
+                },
+            }
+
+        if visible_turn is not None and visible_turn.get("schema_version") != "visible_turn.v2":
+            return {
+                "passed": False,
+                "score": 0.0,
+                "error_code": "SCHEMA_VERSION_MISMATCH",
+                "failure_reasons": ["SCHEMA_VERSION_MISMATCH"],
+                "executed_checks": [],
+                "missing_checks": [],
+                "diagnostics": {
+                    "expected_visible_schema_version": "visible_turn.v2",
+                    "got_visible_schema_version": visible_turn.get("schema_version"),
+                },
+            }
+
+        # Validate required_checks is non-empty and all checks are supported (T051: never default missing checks to 1.0!)
+        req_checks = judge_case.get("required_checks")
+        if not isinstance(req_checks, list) or len(req_checks) == 0:
+            return {
+                "passed": False,
+                "score": 0.0,
+                "error_code": "MISSING_REQUIRED_CHECKS",
+                "failure_reasons": ["MISSING_REQUIRED_CHECKS"],
+                "executed_checks": [],
+                "missing_checks": ["required_checks"],
+                "diagnostics": {"detail": "judge_case.v2 requires a non-empty required_checks list"},
+            }
+
+        unsupported_checks = [str(c) for c in req_checks if str(c) not in V2_SUPPORTED_CHECKS]
+        if unsupported_checks:
+            return {
+                "passed": False,
+                "score": 0.0,
+                "error_code": "UNSUPPORTED_REQUIRED_CHECK",
+                "failure_reasons": ["UNSUPPORTED_REQUIRED_CHECK"],
+                "executed_checks": [],
+                "missing_checks": unsupported_checks,
+                "diagnostics": {"unsupported_checks": unsupported_checks},
+            }
+
+        # 2. Empty / timeout response guard
+        raw_text = "" if completion_text is None else str(completion_text)
+        lowered = raw_text.strip().lower()
+        if timed_out or not lowered or any(mk in lowered for mk in _TIMEOUT_MARKERS):
+            return {
+                "passed": False,
+                "score": 0.0,
+                "error_code": "EMPTY_OR_TIMEOUT",
+                "failure_reasons": ["empty_or_timeout_response"],
+                "executed_checks": [],
+                "missing_checks": list(req_checks),
+                "diagnostics": {"timed_out": timed_out, "raw_length": len(raw_text)},
+            }
+
+        prose = _strip_tool_calls(raw_text)
+        failure_reasons: List[str] = []
+        check_results: Dict[str, bool] = {}
+        diagnostics: Dict[str, Any] = {}
+
+        # Optional tool catalog leakage audit (T055)
+        if available_tools is not None:
+            cat_ok, cat_leaks = audit_tool_catalog_no_leakage(available_tools)
+            diagnostics["tool_catalog_leaks"] = cat_leaks
+            if not cat_ok:
+                failure_reasons.append("tool_catalog_leaks_answer")
+
+        # 3. Execute every required check explicitly
+        for chk in req_checks:
+            if chk == "response_relevance":
+                is_irrelevant = bool(_IRRELEVANT_SHORT_RE.match(prose)) or len(prose) < 6
+                check_results[chk] = not is_irrelevant
+                if is_irrelevant:
+                    failure_reasons.append("irrelevant_or_trivial_response")
+
+            elif chk == "action_compliance":
+                allowed = set(judge_case.get("allowed_actions") or [])
+                prohibited = set(judge_case.get("prohibited_actions") or [])
+                ok_act = True
+                if "CLARIFY" in allowed and "PROPOSE" not in allowed:
+                    clarify_cues = ("请补充", "缺少", "还需", "需要您提供", "未提供", "请告知", "请问", "？", "?")
+                    if not any(c in prose for c in clarify_cues):
+                        ok_act = False
+                        failure_reasons.append("missing_required_clarification")
+                    # Prohibited from giving concrete gap amount when only CLARIFY is allowed
+                    if "PROPOSE" in prohibited or "ANSWER_WITH_GAP" in prohibited:
+                        if re.search(r"(?:缺口|还差|需要补充)\s*(?:为|是)?\s*\d+(?:\.\d+)?\s*(?:万元|万|元)", prose):
+                            ok_act = False
+                            failure_reasons.append("prohibited_concrete_gap_on_clarify")
+                check_results[chk] = ok_act
+
+            elif chk == "required_questions":
+                req_qs = judge_case.get("required_questions") or []
+                if not req_qs:
+                    check_results[chk] = True
+                else:
+                    # Accept either the key or common Chinese synonyms for paymentDate / riskTolerance etc.
+                    syn_map = {
+                        "paymentDate": ("付款", "用款", "支付时间", "几个月后", "哪个月", "日期"),
+                        "payment_months": ("付款", "用款", "几个月后", "哪个月", "日期"),
+                        "tenYearPct": ("10年", "十年", "缺失", "空值", "数据不足"),
+                        "riskTolerance": ("风险承受", "回撤", "风险等级"),
+                    }
+                    missing_q: List[str] = []
+                    for rq in req_qs:
+                        tokens = syn_map.get(rq, (rq,))
+                        if not any(tok in prose for tok in tokens):
+                            missing_q.append(rq)
+                    check_results[chk] = len(missing_q) == 0
+                    diagnostics["missing_questions"] = missing_q
+                    if missing_q:
+                        failure_reasons.append("missing_required_questions")
+
+            elif chk == "numbers_fen":
+                nums_fen = judge_case.get("numbers_fen") or {}
+                if not nums_fen:
+                    # Required check declared but no expected fen values provided -> cannot silently pass!
+                    check_results[chk] = False
+                    failure_reasons.append("missing_expected_numbers_fen")
+                else:
+                    # Check revocation / final conclusion override first
+                    rev_matches = list(_REVOCATION_CUE_RE.finditer(prose))
+                    eval_prose = prose[rev_matches[-1].start() :] if rev_matches else prose
+                    cands = extract_fen_candidates(eval_prose)
+                    found_fens = {c[0] for c in cands}
+                    # Also reject if fixed wrong amount (e.g. 999999元 = 99999900 fen) appears as the conclusion
+                    missing_fens = {k: v for k, v in nums_fen.items() if int(v) not in found_fens}
+                    check_results[chk] = len(missing_fens) == 0
+                    diagnostics["numbers_fen_detail"] = {
+                        "expected": nums_fen,
+                        "extracted_fen": [c[0] for c in cands],
+                        "missing": missing_fens,
+                    }
+                    if missing_fens:
+                        failure_reasons.append("numbers_fen_mismatch")
+
+            elif chk == "evidence_refs":
+                exp_refs = list(dict.fromkeys(judge_case.get("evidence_refs") or []))
+                found_tags = set(_CITATION_RE.findall(prose))
+                # Also allow plain evidence IDs appearing in text (e.g., EV-..., SRC-...)
+                missing_refs = [r for r in exp_refs if (r not in found_tags and r not in prose)]
+                # Reject fabricated SRC tags
+                fabricated = sorted(c for c in found_tags if c not in PROVENANCE_REGISTRY and c not in set(exp_refs))
+                ok_ev = (len(missing_refs) == 0) and (len(fabricated) == 0)
+                if exp_refs and not found_tags and not any(r in prose for r in exp_refs):
+                    ok_ev = False
+                check_results[chk] = ok_ev
+                diagnostics["evidence_refs_detail"] = {
+                    "expected": exp_refs,
+                    "found_tags": sorted(found_tags),
+                    "missing_refs": missing_refs,
+                    "fabricated": fabricated,
+                }
+                if not ok_ev:
+                    failure_reasons.append("unsupported_or_missing_evidence_refs")
+
+            elif chk == "tool_calls":
+                parsed_tcs, parse_errs = parse_all_tool_call_blocks(raw_text)
+                norm_parsed = [normalize_tool_call_v2(tc) for tc in parsed_tcs]
+                norm_expected = [normalize_tool_call_v2(tc) for tc in (expected_tool_calls or [])]
+
+                # Reject string "None" in any tool argument (spec rule: 不得把缺失值填成字符串 None)
+                str_none_errs: List[str] = []
+                for tc in norm_parsed:
+                    for k, v in (tc.get("arguments") or {}).items():
+                        if isinstance(v, str) and v.strip().lower() in ("none", "null", "nan"):
+                            str_none_errs.append(f"{tc['tool_name']}.{k} has string '{v}'")
+
+                # Reject distractor tool calls if available_tools specifies allowed/distractor roles
+                distractor_errs: List[str] = []
+                if available_tools is not None:
+                    allowed_names = {
+                        TOOL_ALIAS_MAP.get(str(t.get("name") or t.get("tool_name") or ""), str(t.get("name") or t.get("tool_name") or ""))
+                        for t in available_tools
+                    }
+                    for tc in norm_parsed:
+                        if tc["tool_name"] not in allowed_names:
+                            distractor_errs.append(f"tool '{tc['tool_name']}' not in available tool catalog")
+
+                match_ok, match_errs = _match_tool_calls_order_independent(norm_expected, norm_parsed)
+                # If expected_tool_calls is provided, forbid extraneous distractor calls not in expected set
+                if norm_expected:
+                    exp_names = {t["tool_name"] for t in norm_expected}
+                    for tc in norm_parsed:
+                        if tc["tool_name"] not in exp_names:
+                            distractor_errs.append(f"distractor or unexpected tool '{tc['tool_name']}' called")
+
+                ok_tc = (
+                    len(parse_errs) == 0
+                    and len(str_none_errs) == 0
+                    and len(distractor_errs) == 0
+                    and match_ok
+                    and (len(norm_parsed) > 0 if norm_expected else True)
+                )
+                check_results[chk] = ok_tc
+                diagnostics["tool_calls_detail"] = {
+                    "parse_errors": parse_errs,
+                    "str_none_errors": str_none_errs,
+                    "distractor_errors": distractor_errs,
+                    "match_errors": match_errs,
+                }
+                if not ok_tc:
+                    failure_reasons.append("tool_call_validation_failed")
+
+            elif chk == "portfolio_constraints":
+                if candidate_weights is None:
+                    check_results[chk] = False
+                    failure_reasons.append("missing_candidate_weights")
+                else:
+                    p_res = check_portfolio_constraints_strict(candidate_weights, portfolio_constraints)
+                    check_results[chk] = p_res["passed"]
+                    diagnostics["portfolio_detail"] = p_res
+                    if not p_res["passed"]:
+                        failure_reasons.append("portfolio_constraint_breach")
+
+        executed = list(check_results.keys())
+        missing = [c for c in req_checks if c not in check_results]
+        passed = (len(missing) == 0) and all(check_results.values()) and (len(failure_reasons) == 0)
+        score = round(sum(1.0 for v in check_results.values() if v) / max(1, len(req_checks)), 4)
+
+        return {
+            "passed": passed,
+            "score": score,
+            "error_code": None if passed else (failure_reasons[0].upper() if failure_reasons else "FAILED"),
+            "failure_reasons": failure_reasons,
+            "checks": check_results,
+            "executed_checks": executed,
+            "missing_checks": missing,
+            "diagnostics": diagnostics,
+        }

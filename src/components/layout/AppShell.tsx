@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Cpu, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,6 +16,8 @@ import {
   MOBILE_DOCK_IDS,
   NAV_GROUPS,
   NAV_ITEM_MAP,
+  PORTAL_ROLE_LABELS,
+  ROLE_VISIBLE_PAGES,
   formatMoneyCompact,
   type NavPageId,
 } from './navigation';
@@ -32,12 +34,25 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
 
   const activePage = useWealthStore((s) => s.activePage) as NavPageId;
   const setActivePage = useWealthStore((s) => s.setActivePage);
+  const portalRole = useWealthStore((s) => s.portalRole);
+  const setPortalRole = useWealthStore((s) => s.setPortalRole);
+  const initLedgerSession = useWealthStore((s) => s.initLedgerSession);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
   const switchPersona = useWealthStore((s) => s.switchPersona);
   const rebalancePlan = useWealthStore((s) => s.rebalancePlan);
   const currency = useWealthStore((s) => s.currency);
 
   const backendHealth = useBackendHealth();
+
+  useEffect(() => {
+    void initLedgerSession();
+  }, [initLedgerSession]);
+
+  const visiblePages = ROLE_VISIBLE_PAGES[portalRole];
+  const visibleGroups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((it) => visiblePages.includes(it.id)),
+  })).filter((g) => g.items.length > 0);
 
   const handleNav = (id: NavPageId) => {
     setActivePage(id as PageId);
@@ -59,7 +74,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
           backendHealth={backendHealth}
         />
 
-        <main className="flex-1 w-full max-w-[1620px] mx-auto px-4 sm:px-6 xl:px-8 py-5 sm:py-6 pb-24 lg:pb-10 min-w-0">
+        <main className="flex-1 w-full max-w-[1620px] mx-auto px-2.5 sm:px-6 xl:px-8 py-4 sm:py-6 pb-24 lg:pb-10 min-w-0">
           {children}
         </main>
 
@@ -111,7 +126,30 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
               </div>
 
               <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-                {NAV_GROUPS.map((group) => (
+                {/* Mobile Role Portal Switcher */}
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
+                  {(['client', 'advisor', 'researcher'] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        setPortalRole(r);
+                        const allowed = ROLE_VISIBLE_PAGES[r];
+                        if (!allowed.includes(activePage)) setActivePage(allowed[0]);
+                      }}
+                      className={cn(
+                        'rounded-lg py-1.5 text-[11px] font-medium transition-colors',
+                        portalRole === r
+                          ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
+                          : 'text-[var(--text-tertiary)]'
+                      )}
+                    >
+                      {PORTAL_ROLE_LABELS[r].shortCn}
+                    </button>
+                  ))}
+                </div>
+
+                {visibleGroups.map((group) => (
                   <div key={group.id} className="space-y-1">
                     <div className="px-2.5 pb-1 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-[var(--text-tertiary)] whitespace-nowrap shrink-0">

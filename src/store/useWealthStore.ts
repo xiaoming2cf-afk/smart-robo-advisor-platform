@@ -33,6 +33,20 @@ import {
   runMonteCarloSimulation,
 } from '../quant';
 import { sendAgentChatApi } from '../services/apiClient';
+import {
+  createHouseholdApi,
+  createProposalApi,
+  getAccountSnapshotApi,
+  issueSessionApi,
+  listHouseholdsApi,
+  recordClientChoiceApi,
+  reviewProposalOptionApi,
+  type ComputeSourceMode,
+  type CreateHouseholdPayload,
+  type LedgerAccountSnapshot,
+  type LedgerHouseholdSummary,
+  type PortalRole,
+} from '../services/ledgerApi';
 import type {
   BlackLittermanResult,
   BlackLittermanView,
@@ -117,6 +131,21 @@ export interface WealthStoreState {
   commandOpen: boolean;
   backendConnected: boolean;
 
+  // P2 Three-Tier Portal, Shared Household Ledger & Honest Compute Source
+  portalRole: PortalRole;
+  sessionToken: string | null;
+  activeHouseholdId: string | null;
+  activeAccountId: string | null;
+  households: LedgerHouseholdSummary[];
+  accountSnapshot: LedgerAccountSnapshot | null;
+  clockAt: string;
+  computeSource: ComputeSourceMode;
+  lastRunId: string | null;
+  selectedBillId: string | null;
+  simulationInitialTab: 'closed-loop' | 'monte-carlo' | 'stress';
+  activeGoalVersion: number;
+  activeGoalId: string | null;
+
   // Client Profile & Strategy
   activePersonaId: PersonaId;
   activeEngine: StrategyEngine;
@@ -172,8 +201,35 @@ export interface WealthStoreState {
   setCommandOpen: (open: boolean) => void;
   toggleCommand: () => void;
   setBackendConnected: (connected: boolean) => void;
+  setPortalRole: (role: PortalRole) => void;
+  setComputeSource: (source: ComputeSourceMode, runId?: string | null) => void;
+  initLedgerSession: (role?: PortalRole) => Promise<boolean>;
+  refreshAccountSnapshot: (accountId?: string) => Promise<LedgerAccountSnapshot | null>;
+  createHousehold: (payload: CreateHouseholdPayload) => Promise<{
+    ok: boolean;
+    accountId?: string;
+    messageCn: string;
+    requestId: string;
+  }>;
+  selectBillForAction: (billId: string | null, targetPage?: PageId) => void;
+  setSimulationInitialTab: (tab: 'closed-loop' | 'monte-carlo' | 'stress') => void;
+  navigateToGoalSimulation: (goalId: string) => void;
+  submitUnifiedProposalFlow: (params?: {
+    billId?: string;
+    optionId?: string;
+    decision?: 'ACCEPT' | 'PARTIAL' | 'DEFER' | 'DECLINE' | 'HUMAN';
+    reason?: string;
+  }) => Promise<{
+    ok: boolean;
+    proposalId?: string;
+    reviewId?: string;
+    choiceId?: string;
+    requestId: string;
+    messageCn: string;
+  }>;
 
   switchPersona: (personaId: PersonaId) => void;
+  resetDemoPersona: (personaId?: PersonaId) => void;
   setActiveEngine: (engine: StrategyEngine) => void;
   setRiskDnaOverrideScore: (score: number | null) => void;
   applyTargetWeights: (weights: WeightMap, engine?: StrategyEngine) => void;
@@ -186,7 +242,7 @@ export interface WealthStoreState {
   executeRebalance: (
     modeOverride?: RebalanceMode,
     cashInflowOverride?: number
-  ) => { executedOrders: number; newTotalDrift: number };
+  ) => { executedOrders: number; rejectedOrders: number; newTotalDrift: number };
   executeTlhHarvest: (lotId?: string) => { harvestedCount: number; taxSavedCny: number };
 
   updateRiskDna: (
@@ -344,6 +400,49 @@ function buildPersonaState(personaId: PersonaId) {
 const initialPersonaState = buildPersonaState('affluent-growth');
 applyThemeToDocument('dark');
 
+type PersonaSlice = ReturnType<typeof buildPersonaState>;
+const personaStateCache: Partial<Record<PersonaId, PersonaSlice>> = {
+  'affluent-growth': initialPersonaState,
+};
+// T030: Monotonic request sequence for in-flight Copilot calls — invalidated immediately on household switch
+let activeChatReqSeq = 0;
+
+function extractPersonaSlice(state: WealthStoreState): PersonaSlice {
+  return {
+    activePersonaId: state.activePersonaId,
+    activeEngine: state.activeEngine,
+    totalCapital: state.totalCapital,
+    monthlyContribution: state.monthlyContribution,
+    currentWeights: state.currentWeights,
+    targetWeights: state.targetWeights,
+    holdingsLots: state.holdingsLots,
+    riskDnaAnswers: state.riskDnaAnswers,
+    riskDnaResult: state.riskDnaResult,
+    riskDnaOverrideScore: state.riskDnaOverrideScore,
+    effectiveRiskScore: state.effectiveRiskScore,
+    goals: state.goals,
+    blViews: state.blViews,
+    mcParams: state.mcParams,
+    rebalanceMode: state.rebalanceMode,
+    rebalanceCashInflow: state.rebalanceCashInflow,
+    driftThreshold: state.driftThreshold,
+    marginalTaxRate: state.marginalTaxRate,
+    selectedStressScenarioId: state.selectedStressScenarioId,
+    ledgerTransactions: state.ledgerTransactions,
+    harvestedTaxTotal: state.harvestedTaxTotal,
+    lastRebalancedAt: state.lastRebalancedAt,
+    copilotMessages: state.copilotMessages,
+    currentMetrics: state.currentMetrics,
+    targetMetrics: state.targetMetrics,
+    mvoResult: state.mvoResult,
+    blResult: state.blResult,
+    riskParityResult: state.riskParityResult,
+    monteCarloResult: state.monteCarloResult,
+    stressResults: state.stressResults,
+    rebalancePlan: state.rebalancePlan,
+  };
+}
+
 export const useWealthStore = create<WealthStoreState>((set, get) => ({
   theme: 'dark',
   currency: 'CNY',
@@ -352,6 +451,22 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
   commandOpen: false,
   backendConnected: false,
   copilotLoading: false,
+
+  // P2 Three-Tier & Shared Ledger defaults
+  portalRole: 'researcher',
+  sessionToken: null,
+  activeHouseholdId: null,
+  activeAccountId: null,
+  households: [],
+  accountSnapshot: null,
+  clockAt: '2026-04-01T09:30:00+08:00',
+  computeSource: 'local_preview',
+  lastRunId: null,
+  selectedBillId: null,
+  simulationInitialTab: 'closed-loop',
+  activeGoalVersion: 1,
+  activeGoalId: initialPersonaState.goals[0]?.id ?? null,
+
   ...initialPersonaState,
 
   toggleTheme: () =>
@@ -383,11 +498,316 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   toggleCommand: () => set((state) => ({ commandOpen: !state.commandOpen })),
 
-  setBackendConnected: (backendConnected) => set({ backendConnected }),
+  setBackendConnected: (backendConnected) =>
+    set((state) => ({
+      backendConnected,
+      computeSource: backendConnected
+        ? state.computeSource === 'backend_offline'
+          ? 'backend_quant'
+          : state.computeSource
+        : 'backend_offline',
+    })),
+
+  setPortalRole: (portalRole) => {
+    set({ portalRole });
+    void get().initLedgerSession(portalRole);
+  },
+
+  setComputeSource: (computeSource, runId) =>
+    set((state) => ({
+      computeSource,
+      lastRunId: runId !== undefined ? runId : state.lastRunId,
+    })),
+
+  initLedgerSession: async (roleOverride) => {
+    const role = roleOverride ?? get().portalRole;
+    const issued = await issueSessionApi({
+      principal: `web-${role}-demo`,
+      role,
+    });
+    if (!issued.ok) {
+      set({
+        backendConnected: false,
+        computeSource: 'backend_offline',
+      });
+      return false;
+    }
+    const token = issued.data.token;
+    set({
+      sessionToken: token,
+      backendConnected: true,
+      computeSource: 'backend_quant',
+      lastRunId: issued.requestId,
+    });
+
+    const listRes = await listHouseholdsApi({ token });
+    if (listRes.ok && listRes.data.households.length > 0) {
+      const first = listRes.data.households[0];
+      const currentAccId = get().activeAccountId ?? first.account_id;
+      const matched =
+        listRes.data.households.find((h) => h.account_id === currentAccId) ?? first;
+      set({
+        households: listRes.data.households,
+        activeHouseholdId: matched.household_id,
+        activeAccountId: matched.account_id,
+      });
+      await get().refreshAccountSnapshot(matched.account_id);
+    } else if (listRes.ok) {
+      const created = await createHouseholdApi(
+        { template_id: 'H_BASE', name: PERSONA_MAP[get().activePersonaId].nameCn },
+        { token }
+      );
+      if (created.ok) {
+        const snap = created.data.snapshot;
+        set({
+          activeHouseholdId: created.data.household_id,
+          activeAccountId: created.data.account_id,
+          accountSnapshot: snap,
+          clockAt: snap.clock_at ?? snap.as_of ?? get().clockAt,
+          households: [
+            {
+              household_id: created.data.household_id,
+              account_id: created.data.account_id,
+              name: snap.name ?? PERSONA_MAP[get().activePersonaId].nameCn,
+              clock_at: snap.clock_at ?? snap.as_of,
+              account_version: snap.account_version,
+            },
+          ],
+        });
+      }
+    }
+    return true;
+  },
+
+  refreshAccountSnapshot: async (accountIdOverride) => {
+    const state = get();
+    const accId = accountIdOverride ?? state.activeAccountId;
+    if (!accId || !state.sessionToken) return null;
+    const res = await getAccountSnapshotApi(accId, { token: state.sessionToken });
+    if (!res.ok) {
+      if (res.error.httpStatus === 0) {
+        set({ backendConnected: false, computeSource: 'backend_offline' });
+      }
+      return null;
+    }
+    set({
+      accountSnapshot: res.data,
+      activeHouseholdId: res.data.household_id ?? state.activeHouseholdId,
+      activeAccountId: res.data.account_id ?? accId,
+      clockAt: res.data.clock_at ?? res.data.as_of ?? state.clockAt,
+      computeSource: 'backend_quant',
+      lastRunId: res.requestId,
+    });
+    return res.data;
+  },
+
+  createHousehold: async (payload) => {
+    let token = get().sessionToken;
+    if (!token) {
+      await get().initLedgerSession();
+      token = get().sessionToken;
+    }
+    if (!token) {
+      return {
+        ok: false,
+        requestId: 'offline',
+        messageCn: '后端账本服务当前离线，无法新建持久化家庭账户。',
+      };
+    }
+    const res = await createHouseholdApi(payload, { token });
+    if (!res.ok) {
+      return {
+        ok: false,
+        requestId: res.requestId,
+        messageCn: `${res.error.messageCn} (请求号: ${res.requestId})`,
+      };
+    }
+    const snap = res.data.snapshot;
+    set((state) => ({
+      activeHouseholdId: res.data.household_id,
+      activeAccountId: res.data.account_id,
+      accountSnapshot: snap,
+      selectedBillId: null,
+      clockAt: snap.clock_at ?? snap.as_of ?? state.clockAt,
+      lastRunId: res.requestId,
+      households: [
+        {
+          household_id: res.data.household_id,
+          account_id: res.data.account_id,
+          name: snap.name ?? payload.name ?? '新建家庭账户',
+          clock_at: snap.clock_at ?? snap.as_of,
+          account_version: snap.account_version,
+        },
+        ...state.households.filter((h) => h.account_id !== res.data.account_id),
+      ],
+    }));
+    return {
+      ok: true,
+      accountId: res.data.account_id,
+      requestId: res.requestId,
+      messageCn: `已新建家庭账户 ${snap.name ?? res.data.account_id} (请求号: ${res.requestId})`,
+    };
+  },
+
+  selectBillForAction: (billId, targetPage) =>
+    set((state) => ({
+      selectedBillId: billId,
+      activePage: targetPage ?? state.activePage,
+    })),
+
+  setSimulationInitialTab: (simulationInitialTab) => set({ simulationInitialTab }),
+
+  navigateToGoalSimulation: (goalId) =>
+    set((state) => {
+      const target = state.goals.find((g) => g.id === goalId);
+      if (!target) {
+        return {
+          simulationInitialTab: 'monte-carlo',
+          activePage: 'simulation',
+        };
+      }
+      const nextMcParams: MonteCarloParams = {
+        ...state.mcParams,
+        goalAmount: target.targetAmountCny,
+        horizonYears: Math.max(1, target.horizonYears),
+      };
+      const monteCarloResult = runMonteCarloSimulation(state.targetWeights, nextMcParams);
+      return {
+        activeGoalId: goalId,
+        mcParams: nextMcParams,
+        monteCarloResult,
+        simulationInitialTab: 'monte-carlo',
+        activePage: 'simulation',
+      };
+    }),
+
+  submitUnifiedProposalFlow: async (params) => {
+    let token = get().sessionToken;
+    let accountId = get().activeAccountId;
+    if (!token || !accountId) {
+      await get().initLedgerSession();
+      token = get().sessionToken;
+      accountId = get().activeAccountId;
+    }
+    if (!token || !accountId) {
+      return {
+        ok: false,
+        requestId: 'offline',
+        messageCn: '后端账本服务离线，已禁止绕过审核确认流程直接采纳方案。',
+      };
+    }
+
+    const candidateBillId = params?.billId ?? get().selectedBillId ?? undefined;
+    const realBills = get().accountSnapshot?.bills ?? [];
+    const validBillId =
+      candidateBillId &&
+      !candidateBillId.startsWith('demo-') &&
+      realBills.some((b) => b.bill_id === candidateBillId)
+        ? candidateBillId
+        : undefined;
+
+    const propRes = await createProposalApi(
+      accountId,
+      {
+        bill_id: validBillId,
+        payment_fact_confirmed: true,
+      },
+      { token }
+    );
+    if (!propRes.ok) {
+      return {
+        ok: false,
+        requestId: propRes.requestId,
+        messageCn: `创建提案草案失败：${propRes.error.messageCn} (请求号: ${propRes.requestId})`,
+      };
+    }
+    const proposal = propRes.data.proposal as Record<string, unknown> | undefined;
+    const proposalId = String(proposal?.proposal_id ?? propRes.resourceId ?? '');
+    const options = Array.isArray(proposal?.options)
+      ? (proposal.options as Array<Record<string, unknown>>)
+      : [];
+    const chosenOptionId =
+      params?.optionId ??
+      String(options[0]?.option_id ?? 'OPT_HOLD');
+
+    const revRes = await reviewProposalOptionApi(
+      proposalId,
+      { option_id: chosenOptionId, decision: 'APPROVED' },
+      { token }
+    );
+    if (!revRes.ok) {
+      return {
+        ok: false,
+        proposalId,
+        requestId: revRes.requestId,
+        messageCn: `服务端独立复核未通过：${revRes.error.messageCn} (请求号: ${revRes.requestId})`,
+      };
+    }
+    const reviewId = String(revRes.data.review_id ?? revRes.resourceId ?? '');
+
+    const choiceRes = await recordClientChoiceApi(
+      proposalId,
+      {
+        option_id: chosenOptionId,
+        decision: params?.decision ?? 'ACCEPT',
+        review_id: reviewId,
+        reason: params?.reason ?? '客户确认采纳经服务端复核的目标配置方案',
+      },
+      { token }
+    );
+    if (!choiceRes.ok) {
+      return {
+        ok: false,
+        proposalId,
+        reviewId,
+        requestId: choiceRes.requestId,
+        messageCn: `记录客户选择失败：${choiceRes.error.messageCn} (请求号: ${choiceRes.requestId})`,
+      };
+    }
+    await get().refreshAccountSnapshot(accountId);
+    return {
+      ok: true,
+      proposalId,
+      reviewId,
+      choiceId: String(choiceRes.data.choice_id ?? choiceRes.resourceId ?? ''),
+      requestId: choiceRes.requestId,
+      messageCn: `已通过统一提案→复核(${reviewId})→确认(${choiceRes.resourceId})闭环（非实盘交易）`,
+    };
+  },
 
   switchPersona: (personaId) => {
-    const nextState = buildPersonaState(personaId);
-    set(nextState);
+    const state = get();
+    if (personaId === state.activePersonaId) return;
+    // T030: Invalidate any in-flight Copilot request from outgoing household so late responses are discarded
+    activeChatReqSeq += 1;
+    // T006: Persist outgoing persona slice in cache so switching accounts never wipes trades/fees/goals/chat
+    personaStateCache[state.activePersonaId] = extractPersonaSlice(state);
+    const cached = personaStateCache[personaId];
+    const nextState = cached ?? buildPersonaState(personaId);
+    if (!cached) {
+      personaStateCache[personaId] = nextState;
+    }
+    set({
+      ...nextState,
+      copilotLoading: false,
+      selectedBillId: null,
+      activeGoalId: nextState.goals[0]?.id ?? null,
+    });
+    if (state.activeAccountId && state.sessionToken) {
+      void get().refreshAccountSnapshot(state.activeAccountId);
+    }
+  },
+
+  resetDemoPersona: (personaIdOverride) => {
+    const targetId = personaIdOverride ?? get().activePersonaId;
+    const fresh = buildPersonaState(targetId);
+    personaStateCache[targetId] = fresh;
+    if (targetId === get().activePersonaId) {
+      set({
+        ...fresh,
+        activeGoalId: fresh.goals[0]?.id ?? null,
+      });
+    }
   },
 
   setActiveEngine: (activeEngine) => set({ activeEngine }),
@@ -569,46 +989,54 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     });
 
     if (plan.orders.length === 0) {
-      return { executedOrders: 0, newTotalDrift: plan.totalDrift };
+      return { executedOrders: 0, rejectedOrders: 0, newTotalDrift: plan.totalDrift };
+    }
+
+    // T010: Respect min-lot rule (¥1,000 minimum lot) — never forcibly align holdings to postRebalanceWeights!
+    const MIN_LOT_CNY = 1000;
+    const acceptedOrders = plan.orders.filter((o) => Math.abs(o.amountCny) >= MIN_LOT_CNY);
+    const rejectedOrders = plan.orders.length - acceptedOrders.length;
+
+    if (acceptedOrders.length === 0) {
+      return { executedOrders: 0, rejectedOrders, newTotalDrift: plan.totalDrift };
     }
 
     const nowIso = new Date().toISOString();
-    const newTotalCapital = state.totalCapital + inflow;
-    const newCurrentWeights: WeightMap = { ...plan.postRebalanceWeights };
-
-    // Update tax lots cleanly while preserving existing unrealized losses & wash-sale flags
     const lotMap = new Map(state.holdingsLots.map((l) => [l.assetId, { ...l }]));
-    for (const asset of ASSETS) {
-      const targetVal = Math.round(newTotalCapital * (newCurrentWeights[asset.id] ?? 0));
-      const existing = lotMap.get(asset.id);
+    let totalFeesCny = 0;
+
+    for (const order of acceptedOrders) {
+      const existing = lotMap.get(order.assetId);
+      const signedDelta = order.action === 'BUY' ? order.amountCny : -order.amountCny;
+      totalFeesCny += order.estimatedFeeCny;
+      const asset = ASSET_MAP[order.assetId];
       if (existing) {
-        const deltaVal = targetVal - existing.currentValueCny;
-        // Buying adds cost at par; selling proportionally reduces cost basis
+        const nextVal = Math.max(0, Math.round(existing.currentValueCny + signedDelta));
         let newCostBasis = existing.costBasisCny;
-        if (deltaVal > 0) {
-          newCostBasis = existing.costBasisCny + deltaVal;
+        if (signedDelta > 0) {
+          newCostBasis = existing.costBasisCny + signedDelta;
         } else if (existing.currentValueCny > 0) {
-          const keepRatio = Math.max(0, targetVal / existing.currentValueCny);
+          const keepRatio = Math.max(0, nextVal / existing.currentValueCny);
           newCostBasis = Math.round(existing.costBasisCny * keepRatio);
         }
-        const unrealizedPnlCny = targetVal - newCostBasis;
-        lotMap.set(asset.id, {
+        const unrealizedPnlCny = nextVal - newCostBasis;
+        lotMap.set(order.assetId, {
           ...existing,
-          currentValueCny: targetVal,
+          currentValueCny: nextVal,
           costBasisCny: newCostBasis,
           unrealizedPnlCny,
           unrealizedPnlPct: newCostBasis > 0 ? unrealizedPnlCny / newCostBasis : 0,
-          shares: Number((targetVal / asset.unitPriceCny).toFixed(2)),
+          shares: Number((nextVal / asset.unitPriceCny).toFixed(2)),
         });
-      } else if (targetVal > 0) {
-        lotMap.set(asset.id, {
-          id: `lot-${state.activePersonaId}-${asset.id.toLowerCase()}`,
-          assetId: asset.id,
+      } else if (signedDelta > 0) {
+        lotMap.set(order.assetId, {
+          id: `lot-${state.activePersonaId}-${order.assetId.toLowerCase()}`,
+          assetId: order.assetId,
           ticker: asset.ticker,
           acquiredDate: nowIso.slice(0, 10),
-          shares: Number((targetVal / asset.unitPriceCny).toFixed(2)),
-          costBasisCny: targetVal,
-          currentValueCny: targetVal,
+          shares: Number((signedDelta / asset.unitPriceCny).toFixed(2)),
+          costBasisCny: signedDelta,
+          currentValueCny: signedDelta,
           unrealizedPnlCny: 0,
           unrealizedPnlPct: 0,
           holdingDays: 0,
@@ -618,7 +1046,16 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     }
 
     const newLots = Array.from(lotMap.values()).filter((l) => l.currentValueCny > 0);
-    const newLedgerEntries: LedgerTransaction[] = plan.orders.map((order, idx) => ({
+    const actualHoldingsSum = newLots.reduce((acc, l) => acc + l.currentValueCny, 0);
+    const newTotalCapital = Math.max(1, actualHoldingsSum - Math.round(totalFeesCny));
+    const newCurrentWeights = {} as WeightMap;
+    for (const asset of ASSETS) {
+      const lot = lotMap.get(asset.id);
+      newCurrentWeights[asset.id] =
+        actualHoldingsSum > 0 && lot ? Number((lot.currentValueCny / actualHoldingsSum).toFixed(6)) : 0;
+    }
+
+    const newLedgerEntries: LedgerTransaction[] = acceptedOrders.map((order, idx) => ({
       id: makeTxId(mode === 'cash-inflow' ? 'CI' : 'RB', idx + 1),
       timestamp: nowIso,
       type:
@@ -671,7 +1108,11 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
       monteCarloResult,
     });
 
-    return { executedOrders: newLedgerEntries.length, newTotalDrift: updatedPlan.totalDrift };
+    return {
+      executedOrders: newLedgerEntries.length,
+      rejectedOrders,
+      newTotalDrift: updatedPlan.totalDrift,
+    };
   },
 
   executeTlhHarvest: (lotId) => {
@@ -800,6 +1241,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   addGoal: (goal) =>
     set((state) => ({
+      activeGoalVersion: state.activeGoalVersion + 1,
       goals: [
         ...state.goals,
         {
@@ -811,11 +1253,13 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   updateGoal: (goalId, patch) =>
     set((state) => ({
+      activeGoalVersion: state.activeGoalVersion + 1,
       goals: state.goals.map((g) => (g.id === goalId ? { ...g, ...patch } : g)),
     })),
 
   removeGoal: (goalId) =>
     set((state) => ({
+      activeGoalVersion: state.activeGoalVersion + 1,
       goals: state.goals.filter((g) => g.id !== goalId),
     })),
 
@@ -869,6 +1313,8 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     const trimmed = text.trim();
     if (!trimmed) return;
     const state = get();
+    const originPersonaId = state.activePersonaId;
+    const reqSeq = ++activeChatReqSeq;
     const userMsg: CopilotMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -894,7 +1340,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
       const resp = await sendAgentChatApi({
         query: trimmed,
         messages: history,
-        personaId: state.activePersonaId,
+        personaId: originPersonaId,
         riskScore: state.effectiveRiskScore,
         totalCapitalCny: state.totalCapital,
         activeEngine: state.activeEngine,
@@ -905,6 +1351,11 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
         monthlyContributionCny: state.monthlyContribution,
         harvestedTaxTotal: state.harvestedTaxTotal,
       });
+
+      // T030: Discard late response if user switched household/persona mid-flight
+      if (get().activePersonaId !== originPersonaId || reqSeq !== activeChatReqSeq) {
+        return;
+      }
 
       const assistantMsg: CopilotMessage = {
         id: resp.id,
@@ -924,11 +1375,19 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
         error: resp.error,
       };
 
-      set((curr) => ({
-        copilotMessages: [...curr.copilotMessages, assistantMsg],
-        copilotLoading: false,
-      }));
+      set((curr) => {
+        if (curr.activePersonaId !== originPersonaId || reqSeq !== activeChatReqSeq) {
+          return curr;
+        }
+        return {
+          copilotMessages: [...curr.copilotMessages, assistantMsg],
+          copilotLoading: false,
+        };
+      });
     } catch (err) {
+      if (get().activePersonaId !== originPersonaId || reqSeq !== activeChatReqSeq) {
+        return;
+      }
       const errMsg = err instanceof Error ? err.message : String(err);
       const unavailableMsg: CopilotMessage = {
         id: `msg-err-${Date.now()}`,
@@ -946,10 +1405,15 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
         modelAvailable: false,
         error: errMsg,
       };
-      set((curr) => ({
-        copilotMessages: [...curr.copilotMessages, unavailableMsg],
-        copilotLoading: false,
-      }));
+      set((curr) => {
+        if (curr.activePersonaId !== originPersonaId || reqSeq !== activeChatReqSeq) {
+          return curr;
+        }
+        return {
+          copilotMessages: [...curr.copilotMessages, unavailableMsg],
+          copilotLoading: false,
+        };
+      });
     }
   },
 

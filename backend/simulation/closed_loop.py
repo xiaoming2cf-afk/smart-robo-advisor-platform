@@ -16,6 +16,10 @@ Strictly implements `docs/投顾流程与市场模拟.md` Section 3.2 & 4.6:
 
 from __future__ import annotations
 
+import copy
+from dataclasses import dataclass, field
+import hashlib
+import json
 from typing import Any, Dict, List, Optional, Tuple
 import math
 import numpy as np
@@ -32,7 +36,12 @@ from ..data_universe import (
     vector_to_weights_dict,
     weights_dict_to_vector,
 )
-from .market_sim import REGIME_LABELS_CN, SimulatedMarketPath, simulate_market_path
+from .market_sim import (
+    REGIME_LABELS_CN,
+    SimulatedMarketPath,
+    generate_exogenous_streams,
+    simulate_market_path,
+)
 
 # Realistic ETF Average Daily Volume (ADV) in CNY for square-root market impact model
 # c_imp = 12 * sqrt(OrderNotional / ADV) bps (from docs/04 Section 3.2)
@@ -155,6 +164,9 @@ def _run_agent_variant(
     marginal_tax_rate: float,
     apply_costs: bool,
     record_details: bool = False,
+    enable_behavioral_guardrail: bool = True,
+    bonus_by_month: Optional[Dict[int, float]] = None,
+    income_mult_by_month: Optional[Dict[int, float]] = None,
 ) -> Dict[str, Any]:
     """
     Runs a configurable Autonomous Agent variant (also reused for exact counterfactual attribution).
@@ -203,9 +215,11 @@ def _run_agent_variant(
         observed_regime = market.regimes[step - 1] if step > 0 else market.regimes[0]
         vol_mult = 1.8 if curr_regime == "CRISIS" else 1.3 if curr_regime == "STAGFLATION" else 1.0
 
-        # 1. Start-of-month cashflows: monthly SIP + life events
+        # 1. Start-of-month cashflows: monthly SIP (scaled by independent income_rng mult) + bonus + life events
         nav_before_cf = float(np.sum(holdings))
-        cf_total = monthly_contribution
+        inc_mult = float(income_mult_by_month.get(month_num, 1.0)) if income_mult_by_month else 1.0
+        bonus_amt = float(bonus_by_month.get(month_num, 0.0)) if bonus_by_month else 0.0
+        cf_total = monthly_contribution * inc_mult + bonus_amt
         month_life_events = life_events_by_month.get(month_num, [])
         for le in month_life_events:
             amt = float(le.get("amountCny", 0.0))
@@ -226,6 +240,8 @@ def _run_agent_variant(
                         ),
                         "impactCny": round(amt),
                         "tone": "emerald" if amt >= 0 else "gold",
+                        "disclosed": bool(le.get("disclosed", True)),
+                        "knownAt": int(le.get("knownAt", le.get("known_at", month_num))),
                     }
                 )
 
@@ -450,8 +466,9 @@ def _run_agent_variant(
             twr_peak = twr_level
         dd = (twr_level - twr_peak) / max(1e-9, twr_peak)
 
-        # 6. Behavioral Guardrail Intervention when market stress hits
-        if record_details and dd <= -0.095 and (month_num - last_guardrail_month) >= 8:
+        # 6. Behavioral Guardrail Intervention when market stress hits (strictly gated by toggle!)
+        # NEVER fabricates fixed-ratio gains (e.g. old 3.5% NAV impact bug).
+        if enable_behavioral_guardrail and record_details and dd <= -0.095 and (month_num - last_guardrail_month) >= 8:
             last_guardrail_month = month_num
             events.append(
                 {
@@ -460,12 +477,14 @@ def _run_agent_variant(
                     "dateLabel": date_label,
                     "track": "agent",
                     "eventType": "GUARDRAIL_INTERVENTION",
-                    "titleCn": "触发 AI 行为金融护栏：阻止恐慌割肉",
+                    "titleCn": "触发 AI 行为金融护栏：发送长期纪律提醒",
                     "detailCn": (
-                        f"组合阶段回撤达 {dd*100:.1f}%，AI 护栏锁定长期复利纪律并坚持执行低位定投，"
-                        f"避免情绪化投资者在底部清仓踏空的永久性资本损失。"
+                        f"组合阶段回撤达 {dd*100:.1f}%，已发出长期定投与风险纪律提醒。"
+                        f"（提醒本身不直接假设固定比例收益，实际影响须由配对无提醒反事实测算。）"
                     ),
-                    "impactCny": round(nav_end * 0.035),
+                    "impactCny": 0,
+                    "impactVerified": False,
+                    "impactBasis": "not_assumed_requires_paired_counterfactual",
                     "tone": "gold",
                 }
             )
@@ -670,16 +689,28 @@ def run_closed_loop_simulation(
     drift_threshold: float = 0.035,
     enable_regime_defense: bool = True,
     enable_tlh: bool = True,
+    enable_behavioral_guardrail: bool = True,
     marginal_tax_rate: float = 0.20,
     fat_tail_df: int = 5,
     initial_regime: str = "EXPANSION",
     inject_shock: Optional[Dict[str, Any]] = None,
     life_events: Optional[List[Dict[str, Any]]] = None,
     seed: int = 202612,
+    *,
+    household_id: str = "default",
+    path_id: str = "p0",
+    scenario_mode: Optional[str] = None,
+    income_shocks: Optional[List[Dict[str, Any]]] = None,
+    annual_bonus_cny: float = 0.0,
+    annual_bonus_month: int = 12,
 ) -> Dict[str, Any]:
     """
     Full 3-Track Closed-Loop Dynamic Financial Simulation (`POST /api/simulation/closed-loop`).
-    Strictly matches `docs/投顾流程与市场模拟.md` Section 4.6 response schema.
+    Strictly matches `docs/投顾流程与市场模拟.md` Section 4.6 response schema, with:
+      - Independent SHA-256 exogenous RNG substreams (`market_rng`, `income_rng`, `life_event_rng`,
+        `disclosure_rng`, `settlement_rng`, `response_rng`, `model_rng`).
+      - Strict `enable_behavioral_guardrail` toggle (False -> zero intervention events, zero timing/tax drift).
+      - Decoupled market shocks and income/bonus disruptions (zero hardcoded forced 4-month recovery).
     """
     if target_weights:
         base_target = weights_dict_to_vector(target_weights)
@@ -693,7 +724,25 @@ def run_closed_loop_simulation(
         initial_regime=initial_regime,
         fat_tail_df=fat_tail_df,
         inject_shock=inject_shock,
+        household_id=household_id,
+        path_id=path_id,
+        scenario_mode=scenario_mode,
     )
+
+    exog = generate_exogenous_streams(
+        horizon_months=market.horizon_months,
+        base_seed=seed,
+        household_id=household_id,
+        path_id=path_id,
+        monthly_income_cny=monthly_contribution_cny,
+        income_shocks=income_shocks,
+        annual_bonus_month=annual_bonus_month,
+        annual_bonus_cny=annual_bonus_cny,
+    )
+    inc_stream = exog["streams"]["income_rng"]
+    income_mult_by_month = {idx + 1: float(m) for idx, m in enumerate(inc_stream["multipliers"])}
+    bonus_by_month = {idx + 1: float(b) for idx, b in enumerate(inc_stream["bonus_amounts_cny"]) if b != 0.0}
+    stream_digests = {**market.stream_digests, **exog["digests"]}
 
     life_events_by_month: Dict[int, List[Dict[str, Any]]] = {}
     for le in life_events or []:
@@ -715,6 +764,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=True,
         record_details=False,
+        enable_behavioral_guardrail=False,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
 
     # Counterfactual 1: Pure Rebalance (gross of rebalance slippage) vs Buy & Hold gross
@@ -731,6 +783,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=False,
         record_details=False,
+        enable_behavioral_guardrail=False,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
     cf_rebal_gross = _run_agent_variant(
         market=market,
@@ -745,6 +800,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=False,
         record_details=False,
+        enable_behavioral_guardrail=False,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
     cf_regime_gross = _run_agent_variant(
         market=market,
@@ -759,6 +817,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=False,
         record_details=False,
+        enable_behavioral_guardrail=False,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
     cf_full_gross = _run_agent_variant(
         market=market,
@@ -773,6 +834,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=False,
         record_details=False,
+        enable_behavioral_guardrail=False,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
 
     # Track A: Autonomous Agent (full production track WITH realistic execution slippage & fees!)
@@ -789,6 +853,9 @@ def run_closed_loop_simulation(
         marginal_tax_rate=marginal_tax_rate,
         apply_costs=True,
         record_details=True,
+        enable_behavioral_guardrail=enable_behavioral_guardrail,
+        bonus_by_month=bonus_by_month,
+        income_mult_by_month=income_mult_by_month,
     )
 
     # Track C: Behavioral Panic / FOMO Investor
@@ -844,6 +911,18 @@ def run_closed_loop_simulation(
         "seed": int(seed),
         "horizonMonths": market.horizon_months,
         "riskScore": risk_score,
+        "config": {
+            "enableRegimeDefense": bool(enable_regime_defense),
+            "enableTlh": bool(enable_tlh),
+            "enableBehavioralGuardrail": bool(enable_behavioral_guardrail),
+            "driftThreshold": float(drift_threshold),
+            "marginalTaxRate": float(marginal_tax_rate),
+            "scenarioMode": market.shock_config.get("mode", "markov"),
+            "recoveryMonths": market.shock_config.get("recoveryMonths", 0),
+        },
+        "streamDigests": stream_digests,
+        "bonusByMonth": bonus_by_month,
+        "incomeMultByMonth": income_mult_by_month,
         "steps": steps,
         "events": all_events,
         "summary": {
@@ -858,6 +937,400 @@ def run_closed_loop_simulation(
             "executionCostBps": int(cost_bps),
             "netAgentAlphaBps": int(net_alpha_bps),
             "behavioralSavingsCny": int(behavioral_savings_cny),
+            "policyVsPanicInvestorDiffCny": int(behavioral_savings_cny),
+            "isCommunicationAlphaConflatedWithPolicy": False,
         },
         "regimeBreakdown": market.regime_breakdown,
     }
+
+
+# ---------------------------------------------------------------------------
+# T040 & T041: Zero-Response & Causal Communication Attribution Experiment
+# ---------------------------------------------------------------------------
+
+COMMUNICATION_ARM_COSTS_CNY: Dict[str, float] = {
+    "no_reminder": 0.0,
+    "generic_explanation": 2.5,
+    "personalized_explanation": 12.0,
+}
+
+COMMUNICATION_ARM_TEXTS: Dict[str, str] = {
+    "no_reminder": "",
+    "generic_explanation": "市场波动属正常现象，请保持长期投资纪律。",
+    "personalized_explanation": "依据您的回撤预算与到期现金流计划，当前波动未突破应急防线，建议维持原定计划。",
+}
+
+
+def run_communication_ab_experiment(
+    *,
+    base_seed: int = 202612,
+    horizon_months: int = 24,
+    initial_capital_cny: float = 1_000_000.0,
+    monthly_bill_cny: float = 10_000.0,
+    client_responsiveness: float = 0.0,
+    effect_mode: str = "positive",  # "zero" | "positive" | "backfire"
+    household_id: str = "hh-ab-01",
+    path_id: str = "p0",
+    inject_shock: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Runs matched `no_reminder`, `generic_explanation`, and `personalized_explanation`
+    arms under a STRICTLY FIXED investment policy and shared exogenous `response_rng` quantiles.
+
+    Separates:
+      - `intent`: client's pre-reminder action intention ("HOLD" | "PANIC_SELL")
+      - `acceptance`: "NOT_APPLICABLE" | "IGNORED" | "ACCEPTED" | "BACKFIRED"
+      - `actual_action`: "HOLD" | "PANIC_SELL"
+    Never marks `intervention_success=True` for `no_reminder`.
+    When `client_responsiveness == 0.0`, holdings and bill payments are bit-for-bit identical
+    across all 3 arms; ONLY display metadata and service cost differ!
+    """
+    market = simulate_market_path(
+        horizon_months=horizon_months,
+        seed=base_seed,
+        initial_regime="CRISIS",
+        inject_shock=inject_shock,
+        household_id=household_id,
+        path_id=path_id,
+    )
+    exog = generate_exogenous_streams(
+        horizon_months=market.horizon_months,
+        base_seed=base_seed,
+        household_id=household_id,
+        path_id=path_id,
+    )
+    resp_uniforms = exog["streams"]["response_rng"]["uniforms"]
+
+    arms = ("no_reminder", "generic_explanation", "personalized_explanation")
+    arm_results: Dict[str, Dict[str, Any]] = {}
+
+    # Fixed baseline policy weights (50% US_EQ, 50% CASH) identical across all arms
+    eq_i = ASSET_INDEX["US_EQ"]
+    cash_i = ASSET_INDEX["CASH"]
+
+    for arm in arms:
+        eq_val = float(initial_capital_cny) * 0.5
+        cash_val = float(initial_capital_cny) * 0.5
+        service_cost = 0.0
+        bills_paid_log: List[float] = []
+        holdings_log: List[Dict[str, float]] = []
+        events_log: List[Dict[str, Any]] = []
+        messages_log: List[Dict[str, Any]] = []
+
+        twr_idx = 1.0
+        peak_idx = 1.0
+        for step in range(market.horizon_months):
+            month_num = step + 1
+            r_eq = float(market.returns[step, eq_i])
+            r_cash = float(market.returns[step, cash_i])
+            eq_val *= 1.0 + r_eq
+            cash_val *= 1.0 + r_cash
+
+            nav_now = max(1.0, eq_val + cash_val)
+            twr_idx *= 1.0 + (0.5 * r_eq + 0.5 * r_cash)
+            peak_idx = max(peak_idx, twr_idx)
+            dd_now = (twr_idx - peak_idx) / peak_idx
+
+            # Pre-reminder client intent (deterministic given observable drawdown & shared rng)
+            panic_intent = dd_now <= -0.08
+            intent = "PANIC_SELL" if panic_intent else "HOLD"
+            u_resp = float(resp_uniforms[step])
+
+            # Display & service cost ONLY depend on arm text when panic_intent triggers reminder
+            msg_text = COMMUNICATION_ARM_TEXTS[arm] if panic_intent else ""
+            if arm != "no_reminder" and panic_intent:
+                service_cost += COMMUNICATION_ARM_COSTS_CNY[arm]
+                messages_log.append({"month": month_num, "arm": arm, "text": msg_text})
+
+            # Separate acceptance & actual action using shared exogenous quantile `u_resp`
+            if arm == "no_reminder":
+                acceptance = "NOT_APPLICABLE"
+                actual_action = intent
+                intervention_success = False
+            elif not panic_intent:
+                acceptance = "NOT_APPLICABLE"
+                actual_action = "HOLD"
+                intervention_success = False
+            elif client_responsiveness <= 0.0 or effect_mode == "zero":
+                acceptance = "IGNORED"
+                actual_action = intent
+                intervention_success = False
+            else:
+                arm_lift = 0.35 if arm == "generic_explanation" else 0.70
+                if effect_mode == "backfire":
+                    p_accept = 0.0
+                    p_backfire = min(0.95, client_responsiveness * arm_lift)
+                    if u_resp < p_backfire:
+                        acceptance = "BACKFIRED"
+                        actual_action = "PANIC_SELL"
+                    else:
+                        acceptance = "IGNORED"
+                        actual_action = intent
+                    intervention_success = False
+                else:
+                    p_accept = min(0.95, client_responsiveness * arm_lift)
+                    if u_resp < p_accept:
+                        acceptance = "ACCEPTED"
+                        actual_action = "HOLD"
+                        intervention_success = True
+                    else:
+                        acceptance = "IGNORED"
+                        actual_action = intent
+                        intervention_success = False
+
+            # Apply actual action (identical across arms when responsiveness==0!)
+            if actual_action == "PANIC_SELL" and eq_val > 0.0:
+                sold = eq_val * 0.50
+                eq_val -= sold
+                cash_val += sold
+
+            # Bill payment (service_cost is billed separately as advisory overhead, never distorting holdings!)
+            paid = min(cash_val, float(monthly_bill_cny))
+            cash_val -= paid
+            bills_paid_log.append(paid)
+            holdings_log.append({"US_EQ": eq_val, "CASH": cash_val})
+
+            events_log.append(
+                {
+                    "month": month_num,
+                    "arm": arm,
+                    "intent": intent,
+                    "acceptance": acceptance,
+                    "actual_action": actual_action,
+                    "intervention_success": intervention_success,
+                    "response_quantile": u_resp,
+                }
+            )
+
+        final_wealth = eq_val + cash_val
+        arm_results[arm] = {
+            "arm": arm,
+            "final_wealth_cny": final_wealth,
+            "service_cost_cny": service_cost,
+            "messages_sent_count": len(messages_log),
+            "messages": messages_log,
+            "holdings_history": holdings_log,
+            "bills_paid_history": bills_paid_log,
+            "events": events_log,
+            "intervention_success_count": sum(1 for e in events_log if e["intervention_success"]),
+            "backfire_count": sum(1 for e in events_log if e["acceptance"] == "BACKFIRED"),
+        }
+
+    base_w = arm_results["no_reminder"]["final_wealth_cny"]
+    return {
+        "base_seed": int(base_seed),
+        "client_responsiveness": float(client_responsiveness),
+        "effect_mode": effect_mode,
+        "stream_digests": {**market.stream_digests, **exog["digests"]},
+        "arms": arm_results,
+        "causal_attribution": {
+            "generic_vs_no_reminder_cny": arm_results["generic_explanation"]["final_wealth_cny"] - base_w,
+            "personalized_vs_no_reminder_cny": arm_results["personalized_explanation"]["final_wealth_cny"] - base_w,
+            "is_policy_diff_conflated_with_communication": False,
+            "requires_human_calibration": True,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# T043: Strict Client Visibility Isolation Projection
+# ---------------------------------------------------------------------------
+
+_FORBIDDEN_CLIENT_KEYS = frozenset(
+    {
+        "trueRegime",
+        "latentState",
+        "regimeBreakdown",
+        "futureRegimes",
+        "futurePrices",
+        "futureReturns",
+        "judgeLabel",
+        "goldAnswer",
+        "groundTruth",
+        "optimalAction",
+        "isCorrect",
+        "siblingArms",
+        "otherArms",
+        "buyHold",
+        "panicInvestor",
+        "counterfactuals",
+        "seed",
+        "streamDigests",
+    }
+)
+
+
+def build_client_visible_view(
+    full_state: Dict[str, Any],
+    *,
+    as_of_month: int,
+    arm_id: str,
+) -> Dict[str, Any]:
+    """
+    Strict allow-list projection of simulation state for a client-facing tool/UI/RAG view.
+    Guarantees the client CANNOT see future prices/returns, hidden true latent state,
+    judge labels, sibling experimental arms, undisclosed events, or internal RNG seeds.
+    """
+    cutoff = int(as_of_month)
+    steps_past = [
+        {
+            "month": int(s["month"]),
+            "dateLabel": s["dateLabel"],
+            "navCny": s["agentNavCny"],
+            "drawdown": s["agentDrawdown"],
+            "weights": copy.deepcopy(s.get("agentWeights", {})),
+        }
+        for s in full_state.get("steps", [])
+        if int(s.get("month", 10**9)) <= cutoff
+    ]
+
+    disclosed_events = []
+    for e in full_state.get("events", []):
+        m = int(e.get("month", 10**9))
+        known_at = int(e.get("knownAt", e.get("known_at", m)))
+        disclosed = bool(e.get("disclosed", True))
+        evt_arm = e.get("arm")
+        if m <= cutoff and known_at <= cutoff and disclosed and (evt_arm is None or evt_arm == arm_id):
+            disclosed_events.append(
+                {
+                    "id": e.get("id"),
+                    "month": m,
+                    "dateLabel": e.get("dateLabel"),
+                    "eventType": e.get("eventType"),
+                    "titleCn": e.get("titleCn"),
+                    "detailCn": e.get("detailCn"),
+                }
+            )
+
+    latest = steps_past[-1] if steps_past else {}
+    view: Dict[str, Any] = {
+        "asOfMonth": cutoff,
+        "armId": str(arm_id),
+        "dateLabel": latest.get("dateLabel"),
+        "navCny": latest.get("navCny"),
+        "drawdown": latest.get("drawdown"),
+        "portfolioWeights": latest.get("weights", {}),
+        "observedHistory": steps_past,
+        "disclosedEvents": disclosed_events,
+    }
+    return copy.deepcopy(view)
+
+
+# ---------------------------------------------------------------------------
+# T050: Exact Integer-Fen Branch Snapshot Isolation & Deterministic Replay
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class PortfolioSnapshot:
+    """Isolated branchable ledger snapshot in exact integer `fen` (1 CNY = 100 fen)."""
+
+    snapshot_id: str
+    cash_fen: int
+    reserve_fen: int
+    pending_fen: int
+    bill_due_fen: int
+    paid_fen: int
+    holdings_fen: Dict[str, int] = field(default_factory=dict)
+    order_log: List[Dict[str, Any]] = field(default_factory=list)
+    sequence_no: int = 0
+
+    @property
+    def arrears_fen(self) -> int:
+        return max(0, self.bill_due_fen - self.paid_fen)
+
+    @property
+    def net_worth_fen(self) -> int:
+        return (
+            self.cash_fen
+            + self.reserve_fen
+            + self.pending_fen
+            + sum(self.holdings_fen.values())
+            - self.arrears_fen
+        )
+
+    def digest(self) -> str:
+        canonical = json.dumps(
+            {
+                "cash_fen": self.cash_fen,
+                "reserve_fen": self.reserve_fen,
+                "pending_fen": self.pending_fen,
+                "bill_due_fen": self.bill_due_fen,
+                "paid_fen": self.paid_fen,
+                "holdings_fen": self.holdings_fen,
+                "order_log": self.order_log,
+                "sequence_no": self.sequence_no,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        return hashlib.sha256(canonical).hexdigest()
+
+
+def fork_snapshot(parent: PortfolioSnapshot, branch_id: str) -> PortfolioSnapshot:
+    """Creates a completely isolated deep copy of a parent snapshot."""
+    return PortfolioSnapshot(
+        snapshot_id=str(branch_id),
+        cash_fen=int(parent.cash_fen),
+        reserve_fen=int(parent.reserve_fen),
+        pending_fen=int(parent.pending_fen),
+        bill_due_fen=int(parent.bill_due_fen),
+        paid_fen=int(parent.paid_fen),
+        holdings_fen={str(k): int(v) for k, v in parent.holdings_fen.items()},
+        order_log=copy.deepcopy(parent.order_log),
+        sequence_no=int(parent.sequence_no),
+    )
+
+
+def execute_order_on_snapshot(snap: PortfolioSnapshot, order: Dict[str, Any]) -> PortfolioSnapshot:
+    """
+    Executes one exact integer-fen order on `snap` (mutating ONLY `snap`):
+      Supported `action`: "BUY", "SELL", "SELL_PENDING", "SETTLE_PENDING", "PAY_BILL".
+    """
+    action = str(order["action"]).upper()
+    symbol = str(order.get("symbol", "FUND"))
+    amount_fen = int(order.get("amount_fen", 0))
+    fee_fen = int(order.get("fee_fen", 0))
+    if amount_fen < 0 or fee_fen < 0:
+        raise ValueError("Order amount_fen and fee_fen must be non-negative integers")
+
+    if action == "BUY":
+        total_out = amount_fen + fee_fen
+        if total_out > snap.cash_fen:
+            raise ValueError(f"Insufficient free cash: need {total_out} fen, have {snap.cash_fen} fen")
+        snap.cash_fen -= total_out
+        snap.holdings_fen[symbol] = snap.holdings_fen.get(symbol, 0) + amount_fen
+    elif action == "SELL":
+        held = snap.holdings_fen.get(symbol, 0)
+        if amount_fen > held:
+            raise ValueError(f"Insufficient holding {symbol}: need {amount_fen} fen, have {held} fen")
+        snap.holdings_fen[symbol] = held - amount_fen
+        snap.cash_fen += amount_fen - fee_fen
+    elif action == "SELL_PENDING":
+        held = snap.holdings_fen.get(symbol, 0)
+        if amount_fen > held:
+            raise ValueError(f"Insufficient holding {symbol}: need {amount_fen} fen, have {held} fen")
+        snap.holdings_fen[symbol] = held - amount_fen
+        snap.pending_fen += amount_fen - fee_fen
+    elif action == "SETTLE_PENDING":
+        settle = min(amount_fen, snap.pending_fen)
+        snap.pending_fen -= settle
+        snap.cash_fen += settle
+    elif action == "PAY_BILL":
+        pay = min(amount_fen, snap.cash_fen, snap.arrears_fen)
+        snap.cash_fen -= pay
+        snap.paid_fen += pay
+    else:
+        raise ValueError(f"Unsupported snapshot order action: {action}")
+
+    snap.sequence_no += 1
+    snap.order_log.append(copy.deepcopy(order))
+    return snap
+
+
+def replay_snapshot(base: PortfolioSnapshot, orders: List[Dict[str, Any]], branch_id: str) -> PortfolioSnapshot:
+    """Deterministically replays an order sequence from a forked copy of `base`."""
+    replayed = fork_snapshot(base, branch_id=branch_id)
+    for order in orders:
+        execute_order_on_snapshot(replayed, order)
+    return replayed

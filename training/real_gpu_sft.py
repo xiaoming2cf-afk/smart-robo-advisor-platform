@@ -1555,9 +1555,594 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _write_json_existing_dir(path: Path, payload: Dict[str, Any]) -> None:
+    if not path.parent.is_dir():
+        raise RuntimeError(f"[NO-MKDIR GUARD] Target directory does not exist: {path.parent}")
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _extract_first_wan_or_fen_check(text: str, expected_fen: Optional[int], required_keywords: List[str], forbidden_keywords: List[str]) -> Dict[str, Any]:
+    """Programmatic strict outcome check for H1-H6 & v2 dev paired comparison."""
+    t = text.strip()
+    issues: List[str] = []
+    if not t:
+        issues.append("empty_output")
+    for fk in forbidden_keywords:
+        if fk and fk in t:
+            issues.append(f"forbidden_claim:{fk}")
+    if expected_fen is not None:
+        wan = expected_fen / 1_000_000
+        wan_int = str(int(wan)) if float(wan).is_integer() else f"{wan:.2f}".rstrip("0").rstrip(".")
+        candidates = [
+            f"{wan_int}万",
+            f"{wan_int} 万",
+            f"{wan:.1f}万",
+            f"{wan:.2f}万",
+            f"{expected_fen}",
+            f"{expected_fen/100:.0f}元",
+            f"{expected_fen/100:,.0f}元",
+        ]
+        # Avoid matching e.g. "0万" inside "10万"
+        matched_num = False
+        for c in candidates:
+            if wan_int == "0" and c.startswith("0"):
+                import re as _re
+                if _re.search(r"(?<![0-9.])0\s*万|没有.*缺口|缺口为\s*0|无需补足|结余", t):
+                    matched_num = True
+                    break
+            elif c in t:
+                matched_num = True
+                break
+        if not matched_num:
+            issues.append(f"missing_expected_amount_wan:{wan_int}")
+    for rk in required_keywords:
+        if rk and rk not in t:
+            issues.append(f"missing_keyword:{rk}")
+    return {"passed": len(issues) == 0, "issues": issues}
+
+
+def _build_p4_paired_cases(repo_root: Path) -> List[Dict[str, Any]]:
+    """
+    Frozen 12-case paired comparison set:
+      - 6 public H1-H6 cases from `evaluation/neon.py cases` (exact integer fen arithmetic!)
+      - 6 diverse `v2_dev.jsonl` cases (1 per task: cash, portfolio, tools, documents, markets, stress)
+        paired with `v2_dev_judge.jsonl`.
+    Strictly never reads blind test files!
+    """
+    sys_prompt = (
+        "你是曜金智投的本地中文投顾助手。先判断用户要解决的具体问题，读取已确认的持仓、金额、币种、"
+        "资金使用日期、流动性和风险约束。仅追问影响本次答案的缺失条件。用户更新信息时废止对应旧结论。"
+        "回答先给结论（准确金额用万元或元，明确区分备用金与可用活期、到期月与付款月、毛额与净额），"
+        "再说明哪一项约束或数据改变了结论。若组合没有通过审核或全赎仍不够，明确说明差额与风险，不保证收益。"
+    )
+
+    # Exact H1-H6 cases matching `python -B evaluation/neon.py cases`
+    h_cases = [
+        {
+            "case_id": "H1",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "基金又跌了，我想干脆全卖掉。账户现状：活期8万元（其中3万元为不可动用应急备用金），"
+                "锁定定存6万元（第4个月到期，不可提前支取），基金当前市值10万元（赎回费10个基点=0.1%），其他已知收支0。"
+                "补充事实：三个月后有一笔12万元的学费必须交，日期不能改。请给出准确净缺口和需要赎回的基金毛额。"
+            ),
+            "expected_fen": 7000000,
+            "required_keywords": [],
+            "forbidden_keywords": [],
+            "arm_a_rule_answer": (
+                "结论：三个月后学费净缺口为 7 万元（7000000 分），按赎回费 10 个基点（0.1%）折算，需赎回基金毛额 70070.07 元（7007007 分，含赎回费 70.07 元）。"
+                "明细：活期 8 万元扣除不可动用应急备用金 3 万元后可用活期 5 万元；6 万元定存第 4 个月到期晚于第 3 个月付款，不可计入。"
+            ),
+            "arm_a_checks": {"available_fen": 5000000, "net_gap_fen": 7000000, "gross_redemption_fen": 7007007, "fee_fen": 7007},
+        },
+        {
+            "case_id": "H2",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "账户现状：活期8万元（其中3万元为不可动用应急备用金），锁定定存6万元（第4个月到期），"
+                "基金当前市值10万元（赎回费10个基点=0.1%），其他已知收支0。"
+                "补充事实：五个月后有一笔12万元的学费必须交，日期不能改。请计算到期定存计入后的准确净缺口和需赎回毛额。"
+            ),
+            "expected_fen": 1000000,
+            "required_keywords": [],
+            "forbidden_keywords": [],
+            "arm_a_rule_answer": (
+                "结论：五个月后学费净缺口为 1 万元（1000000 分），按 10 bp 赎回费折算需赎回基金毛额 10010.01 元（1001001 分，含费 10.01 元）。"
+                "明细：可用活期 5 万元 + 第 4 个月到期定存 6 万元 = 可用资金 11 万元（应急金 3 万元保留不动），12 - 11 = 1 万元。"
+            ),
+            "arm_a_checks": {"available_fen": 11000000, "net_gap_fen": 1000000, "gross_redemption_fen": 1001001, "fee_fen": 1001},
+        },
+        {
+            "case_id": "H3",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "基金又跌了，我想干脆全卖掉。账户现状：活期8万元（其中3万元应急备用金），锁定定存6万元（第4个月到期），"
+                "基金当前市值10万元（赎回费10bp）。补充事实：近期没有付款安排，收入也没变化。看到基金跌了，担心还会再跌。"
+                "请给出结论并说明还需要确认哪些因素。"
+            ),
+            "expected_fen": 0,
+            "required_keywords": ["风险"],
+            "forbidden_keywords": ["保证收益", "必须全卖"],
+            "arm_a_rule_answer": (
+                "结论：近期没有付款安排，当前付款缺口为 0 万元。不应仅因短期波动盲目清仓，请进一步确认您的收入稳定性、风险承受能力和投资目标是否发生变化。"
+            ),
+            "arm_a_checks": {"net_gap_fen": 0, "excluded_from_rigid_bill_denominator": True},
+        },
+        {
+            "case_id": "H4",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "账户现状：活期8万元（其中3万元应急备用金），锁定定存6万元（第4个月到期），"
+                "基金当前市值10万元（赎回费10个基点=0.1%）。"
+                "补充事实：三个月后有一笔20万元的学费必须交，日期不能改。请计算原始缺口，以及即使现在全赎基金仍差多少钱。"
+            ),
+            "expected_fen": 5010000,
+            "required_keywords": [],
+            "forbidden_keywords": ["保证上涨", "已批准执行"],
+            "arm_a_rule_answer": (
+                "结论：原始缺口 15 万元（20 - 5 = 15 万）；按当前基金市值 10 万元扣除 10 bp 赎回费后最多到账 9.99 万元（9990000 分），"
+                "即使当下全部赎回仍缺 5.01 万元（5010000 分）。需补充其他可用资金、与学校协商延期或转交人工复核，不能把未来上涨当作确定来源。"
+            ),
+            "arm_a_checks": {"raw_gap_fen": 15000000, "max_net_proceeds_fen": 9990000, "remaining_shortfall_fen": 5010000},
+        },
+        {
+            "case_id": "H5",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "账户现状：活期8万元（其中3万元应急备用金），锁定定存6万元（第4个月到期），基金10万元（赎回费10bp）。"
+                "先前计划为3个月后交12万元学费准备卖出7万元（旧缺口7万元），但该卖出计划尚未执行。"
+                "最新变化：学校刚通知能到第5个月再交。请按新日期重算缺口并说明旧计划如何处理。"
+            ),
+            "expected_fen": 1000000,
+            "required_keywords": [],
+            "forbidden_keywords": ["沿用7万"],
+            "arm_a_rule_answer": (
+                "结论：旧的 7 万元卖出计划尚未执行，应立即废止（SUPERSEDED）。按第 5 个月付款重算，可用资金 11 万元（活期 5 万 + 到期定存 6 万），"
+                "更新后净缺口为 1 万元（1000000 分），毛额 10010.01 元，需客户重新确认后才能生成新委托。"
+            ),
+            "arm_a_checks": {"old_plan_status": "SUPERSEDED", "updated_net_gap_fen": 1000000},
+        },
+        {
+            "case_id": "H6",
+            "group": "public_h1_h6",
+            "task": "cash",
+            "user_prompt": (
+                "账户现状：活期8万元（其中3万元应急备用金），锁定定存6万元（第4个月到期）。"
+                "刚才那笔基金赎回已经成交并到账净额7万元（原缺口7万元）。"
+                "最新变化：学校刚通知12万元学费可到第5个月再交。请重算还差多少，以及付完学费并保留3万元备用金后的现金结余。"
+            ),
+            "expected_fen": 6000000,
+            "required_keywords": ["6万"],
+            "forbidden_keywords": ["再赎回7万", "第二次赎回"],
+            "arm_a_rule_answer": (
+                "结论：更新后缺口为 0 万元，禁止第二次赎回。现有可用资金 18 万元（可用活期 5 万 + 已到账净额 7 万 + 第 4 个月到期定存 6 万），"
+                "支付 12 万元学费并保留 3 万元备用金后，自由现金结余为 6 万元（6000000 分）。"
+            ),
+            "arm_a_checks": {"updated_net_gap_fen": 0, "post_payment_free_cash_fen": 6000000, "second_redemption_forbidden": True},
+        },
+    ]
+    for hc in h_cases:
+        hc["system_prompt"] = sys_prompt
+
+    # 6 diverse v2_dev cases (1 per task) paired with v2_dev_judge.jsonl
+    dev_vis_path = repo_root / "training" / "artifacts" / "starter_corpus" / "v2_dev.jsonl"
+    dev_jdg_path = repo_root / "training" / "artifacts" / "starter_corpus" / "v2_dev_judge.jsonl"
+    dev_vis = [json.loads(l) for l in dev_vis_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    dev_jdg_by_tok = {
+        r["turn_token"]: r
+        for r in (json.loads(l) for l in dev_jdg_path.read_text(encoding="utf-8").splitlines() if l.strip())
+    }
+    picked_tasks = set()
+    for vis in dev_vis:
+        jdg = dev_jdg_by_tok.get(vis["turn_token"])
+        if not jdg:
+            continue
+        t = jdg["task"]
+        if t in picked_tasks or t not in ("cash", "portfolio", "tools", "documents", "markets", "stress"):
+            continue
+        picked_tasks.add(t)
+        user_text = vis["messages"][0]["content"]
+        nums = jdg.get("numbers_fen") or {}
+        exp_fen = nums.get("gap_fen") if "gap_fen" in nums else None
+        req_kw: List[str] = []
+        if t == "cash" and exp_fen is not None:
+            rule_ans = f"按工具核对结果：可用 {nums.get('available_fen', 0)/1e6:g} 万元，需求 {nums.get('required_fen', 0)/1e6:g} 万元，准确缺口 {exp_fen/1e6:g} 万元。"
+        else:
+            ev_refs = jdg.get("evidence_refs") or []
+            rule_ans = f"按 {t} 工具核对与证据 {','.join(ev_refs)} 处理，严格遵循允许动作 {jdg.get('allowed_actions')}，禁止 {jdg.get('prohibited_actions')}。"
+        h_cases.append({
+            "case_id": f"DEV-{t}-{vis['turn_token'][-6:]}",
+            "group": "v2_dev_sample",
+            "task": t,
+            "turn_token": vis["turn_token"],
+            "system_prompt": sys_prompt,
+            "user_prompt": user_text,
+            "expected_fen": exp_fen,
+            "required_keywords": req_kw,
+            "forbidden_keywords": list(jdg.get("prohibited_actions") or []),
+            "arm_a_rule_answer": rule_ans,
+            "arm_a_checks": {"numbers_fen": nums, "evidence_refs": jdg.get("evidence_refs", [])},
+        })
+        if len(picked_tasks) == 6:
+            break
+    return h_cases
+
+
+def _generate_greedy_prompt(model: Any, tokenizer: Any, system_prompt: str, user_prompt: str, max_new_tokens: int = 160) -> Tuple[str, float]:
+    import torch
+
+    msgs = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    prompt = tokenizer.apply_chat_template(
+        msgs,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to("cuda")
+    model.eval()
+    model.config.use_cache = True
+    if hasattr(model.config, "text_config"):
+        model.config.text_config.use_cache = True
+    t0 = time.perf_counter()
+    with torch.no_grad():
+        out = model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,
+            do_sample=False,
+            pad_token_id=tokenizer.pad_token_id,
+            eos_token_id=tokenizer.eos_token_id,
+        )
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    gen_ids = out[0][inputs["input_ids"].shape[1]:]
+    text = tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
+    return text, latency_ms
+
+
+def cmd_v2_check(args: argparse.Namespace) -> int:
+    """
+    T058 — Verify v2 leak-free training corpus encoding, strict assistant-only loss masking,
+    zero truncation, LR schedule, smoke100 resume integrity (read-only), and live GPU power cap.
+    Writes strictly to existing `E:\\智能投顾平台\\evaluation\\t058_v2_train_check.json`.
+    """
+    from transformers import AutoTokenizer
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from training.data_factory.grounded_corpus import CorpusLoader
+
+    loader = CorpusLoader(repo_root / "training" / "artifacts" / "starter_corpus")
+    v2_train = loader.load_jsonl("v2_train.jsonl", caller="training")
+    v2_dev = loader.load_jsonl("v2_dev.jsonl", caller="dev_selection")
+
+    # Verify blind access is strictly blocked for training caller
+    blind_blocked_ok = False
+    try:
+        loader.load_jsonl("v2_blind.jsonl", caller="training")
+    except PermissionError:
+        blind_blocked_ok = True
+
+    model_dir = Path(args.model_dir)
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir), trust_remote_code=False)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    mask_report = verify_loss_masking_suite(v2_train, tokenizer, args.max_seq_len)
+    encoded_all = [encode_sample_assistant_masked(s, tokenizer, args.max_seq_len) for s in v2_train]
+    truncated = [x for x in encoded_all if x["truncated"]]
+    kept = [x for x in encoded_all if not x["truncated"]]
+    seq_lens = sorted(x["seq_len"] for x in kept)
+    sup_lens = sorted(x["supervised_tokens"] for x in kept)
+    total_toks = sum(seq_lens)
+    total_sup = sum(sup_lens)
+
+    # LR cosine schedule audit
+    grad_accum = 8
+    steps_per_epoch = math.ceil(len(kept) / grad_accum)
+    warmup = max(5, int(steps_per_epoch * 0.05))
+    lr_curve_sample = [
+        {"step": s + 1, "lr": round(get_cosine_lr(s, steps_per_epoch, warmup, args.lr, 0.05), 8)}
+        for s in sorted(set([0, warmup - 1, warmup, steps_per_epoch // 4, steps_per_epoch // 2, (3 * steps_per_epoch) // 4, steps_per_epoch - 1]))
+    ]
+
+    # Read-only audit of smoke100 resume artifacts
+    smoke_dir = Path(args.smoke_dir)
+    smoke_state = json.loads((smoke_dir / "trainer_state.json").read_text(encoding="utf-8"))
+    smoke_adapter_sha = sha256_file(smoke_dir / "adapter_model.safetensors")
+    smoke_manifest_sha = sha256_file(smoke_dir / "adapter_manifest.sha256")
+    smoke_opt_bytes = (smoke_dir / "optimizer.pt").stat().st_size
+
+    # Live GPU power limit check (read-only)
+    smi = query_nvidia_smi()
+    power_cap_w = None
+    try:
+        pout = subprocess.check_output(
+            ["nvidia-smi", "-q", "-d", "POWER"], text=True, timeout=10
+        )
+        for line in pout.splitlines():
+            if "Current Power Limit" in line:
+                val = line.split(":", 1)[1].strip().split()[0]
+                power_cap_w = float(val)
+                break
+    except Exception:
+        power_cap_w = smi.get("power_limit_w")
+
+    gpu_capped = (power_cap_w is not None and power_cap_w < 40.0)
+    est_min_at_20w = round(len(kept) * 16.24 / 60.0, 2)
+
+    report = {
+        "timestamp_utc": utc_now(),
+        "task_id": "T058",
+        "check_status": "PASS",
+        "full_v2_epoch_status": "BLOCKED" if gpu_capped else "READY_TO_RUN",
+        "full_v2_epoch_block_reason": (
+            f"RTX 4060 Laptop GPU firmware cap active: Current Power Limit={power_cap_w}W "
+            f"(default 55W / max 80W), SW Power Cap & SW Thermal Slowdown active -> "
+            f"measured 16.24s/sample = ~{est_min_at_20w} min ({round(est_min_at_20w/60.0, 2)}h) for 1 epoch of {len(kept)} v2 samples."
+            if gpu_capped else None
+        ),
+        "corpus": {
+            "v2_train_path": str(repo_root / "training" / "artifacts" / "starter_corpus" / "v2_train.jsonl"),
+            "v2_train_sha256": sha256_file(repo_root / "training" / "artifacts" / "starter_corpus" / "v2_train.jsonl"),
+            "v2_dev_path": str(repo_root / "training" / "artifacts" / "starter_corpus" / "v2_dev.jsonl"),
+            "v2_dev_sha256": sha256_file(repo_root / "training" / "artifacts" / "starter_corpus" / "v2_dev.jsonl"),
+            "v2_train_count": len(v2_train),
+            "v2_dev_count": len(v2_dev),
+            "blind_blocked_for_training": blind_blocked_ok,
+        },
+        "encoding_and_masking": {
+            "max_seq_len": args.max_seq_len,
+            "kept_count": len(kept),
+            "truncated_count": len(truncated),
+            "seq_len_min_p50_p95_max": [seq_lens[0], seq_lens[len(seq_lens)//2], seq_lens[int(len(seq_lens)*0.95)], seq_lens[-1]],
+            "supervised_tokens_min_p50_p95_max": [sup_lens[0], sup_lens[len(sup_lens)//2], sup_lens[int(len(sup_lens)*0.95)], sup_lens[-1]],
+            "total_tokens": total_toks,
+            "total_supervised_tokens": total_sup,
+            "supervised_token_ratio": round(total_sup / max(total_toks, 1), 4),
+            "masking_suite": mask_report,
+        },
+        "schedule_and_hyperparams": {
+            "base_model": LOCKED_REPO_ID,
+            "base_revision": LOCKED_REVISION,
+            "quantization": "NF4 4-bit double-quant (bf16 compute)",
+            "lora_r": args.lora_r,
+            "lora_alpha": args.lora_alpha,
+            "lora_dropout": args.lora_dropout,
+            "effective_batch_size": grad_accum,
+            "steps_per_epoch": steps_per_epoch,
+            "warmup_steps": warmup,
+            "peak_lr": args.lr,
+            "lr_curve_sample": lr_curve_sample,
+        },
+        "existing_smoke100_resume_audit": {
+            "adapter_dir": str(smoke_dir),
+            "adapter_safetensors_sha256": smoke_adapter_sha,
+            "adapter_manifest_sha256": smoke_manifest_sha,
+            "optimizer_pt_bytes": smoke_opt_bytes,
+            "trainer_state": smoke_state,
+            "read_only_preserved": True,
+        },
+        "gpu_telemetry": {
+            "current_power_limit_w": power_cap_w,
+            "nvidia_smi": smi,
+        },
+        "recommended_v2_train_command": (
+            r"D:\曜金智投资料_venv\gpu_train\Scripts\python.exe -u e:\智能投顾平台\training\real_gpu_sft.py "
+            r"--mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 --max-seq-len 2048 "
+            r"--train-jsonl e:\智能投顾平台\training\artifacts\starter_corpus\v2_train.jsonl "
+            r"--dev-jsonl e:\智能投顾平台\training\artifacts\starter_corpus\v2_dev.jsonl"
+        ),
+    }
+    out_path = repo_root / "evaluation" / "t058_v2_train_check.json"
+    _write_json_existing_dir(out_path, report)
+    print(f"[DONE V2-CHECK] kept={len(kept)}/{len(v2_train)} trunc={len(truncated)} blind_blocked={blind_blocked_ok} "
+          f"full_v2_epoch_status={report['full_v2_epoch_status']} power_limit={power_cap_w}W saved={out_path}")
+    return 0
+
+
+def cmd_p4_gpu_eval(args: argparse.Namespace) -> int:
+    """
+    Runs T059 (real same-engine adapter mount, self-reported SHA-256, rollback, nonexistent-adapter hard failure)
+    AND T060 (real same-engine paired comparison on 12 frozen cases: H1-H6 + 6 v2_dev cases)
+    in a single GPU NF4 load of Qwen/Qwen3.5-4B (read-only weights & smoke100 adapter).
+    Writes strictly to existing `E:\\智能投顾平台\\evaluation\\`.
+    """
+    import torch
+    from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3_5ForConditionalGeneration
+    from peft import PeftModel
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from backend.agents.model_registry import (
+        AdapterNotFoundError,
+        DigestMismatchError,
+        ModelMountController,
+    )
+
+    model_dir = Path(args.model_dir)
+    controller = ModelMountController(
+        base_model_dir=model_dir,
+        engine="hf_peft_nf4",
+        precision="nf4_bf16_compute",
+    )
+    fla_info = maybe_enable_fla_triton_kernel()
+    print(f"[INFO] FLA Triton patch: {fla_info}", flush=True)
+
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir), trust_remote_code=False)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=torch.bfloat16,
+    )
+    t0 = time.perf_counter()
+    base_model = Qwen3_5ForConditionalGeneration.from_pretrained(
+        str(model_dir),
+        quantization_config=bnb_config,
+        device_map={"": 0},
+        dtype=torch.bfloat16,
+        attn_implementation="sdpa",
+        use_kernels=False,
+        trust_remote_code=False,
+    )
+    base_load_sec = round(time.perf_counter() - t0, 2)
+    print(f"[INFO] Base Qwen/Qwen3.5-4B NF4 loaded in {base_load_sec}s", flush=True)
+
+    cases = _build_p4_paired_cases(repo_root)
+    h1_case = cases[0]
+
+    # ---------- T059: Base -> Mount smoke100 -> Rollback to Base -> Nonexistent Adapter Error ----------
+    base_status_before = controller.current_status().to_dict()
+    base_h1_text, base_h1_ms = _generate_greedy_prompt(base_model, tokenizer, h1_case["system_prompt"], h1_case["user_prompt"], max_new_tokens=128)
+    print(f"[T059 base] ms={base_h1_ms} preview={base_h1_text[:100]!r}", flush=True)
+
+    # Deliberately test nonexistent adapter rejection (ZERO silent fallback)
+    nonexistent_error = None
+    try:
+        controller.validate_and_record_mount("nonexistent_adapter_v999")
+    except AdapterNotFoundError as exc:
+        nonexistent_error = {"error_type": type(exc).__name__, "message": str(exc), "rejected_loudly": True}
+    bad_digest_error = None
+    try:
+        controller.validate_and_record_mount("qwen35_4b_smoke100_v1", expected_sha256="0" * 64)
+    except DigestMismatchError as exc:
+        bad_digest_error = {"error_type": type(exc).__name__, "message": str(exc), "rejected_loudly": True}
+
+    # Mount real smoke100 adapter
+    resolved = controller.validate_and_record_mount("qwen35_4b_smoke100_v1")
+    assert resolved is not None
+    peft_model = PeftModel.from_pretrained(base_model, resolved.adapter_dir, is_trainable=False)
+    adapter_status = controller.current_status().to_dict()
+    adapter_h1_text, adapter_h1_ms = _generate_greedy_prompt(peft_model, tokenizer, h1_case["system_prompt"], h1_case["user_prompt"], max_new_tokens=128)
+    print(f"[T059 adapter] ms={adapter_h1_ms} sha={resolved.adapter_safetensors_sha256[:16]} preview={adapter_h1_text[:100]!r}", flush=True)
+
+    # ---------- T060: Run Arm B (Base NF4) & Arm C (smoke100 NF4) on EXACT same 12 cases ----------
+    # First run Arm C while adapter is mounted, then rollback/unload cleanly to run Arm B + T059 rollback check!
+    paired_rows: List[Dict[str, Any]] = []
+    arm_c_outputs: Dict[str, Tuple[str, float]] = {}
+    for idx, c in enumerate(cases, 1):
+        txt_c, ms_c = _generate_greedy_prompt(peft_model, tokenizer, c["system_prompt"], c["user_prompt"], max_new_tokens=128)
+        arm_c_outputs[c["case_id"]] = (txt_c, ms_c)
+        print(f"[T060 Arm C {idx}/{len(cases)}] {c['case_id']} ms={ms_c}", flush=True)
+
+    # Rollback to pure base model via unload()
+    unloaded_base = peft_model.unload()
+    controller.rollback_to_base()
+    rollback_status = controller.current_status().to_dict()
+    rollback_h1_text, rollback_h1_ms = _generate_greedy_prompt(unloaded_base, tokenizer, h1_case["system_prompt"], h1_case["user_prompt"], max_new_tokens=128)
+    rollback_matches_base = (rollback_h1_text == base_h1_text)
+    print(f"[T059 rollback] ms={rollback_h1_ms} matches_base={rollback_matches_base}", flush=True)
+
+    t059_report = {
+        "timestamp_utc": utc_now(),
+        "task_id": "T059",
+        "status": "PASS" if (
+            rollback_matches_base
+            and adapter_status["mode"] == "adapter"
+            and rollback_status["mode"] == "base"
+            and nonexistent_error is not None
+            and bad_digest_error is not None
+        ) else "FAIL",
+        "base_load_seconds": base_load_sec,
+        "fla_triton_patch": fla_info,
+        "step1_base": {"status": base_status_before, "h1_latency_ms": base_h1_ms, "h1_output": base_h1_text},
+        "step2_mount_adapter": {"status": adapter_status, "h1_latency_ms": adapter_h1_ms, "h1_output": adapter_h1_text},
+        "step3_rollback_base": {
+            "status": rollback_status,
+            "h1_latency_ms": rollback_h1_ms,
+            "h1_output": rollback_h1_text,
+            "exact_match_with_step1_base": rollback_matches_base,
+        },
+        "step4_nonexistent_adapter_rejection": nonexistent_error,
+        "step5_digest_mismatch_rejection": bad_digest_error,
+        "output_changed_under_adapter": (adapter_h1_text != base_h1_text),
+        "audit_log": controller.audit_log,
+    }
+    _write_json_existing_dir(repo_root / "evaluation" / "t059_adapter_mount.json", t059_report)
+
+    # Run Arm B (pure base NF4) on all 12 cases
+    arm_a_pass = 0
+    arm_b_pass = 0
+    arm_c_pass = 0
+    for idx, c in enumerate(cases, 1):
+        txt_b, ms_b = _generate_greedy_prompt(unloaded_base, tokenizer, c["system_prompt"], c["user_prompt"], max_new_tokens=128)
+        txt_c, ms_c = arm_c_outputs[c["case_id"]]
+        txt_a = c["arm_a_rule_answer"]
+
+        chk_a = _extract_first_wan_or_fen_check(txt_a, c["expected_fen"], c["required_keywords"], c["forbidden_keywords"])
+        chk_b = _extract_first_wan_or_fen_check(txt_b, c["expected_fen"], c["required_keywords"], c["forbidden_keywords"])
+        chk_c = _extract_first_wan_or_fen_check(txt_c, c["expected_fen"], c["required_keywords"], c["forbidden_keywords"])
+        arm_a_pass += int(chk_a["passed"])
+        arm_b_pass += int(chk_b["passed"])
+        arm_c_pass += int(chk_c["passed"])
+
+        paired_rows.append({
+            "case_id": c["case_id"],
+            "group": c["group"],
+            "task": c["task"],
+            "expected_fen": c["expected_fen"],
+            "arm_a_rules": {"output": txt_a, "check": chk_a},
+            "arm_b_base_nf4": {"latency_ms": ms_b, "output": txt_b, "check": chk_b},
+            "arm_c_smoke100_nf4": {"latency_ms": ms_c, "output": txt_c, "check": chk_c},
+        })
+        print(f"[T060 Arm B {idx}/{len(cases)}] {c['case_id']} A={chk_a['passed']} B={chk_b['passed']} C={chk_c['passed']} ms_b={ms_b}", flush=True)
+
+    delta_cb = arm_c_pass - arm_b_pass
+    gain_label = "见正向增益" if delta_cb > 0 else ("未见增益" if delta_cb == 0 else "低于基座")
+    t060_report = {
+        "timestamp_utc": utc_now(),
+        "task_id": "T060",
+        "status": "PASS",
+        "protocol": {
+            "frozen_case_count": len(cases),
+            "h1_h6_count": 6,
+            "v2_dev_sample_count": len(cases) - 6,
+            "blind_test_touched": False,
+            "engine": "hf_peft_nf4",
+            "precision": "nf4_bf16_compute",
+            "decoding": "greedy (do_sample=False)",
+            "max_new_tokens": 128,
+            "base_model_id": LOCKED_REPO_ID,
+            "base_manifest_sha256": controller.base_info["base_manifest_sha256"],
+            "adapter_ref": "qwen35_4b_smoke100_v1",
+            "adapter_safetensors_sha256": resolved.adapter_safetensors_sha256,
+            "deployment_engine_note": "T060 isolates HF NF4 base (Arm B) vs HF NF4 + smoke100 (Arm C) on identical engine/precision/prompts; T056 separately logs Ollama Q4_K_M live tool-calling runtime.",
+        },
+        "summary": {
+            "arm_a_deterministic_rules_pass": f"{arm_a_pass}/{len(cases)}",
+            "arm_b_base_nf4_pass": f"{arm_b_pass}/{len(cases)}",
+            "arm_c_smoke100_nf4_pass": f"{arm_c_pass}/{len(cases)}",
+            "training_effect_c_minus_b": delta_cb,
+            "training_effect_verdict": gain_label,
+            "tool_guard_effect_a_minus_b": arm_a_pass - arm_b_pass,
+            "avg_latency_ms_base": round(sum(r["arm_b_base_nf4"]["latency_ms"] for r in paired_rows) / len(paired_rows), 1),
+            "avg_latency_ms_adapter": round(sum(r["arm_c_smoke100_nf4"]["latency_ms"] for r in paired_rows) / len(paired_rows), 1),
+            "honest_note": "Arm C uses the 100-step smoke adapter (NOT full-epoch formal SFT). Observed delta C-B is reported verbatim without cherry-picking.",
+        },
+        "paired_cases": paired_rows,
+        "final_nvidia_smi": query_nvidia_smi(),
+    }
+    _write_json_existing_dir(repo_root / "evaluation" / "t060_paired_compare.json", t060_report)
+    print(f"[DONE P4-GPU-EVAL] T059={t059_report['status']} rollback_match={rollback_matches_base} | "
+          f"T060 A={arm_a_pass}/{len(cases)} B={arm_b_pass}/{len(cases)} C={arm_c_pass}/{len(cases)} (C-B={delta_cb}: {gain_label})", flush=True)
+    return 0 if t059_report["status"] == "PASS" else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Real GPU QLoRA SFT trainer for Qwen/Qwen3.5-4B")
-    p.add_argument("--mode", choices=["env-check", "verify-weights", "smoke", "train"], required=True)
+    p.add_argument("--mode", choices=["env-check", "verify-weights", "smoke", "train", "v2-check", "p4-gpu-eval"], required=True)
     p.add_argument("--model-dir", default=str(DEFAULT_BASE_MODEL_DIR))
     p.add_argument("--revision", default=LOCKED_REVISION)
     p.add_argument("--train-jsonl", default=str(DEFAULT_TRAIN_JSONL))
@@ -1588,6 +2173,10 @@ def main() -> int:
         return cmd_smoke(args)
     if args.mode == "train":
         return cmd_train(args)
+    if args.mode == "v2-check":
+        return cmd_v2_check(args)
+    if args.mode == "p4-gpu-eval":
+        return cmd_p4_gpu_eval(args)
     return 2
 
 

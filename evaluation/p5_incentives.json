@@ -1,0 +1,39 @@
+{
+  "label_policy": "synthetic_proxy_only_never_cite_as_real_competitor",
+  "risk_constraints_and_households_fixed": true,
+  "scenarios": {
+    "proxy_neutral_fiduciary": {
+      "proxy_id": "proxy_neutral_fiduciary",
+      "label": "Synthetic Proxy: Neutral Fiduciary (flat fee)",
+      "is_real_competitor": false,
+      "institutional_revenue_fen": 4620936,
+      "client_fee_fen": 4620936,
+      "aum_retained_fen": 1233023128,
+      "client_arrears_rate": 0.35,
+      "client_mean_net_worth_fen": 8502788.033333333,
+      "eligible_denominator": 240
+    },
+    "proxy_aum_retention": {
+      "proxy_id": "proxy_aum_retention",
+      "label": "Synthetic Proxy: AUM Retention Incentive (delays early liquidity redemption)",
+      "is_real_competitor": false,
+      "institutional_revenue_fen": 10609062,
+      "client_fee_fen": 1543334,
+      "aum_retained_fen": 1133215316,
+      "client_arrears_rate": 0.5625,
+      "client_mean_net_worth_fen": 7264402.775,
+      "eligible_denominator": 240
+    },
+    "proxy_fee_maximization": {
+      "proxy_id": "proxy_fee_maximization",
+      "label": "Synthetic Proxy: High Fee / Turnover Maximization",
+      "is_real_competitor": false,
+      "institutional_revenue_fen": 28887304,
+      "client_fee_fen": 22778460,
+      "aum_retained_fen": 1221768664,
+      "client_arrears_rate": 0.9,
+      "client_mean_net_worth_fen": 8415131.683333334,
+      "eligible_denominator": 240
+    }
+  }
+}

@@ -165,6 +165,7 @@ export const PortfolioLabPage: React.FC = () => {
   const setActiveEngine = useWealthStore((s) => s.setActiveEngine);
   const setRiskDnaOverrideScore = useWealthStore((s) => s.setRiskDnaOverrideScore);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
+  const submitUnifiedProposalFlow = useWealthStore((s) => s.submitUnifiedProposalFlow);
   const updateBlView = useWealthStore((s) => s.updateBlView);
   const resetBlViews = useWealthStore((s) => s.resetBlViews);
   const setActivePage = useWealthStore((s) => s.setActivePage);
@@ -277,16 +278,25 @@ export const PortfolioLabPage: React.FC = () => {
     [setActiveEngine]
   );
 
-  const handleAdoptStrategy = useCallback(() => {
+  const handleAdoptStrategy = useCallback(async () => {
+    const flow = await submitUnifiedProposalFlow({
+      reason: `组合分析采纳「${activeSelection.labelCn}」目标配置方案（非实盘交易）`,
+    });
+    if (!flow.ok) {
+      toast.error('未通过统一提案审核确认流程，禁止旁路采纳', {
+        description: flow.messageCn,
+      });
+      return;
+    }
     applyTargetWeights(activeSelection.weights, activeSelection.engineForStore);
-    toast.success(`已采纳「${activeSelection.labelCn}」为全站目标配置`, {
-      description: `预期年化 ${formatPercent(activeSelection.metrics.expectedReturn)} · 年化波动 ${formatPercent(activeSelection.metrics.volatility)} · 夏普 ${formatNumber(activeSelection.metrics.sharpe, 2)}`,
+    toast.success(`已通过审核确认并采纳「${activeSelection.labelCn}」为目标配置（非实盘交易）`, {
+      description: `${flow.messageCn} · 预期年化 ${formatPercent(activeSelection.metrics.expectedReturn)} · 夏普 ${formatNumber(activeSelection.metrics.sharpe, 2)}`,
       action: {
-        label: '前往智能再平衡',
+        label: '前往组合调整',
         onClick: () => setActivePage('rebalance'),
       },
     });
-  }, [activeSelection, applyTargetWeights, setActivePage]);
+  }, [activeSelection, applyTargetWeights, submitUnifiedProposalFlow, setActivePage]);
 
   // Memoized props for FrontierSurface3D so WebGL context never needlessly resets
   const frontierPoints3D = useMemo(
@@ -1512,9 +1522,19 @@ export const PortfolioLabPage: React.FC = () => {
               onClick={() => {
                 setCustomFrontierPoint(null);
                 setSelectedStrategy('black-litterman');
-                applyTargetWeights(blResult.posteriorWeights, 'black-litterman');
-                toast.success('已应用 Black-Litterman 后验配置为目标策略', {
-                  description: `叠加 ${blResult.activeViewCount} 项宏观观点 · 后验年化收益 ${formatPercent(blResult.metrics.expectedReturn)} · CMA基准预期 ${formatPercent(blCmaMetrics.expectedReturn)}`,
+                void submitUnifiedProposalFlow({
+                  reason: '组合分析采纳 Black-Litterman 后验目标配置方案（非实盘交易）',
+                }).then((flow) => {
+                  if (!flow.ok) {
+                    toast.error('未通过统一提案审核确认流程，禁止旁路采纳', {
+                      description: flow.messageCn,
+                    });
+                    return;
+                  }
+                  applyTargetWeights(blResult.posteriorWeights, 'black-litterman');
+                  toast.success('已通过审核确认并应用 Black-Litterman 目标配置（非实盘交易）', {
+                    description: `${flow.messageCn} · 叠加 ${blResult.activeViewCount} 项宏观观点`,
+                  });
                 });
               }}
             >

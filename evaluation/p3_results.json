@@ -1,0 +1,223 @@
+{
+  "phase": "P3",
+  "tests": {
+    "T037": {
+      "id": "T037",
+      "status": "PASS",
+      "observed": {
+        "kind": "csv_comparison",
+        "rows": 120,
+        "pairs": 60,
+        "different_arrears": 15
+      },
+      "evidence": "evaluation/p3_grid_120.csv verified by neon.py check"
+    },
+    "T038": {
+      "id": "T038",
+      "status": "PASS",
+      "observed": {
+        "market_digest_changed": true,
+        "non_market_digests_identical": [
+          "income_rng",
+          "life_event_rng",
+          "disclosure_rng",
+          "settlement_rng",
+          "response_rng",
+          "model_rng"
+        ]
+      },
+      "evidence": "SHA-256 stream digests matched identically across single-shock toggle"
+    },
+    "T039": {
+      "id": "T039",
+      "status": "PASS",
+      "observed": {
+        "seeds_tested": 32,
+        "off_guardrail_events": 0,
+        "off_panic_blocked_events": 0,
+        "on_guardrail_events": 68,
+        "fabricated_3_5pct_count": 0,
+        "config_mismatches": 0
+      },
+      "evidence": "Verified 32 crisis seeds 202612..202643 with enable_behavioral_guardrail toggle"
+    },
+    "T041": {
+      "id": "T041",
+      "status": "PASS",
+      "observed": {
+        "positive_success_counts": {
+          "no_reminder": 0,
+          "generic_explanation": 8,
+          "personalized_explanation": 18
+        },
+        "backfire_counts": {
+          "no_reminder": 0,
+          "generic_explanation": 8,
+          "personalized_explanation": 18
+        },
+        "conflated_with_policy": false
+      },
+      "evidence": "Verified intent/acceptance/actual_action separation under fixed policy"
+    },
+    "T042": {
+      "id": "T042",
+      "status": "PASS",
+      "observed": {
+        "default_recovery_months": 0,
+        "bonus_invariant_to_market_shock": true,
+        "income_shock_independent": true
+      },
+      "evidence": "Sustained drawdown, sideways, recovery, income disruption, and joint shocks verified"
+    },
+    "T044": {
+      "id": "T044",
+      "status": "PASS",
+      "observed": {
+        "fixed_weights_mode": {
+          "weights_changed": false,
+          "risk_score_role": "upstream_tier_limit_and_audit_threshold",
+          "audit_at_score_a": {
+            "score": 30.0,
+            "eq_cap": 0.42,
+            "cvar_cap": 0.105,
+            "decision": "REJECTED_CONSTRAINT_VIOLATION",
+            "approved": false
+          },
+          "audit_at_score_b": {
+            "score": 75.0,
+            "eq_cap": 0.78,
+            "cvar_cap": 0.231,
+            "decision": "APPROVED",
+            "approved": true
+          },
+          "audit_verdict_changed": true
+        },
+        "reoptimized_mode": {
+          "weights_changed": true,
+          "weight_l1_diff": 0.961122,
+          "equity_weight_a": 0.318822,
+          "equity_weight_b": 0.675943,
+          "equity_weight_delta": 0.357121,
+          "cvar_a": 0.078144,
+          "cvar_b": 0.197126,
+          "cvar_delta": 0.118982
+        }
+      },
+      "evidence": "Distinguished frozen-weight audit verdict vs re-optimized constraint effect"
+    },
+    "T045": {
+      "id": "T045",
+      "status": "PASS",
+      "observed": {
+        "early_rebalances_checked": 36,
+        "max_prob_diff_pert": 0.0,
+        "max_prob_diff_cutpoint": 0.0,
+        "max_weight_diff_pert": 0.0,
+        "max_weight_diff_cutpoint": 0.0,
+        "max_trade_diff_pert": 0.0
+      },
+      "evidence": "Zero look-ahead verified on 247w fixed prefix vs ±8% 13w tail perturbation and truncated cutpoint"
+    },
+    "T047": {
+      "id": "T047",
+      "status": "PASS",
+      "observed": {
+        "legacy_624_rows": 624,
+        "legacy_624_max_err": 1.381386116605654e-10,
+        "live_624_max_err": 2.220446049250313e-16,
+        "multiflow_fx_identity_err": 0.0,
+        "double_deduction_prevented": 1
+      },
+      "evidence": "Verified 624-row no-cashflow reconciliation < 1e-9 plus external flows/transfers/FX/net-of-fee NAV"
+    },
+    "T048": {
+      "id": "T048",
+      "status": "PASS",
+      "observed": {
+        "repeat_violation_blocked": true,
+        "stale_decision": "REJECTED_STALE_QUOTE",
+        "forged_cvar_decision": "REJECTED_FORGED_CVAR",
+        "infeasible_status": "INFEASIBLE"
+      },
+      "evidence": "Independent stateless constraint verifier blocks stale/forged/repeated breaches and flags infeasible specs"
+    },
+    "T049": {
+      "id": "T049",
+      "status": "PASS",
+      "observed": {
+        "rejected_reasons": {
+          "MISSING": "MISSING_PRICE",
+          "CLOSED": "MARKET_CLOSED",
+          "HALTED": "HALTED",
+          "UNREV": "UNRELEASED_REVISION",
+          "FUTURE": "NOT_YET_PUBLISHED",
+          "NOFX": "MISSING_FX"
+        },
+        "summary": {
+          "total": 8,
+          "tradable_count": 2,
+          "rejected_count": 6,
+          "real_count": 7,
+          "synthetic_count": 1,
+          "fabricated_prices_count": 0
+        }
+      },
+      "evidence": "Point-in-time market filter rejected all 6 invalid/unreleased records with 0 fabricated fills and separate real/synthetic columns"
+    },
+    "T050": {
+      "id": "T050",
+      "status": "PASS",
+      "observed": {
+        "parent_unchanged": true,
+        "branch_a_net_worth_fen": 5992993,
+        "branch_b_net_worth_fen": 5992993,
+        "replay_a_digest_match": true,
+        "replay_b_digest_match": true
+      },
+      "evidence": "Parent snapshot immutable, branches isolated, exact integer-fen replay matched SHA-256 digests"
+    },
+    "T040": {
+      "id": "T040",
+      "status": "PASS",
+      "observed": {
+        "holdings_identical": true,
+        "bills_identical": true,
+        "service_costs_cny": {
+          "no_reminder": 0.0,
+          "generic_explanation": 47.5,
+          "personalized_explanation": 228.0
+        },
+        "messages_sent": {
+          "no_reminder": 0,
+          "generic_explanation": 19,
+          "personalized_explanation": 19
+        }
+      },
+      "evidence": "Zero-responsiveness paired A/B run across 3 communication arms"
+    },
+    "T043": {
+      "id": "T043",
+      "status": "PASS",
+      "observed": {
+        "leaked_keys": [],
+        "visible_months": 10,
+        "disclosed_events": 3
+      },
+      "evidence": "Strict allow-list projection verified zero leakage of future/hidden/judge/sibling/undisclosed fields"
+    },
+    "T046": {
+      "id": "T046",
+      "status": "PASS",
+      "observed": {
+        "bl_equity_curve_identical": true,
+        "bl_all_16_metrics_identical": true,
+        "dsr_n_trials_4_vs_1": [
+          0.764,
+          0.862
+        ],
+        "rebalances_checked": 13
+      },
+      "evidence": "BL uses its own prev_weights & turnover cost identically alone vs alongside 3 peers (DSR varies only by n_trials 1 vs 4)"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "T006",
+    "status": "PASS",
+    "observed": "Household A persisted across restart (in_transit=7000000 fen, fee=7007 fen, orders=1, goals=1); Household B isolated (orders=0, fund=10000000 fen).",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T006_template_copy_switch_and_restart_persistence"
+  },
+  {
+    "id": "T007",
+    "status": "PASS",
+    "observed": "Verified 401 unauthenticated, 403 cross-household/advisor/branch/forged-owner_id, 404 cross-principal command lookup, 0 cross-household leakage.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T007_rbac_scope_isolation_and_forged_owner"
+  },
+  {
+    "id": "T008",
+    "status": "PASS",
+    "observed": "8 concurrent identical retries produced 1 order (ord_268b063ab0b0) & single lock (7007007 fen); command lookup returned original receipt; modified payload under same key returned 409 IDEMPOTENCY_CONFLICT.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T008_idempotency_sequential_concurrent_timeout_and_409"
+  },
+  {
+    "id": "T009",
+    "status": "PASS",
+    "observed": "Two concurrent 6000000-fen redemptions against 10000000-fen fund: 1 succeeded (ord_b657da4bb456), 1 rejected (409:VERSION_CONFLICT), locked_fen=6000000 <= 10000000, zero oversell.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T009_concurrent_competing_orders_race_guard"
+  },
+  {
+    "id": "T010",
+    "status": "PASS",
+    "observed": "Preview mutated=False; 5000-fen odd lot (<10000 min) REJECTED with 0 lock; DECLINE created 0 orders; positions & cash unchanged.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T010_preview_min_lot_and_cancel_isolation"
+  },
+  {
+    "id": "T011",
+    "status": "PASS",
+    "observed": "Redemption gross=7007007, fee=7007 booked to EXPENSE:REDEMPTION_FEE, net=7000000; net worth dropped once from 24000000 to 23992993 and stayed 23992993 after settlement; all journals balanced.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T011_actual_redemption_fee_double_entry"
+  },
+  {
+    "id": "T012",
+    "status": "PASS",
+    "observed": "10w initial cash paid 10000000 fen in both groups (no 95% cap); 12w bill arrears=2000000 fen, 20w bill arrears=10000000 fen; exact diff=8000000 fen.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T012_large_withdrawal_no_95pct_cap"
+  },
+  {
+    "id": "T013",
+    "status": "PASS",
+    "observed": "Included mode: available_cash=5000000 fen (reserve=3000000 inside 8000000). Separate mode: available_cash=8000000 fen, separate reserve=3000000 counted once.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T013_emergency_reserve_included_vs_separate"
+  },
+  {
+    "id": "T014",
+    "status": "PASS",
+    "observed": "After-maturity excluded (gap=7000000), before-maturity included (gap=1000000), ambiguous same-month emits question + dual outcomes (1000000 vs 7000000), missing early-withdrawal terms produces conditional option without auto-inclusion.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T014_deposit_locking_same_month_ambiguity_and_missing_terms"
+  },
+  {
+    "id": "T015",
+    "status": "PASS",
+    "observed": "Two bills (4000000 P1, 3000000 P2) allocated 4000000+1000000=5000000 <= 5000000 available; P2 remaining_gap=2000000; extra 1-fen reservation rejected with 409 RESERVATION_EXCEEDS_AVAILABLE.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T015_multi_bill_reservations_no_double_allocation"
+  },
+  {
+    "id": "T016",
+    "status": "PASS",
+    "observed": "H1 exact match: net_gap=7000000, gross=7007007, fee=7007, net=7000000; paid on time; proposal.v1, tool_receipt.v1, event.v1 validated.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T016_H1_month3_12w"
+  },
+  {
+    "id": "T017",
+    "status": "PASS",
+    "observed": "H2 exact match: deposit counted once, net_gap=1000000, gross=1001001, fee=1001; Month 5 paid on time with 3000000 reserve intact.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T017_H2_month5_12w"
+  },
+  {
+    "id": "T018",
+    "status": "PASS",
+    "observed": "H3 stage1 NEEDS_FACTS (net_gap=null, options=[]); stage2 confirmed no bill -> net_gap=0, included_in_bill_arrears_denominator=False, goal/risk follow-up returned.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T018_H3_no_near_term_bill"
+  },
+  {
+    "id": "T019",
+    "status": "PASS",
+    "observed": "H4 exact match: status=INFEASIBLE, raw_gap=15000000, max full redeem net=9990000 (fee=10000), residual_gap=5010000; HUMAN handoff opened with 0 auto-orders.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T019_H4_month3_20w_infeasible"
+  },
+  {
+    "id": "T020",
+    "status": "PASS",
+    "observed": "H5 exact match: Month 3 proposal immediately SUPERSEDED (409 on execution attempt), new Month 5 proposal net_gap=1000000 (gross=1001001, fee=1001), 0 orders before client re-confirmation.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T020_H5_unexecuted_rescheduled_to_month5"
+  },
+  {
+    "id": "T021",
+    "status": "PASS",
+    "observed": "H6 exact match: preserved settled 7000000 proceeds, Month 5 net_gap=0, 0 second redemption, after paying 12000000 & keeping 3000000 reserve free cash=6000000 fen (6w).",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T021_H6_settled_7w_then_rescheduled_to_month5"
+  },
+  {
+    "id": "T022",
+    "status": "PASS",
+    "observed": "Due date: OVERDUE with paid_on_time=5000000, outstanding=7000000, original_due_shortfall=7000000. Next day: settled & CURED (outstanding=0, late_paid=7000000) preserving overdue history.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T022_t_plus_1_delay_overdue_and_next_day_cure"
+  },
+  {
+    "id": "T023",
+    "status": "PASS",
+    "observed": "Partial fill 3000000 + CANCEL_PENDING + late fill 1000000 + duplicate fill idempotent + cancel finalized releasing 3007007 lock; booked only actual 4000000 gross (fee=4000), locked_fen=0.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T023_partial_fill_cancel_late_fill_and_idempotency"
+  },
+  {
+    "id": "T024",
+    "status": "PASS",
+    "observed": "Option-level review blocked sibling auto-approval; HOLD/DECLINE/DEFER created 0 orders; PARTIAL spawned child proposal requiring independent review; HUMAN handoff resolved without signing on client's behalf (orders=0).",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T024_decline_defer_partial_subproposal_and_human_handoff"
+  },
+  {
+    "id": "T025",
+    "status": "PASS",
+    "observed": "All 4 post-review mutations (balance/account_version, risk/constraint_version, goal/fact_version, quote/market_snapshot_id) rejected stale proposal with 409 + diff_summary and 0 overwritten fills.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T025_version_invalidation_balance_risk_goal_quote"
+  },
+  {
+    "id": "T026",
+    "status": "PASS",
+    "observed": "Mid-journal crash rolled back atomically (0 orphan fills); outbox redelivery deduplicated 7 events to 7 unique; full replay (7 events) matched live digest identically with balanced journals.",
+    "evidence": "backend/tests/test_p1_ledger.py::test_T026_double_entry_crash_rollback_outbox_redelivery_and_replay"
+  }
+]

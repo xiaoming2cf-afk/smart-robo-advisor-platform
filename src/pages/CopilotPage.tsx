@@ -536,6 +536,7 @@ export const CopilotPage: React.FC = () => {
   const copilotMessages = useWealthStore((s) => s.copilotMessages);
   const sendCopilotMessage = useWealthStore((s) => s.sendCopilotMessage);
   const executeCopilotAction = useWealthStore((s) => s.executeCopilotAction);
+  const submitUnifiedProposalFlow = useWealthStore((s) => s.submitUnifiedProposalFlow);
   const clearCopilotHistory = useWealthStore((s) => s.clearCopilotHistory);
   const setActivePage = useWealthStore((s) => s.setActivePage);
 
@@ -549,6 +550,12 @@ export const CopilotPage: React.FC = () => {
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [copilotMessages.length, pendingPrompt]);
+
+  // T030: Clear unsent draft & pending bubble immediately when switching household/persona
+  useEffect(() => {
+    setInput('');
+    setPendingPrompt(null);
+  }, [activePersonaId]);
 
   useEffect(() => {
     return () => {
@@ -609,9 +616,29 @@ export const CopilotPage: React.FC = () => {
     }
   };
 
-  const handleExecuteAction = (action: CopilotActionCard) => {
+  const handleExecuteAction = async (action: CopilotActionCard) => {
+    const isPortfolioMutation =
+      action.type === 'APPLY_BL_OPTIMAL' ||
+      action.type === 'APPLY_RISK_PARITY' ||
+      action.type === 'SWITCH_DEFENSIVE';
+    if (isPortfolioMutation) {
+      const flow = await submitUnifiedProposalFlow({
+        reason: `投顾对话采纳建议：${action.labelCn}（非实盘交易）`,
+      });
+      if (!flow.ok) {
+        toast.error('未通过统一提案审核确认流程，禁止旁路采纳', {
+          description: flow.messageCn,
+        });
+        return;
+      }
+      executeCopilotAction(action);
+      toast.success(`已通过审核确认并执行：${action.labelCn}（非实盘交易）`, {
+        description: flow.messageCn,
+      });
+      return;
+    }
     executeCopilotAction(action);
-    toast.success(`已执行 CIO 策略指令：${action.labelCn}`);
+    toast.success(`已执行策略指令：${action.labelCn}`);
   };
 
   const handleRailQuickAction = (

@@ -1,0 +1,156 @@
+{
+  "task_id": "T002",
+  "before": {
+    "timestamp_utc": "2026-12-23T09:05:50.776150+00:00",
+    "read_only_assets": {
+      "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl",
+        "exists": true,
+        "size_bytes": 5309688,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "4f71118873dafb1f0f8aef8fab3638e6b5b07fc06a7989f1ee9cfdb1ec11d700"
+      },
+      "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl",
+        "exists": true,
+        "size_bytes": 1317382,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "375cc0432b7822a7a3a2b47a02246f2ea0eb5e0d4b7b882c8d4ff789dab5e194"
+      },
+      "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl",
+        "exists": true,
+        "size_bytes": 1321809,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "e0d23219e75c0f3459bd274c908919248b188c92a011fa3b2808052736cebc9f"
+      },
+      "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json": {
+        "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json",
+        "exists": true,
+        "size_bytes": 33313,
+        "mtime_utc": "2026-12-23T07:20:16+00:00",
+        "sha256": "18788fd87bcfb8c85c684ed4ca43abf8c8a13d29e2cd5eed7336df4086c00f52"
+      },
+      "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors": {
+        "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
+        "exists": true,
+        "size_bytes": 42504600,
+        "mtime_utc": "2026-12-23T07:17:34+00:00",
+        "sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471"
+      },
+      "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl": {
+        "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl",
+        "exists": true,
+        "size_bytes": 21979,
+        "mtime_utc": "2026-12-23T05:20:22+00:00",
+        "sha256": "bcc07b961f21a9ca77353063f17f91f021125c72abe474d569fccee5f16dd52f"
+      }
+    },
+    "backend_data_store": {
+      "E:\\智能投顾平台\\backend\\data_store\\investor_memory.db": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\investor_memory.db",
+        "exists": true,
+        "size_bytes": 98304,
+        "mtime_utc": "2026-12-23T05:31:16+00:00",
+        "sha256": "b3102cb2f81a37ac9a6db0191a49f43884950158630af7275c1cd21d442a5480"
+      },
+      "E:\\智能投顾平台\\backend\\data_store\\dpo_preference_pairs.jsonl": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\dpo_preference_pairs.jsonl",
+        "exists": true,
+        "size_bytes": 11331,
+        "mtime_utc": "2026-12-23T05:31:16+00:00",
+        "sha256": "125320ecb7e9dcb51a1bbc129e7930a504c1cc3a0af06b1a6cffae1cdee58ee1"
+      },
+      "E:\\智能投顾平台\\backend\\data_store\\portfolio_adoptions.db": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\portfolio_adoptions.db",
+        "exists": true,
+        "size_bytes": 32768,
+        "mtime_utc": "2026-12-23T05:31:28+00:00",
+        "sha256": "fd34835b0d53c93cc175747947457952c9c44fa4abd0ab1eb5d8c3f45068e865"
+      }
+    }
+  },
+  "after": {
+    "timestamp_utc": "2026-12-23T09:22:31.742660+00:00",
+    "read_only_assets": {
+      "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl",
+        "exists": true,
+        "size_bytes": 5309688,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "4f71118873dafb1f0f8aef8fab3638e6b5b07fc06a7989f1ee9cfdb1ec11d700"
+      },
+      "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl",
+        "exists": true,
+        "size_bytes": 1317382,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "375cc0432b7822a7a3a2b47a02246f2ea0eb5e0d4b7b882c8d4ff789dab5e194"
+      },
+      "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl": {
+        "path": "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl",
+        "exists": true,
+        "size_bytes": 1321809,
+        "mtime_utc": "2026-12-23T05:04:54+00:00",
+        "sha256": "e0d23219e75c0f3459bd274c908919248b188c92a011fa3b2808052736cebc9f"
+      },
+      "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json": {
+        "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json",
+        "exists": true,
+        "size_bytes": 33313,
+        "mtime_utc": "2026-12-23T07:20:16+00:00",
+        "sha256": "18788fd87bcfb8c85c684ed4ca43abf8c8a13d29e2cd5eed7336df4086c00f52"
+      },
+      "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors": {
+        "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
+        "exists": true,
+        "size_bytes": 42504600,
+        "mtime_utc": "2026-12-23T07:17:34+00:00",
+        "sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471"
+      },
+      "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl": {
+        "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl",
+        "exists": true,
+        "size_bytes": 21979,
+        "mtime_utc": "2026-12-23T05:20:22+00:00",
+        "sha256": "bcc07b961f21a9ca77353063f17f91f021125c72abe474d569fccee5f16dd52f"
+      }
+    },
+    "backend_data_store": {
+      "E:\\智能投顾平台\\backend\\data_store\\investor_memory.db": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\investor_memory.db",
+        "exists": true,
+        "size_bytes": 98304,
+        "mtime_utc": "2026-12-23T09:10:54+00:00",
+        "sha256": "2ed3a46f84cf031f8b090761e33ef1f0bbadaa51042ab53f8d58dd9f24d2f22b"
+      },
+      "E:\\智能投顾平台\\backend\\data_store\\dpo_preference_pairs.jsonl": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\dpo_preference_pairs.jsonl",
+        "exists": true,
+        "size_bytes": 11331,
+        "mtime_utc": "2026-12-23T05:31:16+00:00",
+        "sha256": "125320ecb7e9dcb51a1bbc129e7930a504c1cc3a0af06b1a6cffae1cdee58ee1"
+      },
+      "E:\\智能投顾平台\\backend\\data_store\\portfolio_adoptions.db": {
+        "path": "E:\\智能投顾平台\\backend\\data_store\\portfolio_adoptions.db",
+        "exists": true,
+        "size_bytes": 32768,
+        "mtime_utc": "2026-12-23T05:31:28+00:00",
+        "sha256": "fd34835b0d53c93cc175747947457952c9c44fa4abd0ab1eb5d8c3f45068e865"
+      }
+    }
+  },
+  "diff_count": 1,
+  "diffs": [
+    {
+      "group": "backend_data_store",
+      "path": "E:\\智能投顾平台\\backend\\data_store\\investor_memory.db",
+      "before_sha256": "b3102cb2f81a37ac9a6db0191a49f43884950158630af7275c1cd21d442a5480",
+      "after_sha256": "2ed3a46f84cf031f8b090761e33ef1f0bbadaa51042ab53f8d58dd9f24d2f22b",
+      "before_exists": true,
+      "after_exists": true
+    }
+  ],
+  "zero_unintended_changes_verified": false,
+  "isolation_notes": "Excluded test_enterprise_memory_get_and_feedback_dpo (writes to production backend/data_store/investor_memory.db & dpo_preference_pairs.jsonl) and 2 live-Ollama tests (Ollama offline; test_real_ollama_6_cases_and_b3_multiturn writes to 逐题结果.jsonl). All other 75 tests ran with zero mutations to E:\\曜金智投资料 and backend/data_store/."
+}

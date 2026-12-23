@@ -1,0 +1,91 @@
+[
+  {
+    "id": "T029",
+    "status": "PASS",
+    "observed": {
+      "grounded_candidate_actions_count": 1,
+      "all_actions_candidate_only": true,
+      "offline_execution_mode": "model_unavailable",
+      "offline_actions_count": 0
+    },
+    "evidence": "backend/tests/test_p2_backend_tools_stream.py::test_t029_chat_grounded_actions_and_offline_honesty"
+  },
+  {
+    "id": "T032",
+    "status": "PASS",
+    "observed": {
+      "mapped_tools_count": 7,
+      "roundtrip_verified": [
+        "compute_cash_gap_fen<->calculate_cash_gap",
+        "query_us_treasury_spread<->query_treasury_spread",
+        "query_account_snapshot<->get_account_snapshot",
+        "query_etf_factsheet_and_bar<->get_instrument_snapshot",
+        "verify_portfolio_constraints<->review_portfolio_constraints",
+        "run_counterfactual_shock<->simulate_scenario",
+        "query_spx_vix_snapshot<->get_market_snapshot"
+      ],
+      "early_withdrawal_terms_preserved": true,
+      "missing_early_terms_blocked": true,
+      "tool_receipt_v1_schema_valid": true
+    },
+    "evidence": "evaluation/p2_tool_mapping.json"
+  },
+  {
+    "id": "T033",
+    "status": "PASS",
+    "observed": {
+      "spread_bp": 3,
+      "percentage_points": 0.03,
+      "null_ten_year_status": "missing",
+      "null_ten_year_missing_fields": [
+        "tenYearPct"
+      ],
+      "null_coerced_to_zero": false
+    },
+    "evidence": "backend/tests/test_p2_backend_tools_stream.py::test_t033_treasury_spread_and_null_handling"
+  },
+  {
+    "id": "T034",
+    "status": "PASS",
+    "observed": {
+      "positive_control_valid": true,
+      "cross_household_rejected": true,
+      "expired_receipt_rejected": true,
+      "wrong_date_rejected": true,
+      "same_tool_mismatch_rejected": true,
+      "cross_request_rejected": true
+    },
+    "evidence": "backend/tests/test_p2_backend_tools_stream.py::test_t034_strict_evidence_ownership_validator"
+  },
+  {
+    "id": "T035",
+    "status": "PASS",
+    "observed": {
+      "scenarios_verified": [
+        "infeasible",
+        "settlement_conflict",
+        "risk_contradiction"
+      ],
+      "handoff_ids": {
+        "infeasible": "ho_1e3b409c9a",
+        "settlement_conflict": "ho_d85f235fb1",
+        "risk_contradiction": "ho_8b78e73efe"
+      },
+      "settlement_conflict_splits_filled_and_cancellable": true,
+      "can_bypass_client_choice": false
+    },
+    "evidence": "backend/tests/test_p2_backend_tools_stream.py::test_t035_structured_human_handoff_tickets"
+  },
+  {
+    "id": "T036",
+    "status": "PASS",
+    "observed": {
+      "initial_events_a": 3,
+      "resumed_events_a": 1,
+      "duplicate_events": 0,
+      "cross_household_bleed_a_to_b": 0,
+      "unauthorized_stream_status": 403
+    },
+    "evidence": "backend/tests/test_p2_backend_tools_stream.py::test_t036_resumable_sse_stream_and_household_isolation"
+  }
+]

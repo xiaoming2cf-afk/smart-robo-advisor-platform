@@ -1,5 +1,14 @@
 """Aurelia Wealth · 曜金智投 — SQLite Long-Term Investor Memory & DPO/GRPO Feedback Loop."""
 
+from .household_ledger import (
+    DEFAULT_LEDGER_DB_PATH,
+    HouseholdLedger,
+    LedgerError,
+    calc_fee_fen,
+    get_default_ledger,
+    set_default_ledger,
+    solve_gross_for_net_fen,
+)
 from .sqlite_memory import (
     DEFAULT_DB_PATH,
     DEFAULT_DPO_EXPORT_PATH,
@@ -20,4 +29,11 @@ __all__ = [
     "get_investor_full_context",
     "record_user_feedback",
     "export_dpo_jsonl",
+    "DEFAULT_LEDGER_DB_PATH",
+    "HouseholdLedger",
+    "LedgerError",
+    "calc_fee_fen",
+    "get_default_ledger",
+    "set_default_ledger",
+    "solve_gross_for_net_fen",
 ]

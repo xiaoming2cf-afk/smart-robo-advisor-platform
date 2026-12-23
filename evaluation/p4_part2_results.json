@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T056",
+    "status": "PASS",
+    "observed": "Live local Ollama qwen3.5:4b (digest=d8b0f5e9760cd168..., Q4_K_M) executed all 6 H1-H6 cases (8 turns): 2/6 final turns passed (H3, H5 T2), 4/6 failed (H1=4万 vs 7万, H2=3.4万 vs 1万, H4=14万 vs 5.01万/15万, H6=2.9万 vs 0万/6万; denominator=6). Tool invoked on 1/8 turns (H5 T2 — passed!). validator_intercepted=0, unavailable=0. Temp ollama serve PID cleaned up.",
+    "evidence": "evaluation/t056_base_model_log.jsonl"
+  },
+  {
+    "id": "T058",
+    "status": "BLOCKED",
+    "observed": "Pure-Python v2 dry validation PASSED (1,200 v2_train / 300 v2_dev, blind & dev blocked for training, 0 judge/think leaks, fits 2048 ctx, smoke100 resume artifacts intact read-only). Live multi-epoch v2 SFT honestly BLOCKED by (1) missing D:\\曜金智投资料_venv\\gpu_train (needs user approval to restore offline) and (2) active 20.0W RTX 4060 firmware cap (~5.41h/epoch).",
+    "evidence": "evaluation/t058_v2_train_check.json"
+  },
+  {
+    "id": "T059",
+    "status": "PASS_GUARD_BLOCKED_LIVE_HF_SWAP",
+    "observed": "ModelMountController verified base Qwen3.5-4B manifest SHA-256 (2e39a468...), smoke100 adapter SHA-256 (becc84fc...), live Ollama qwen3.5:4b digest (d8b0f5e9...), rollback to base, and loud fail-closed rejection of nonexistent_adapter_v999 (AdapterNotFoundError) and bad digest (DigestMismatchError) with ZERO silent fallback. Live HF/PEFT GPU swap honestly BLOCKED pending GPU venv restore approval.",
+    "evidence": "backend/agents/model_registry.py, evaluation/t059_adapter_mount.json"
+  },
+  {
+    "id": "T060",
+    "status": "PASS_PARTIAL_ARM_C_BLOCKED",
+    "observed": "Paired H1-H6 comparison (strict headline check): Arm A (deterministic rules+tools) 6/6 vs Arm B (live Ollama qwen3.5:4b base+tools) raw=1/6, final=2/6 (tool invoked 1/6 final turns: H5 T2 passed; 0/4 arithmetic passed without tool!). Arm C (HF NF4 + smoke100 same-engine) honestly BLOCKED pending GPU venv restore approval.",
+    "evidence": "evaluation/t060_paired_compare.json"
+  }
+]

@@ -429,7 +429,13 @@ def solve_bl_cvxpy_cvar(
         "engine": "bl-cvxpy-cvar",
         "solver": f"cvxpy ({_CVXPY_VERSION}) / {used_solver}",
         "solver_status": status,
+        "status": "OPTIMAL" if (cvar_feasible and all_passed) else "INFEASIBLE",
         "cvar_feasible": cvar_feasible,
+        "infeasibility_reason": (
+            None
+            if (cvar_feasible and all_passed)
+            else f"Requested constraints infeasible (min achievable CVaR_95={realized_cvar95:.4f} vs cap={cvar_cap:.4f})"
+        ),
         "gamma": round(gamma, 4),
         "weights": vector_to_weights_dict(w_sol),
         "metrics": metrics,
@@ -787,4 +793,201 @@ def solve_regime_meta_allocation(
             "hrp": hrp_clean,
         },
         "source_ids": ["SRC-OPT-CVXPY-CVAR", "SRC-OPT-LOPEZ-HRP", "SRC-OPT-REGIME-META"],
+    }
+
+
+def audit_portfolio_proposal(
+    weights: np.ndarray | Dict[str, float],
+    *,
+    max_equity_cap: float,
+    max_cvar_95: float,
+    claimed_cvar_95: Optional[float] = None,
+    quote_age_seconds: float = 0.0,
+    max_quote_age_seconds: float = 300.0,
+    min_defensive_weight: Optional[float] = None,
+    max_single_asset_cap: Optional[float] = None,
+    scenarios: Optional[np.ndarray] = None,
+    cov: Optional[np.ndarray] = None,
+    mu: Optional[np.ndarray] = None,
+    seed: int = 20260401,
+    n_scenarios: int = 500,
+    cvar_claim_tol: float = 0.005,
+) -> Dict[str, Any]:
+    """
+    Independent stateless fiduciary constraint verifier.
+    Recomputes ALL metrics from raw scenarios/weights (never trusts caller-claimed CVaR!).
+    Deterministic across repeated submissions: an out-of-bounds proposal can NEVER pass on retry.
+    """
+    w = weights_dict_to_vector(weights) if isinstance(weights, dict) else np.asarray(weights, dtype=np.float64)
+    n = len(ASSET_IDS)
+    if w.shape != (n,) or not np.all(np.isfinite(w)):
+        return {
+            "decision": "REJECTED_INVALID_WEIGHTS",
+            "approved": False,
+            "hard_constraints_satisfied": False,
+            "checks": [],
+            "reasons": ["weights vector invalid or non-finite"],
+        }
+
+    sigma = COVARIANCE_MATRIX if cov is None else np.asarray(cov, dtype=np.float64)
+    mu_vec = (EXPECTED_RETURNS - TER_VECTOR) if mu is None else np.asarray(mu, dtype=np.float64)
+    scen = (
+        scenarios
+        if scenarios is not None
+        else _generate_cvar_scenarios(mu_vec, sigma, n_scenarios=n_scenarios, df=6.0, seed=seed)
+    )
+
+    eq_mask = np.array([1.0 if i in EQUITY_INDICES else 0.0 for i in range(n)], dtype=np.float64)
+    def_mask = np.array([1.0 if i in DEFENSIVE_INDICES else 0.0 for i in range(n)], dtype=np.float64)
+    lb = MIN_WEIGHTS.copy()
+    ub = MAX_WEIGHTS.copy()
+    if max_single_asset_cap is not None:
+        ub = np.minimum(ub, float(max_single_asset_cap))
+
+    sum_w = float(np.sum(w))
+    eq_w = float(eq_mask @ w)
+    def_w = float(def_mask @ w)
+    _, recomputed_cvar = compute_empirical_cvar(w, scen, alpha=0.95)
+    tol = 1e-4
+
+    reasons: List[str] = []
+    if float(quote_age_seconds) > float(max_quote_age_seconds):
+        reasons.append(f"STALE_QUOTE: age={quote_age_seconds}s > limit={max_quote_age_seconds}s")
+    if claimed_cvar_95 is not None and abs(float(claimed_cvar_95) - recomputed_cvar) > cvar_claim_tol:
+        reasons.append(
+            f"FORGED_CVAR: claimed={float(claimed_cvar_95):.5f} vs recomputed={recomputed_cvar:.5f}"
+        )
+
+    checks = [
+        {
+            "name": "budget_sum_to_one",
+            "limit": 1.0,
+            "actual": round(sum_w, 6),
+            "passed": abs(sum_w - 1.0) <= 1e-5,
+        },
+        {
+            "name": "box_bounds",
+            "limit": round(float(np.max(ub)), 4),
+            "actual": round(float(np.max(w)), 6),
+            "passed": bool(np.all(w >= lb - tol) and np.all(w <= ub + tol)),
+        },
+        {
+            "name": "equity_class_cap",
+            "limit": round(float(max_equity_cap), 4),
+            "actual": round(eq_w, 6),
+            "passed": eq_w <= float(max_equity_cap) + tol,
+        },
+        {
+            "name": "hard_cvar_95",
+            "limit": round(float(max_cvar_95), 4),
+            "actual": round(recomputed_cvar, 6),
+            "passed": recomputed_cvar <= float(max_cvar_95) + 5e-4,
+        },
+        {
+            "name": "fresh_quote",
+            "limit": float(max_quote_age_seconds),
+            "actual": float(quote_age_seconds),
+            "passed": float(quote_age_seconds) <= float(max_quote_age_seconds),
+        },
+    ]
+    if claimed_cvar_95 is not None:
+        checks.append(
+            {
+                "name": "cvar_claim_integrity",
+                "limit": cvar_claim_tol,
+                "actual": round(abs(float(claimed_cvar_95) - recomputed_cvar), 6),
+                "passed": abs(float(claimed_cvar_95) - recomputed_cvar) <= cvar_claim_tol,
+            }
+        )
+    if min_defensive_weight is not None and min_defensive_weight > 0.0:
+        checks.append(
+            {
+                "name": "min_defensive_floor",
+                "limit": round(float(min_defensive_weight), 4),
+                "actual": round(def_w, 6),
+                "passed": def_w >= float(min_defensive_weight) - tol,
+            }
+        )
+
+    for c in checks:
+        if not c["passed"] and not any(c["name"] in r for r in reasons):
+            reasons.append(f"VIOLATION_{c['name'].upper()}: actual={c['actual']} vs limit={c['limit']}")
+
+    approved = len(reasons) == 0
+    if any(r.startswith("STALE_QUOTE") for r in reasons):
+        decision = "REJECTED_STALE_QUOTE"
+    elif any(r.startswith("FORGED_CVAR") for r in reasons):
+        decision = "REJECTED_FORGED_CVAR"
+    elif not approved:
+        decision = "REJECTED_CONSTRAINT_VIOLATION"
+    else:
+        decision = "APPROVED"
+
+    return {
+        "decision": decision,
+        "approved": approved,
+        "hard_constraints_satisfied": approved,
+        "recomputed_cvar_95": round(recomputed_cvar, 6),
+        "equity_weight": round(eq_w, 6),
+        "defensive_weight": round(def_w, 6),
+        "checks": checks,
+        "reasons": reasons,
+    }
+
+
+def inspect_risk_score_vs_constraint_effect(
+    fixed_weights: Dict[str, float],
+    score_a: float = 35.0,
+    score_b: float = 72.0,
+    *,
+    explicit_equity_cap_override: Optional[float] = None,
+    explicit_cvar_cap_override: Optional[float] = None,
+) -> Dict[str, Any]:
+    """
+    Distinguishes upstream risk-score effects from real constraint changes:
+      1. Fixed-weight mode: changing `risk_dna_score` alone does NOT move frozen weights;
+         it moves the upstream tier limits (and thus fiduciary pass/fail audit verdict).
+      2. Re-optimized mode: changing `risk_dna_score` or explicit caps DOES re-solve weights.
+    """
+    tier_a = get_risk_tier_meta(score_a)
+    tier_b = get_risk_tier_meta(score_b)
+    eq_a = float(explicit_equity_cap_override) if explicit_equity_cap_override is not None else float(tier_a["maxEquityCap"])
+    eq_b = float(explicit_equity_cap_override) if explicit_equity_cap_override is not None else float(tier_b["maxEquityCap"])
+    cvar_a = (
+        float(explicit_cvar_cap_override)
+        if explicit_cvar_cap_override is not None
+        else round(min(0.32, abs(float(tier_a["maxDrawdownTolerance"])) * 1.05), 4)
+    )
+    cvar_b = (
+        float(explicit_cvar_cap_override)
+        if explicit_cvar_cap_override is not None
+        else round(min(0.32, abs(float(tier_b["maxDrawdownTolerance"])) * 1.05), 4)
+    )
+
+    audit_a = audit_portfolio_proposal(fixed_weights, max_equity_cap=eq_a, max_cvar_95=cvar_a)
+    audit_b = audit_portfolio_proposal(fixed_weights, max_equity_cap=eq_b, max_cvar_95=cvar_b)
+
+    opt_a = solve_bl_cvxpy_cvar(risk_dna_score=score_a, max_equity_cap=eq_a, max_cvar_95=cvar_a)
+    opt_b = solve_bl_cvxpy_cvar(risk_dna_score=score_b, max_equity_cap=eq_b, max_cvar_95=cvar_b)
+    wa = np.array([opt_a["weights"][aid] for aid in ASSET_IDS], dtype=np.float64)
+    wb = np.array([opt_b["weights"][aid] for aid in ASSET_IDS], dtype=np.float64)
+
+    return {
+        "fixed_weights_mode": {
+            "weights_changed": False,
+            "risk_score_role": "upstream_tier_limit_and_audit_threshold",
+            "audit_at_score_a": {"score": score_a, "eq_cap": eq_a, "cvar_cap": cvar_a, "decision": audit_a["decision"], "approved": audit_a["approved"]},
+            "audit_at_score_b": {"score": score_b, "eq_cap": eq_b, "cvar_cap": cvar_b, "decision": audit_b["decision"], "approved": audit_b["approved"]},
+            "audit_verdict_changed": audit_a["approved"] != audit_b["approved"],
+        },
+        "reoptimized_mode": {
+            "weights_changed": bool(float(np.sum(np.abs(wa - wb))) > 1e-4),
+            "weight_l1_diff": round(float(np.sum(np.abs(wa - wb))), 6),
+            "equity_weight_a": opt_a["equity_weight"],
+            "equity_weight_b": opt_b["equity_weight"],
+            "equity_weight_delta": round(opt_b["equity_weight"] - opt_a["equity_weight"], 6),
+            "cvar_a": opt_a["metrics"]["scenarioCvar95"],
+            "cvar_b": opt_b["metrics"]["scenarioCvar95"],
+            "cvar_delta": round(opt_b["metrics"]["scenarioCvar95"] - opt_a["metrics"]["scenarioCvar95"], 6),
+        },
     }

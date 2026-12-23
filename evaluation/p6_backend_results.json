@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T069",
+    "status": "PASS",
+    "observed": "Verified QUEUED->RUNNING->PAUSED->CRASH(seq=6)->RESUMED->SUCCEEDED on 10-item batch (duplicate_executions=0, committed_items=10, heartbeats & checkpoints recorded) plus isolated CANCELLED job (stopped at seq=1 without affecting job-batch-01).",
+    "evidence": "E:\\智能投顾平台\\backend\\memory\\job_recovery.py, E:\\智能投顾平台\\backend\\tests\\test_p6_recovery_and_security.py"
+  },
+  {
+    "id": "T070",
+    "status": "PASS",
+    "observed": "Isolated :memory: backup & migration of investor_memory.db succeeded: legacy_tables_preserved=True, replayed_seqs=[1, 2, 3], replayed_cash_fen=3000000, journal_balanced=True, rollback_exact_match=True, originals_untouched=True (SHA-256 unchanged: 2ed3a46f84cf031f...).",
+    "evidence": "E:\\智能投顾平台\\backend\\memory\\job_recovery.py, E:\\智能投顾平台\\backend\\tests\\test_p6_recovery_and_security.py"
+  },
+  {
+    "id": "T071",
+    "status": "PASS",
+    "observed": "Scanned 37 files across dist/, evaluation/, src/services/, backend/agents/: secret_findings=0, raw_pii_findings=0, unauthorized_outbound_llm=0, loopback_only_enforced=True.",
+    "evidence": "E:\\智能投顾平台\\backend\\memory\\job_recovery.py, E:\\智能投顾平台\\backend\\tests\\test_p6_recovery_and_security.py"
+  }
+]

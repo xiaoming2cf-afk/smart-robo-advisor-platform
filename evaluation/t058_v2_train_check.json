@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-12-23T09:36:25.538169+00:00",
+  "task_id": "T058",
+  "status": "BLOCKED",
+  "dry_validation_status": "PASS",
+  "blocked_reasons": [
+    "Missing isolated CUDA training venv `D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe` (no longer present on D: drive; recreating it requires explicit user consent under the no-new-folder constraint).",
+    "Laptop RTX 4060 firmware cap active: Current Power Limit=20.0W (default 55W / max 80W, SW Power Cap & SW Thermal Slowdown active -> ~5.41h/epoch at measured 16.24s/sample)."
+  ],
+  "corpus_audit": {
+    "v2_train_path": "e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl",
+    "v2_train_sha256": "77bf3b1907171d3edbc88413784c741c53214722fa55aff2558a0a6a03967525",
+    "v2_dev_path": "e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl",
+    "v2_dev_sha256": "5c5060533a899b8a191b6aefe1265d517a96d34cb551c70d9bac14d59ac94f18",
+    "v2_train_count": 1200,
+    "v2_dev_count": 300,
+    "blind_blocked_for_training": true,
+    "dev_blocked_for_training": true,
+    "task_counts": {
+      "cash": 300,
+      "documents": 180,
+      "markets": 160,
+      "portfolio": 240,
+      "stress": 120,
+      "tools": 200
+    },
+    "variant_counts": {
+      "condition_shift": 300,
+      "missing_info": 300,
+      "normal": 300,
+      "wrong_claim": 300
+    },
+    "tool_call_rows": 1035,
+    "clarification_rows": 165,
+    "judge_field_leak_count": 0,
+    "think_tag_leak_count": 0,
+    "char_len_min_p50_p95_max": [
+      1177,
+      1834,
+      2092,
+      2100
+    ],
+    "assistant_char_len_min_p50_p95_max": [
+      118,
+      385,
+      494,
+      500
+    ],
+    "estimated_max_tokens_upper_bound": 1470,
+    "fits_2048_context_without_truncation": true
+  },
+  "hyperparameters_and_schedule": {
+    "base_model": "Qwen/Qwen3.5-4B",
+    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "quantization": "NF4 4-bit double-quant (bf16 compute)",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "effective_batch_size": 8,
+    "steps_per_epoch": 150,
+    "warmup_steps": 7,
+    "peak_lr": 0.0001,
+    "lr_curve_sample": [
+      {
+        "step": 1,
+        "lr": 1.429e-05
+      },
+      {
+        "step": 7,
+        "lr": 0.0001
+      },
+      {
+        "step": 8,
+        "lr": 0.0001
+      },
+      {
+        "step": 38,
+        "lr": 9.005e-05
+      },
+      {
+        "step": 76,
+        "lr": 5.615e-05
+      },
+      {
+        "step": 113,
+        "lr": 2.061e-05
+      },
+      {
+        "step": 150,
+        "lr": 5.01e-06
+      }
+    ]
+  },
+  "existing_smoke100_resume_state_readonly": {
+    "adapter_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
+    "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "adapter_manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1",
+    "optimizer_pt_bytes": 21865813,
+    "trainer_state": {
+      "global_step": 100,
+      "saved_at_utc": "2026-12-23T07:17:34.151846+00:00",
+      "mode": "smoke_100",
+      "seed": 20261222,
+      "lr": 0.0001,
+      "grad_accum": 1,
+      "init_loss_5avg": 0.758014,
+      "final_loss_5avg": 0.05712400000000001
+    },
+    "untouched_readonly": true
+  },
+  "gpu_telemetry": {
+    "current_power_limit_w": 20.0,
+    "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 3763 MiB, 4195 MiB, 98 %, 82, 17.78 W, 1545 MHz",
+    "gpu_venv_present": false
+  },
+  "offline_restore_command_requires_user_approval": "uv venv D:\\曜金智投资料_venv\\gpu_train --python 3.11 && uv pip install --python D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe --offline E:\\曜金智投资料\\环境\\wheels\\torch-2.8.0+cu126-cp311-cp311-win_amd64.whl transformers>=5.0.0 peft>=0.15.0 bitsandbytes>=0.45.0 accelerate>=1.3.0 datasets>=3.0.0 safetensors>=0.5.0 huggingface_hub>=0.28.0 triton-windows flash-linear-attention fla-core einops",
+  "recommended_v2_train_command": "D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe -u e:\\智能投顾平台\\training\\real_gpu_sft.py --mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 --max-seq-len 2048 --train-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl --dev-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl"
+}

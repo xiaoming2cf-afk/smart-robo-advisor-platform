@@ -1,0 +1,256 @@
+{
+  "task_id": "T005",
+  "timestamp_utc": "2026-12-23T09:05:50.776150+00:00",
+  "secrets_scanned": false,
+  "smoke_vs_formal_separation": {
+    "real_100step_smoke": {
+      "status": "实有",
+      "adapter_path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
+      "adapter_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+      "verification_log": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json"
+    },
+    "formal_full_sft": {
+      "status": "计划",
+      "completed": false,
+      "notes": "整轮正式训练与独立对照尚未完成，绝不与 100 步短程烟测混淆。"
+    }
+  },
+  "classification_counts": {
+    "实有": 12,
+    "计划": 2,
+    "旧演练": 8,
+    "未验证": 1
+  },
+  "items": [
+    {
+      "name": "训练集.jsonl (v1 1200)",
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\训练集.jsonl",
+      "category": "dataset",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 5309688,
+      "entry_count": null,
+      "notes": "v1 数据集训练集，存在 T053 组合审核跨区重叠待核验"
+    },
+    {
+      "name": "开发集.jsonl (v1 300)",
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\开发集.jsonl",
+      "category": "dataset",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 1317382,
+      "entry_count": null,
+      "notes": "v1 数据集开发集（300 条），含 T053 组合审核与训练重复"
+    },
+    {
+      "name": "封存测试集.jsonl (v1 300)",
+      "path": "E:\\曜金智投资料\\数据\\样本划分\\封存测试集.jsonl",
+      "category": "dataset",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 1321809,
+      "entry_count": null,
+      "notes": "v1 封存测试集（300 条），只读封存"
+    },
+    {
+      "name": "行情与宏观目录",
+      "path": "E:\\曜金智投资料\\数据\\行情与宏观",
+      "category": "dataset",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": null,
+      "entry_count": 5,
+      "notes": "实盘/真实整理 Parquet（国债、SPX、VIX、510300/511010 等）"
+    },
+    {
+      "name": "基础权重 Qwen3.5-4B",
+      "path": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
+      "category": "base_weights",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": null,
+      "entry_count": 16,
+      "notes": "同一基座 Qwen/Qwen3.5-4B 本地基础权重目录"
+    },
+    {
+      "name": "Ollama 本地模型仓 (qwen3.5:4b)",
+      "path": "D:\\自己的ai\\models\\text\\ollama",
+      "category": "ollama_weights",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": null,
+      "entry_count": 4,
+      "notes": "本地 Ollama 模型仓，供运行期推理"
+    },
+    {
+      "name": "真实 100 步短程适配器 qwen35_4b_smoke100_v1",
+      "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
+      "category": "smoke_adapter",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 42504600,
+      "entry_count": null,
+      "notes": "真实 RTX 4060 100-step NF4 QLoRA 短程适配器（非正式整轮 SFT）"
+    },
+    {
+      "name": "短程训练验证报告 短程训练验证.json",
+      "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\训练\\短程训练验证.json",
+      "category": "smoke_report",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 33313,
+      "entry_count": null,
+      "notes": "真实 100 步短程训练 + 重载一致 + 101 步恢复探针验证记录"
+    },
+    {
+      "name": "正式整轮 SFT 适配器",
+      "path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_sft_formal",
+      "category": "formal_sft_adapter",
+      "classification": "计划",
+      "exists": false,
+      "size_bytes": null,
+      "entry_count": null,
+      "notes": "正式整轮 SFT 尚未执行，与真实 100 步短程适配器严格区分"
+    },
+    {
+      "name": "逐题结果.jsonl (6题+多轮)",
+      "path": "E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl",
+      "category": "runtime_eval_log",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 21979,
+      "entry_count": null,
+      "notes": "run-20261222-2248-qwen35 本地 Ollama 6题+多轮运行记录"
+    },
+    {
+      "name": "training/artifacts/env_report.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\env_report.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 4331,
+      "entry_count": null,
+      "notes": "早期环境/锁文件/导出清单记录，需结合当前提交核验"
+    },
+    {
+      "name": "training/artifacts/grpo_reward_audit.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\grpo_reward_audit.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 2612,
+      "entry_count": null,
+      "notes": "早期演练/合成语料或干跑审计产物，非正式整轮训练"
+    },
+    {
+      "name": "training/artifacts/layout_20dir_manifest.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\layout_20dir_manifest.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 16669,
+      "entry_count": null,
+      "notes": "早期环境/锁文件/导出清单记录，需结合当前提交核验"
+    },
+    {
+      "name": "training/artifacts/model_lock_inspection.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\model_lock_inspection.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 752,
+      "entry_count": null,
+      "notes": "早期环境/锁文件/导出清单记录，需结合当前提交核验"
+    },
+    {
+      "name": "training/artifacts/quant_export_manifest.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\quant_export_manifest.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 5275,
+      "entry_count": null,
+      "notes": "早期环境/锁文件/导出清单记录，需结合当前提交核验"
+    },
+    {
+      "name": "training/artifacts/smoke_100steps_report.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\smoke_100steps_report.json",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 1945,
+      "entry_count": null,
+      "notes": "早期演练/合成语料或干跑审计产物，非正式整轮训练"
+    },
+    {
+      "name": "training/artifacts/stage1_sft_plan.json",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\stage1_sft_plan.json",
+      "category": "training_artifact",
+      "classification": "计划",
+      "exists": true,
+      "size_bytes": 1123,
+      "entry_count": null,
+      "notes": "生产阶段训练计划配置，非已完成正式训练产物"
+    },
+    {
+      "name": "training/artifacts/starter_corpus",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\starter_corpus",
+      "category": "training_artifact",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": null,
+      "entry_count": 4,
+      "notes": "早期演练/合成语料或干跑审计产物，非正式整轮训练"
+    },
+    {
+      "name": "training/artifacts/tool_grammars",
+      "path": "E:\\智能投顾平台\\training\\artifacts\\tool_grammars",
+      "category": "training_artifact",
+      "classification": "未验证",
+      "exists": true,
+      "size_bytes": null,
+      "entry_count": 16,
+      "notes": "待核验产物"
+    },
+    {
+      "name": "evaluation/latest_eval_report.json",
+      "path": "E:\\智能投顾平台\\evaluation\\latest_eval_report.json",
+      "category": "eval_report",
+      "classification": "旧演练",
+      "exists": true,
+      "size_bytes": 7674,
+      "entry_count": null,
+      "notes": "历史 10-KPI 报告（旧演练），本轮不得复用为通过徽章"
+    },
+    {
+      "name": "evaluation/neon.py",
+      "path": "E:\\智能投顾平台\\evaluation\\neon.py",
+      "category": "eval_code",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 6143,
+      "entry_count": null,
+      "notes": "现有评测/脚本源码"
+    },
+    {
+      "name": "evaluation/regression_240.py",
+      "path": "E:\\智能投顾平台\\evaluation\\regression_240.py",
+      "category": "eval_code",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 18276,
+      "entry_count": null,
+      "notes": "现有评测/脚本源码"
+    },
+    {
+      "name": "evaluation/scoring.py",
+      "path": "E:\\智能投顾平台\\evaluation\\scoring.py",
+      "category": "eval_code",
+      "classification": "实有",
+      "exists": true,
+      "size_bytes": 35629,
+      "entry_count": null,
+      "notes": "现有评测/脚本源码"
+    }
+  ]
+}
