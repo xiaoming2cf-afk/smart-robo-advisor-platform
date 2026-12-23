@@ -30,6 +30,12 @@ REGISTERED_ADAPTERS: Dict[str, Dict[str, Any]] = {
         "stage": "smoke_100_steps",
         "description": "Real 100-optimizer-step NF4 QLoRA smoke adapter (NOT formal full-epoch SFT).",
     },
+    "qwen35_4b_v2_sft": {
+        "adapter_dir": Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_v2_sft"),
+        "expected_safetensors_sha256": None,
+        "stage": "v2_sft",
+        "description": "Real v2 leak-free corpus NF4 QLoRA SFT adapter on Qwen/Qwen3.5-4B.",
+    },
 }
 
 

@@ -543,18 +543,26 @@ def maybe_enable_fla_triton_kernel() -> Dict[str, Any]:
     """
     Replaces transformers' slow pure-PyTorch `torch_chunk_gated_delta_rule` reference loop
     with the fused Triton `fla.ops.gated_delta_rule.chunk_gated_delta_rule` kernel when available.
-    Automatically forces an ASCII TRITON_CACHE_DIR on Windows NTFS so Triton does not fail on UTF-8 paths.
+    All caches stay strictly inside `E:\\曜金智投资料\\环境\\tmp` (zero writes to D: or C:).
     """
     info: Dict[str, Any] = {"enabled": False, "reason": "not_attempted"}
     try:
-        cache_dir = Path(os.environ.get("TRITON_CACHE_DIR", r"D:\triton_cache"))
-        if any(ord(ch) > 127 for ch in str(cache_dir)):
-            cache_dir = Path(r"D:\triton_cache")
-        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_dir = Path(os.environ.get("TRITON_CACHE_DIR", r"E:\曜金智投资料\环境\tmp"))
+        if not cache_dir.is_dir():
+            return {"enabled": False, "reason": f"triton_cache_dir_missing:{cache_dir}"}
         os.environ["TRITON_CACHE_DIR"] = str(cache_dir)
         os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
-        # Disable FLA autotune sweep overhead if already slow on thermal-capped laptop GPU
         os.environ.setdefault("FLA_USE_FAST_OPS", "1")
+
+        # Work around triton-windows non-ASCII env var UTF-8 decode bug on Windows Chinese paths
+        try:
+            import triton.knobs as _tknobs
+            if hasattr(_tknobs, "getenv"):
+                def _safe_getenv(key, default=None):
+                    return os.environ.get(key, default)
+                _tknobs.getenv = _safe_getenv
+        except Exception:
+            pass
 
         import torch
         import transformers.models.qwen3_5.modeling_qwen3_5 as m35
@@ -1289,9 +1297,9 @@ def cmd_smoke(args: argparse.Namespace) -> int:
             "max_power_limit_w": 80.0,
             "recommended_action": "Switch laptop OEM thermal mode from Quiet/Eco to Performance (55-80W) and ensure unobstructed cooling before running formal 1-epoch SFT.",
             "recommended_formal_sft_command": (
-                r'D:\曜金智投资料_venv\gpu_train\Scripts\python.exe -u e:\智能投顾平台\training\real_gpu_sft.py '
+                r'E:\曜金智投资料\环境\gpu_train\Scripts\python.exe -u e:\智能投顾平台\training\real_gpu_sft.py '
                 r'--mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 '
-                r'--max-seq-len 2048 --adapter-dir E:\曜金智投资料\模型\微调适配器\qwen35_4b_sft_v1'
+                r'--max-seq-len 2048 --adapter-dir E:\曜金智投资料\模型\微调适配器\qwen35_4b_v2_sft'
             ),
         },
         "step_curve": step_logs,
@@ -1935,10 +1943,11 @@ def cmd_v2_check(args: argparse.Namespace) -> int:
             "nvidia_smi": smi,
         },
         "recommended_v2_train_command": (
-            r"D:\曜金智投资料_venv\gpu_train\Scripts\python.exe -u e:\智能投顾平台\training\real_gpu_sft.py "
+            r"E:\曜金智投资料\环境\gpu_train\Scripts\python.exe -u e:\智能投顾平台\training\real_gpu_sft.py "
             r"--mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 --max-seq-len 2048 "
             r"--train-jsonl e:\智能投顾平台\training\artifacts\starter_corpus\v2_train.jsonl "
-            r"--dev-jsonl e:\智能投顾平台\training\artifacts\starter_corpus\v2_dev.jsonl"
+            r"--dev-jsonl e:\智能投顾平台\training\artifacts\starter_corpus\v2_dev.jsonl "
+            r"--adapter-dir E:\曜金智投资料\模型\微调适配器\qwen35_4b_v2_sft"
         ),
     }
     out_path = repo_root / "evaluation" / "t058_v2_train_check.json"
@@ -1962,11 +1971,16 @@ def cmd_p4_gpu_eval(args: argparse.Namespace) -> int:
     repo_root = Path(__file__).resolve().parents[1]
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
-    from backend.agents.model_registry import (
-        AdapterNotFoundError,
-        DigestMismatchError,
-        ModelMountController,
-    )
+    import importlib.util
+    _mr_path = repo_root / "backend" / "agents" / "model_registry.py"
+    _mr_spec = importlib.util.spec_from_file_location("model_registry_direct", str(_mr_path))
+    assert _mr_spec is not None and _mr_spec.loader is not None
+    _mr_mod = importlib.util.module_from_spec(_mr_spec)
+    sys.modules["model_registry_direct"] = _mr_mod
+    _mr_spec.loader.exec_module(_mr_mod)
+    AdapterNotFoundError = _mr_mod.AdapterNotFoundError
+    DigestMismatchError = _mr_mod.DigestMismatchError
+    ModelMountController = _mr_mod.ModelMountController
 
     model_dir = Path(args.model_dir)
     controller = ModelMountController(

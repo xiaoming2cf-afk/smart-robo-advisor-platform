@@ -519,11 +519,13 @@ def _collect_all_72_items(t072_report: Dict[str, Any]) -> Dict[str, Dict[str, st
             "evidence": ", ".join(["evaluation/p4_part1_results.json", *ev_parts]),
         }
 
-    # --- P4 Part 2: T056 (PASS), T058/T059/T060 (honestly normalized to BLOCKED) ---
+    # --- P4 Part 2: T056, T058, T059, T060 (read live status directly from p4_part2_results.json) ---
     for row in json.loads((EVAL_DIR / "p4_part2_results.json").read_text(encoding="utf-8")):
         tid = row["id"]
-        raw_status = row["status"]
-        if tid in ("T058", "T059", "T060"):
+        raw_status = str(row["status"]).strip()
+        if raw_status in ALLOWED_STATUSES:
+            norm_status = raw_status
+        elif "BLOCKED" in raw_status.upper():
             norm_status = "BLOCKED"
         else:
             norm_status = raw_status

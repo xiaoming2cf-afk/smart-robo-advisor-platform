@@ -1,104 +1,91 @@
 {
-  "timestamp_utc": "2026-12-23T09:49:15.233876+00:00",
+  "timestamp_utc": "2026-12-23T11:37:24.302108+00:00",
   "task_id": "T059",
-  "status": "PASS_GUARD_BLOCKED_LIVE_HF_SWAP",
-  "hf_peft_live_gpu_swap_status": "BLOCKED",
-  "hf_peft_block_reason": "D:\\曜金智投资料_venv\\gpu_train is no longer present on D: drive; awaiting explicit user approval to recreate offline from cached E: wheels before running live in-process HF/PEFT swap.",
-  "base_model_verification": {
-    "base_model_id": "Qwen/Qwen3.5-4B",
-    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-    "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
-    "architectures": [
-      "Qwen3_5ForConditionalGeneration"
-    ],
-    "model_type": "qwen3_5",
-    "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1"
+  "status": "PASS",
+  "base_load_seconds": 45.89,
+  "fla_triton_patch": {
+    "enabled": true,
+    "backend": "fla.ops.gated_delta_rule.chunk_gated_delta_rule (Triton)",
+    "triton_cache_dir": "E:\\曜金智投资料\\环境\\tmp",
+    "check_max_diff_bf16": 0.0
   },
-  "registered_adapters": [
-    {
-      "name": "qwen35_4b_smoke100_v1",
-      "available": true,
+  "step1_base": {
+    "status": {
+      "mode": "base",
+      "engine": "hf_peft_nf4",
+      "precision": "nf4_bf16_compute",
+      "base_model_id": "Qwen/Qwen3.5-4B",
+      "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
+      "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+      "adapter_ref": null,
+      "adapter_dir": null,
+      "adapter_safetensors_sha256": null,
+      "adapter_manifest_sha256": null,
+      "adapter_stage": null,
+      "mounted_at_utc": "2026-12-23T11:26:50Z"
+    },
+    "h1_latency_ms": 120222.2,
+    "h1_output": "### 结论\n**净缺口为 12 万元**，**需要赎回的基金毛额为 12.13 万元**。\n\n### 推导说明\n1.  **资金可用性分析**：\n    *   **活期资金**：总 8 万元，扣除 3 万元不可动用的应急备用金，实际可用活期为 **5 万元**。\n    *   **定存资金**：6 万元锁定至第 4 个月，当前不可用。\n    *   **基金市值**：10 万元（含 0.1"
+  },
+  "step2_mount_adapter": {
+    "status": {
+      "mode": "adapter",
+      "engine": "hf_peft_nf4",
+      "precision": "nf4_bf16_compute",
+      "base_model_id": "Qwen/Qwen3.5-4B",
+      "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
+      "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
       "adapter_ref": "qwen35_4b_smoke100_v1",
       "adapter_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
-      "safetensors_path": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1\\adapter_model.safetensors",
       "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
       "adapter_manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1",
-      "stage": "smoke_100_steps",
-      "trainer_global_step": 100,
-      "base_model_id": "Qwen/Qwen3.5-4B"
-    }
-  ],
-  "ollama_runtime_verification": {
-    "model_name": "qwen3.5:4b",
-    "observed_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-    "expected_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-    "digest_matches_expected": true,
-    "source_log": "evaluation/t056_base_model_log.jsonl",
-    "note": "Ollama default tag qwen3.5:4b serves quantized base weights only; does NOT represent mounted qwen35_4b_smoke100_v1 LoRA adapter."
+      "adapter_stage": "smoke_100_steps",
+      "mounted_at_utc": "2026-12-23T11:31:53Z"
+    },
+    "h1_latency_ms": 6208.0,
+    "h1_output": "资金净缺口为 12 万元，需要赎回基金毛额 12.12 万元。"
   },
-  "step1_base_status": {
-    "mode": "base",
-    "engine": "registry_plus_ollama_guard",
-    "precision": "q4_k_m_live / nf4_readonly_audit",
-    "base_model_id": "Qwen/Qwen3.5-4B",
-    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-    "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
-    "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
-    "adapter_ref": null,
-    "adapter_dir": null,
-    "adapter_safetensors_sha256": null,
-    "adapter_manifest_sha256": null,
-    "adapter_stage": null,
-    "mounted_at_utc": "2026-12-23T09:49:14Z"
+  "step3_rollback_base": {
+    "status": {
+      "mode": "base",
+      "engine": "hf_peft_nf4",
+      "precision": "nf4_bf16_compute",
+      "base_model_id": "Qwen/Qwen3.5-4B",
+      "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
+      "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+      "adapter_ref": null,
+      "adapter_dir": null,
+      "adapter_safetensors_sha256": null,
+      "adapter_manifest_sha256": null,
+      "adapter_stage": null,
+      "mounted_at_utc": "2026-12-23T11:36:45Z"
+    },
+    "h1_latency_ms": 39237.2,
+    "h1_output": "### 结论\n**净缺口为 12 万元**，**需要赎回的基金毛额为 12.13 万元**。\n\n### 推导说明\n1.  **资金可用性分析**：\n    *   **活期资金**：总 8 万元，扣除 3 万元不可动用的应急备用金，实际可用活期为 **5 万元**。\n    *   **定存资金**：6 万元锁定至第 4 个月，当前不可用。\n    *   **基金市值**：10 万元（含 0.1",
+    "exact_match_with_step1_base": true
   },
-  "nonexistent_adapter_rejection": {
+  "step4_nonexistent_adapter_rejection": {
     "error_type": "AdapterNotFoundError",
     "message": "Requested adapter 'nonexistent_adapter_v999' is not registered and directory does not exist. Refusing silent fallback to base model.",
     "rejected_loudly": true
   },
-  "digest_mismatch_rejection": {
+  "step5_digest_mismatch_rejection": {
     "error_type": "DigestMismatchError",
     "message": "Adapter 'qwen35_4b_smoke100_v1' SHA-256 mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000, actual=becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
     "rejected_loudly": true
   },
-  "step2_mount_smoke100_metadata_status": {
-    "mode": "adapter",
-    "engine": "registry_plus_ollama_guard",
-    "precision": "q4_k_m_live / nf4_readonly_audit",
-    "base_model_id": "Qwen/Qwen3.5-4B",
-    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-    "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
-    "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
-    "adapter_ref": "qwen35_4b_smoke100_v1",
-    "adapter_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
-    "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
-    "adapter_manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1",
-    "adapter_stage": "smoke_100_steps",
-    "mounted_at_utc": "2026-12-23T09:49:15Z"
-  },
-  "step3_rollback_base_status": {
-    "mode": "base",
-    "engine": "registry_plus_ollama_guard",
-    "precision": "q4_k_m_live / nf4_readonly_audit",
-    "base_model_id": "Qwen/Qwen3.5-4B",
-    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-    "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
-    "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
-    "adapter_ref": null,
-    "adapter_dir": null,
-    "adapter_safetensors_sha256": null,
-    "adapter_manifest_sha256": null,
-    "adapter_stage": null,
-    "mounted_at_utc": "2026-12-23T09:49:15Z"
-  },
+  "output_changed_under_adapter": true,
   "audit_log": [
     {
       "event": "init_base",
-      "timestamp_utc": "2026-12-23T09:49:14Z",
+      "timestamp_utc": "2026-12-23T11:26:50Z",
       "status": {
         "mode": "base",
-        "engine": "registry_plus_ollama_guard",
-        "precision": "q4_k_m_live / nf4_readonly_audit",
+        "engine": "hf_peft_nf4",
+        "precision": "nf4_bf16_compute",
         "base_model_id": "Qwen/Qwen3.5-4B",
         "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
         "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
@@ -108,19 +95,19 @@
         "adapter_safetensors_sha256": null,
         "adapter_manifest_sha256": null,
         "adapter_stage": null,
-        "mounted_at_utc": "2026-12-23T09:49:14Z"
+        "mounted_at_utc": "2026-12-23T11:26:50Z"
       }
     },
     {
       "event": "mount_rejected",
-      "timestamp_utc": "2026-12-23T09:49:14Z",
+      "timestamp_utc": "2026-12-23T11:31:53Z",
       "requested_adapter": "nonexistent_adapter_v999",
       "error_type": "AdapterNotFoundError",
       "error": "Requested adapter 'nonexistent_adapter_v999' is not registered and directory does not exist. Refusing silent fallback to base model.",
       "active_status_unchanged": {
         "mode": "base",
-        "engine": "registry_plus_ollama_guard",
-        "precision": "q4_k_m_live / nf4_readonly_audit",
+        "engine": "hf_peft_nf4",
+        "precision": "nf4_bf16_compute",
         "base_model_id": "Qwen/Qwen3.5-4B",
         "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
         "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
@@ -130,19 +117,19 @@
         "adapter_safetensors_sha256": null,
         "adapter_manifest_sha256": null,
         "adapter_stage": null,
-        "mounted_at_utc": "2026-12-23T09:49:14Z"
+        "mounted_at_utc": "2026-12-23T11:26:50Z"
       }
     },
     {
       "event": "mount_rejected",
-      "timestamp_utc": "2026-12-23T09:49:14Z",
+      "timestamp_utc": "2026-12-23T11:31:53Z",
       "requested_adapter": "qwen35_4b_smoke100_v1",
       "error_type": "DigestMismatchError",
       "error": "Adapter 'qwen35_4b_smoke100_v1' SHA-256 mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000, actual=becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
       "active_status_unchanged": {
         "mode": "base",
-        "engine": "registry_plus_ollama_guard",
-        "precision": "q4_k_m_live / nf4_readonly_audit",
+        "engine": "hf_peft_nf4",
+        "precision": "nf4_bf16_compute",
         "base_model_id": "Qwen/Qwen3.5-4B",
         "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
         "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
@@ -152,16 +139,16 @@
         "adapter_safetensors_sha256": null,
         "adapter_manifest_sha256": null,
         "adapter_stage": null,
-        "mounted_at_utc": "2026-12-23T09:49:14Z"
+        "mounted_at_utc": "2026-12-23T11:26:50Z"
       }
     },
     {
       "event": "mount_adapter",
-      "timestamp_utc": "2026-12-23T09:49:15Z",
+      "timestamp_utc": "2026-12-23T11:31:53Z",
       "status": {
         "mode": "adapter",
-        "engine": "registry_plus_ollama_guard",
-        "precision": "q4_k_m_live / nf4_readonly_audit",
+        "engine": "hf_peft_nf4",
+        "precision": "nf4_bf16_compute",
         "base_model_id": "Qwen/Qwen3.5-4B",
         "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
         "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
@@ -171,16 +158,16 @@
         "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
         "adapter_manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1",
         "adapter_stage": "smoke_100_steps",
-        "mounted_at_utc": "2026-12-23T09:49:15Z"
+        "mounted_at_utc": "2026-12-23T11:31:53Z"
       }
     },
     {
       "event": "rollback_to_base",
-      "timestamp_utc": "2026-12-23T09:49:15Z",
+      "timestamp_utc": "2026-12-23T11:36:45Z",
       "status": {
         "mode": "base",
-        "engine": "registry_plus_ollama_guard",
-        "precision": "q4_k_m_live / nf4_readonly_audit",
+        "engine": "hf_peft_nf4",
+        "precision": "nf4_bf16_compute",
         "base_model_id": "Qwen/Qwen3.5-4B",
         "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
         "base_model_dir": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
@@ -190,7 +177,7 @@
         "adapter_safetensors_sha256": null,
         "adapter_manifest_sha256": null,
         "adapter_stage": null,
-        "mounted_at_utc": "2026-12-23T09:49:15Z"
+        "mounted_at_utc": "2026-12-23T11:36:45Z"
       }
     }
   ]

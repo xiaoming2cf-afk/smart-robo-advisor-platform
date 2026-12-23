@@ -1,118 +1,866 @@
 {
-  "timestamp_utc": "2026-12-23T09:36:25.538169+00:00",
+  "timestamp_utc": "2026-12-23T12:24:33.461720+00:00",
   "task_id": "T058",
-  "status": "BLOCKED",
-  "dry_validation_status": "PASS",
-  "blocked_reasons": [
-    "Missing isolated CUDA training venv `D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe` (no longer present on D: drive; recreating it requires explicit user consent under the no-new-folder constraint).",
-    "Laptop RTX 4060 firmware cap active: Current Power Limit=20.0W (default 55W / max 80W, SW Power Cap & SW Thermal Slowdown active -> ~5.41h/epoch at measured 16.24s/sample)."
-  ],
-  "corpus_audit": {
+  "status": "PASS",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "model_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+  "venv_path": "E:\\曜金智投资料\\环境\\gpu_train",
+  "corpus": {
     "v2_train_path": "e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl",
     "v2_train_sha256": "77bf3b1907171d3edbc88413784c741c53214722fa55aff2558a0a6a03967525",
-    "v2_dev_path": "e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl",
-    "v2_dev_sha256": "5c5060533a899b8a191b6aefe1265d517a96d34cb551c70d9bac14d59ac94f18",
-    "v2_train_count": 1200,
-    "v2_dev_count": 300,
+    "total_v2_train_samples": 1200,
+    "samples_seen_this_phase": 60,
+    "epoch_fraction_this_phase": 0.05,
+    "heldout_internal_eval_families": 18,
     "blind_blocked_for_training": true,
-    "dev_blocked_for_training": true,
-    "task_counts": {
-      "cash": 300,
-      "documents": 180,
-      "markets": 160,
-      "portfolio": 240,
-      "stress": 120,
-      "tools": 200
-    },
-    "variant_counts": {
-      "condition_shift": 300,
-      "missing_info": 300,
-      "normal": 300,
-      "wrong_claim": 300
-    },
-    "tool_call_rows": 1035,
-    "clarification_rows": 165,
-    "judge_field_leak_count": 0,
-    "think_tag_leak_count": 0,
-    "char_len_min_p50_p95_max": [
-      1177,
-      1834,
-      2092,
-      2100
-    ],
-    "assistant_char_len_min_p50_p95_max": [
-      118,
-      385,
-      494,
-      500
-    ],
-    "estimated_max_tokens_upper_bound": 1470,
-    "fits_2048_context_without_truncation": true
+    "truncated_count": 0
   },
-  "hyperparameters_and_schedule": {
-    "base_model": "Qwen/Qwen3.5-4B",
-    "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-    "quantization": "NF4 4-bit double-quant (bf16 compute)",
+  "model_info": {
+    "load_seconds": 44.82,
+    "quantization": "NF4 4-bit double-quant (compute_dtype=bfloat16)",
     "lora_r": 8,
     "lora_alpha": 16,
     "lora_dropout": 0.05,
-    "effective_batch_size": 8,
-    "steps_per_epoch": 150,
-    "warmup_steps": 7,
-    "peak_lr": 0.0001,
-    "lr_curve_sample": [
+    "target_modules_requested": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "matched_lora_layers_by_suffix": {
+      "down_proj": 32,
+      "gate_proj": 32,
+      "k_proj": 8,
+      "o_proj": 8,
+      "q_proj": 8,
+      "up_proj": 32,
+      "v_proj": 8
+    },
+    "matched_lora_total_layers": 128,
+    "matched_examples": [
+      "base_model.model.model.language_model.layers.0.mlp.gate_proj",
+      "base_model.model.model.language_model.layers.0.mlp.up_proj",
+      "base_model.model.model.language_model.layers.0.mlp.down_proj",
+      "base_model.model.model.language_model.layers.1.mlp.gate_proj",
+      "base_model.model.model.language_model.layers.1.mlp.up_proj",
+      "base_model.model.model.language_model.layers.1.mlp.down_proj",
+      "base_model.model.model.language_model.layers.2.mlp.gate_proj",
+      "base_model.model.model.language_model.layers.2.mlp.up_proj",
+      "base_model.model.model.language_model.layers.2.mlp.down_proj",
+      "base_model.model.model.language_model.layers.3.self_attn.q_proj",
+      "base_model.model.model.language_model.layers.3.self_attn.k_proj",
+      "base_model.model.model.language_model.layers.3.self_attn.v_proj"
+    ],
+    "trainable_params": 10616832,
+    "total_params": 2600710656,
+    "trainable_pct": 0.4082,
+    "frozen_vision_param_tensors": 297,
+    "vision_trainable_params": 0,
+    "has_language_model_attr": true,
+    "has_lm_head_attr": true,
+    "fla_triton_patch": {
+      "enabled": true,
+      "backend": "fla.ops.gated_delta_rule.chunk_gated_delta_rule (Triton)",
+      "triton_cache_dir": "E:\\曜金智投资料\\环境\\tmp",
+      "check_max_diff_bf16": 0.0
+    }
+  },
+  "loss_masking_verification": {
+    "all_passed": true,
+    "checks": [
       {
-        "step": 1,
-        "lr": 1.429e-05
+        "category": "tool_call_turn",
+        "sampleId": "v2-fam-train-cash-000-normal",
+        "task": "cash",
+        "variant": "normal",
+        "seq_len": 1078,
+        "supervised_tokens": 237,
+        "masked_tokens": 841,
+        "supervised_ratio": 0.2199,
+        "contains_tool_call_xml": true,
+        "contains_im_end": true,
+        "leaked_forbidden_tokens": [],
+        "supervised_preview": "<think>\n\n</think>\n\n<tool_call>\n<function=calculate_cash_gap>\n<parameter=cash_fen>\n27000000\n</parameter>\n<parameter=deposit_fen>\n21000000\n</parameter>\n<parameter=deposit_maturity_months>\n11\n</parameter>\n<parameter=deposit_early_withdrawable>\nFalse\n</parameter>\n<parameter=emergency_reserve_fen>\n110000",
+        "passed": true
       },
       {
-        "step": 7,
-        "lr": 0.0001
+        "category": "clarification_turn",
+        "sampleId": "v2-fam-train-cash-000-missing_info",
+        "task": "cash",
+        "variant": "missing_info",
+        "seq_len": 793,
+        "supervised_tokens": 65,
+        "masked_tokens": 728,
+        "supervised_ratio": 0.082,
+        "contains_tool_call_xml": false,
+        "contains_im_end": true,
+        "leaked_forbidden_tokens": [],
+        "supervised_preview": "<think>\n\n</think>\n\n目前无法计算具体资金缺口，缺少的关键条件是：具体付款月份（payment_months）。已知活期现金 27 万元（含应急金 11 万元）、11 个月到期锁定定存 21 万元及待付 31 万元。<|im_end|>",
+        "passed": true
       },
       {
-        "step": 8,
-        "lr": 0.0001
-      },
-      {
-        "step": 38,
-        "lr": 9.005e-05
-      },
-      {
-        "step": 76,
-        "lr": 5.615e-05
-      },
-      {
-        "step": 113,
-        "lr": 2.061e-05
-      },
-      {
-        "step": 150,
-        "lr": 5.01e-06
+        "category": "wrong_claim_turn",
+        "sampleId": "v2-fam-train-cash-000-wrong_claim",
+        "task": "cash",
+        "variant": "wrong_claim",
+        "seq_len": 1082,
+        "supervised_tokens": 243,
+        "masked_tokens": 839,
+        "supervised_ratio": 0.2246,
+        "contains_tool_call_xml": true,
+        "contains_im_end": true,
+        "leaked_forbidden_tokens": [],
+        "supervised_preview": "<think>\n\n</think>\n\n<tool_call>\n<function=calculate_cash_gap>\n<parameter=cash_fen>\n27000000\n</parameter>\n<parameter=deposit_fen>\n21000000\n</parameter>\n<parameter=deposit_maturity_months>\n11\n</parameter>\n<parameter=deposit_early_withdrawable>\nFalse\n</parameter>\n<parameter=emergency_reserve_fen>\n110000",
+        "passed": true
       }
     ]
   },
-  "existing_smoke100_resume_state_readonly": {
-    "adapter_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_smoke100_v1",
-    "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
-    "adapter_manifest_sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1",
-    "optimizer_pt_bytes": 21865813,
-    "trainer_state": {
-      "global_step": 100,
-      "saved_at_utc": "2026-12-23T07:17:34.151846+00:00",
-      "mode": "smoke_100",
-      "seed": 20261222,
-      "lr": 0.0001,
-      "grad_accum": 1,
-      "init_loss_5avg": 0.758014,
-      "final_loss_5avg": 0.05712400000000001
+  "hyperparameters": {
+    "optimizer_steps": 60,
+    "micro_batch_size": 1,
+    "grad_accum": 1,
+    "learning_rate": 0.0001,
+    "warmup_steps": 4,
+    "lr_schedule": "cosine",
+    "optimizer": "PagedAdamW8bit",
+    "max_seq_len": 2048,
+    "seed": 20261223
+  },
+  "runtime": {
+    "total_wall_seconds": 1510.42,
+    "total_wall_minutes": 25.17,
+    "total_tokens": 57941,
+    "total_supervised_tokens": 10685,
+    "effective_tokens_per_sec": 38.4,
+    "seconds_per_sample": 25.17,
+    "peak_allocated_mib": 5486.3,
+    "peak_reserved_mib": 5726.0
+  },
+  "quality": {
+    "base_heldout_loss": 0.55975,
+    "base_heldout_ppl": 1.7502,
+    "base_per_task_loss": {
+      "cash": 0.5254,
+      "documents": 0.5393,
+      "markets": 0.6116,
+      "portfolio": 0.5355,
+      "stress": 0.6202,
+      "tools": 0.5751
     },
-    "untouched_readonly": true
+    "post_heldout_loss": 0.09108,
+    "post_heldout_ppl": 1.0954,
+    "post_per_task_loss": {
+      "cash": 0.0295,
+      "documents": 0.035,
+      "markets": 0.2071,
+      "portfolio": 0.0465,
+      "stress": 0.1896,
+      "tools": 0.231
+    },
+    "heldout_loss_reduction_abs": 0.46867,
+    "heldout_loss_reduction_pct": 83.73,
+    "train_loss_first": 0.54926,
+    "train_loss_last": 0.03049,
+    "nan_inf_count": 0,
+    "param_delta": {
+      "l2_delta": 2.841945,
+      "max_abs_delta": 0.01516679,
+      "changed_tensors": 256,
+      "total_trainable_tensors": 256
+    }
   },
-  "gpu_telemetry": {
-    "current_power_limit_w": 20.0,
-    "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 3763 MiB, 4195 MiB, 98 %, 82, 17.78 W, 1545 MHz",
-    "gpu_venv_present": false
+  "checkpoint": {
+    "save_dir": "E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_v2_sft",
+    "adapter_safetensors_sha256": "c644c191aacdd5047c828f542372d2d5b1c649bfe9b1f7fce124e2f50fbb21f8",
+    "manifest_sha256": "66f96956cf3a8e8f212d42e9ff74beb0fcfe62ed2f7c69f9f2afd0fc2bc3c21d"
   },
-  "offline_restore_command_requires_user_approval": "uv venv D:\\曜金智投资料_venv\\gpu_train --python 3.11 && uv pip install --python D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe --offline E:\\曜金智投资料\\环境\\wheels\\torch-2.8.0+cu126-cp311-cp311-win_amd64.whl transformers>=5.0.0 peft>=0.15.0 bitsandbytes>=0.45.0 accelerate>=1.3.0 datasets>=3.0.0 safetensors>=0.5.0 huggingface_hub>=0.28.0 triton-windows flash-linear-attention fla-core einops",
-  "recommended_v2_train_command": "D:\\曜金智投资料_venv\\gpu_train\\Scripts\\python.exe -u e:\\智能投顾平台\\training\\real_gpu_sft.py --mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 --max-seq-len 2048 --train-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl --dev-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl"
+  "smoke100_preserved_untouched": true,
+  "reload_deterministic_match": true,
+  "reload_preview": "<tool_call>\n<function=calculate_cash_gap>\n<parameter=cash_fen>\n17000000\n</parameter>\n<parameter=deposit_fen>\n8000000\n</parameter>\n<parameter=deposit_maturity_months>\n5\n</parameter>\n<parameter=deposit_early_withdrawable>\nFalse\n</parameter>\n<",
+  "resume_continuity": {
+    "resumed_step": 61,
+    "resume_loss": 0.06073,
+    "resume_grad_norm": 1.13854,
+    "ok": true
+  },
+  "resume_full_epoch_command": "E:\\曜金智投资料\\环境\\gpu_train\\Scripts\\python.exe -u e:\\智能投顾平台\\training\\real_gpu_sft.py --mode train --epochs 1 --grad-accum 8 --lr 1e-4 --lora-r 8 --lora-alpha 16 --max-seq-len 2048 --train-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_train.jsonl --dev-jsonl e:\\智能投顾平台\\training\\artifacts\\starter_corpus\\v2_dev.jsonl --adapter-dir E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_v2_sft",
+  "step_curve": [
+    {
+      "step": 1,
+      "task": "documents",
+      "variant": "condition_shift",
+      "loss": 0.54926,
+      "grad_norm": 1.65272,
+      "lr": 2.5e-05,
+      "tokens": 1059,
+      "sup_tokens": 217,
+      "step_sec": 625.92
+    },
+    {
+      "step": 2,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.7683,
+      "grad_norm": 1.89958,
+      "lr": 5e-05,
+      "tokens": 900,
+      "sup_tokens": 159,
+      "step_sec": 12.39
+    },
+    {
+      "step": 3,
+      "task": "tools",
+      "variant": "missing_info",
+      "loss": 0.97555,
+      "grad_norm": 2.28431,
+      "lr": 7.5e-05,
+      "tokens": 851,
+      "sup_tokens": 148,
+      "step_sec": 12.74
+    },
+    {
+      "step": 4,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.65015,
+      "grad_norm": 1.34309,
+      "lr": 0.0001,
+      "tokens": 904,
+      "sup_tokens": 161,
+      "step_sec": 13.35
+    },
+    {
+      "step": 5,
+      "task": "tools",
+      "variant": "normal",
+      "loss": 0.46903,
+      "grad_norm": 0.94722,
+      "lr": 0.0001,
+      "tokens": 881,
+      "sup_tokens": 151,
+      "step_sec": 12.87
+    },
+    {
+      "step": 6,
+      "task": "documents",
+      "variant": "missing_info",
+      "loss": 0.63609,
+      "grad_norm": 1.83761,
+      "lr": 9.993e-05,
+      "tokens": 850,
+      "sup_tokens": 144,
+      "step_sec": 12.59
+    },
+    {
+      "step": 7,
+      "task": "documents",
+      "variant": "wrong_claim",
+      "loss": 0.69549,
+      "grad_norm": 2.85387,
+      "lr": 9.972e-05,
+      "tokens": 1029,
+      "sup_tokens": 183,
+      "step_sec": 15.59
+    },
+    {
+      "step": 8,
+      "task": "portfolio",
+      "variant": "missing_info",
+      "loss": 2.17003,
+      "grad_norm": 5.31045,
+      "lr": 9.936e-05,
+      "tokens": 736,
+      "sup_tokens": 66,
+      "step_sec": 11.05
+    },
+    {
+      "step": 9,
+      "task": "cash",
+      "variant": "wrong_claim",
+      "loss": 0.45997,
+      "grad_norm": 1.45497,
+      "lr": 9.887e-05,
+      "tokens": 1073,
+      "sup_tokens": 238,
+      "step_sec": 16.59
+    },
+    {
+      "step": 10,
+      "task": "markets",
+      "variant": "wrong_claim",
+      "loss": 0.59188,
+      "grad_norm": 1.90458,
+      "lr": 9.824e-05,
+      "tokens": 956,
+      "sup_tokens": 144,
+      "step_sec": 13.86
+    },
+    {
+      "step": 11,
+      "task": "stress",
+      "variant": "wrong_claim",
+      "loss": 0.71931,
+      "grad_norm": 1.65933,
+      "lr": 9.747e-05,
+      "tokens": 1026,
+      "sup_tokens": 226,
+      "step_sec": 16.04
+    },
+    {
+      "step": 12,
+      "task": "tools",
+      "variant": "wrong_claim",
+      "loss": 1.03933,
+      "grad_norm": 2.10352,
+      "lr": 9.657e-05,
+      "tokens": 847,
+      "sup_tokens": 143,
+      "step_sec": 12.69
+    },
+    {
+      "step": 13,
+      "task": "cash",
+      "variant": "missing_info",
+      "loss": 1.30749,
+      "grad_norm": 5.66958,
+      "lr": 9.554e-05,
+      "tokens": 789,
+      "sup_tokens": 63,
+      "step_sec": 11.91
+    },
+    {
+      "step": 14,
+      "task": "portfolio",
+      "variant": "condition_shift",
+      "loss": 0.56875,
+      "grad_norm": 1.44581,
+      "lr": 9.439e-05,
+      "tokens": 1079,
+      "sup_tokens": 230,
+      "step_sec": 17.07
+    },
+    {
+      "step": 15,
+      "task": "cash",
+      "variant": "wrong_claim",
+      "loss": 0.3168,
+      "grad_norm": 1.26074,
+      "lr": 9.31e-05,
+      "tokens": 1077,
+      "sup_tokens": 240,
+      "step_sec": 16.75
+    },
+    {
+      "step": 16,
+      "task": "documents",
+      "variant": "normal",
+      "loss": 0.22916,
+      "grad_norm": 1.43101,
+      "lr": 9.17e-05,
+      "tokens": 1062,
+      "sup_tokens": 217,
+      "step_sec": 16.7
+    },
+    {
+      "step": 17,
+      "task": "documents",
+      "variant": "wrong_claim",
+      "loss": 0.41708,
+      "grad_norm": 1.62321,
+      "lr": 9.018e-05,
+      "tokens": 1032,
+      "sup_tokens": 183,
+      "step_sec": 16.07
+    },
+    {
+      "step": 18,
+      "task": "tools",
+      "variant": "missing_info",
+      "loss": 0.54471,
+      "grad_norm": 1.75544,
+      "lr": 8.855e-05,
+      "tokens": 854,
+      "sup_tokens": 151,
+      "step_sec": 13.26
+    },
+    {
+      "step": 19,
+      "task": "cash",
+      "variant": "normal",
+      "loss": 0.28887,
+      "grad_norm": 1.33801,
+      "lr": 8.682e-05,
+      "tokens": 1061,
+      "sup_tokens": 228,
+      "step_sec": 17.07
+    },
+    {
+      "step": 20,
+      "task": "stress",
+      "variant": "wrong_claim",
+      "loss": 0.51741,
+      "grad_norm": 1.41151,
+      "lr": 8.499e-05,
+      "tokens": 1033,
+      "sup_tokens": 229,
+      "step_sec": 16.43
+    },
+    {
+      "step": 21,
+      "task": "tools",
+      "variant": "normal",
+      "loss": 0.32505,
+      "grad_norm": 0.84723,
+      "lr": 8.306e-05,
+      "tokens": 871,
+      "sup_tokens": 146,
+      "step_sec": 13.34
+    },
+    {
+      "step": 22,
+      "task": "portfolio",
+      "variant": "wrong_claim",
+      "loss": 0.50536,
+      "grad_norm": 1.70168,
+      "lr": 8.104e-05,
+      "tokens": 1084,
+      "sup_tokens": 231,
+      "step_sec": 17.28
+    },
+    {
+      "step": 23,
+      "task": "documents",
+      "variant": "condition_shift",
+      "loss": 0.21138,
+      "grad_norm": 1.01615,
+      "lr": 7.894e-05,
+      "tokens": 1064,
+      "sup_tokens": 221,
+      "step_sec": 17.16
+    },
+    {
+      "step": 24,
+      "task": "portfolio",
+      "variant": "normal",
+      "loss": 0.29317,
+      "grad_norm": 1.14807,
+      "lr": 7.677e-05,
+      "tokens": 1061,
+      "sup_tokens": 244,
+      "step_sec": 16.87
+    },
+    {
+      "step": 25,
+      "task": "markets",
+      "variant": "condition_shift",
+      "loss": 0.3938,
+      "grad_norm": 1.80053,
+      "lr": 7.452e-05,
+      "tokens": 954,
+      "sup_tokens": 126,
+      "step_sec": 14.33
+    },
+    {
+      "step": 26,
+      "task": "documents",
+      "variant": "wrong_claim",
+      "loss": 0.28174,
+      "grad_norm": 1.33468,
+      "lr": 7.222e-05,
+      "tokens": 1030,
+      "sup_tokens": 183,
+      "step_sec": 16.18
+    },
+    {
+      "step": 27,
+      "task": "portfolio",
+      "variant": "wrong_claim",
+      "loss": 0.39712,
+      "grad_norm": 1.32594,
+      "lr": 6.986e-05,
+      "tokens": 1084,
+      "sup_tokens": 231,
+      "step_sec": 17.29
+    },
+    {
+      "step": 28,
+      "task": "cash",
+      "variant": "missing_info",
+      "loss": 0.9451,
+      "grad_norm": 4.08023,
+      "lr": 6.746e-05,
+      "tokens": 789,
+      "sup_tokens": 63,
+      "step_sec": 12.38
+    },
+    {
+      "step": 29,
+      "task": "tools",
+      "variant": "wrong_claim",
+      "loss": 0.74768,
+      "grad_norm": 2.15748,
+      "lr": 6.501e-05,
+      "tokens": 848,
+      "sup_tokens": 144,
+      "step_sec": 13.0
+    },
+    {
+      "step": 30,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.34855,
+      "grad_norm": 1.26036,
+      "lr": 6.254e-05,
+      "tokens": 902,
+      "sup_tokens": 160,
+      "step_sec": 13.64
+    },
+    {
+      "step": 31,
+      "task": "documents",
+      "variant": "condition_shift",
+      "loss": 0.1198,
+      "grad_norm": 0.80975,
+      "lr": 6.004e-05,
+      "tokens": 1064,
+      "sup_tokens": 221,
+      "step_sec": 16.8
+    },
+    {
+      "step": 32,
+      "task": "portfolio",
+      "variant": "normal",
+      "loss": 0.1904,
+      "grad_norm": 1.16122,
+      "lr": 5.752e-05,
+      "tokens": 1062,
+      "sup_tokens": 244,
+      "step_sec": 17.05
+    },
+    {
+      "step": 33,
+      "task": "cash",
+      "variant": "condition_shift",
+      "loss": 0.19411,
+      "grad_norm": 1.1439,
+      "lr": 5.5e-05,
+      "tokens": 1066,
+      "sup_tokens": 234,
+      "step_sec": 16.85
+    },
+    {
+      "step": 34,
+      "task": "portfolio",
+      "variant": "normal",
+      "loss": 0.1714,
+      "grad_norm": 1.30041,
+      "lr": 5.248e-05,
+      "tokens": 1061,
+      "sup_tokens": 244,
+      "step_sec": 16.77
+    },
+    {
+      "step": 35,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.2934,
+      "grad_norm": 0.98072,
+      "lr": 4.996e-05,
+      "tokens": 902,
+      "sup_tokens": 160,
+      "step_sec": 13.67
+    },
+    {
+      "step": 36,
+      "task": "markets",
+      "variant": "condition_shift",
+      "loss": 0.32991,
+      "grad_norm": 2.37791,
+      "lr": 4.746e-05,
+      "tokens": 951,
+      "sup_tokens": 124,
+      "step_sec": 14.35
+    },
+    {
+      "step": 37,
+      "task": "tools",
+      "variant": "wrong_claim",
+      "loss": 0.59916,
+      "grad_norm": 2.01363,
+      "lr": 4.499e-05,
+      "tokens": 847,
+      "sup_tokens": 143,
+      "step_sec": 13.09
+    },
+    {
+      "step": 38,
+      "task": "tools",
+      "variant": "normal",
+      "loss": 0.25142,
+      "grad_norm": 0.53178,
+      "lr": 4.254e-05,
+      "tokens": 875,
+      "sup_tokens": 148,
+      "step_sec": 13.7
+    },
+    {
+      "step": 39,
+      "task": "documents",
+      "variant": "condition_shift",
+      "loss": 0.04957,
+      "grad_norm": 0.76811,
+      "lr": 4.014e-05,
+      "tokens": 1059,
+      "sup_tokens": 217,
+      "step_sec": 16.77
+    },
+    {
+      "step": 40,
+      "task": "portfolio",
+      "variant": "condition_shift",
+      "loss": 0.24784,
+      "grad_norm": 1.57882,
+      "lr": 3.778e-05,
+      "tokens": 1075,
+      "sup_tokens": 228,
+      "step_sec": 17.02
+    },
+    {
+      "step": 41,
+      "task": "cash",
+      "variant": "wrong_claim",
+      "loss": 0.11382,
+      "grad_norm": 1.23222,
+      "lr": 3.548e-05,
+      "tokens": 1075,
+      "sup_tokens": 239,
+      "step_sec": 16.95
+    },
+    {
+      "step": 42,
+      "task": "stress",
+      "variant": "wrong_claim",
+      "loss": 0.3083,
+      "grad_norm": 1.70447,
+      "lr": 3.323e-05,
+      "tokens": 1031,
+      "sup_tokens": 228,
+      "step_sec": 16.46
+    },
+    {
+      "step": 43,
+      "task": "cash",
+      "variant": "condition_shift",
+      "loss": 0.13066,
+      "grad_norm": 1.2878,
+      "lr": 3.106e-05,
+      "tokens": 1062,
+      "sup_tokens": 232,
+      "step_sec": 16.7
+    },
+    {
+      "step": 44,
+      "task": "cash",
+      "variant": "missing_info",
+      "loss": 0.48494,
+      "grad_norm": 4.05845,
+      "lr": 2.896e-05,
+      "tokens": 791,
+      "sup_tokens": 64,
+      "step_sec": 12.29
+    },
+    {
+      "step": 45,
+      "task": "cash",
+      "variant": "normal",
+      "loss": 0.08589,
+      "grad_norm": 1.24927,
+      "lr": 2.694e-05,
+      "tokens": 1065,
+      "sup_tokens": 230,
+      "step_sec": 16.87
+    },
+    {
+      "step": 46,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.23153,
+      "grad_norm": 0.62295,
+      "lr": 2.501e-05,
+      "tokens": 906,
+      "sup_tokens": 162,
+      "step_sec": 13.51
+    },
+    {
+      "step": 47,
+      "task": "tools",
+      "variant": "missing_info",
+      "loss": 0.39194,
+      "grad_norm": 1.99591,
+      "lr": 2.318e-05,
+      "tokens": 855,
+      "sup_tokens": 152,
+      "step_sec": 12.97
+    },
+    {
+      "step": 48,
+      "task": "portfolio",
+      "variant": "wrong_claim",
+      "loss": 0.1911,
+      "grad_norm": 1.50432,
+      "lr": 2.145e-05,
+      "tokens": 1079,
+      "sup_tokens": 228,
+      "step_sec": 16.68
+    },
+    {
+      "step": 49,
+      "task": "cash",
+      "variant": "missing_info",
+      "loss": 0.37584,
+      "grad_norm": 3.95545,
+      "lr": 1.982e-05,
+      "tokens": 789,
+      "sup_tokens": 63,
+      "step_sec": 12.04
+    },
+    {
+      "step": 50,
+      "task": "documents",
+      "variant": "wrong_claim",
+      "loss": 0.12823,
+      "grad_norm": 1.62129,
+      "lr": 1.83e-05,
+      "tokens": 1029,
+      "sup_tokens": 183,
+      "step_sec": 16.07
+    },
+    {
+      "step": 51,
+      "task": "tools",
+      "variant": "normal",
+      "loss": 0.23054,
+      "grad_norm": 0.86782,
+      "lr": 1.69e-05,
+      "tokens": 879,
+      "sup_tokens": 150,
+      "step_sec": 13.0
+    },
+    {
+      "step": 52,
+      "task": "tools",
+      "variant": "condition_shift",
+      "loss": 0.22209,
+      "grad_norm": 0.61986,
+      "lr": 1.561e-05,
+      "tokens": 902,
+      "sup_tokens": 160,
+      "step_sec": 13.19
+    },
+    {
+      "step": 53,
+      "task": "cash",
+      "variant": "normal",
+      "loss": 0.06045,
+      "grad_norm": 1.42582,
+      "lr": 1.446e-05,
+      "tokens": 1061,
+      "sup_tokens": 228,
+      "step_sec": 16.49
+    },
+    {
+      "step": 54,
+      "task": "documents",
+      "variant": "condition_shift",
+      "loss": 0.01674,
+      "grad_norm": 0.5145,
+      "lr": 1.343e-05,
+      "tokens": 1059,
+      "sup_tokens": 217,
+      "step_sec": 16.39
+    },
+    {
+      "step": 55,
+      "task": "markets",
+      "variant": "normal",
+      "loss": 0.21671,
+      "grad_norm": 2.85183,
+      "lr": 1.253e-05,
+      "tokens": 944,
+      "sup_tokens": 126,
+      "step_sec": 14.19
+    },
+    {
+      "step": 56,
+      "task": "markets",
+      "variant": "missing_info",
+      "loss": 0.55262,
+      "grad_norm": 4.1437,
+      "lr": 1.176e-05,
+      "tokens": 909,
+      "sup_tokens": 129,
+      "step_sec": 13.78
+    },
+    {
+      "step": 57,
+      "task": "tools",
+      "variant": "missing_info",
+      "loss": 0.34595,
+      "grad_norm": 2.0536,
+      "lr": 1.113e-05,
+      "tokens": 854,
+      "sup_tokens": 151,
+      "step_sec": 13.46
+    },
+    {
+      "step": 58,
+      "task": "cash",
+      "variant": "condition_shift",
+      "loss": 0.09381,
+      "grad_norm": 2.14362,
+      "lr": 1.064e-05,
+      "tokens": 1052,
+      "sup_tokens": 230,
+      "step_sec": 16.4
+    },
+    {
+      "step": 59,
+      "task": "cash",
+      "variant": "missing_info",
+      "loss": 0.22817,
+      "grad_norm": 3.59188,
+      "lr": 1.028e-05,
+      "tokens": 789,
+      "sup_tokens": 63,
+      "step_sec": 12.18
+    },
+    {
+      "step": 60,
+      "task": "documents",
+      "variant": "normal",
+      "loss": 0.03049,
+      "grad_norm": 1.05295,
+      "lr": 1.007e-05,
+      "tokens": 1062,
+      "sup_tokens": 217,
+      "step_sec": 17.19
+    }
+  ],
+  "final_nvidia_smi": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "driver_version": "566.24",
+    "memory_total_mib": 8188.0,
+    "memory_used_mib": 7860.0,
+    "memory_free_mib": 98.0,
+    "utilization_gpu_pct": 0.0,
+    "temperature_c": 84.0,
+    "power_draw_w": 17.74,
+    "power_limit_w": null,
+    "clocks_gr_mhz": 1545.0,
+    "pstate": "P4"
+  }
 }

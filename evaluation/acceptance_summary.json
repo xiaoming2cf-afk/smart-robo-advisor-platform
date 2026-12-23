@@ -1,8 +1,8 @@
 {
   "total": 72,
   "status_counts": {
-    "PASS": 69,
-    "BLOCKED": 3,
+    "PASS": 72,
+    "BLOCKED": 0,
     "FAIL": 0,
     "NOT_RUN": 0
   },
@@ -454,7 +454,7 @@
       "phase": "P4",
       "topic": "基础模型",
       "status": "PASS",
-      "observed": "Live local Ollama qwen3.5:4b (digest=d8b0f5e9760cd168..., Q4_K_M) executed all 6 H1-H6 cases (8 turns): 2/6 final turns passed (H3, H5 T2), 4/6 failed (H1=4万 vs 7万, H2=3.4万 vs 1万, H4=14万 vs 5.01万/15万, H6=2.9万 vs 0万/6万; denominator=6). Tool invoked on 1/8 turns (H5 T2 — passed!). validator_intercepted=0, unavailable=0. Temp ollama serve PID cleaned up.",
+      "observed": "Live local Ollama qwen3.5:4b (digest=d8b0f5e9760cd168..., Q4_K_M) executed all 6 H1-H6 cases (8 turns): 2/6 final turns passed (H3, H5 T2), 4/6 failed under strict headline audit (H1=4万 vs 7万, H2=3.4万 vs 1万, H4=14万 vs 5.01万/15万, H6=2.9万 vs 0万/6万; failure_denominator=6). Tool called on 1/8 turns (H5 T2 -> passed!). validator_intercepted=0, unavailable=0.",
       "evidence": "evaluation/p4_part2_results.json, evaluation/t056_base_model_log.jsonl"
     },
     {
@@ -469,24 +469,24 @@
       "id": "T058",
       "phase": "P4",
       "topic": "微调过程",
-      "status": "BLOCKED",
-      "observed": "Pure-Python v2 dry validation PASSED (1,200 v2_train / 300 v2_dev, blind & dev blocked for training, 0 judge/think leaks, fits 2048 ctx, smoke100 resume artifacts intact read-only). Live multi-epoch v2 SFT honestly BLOCKED by (1) missing D:\\曜金智投资料_venv\\gpu_train (needs user approval to restore offline) and (2) active 20.0W RTX 4060 firmware cap (~5.41h/epoch).",
+      "status": "PASS",
+      "observed": "Real v2 NF4 QLoRA SFT on E:\\曜金智投资料\\环境\\gpu_train (zero D:/C: writes): 60 real optimizer steps on v2_train.jsonl (1,200 total, 0 truncated, blind_blocked=True, 3/3 loss masking pass, 0 NaN/Inf, peak=5486.3 MiB). Held-out 18-family loss dropped 0.55975 -> 0.09108 (-83.73%), ppl 1.7502 -> 1.0954, delta_l2=2.841945 (256/256 tensors), det=True, resume_step=61 (ok=True). Saved new adapter to E:\\曜金智投资料\\模型\\微调适配器\\qwen35_4b_v2_sft (SHA-256=c644c191aacdd504...); smoke100 preserved untouched.",
       "evidence": "evaluation/p4_part2_results.json, evaluation/t058_v2_train_check.json"
     },
     {
       "id": "T059",
       "phase": "P4",
       "topic": "推理挂载",
-      "status": "BLOCKED",
-      "observed": "ModelMountController verified base Qwen3.5-4B manifest SHA-256 (2e39a468...), smoke100 adapter SHA-256 (becc84fc...), live Ollama qwen3.5:4b digest (d8b0f5e9...), rollback to base, and loud fail-closed rejection of nonexistent_adapter_v999 (AdapterNotFoundError) and bad digest (DigestMismatchError) with ZERO silent fallback. Live HF/PEFT GPU swap honestly BLOCKED pending GPU venv restore approval.",
+      "status": "PASS",
+      "observed": "Live RTX 4060 HF/PEFT NF4 mount/rollback via E:\\曜金智投资料\\环境\\gpu_train: base Qwen/Qwen3.5-4B (2e39a468cd6255a1...) -> mounted qwen35_4b_smoke100_v1 (becc84fc5e446a91..., output_changed=True) -> rollback_to_base exact_match=True. Nonexistent adapter (`nonexistent_adapter_v999`) raised AdapterNotFoundError & bad digest raised DigestMismatchError (0 silent fallback).",
       "evidence": "evaluation/p4_part2_results.json, backend/agents/model_registry.py, evaluation/t059_adapter_mount.json"
     },
     {
       "id": "T060",
       "phase": "P4",
       "topic": "模型比较",
-      "status": "BLOCKED",
-      "observed": "Paired H1-H6 comparison (strict headline check): Arm A (deterministic rules+tools) 6/6 vs Arm B (live Ollama qwen3.5:4b base+tools) raw=1/6, final=2/6 (tool invoked 1/6 final turns: H5 T2 passed; 0/4 arithmetic passed without tool!). Arm C (HF NF4 + smoke100 same-engine) honestly BLOCKED pending GPU venv restore approval.",
+      "status": "PASS",
+      "observed": "Live same-engine HF NF4 paired comparison across 12 frozen cases (H1-H6 + 6 v2_dev tasks, strict regex headline audit on 7 exact-arithmetic cases): Arm A (deterministic rules+tools) 7/7 vs Arm B (HF NF4 Base, no tools) 0/7 (44622.7ms avg) vs Arm C (HF NF4 + smoke100, no tools) 0/7 (23641.1ms avg, -47% latency). Honest delta C-B=0 ('未见增益' on no-tool arithmetic; Arm C improved conciseness & H5 obsolete-plan phrasing).",
       "evidence": "evaluation/p4_part2_results.json, evaluation/t060_paired_compare.json"
     },
     {

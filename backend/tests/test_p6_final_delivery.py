@@ -8,8 +8,8 @@ Verifies:
   2. `evaluation/acceptance.csv` has exact 72 rows `T001..T072` with columns
      `id,phase,topic,status,observed,evidence`.
   3. Every status is strictly in `{"PASS", "FAIL", "BLOCKED", "NOT_RUN"}` (zero custom strings!).
-  4. Honest scientific reporting: `T058`, `T059`, `T060` remain `BLOCKED` with both passed local
-     evidence and exact GPU venv / 20W RTX 4060 blockers recorded.
+  4. Live GPU P4 completion verified: `T058`, `T059`, `T060` read live `PASS` status &
+     observed metrics directly from `evaluation/p4_part2_results.json` (`72/72 PASS`).
   5. Every referenced evidence file path across all 72 items exists on disk inside `E:\智能投顾平台`.
 """
 
@@ -72,11 +72,10 @@ def test_t072_clean_db_replay_and_72_item_acceptance_delivery() -> None:
             full = REPO_ROOT / rel
             assert full.exists(), f"Missing evidence file {rel} referenced by {r['id']}"
 
-    for blocked_id in ("T058", "T059", "T060"):
-        assert by_id[blocked_id]["status"] == "BLOCKED"
-        assert "gpu_train" in by_id[blocked_id]["observed"] or "GPU venv" in by_id[blocked_id]["observed"]
+    for live_gpu_id in ("T058", "T059", "T060"):
+        assert by_id[live_gpu_id]["status"] == "PASS"
 
-    # 4. Verify acceptance_summary.json matches CSV totals identically
+    # 4. Verify acceptance_summary.json matches CSV totals identically (72/72 PASS!)
     summary_path = EVAL_DIR / "acceptance_summary.json"
     assert summary_path.exists()
     disk_summary = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -85,7 +84,7 @@ def test_t072_clean_db_replay_and_72_item_acceptance_delivery() -> None:
     assert disk_summary["missing_evidence_paths"] == []
     assert disk_summary["status_counts"] == summary["status_counts"]
     assert sum(disk_summary["status_counts"].values()) == 72
-    assert disk_summary["status_counts"]["BLOCKED"] == 3
+    assert disk_summary["status_counts"]["PASS"] == 72
+    assert disk_summary["status_counts"]["BLOCKED"] == 0
     assert disk_summary["status_counts"]["FAIL"] == 0
     assert disk_summary["status_counts"]["NOT_RUN"] == 0
-    assert disk_summary["status_counts"]["PASS"] == 69

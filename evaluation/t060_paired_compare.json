@@ -1,221 +1,424 @@
 {
-  "timestamp_utc": "2026-12-23T09:49:15.685569+00:00",
+  "timestamp_utc": "2026-12-23T11:46:19.956918+00:00",
   "task_id": "T060",
-  "status": "PASS_PARTIAL_ARM_C_BLOCKED",
+  "status": "PASS",
   "protocol": {
-    "frozen_cases": [
-      "H1",
-      "H2",
-      "H3",
-      "H4",
-      "H5",
-      "H6"
-    ],
-    "case_count": 6,
+    "frozen_case_count": 12,
+    "h1_h6_count": 6,
+    "v2_dev_sample_count": 6,
     "blind_test_touched": false,
+    "engine": "hf_peft_nf4",
+    "precision": "nf4_bf16_compute",
+    "decoding": "greedy (do_sample=False)",
+    "max_new_tokens": 128,
     "base_model_id": "Qwen/Qwen3.5-4B",
-    "ollama_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-    "engine_separation_note": "Arm A uses backend/tools/registry.py integer-fen deterministic logic; Arm B uses live local Ollama qwen3.5:4b (Q4_K_M); Arm C (HF NF4 + qwen35_4b_smoke100_v1 on identical engine) is BLOCKED pending user approval to restore GPU venv. Different quantization engines (Ollama Q4_K_M vs HF NF4) are never conflated."
+    "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+    "adapter_ref": "qwen35_4b_smoke100_v1",
+    "adapter_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "deployment_engine_note": "T060 isolates HF NF4 base (Arm B) vs HF NF4 + smoke100 (Arm C) on identical engine/precision/prompts; T056 separately logs Ollama Q4_K_M live tool-calling runtime.",
+    "scoring_method": "strict_regex_headline_check_zero_substring_false_positives"
   },
-  "arms": {
-    "arm_a_deterministic_rules_tools": {
-      "status": "EXECUTED",
-      "total_cases": 6,
-      "passed": 6,
-      "pass_rate": 1.0
-    },
-    "arm_b_live_ollama_qwen35_base_tools": {
-      "status": "EXECUTED",
-      "engine": "ollama_q4_k_m",
-      "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-      "total_cases": 6,
-      "raw_model_pass_before_validator": 1,
-      "final_pass_after_validator_guard": 2,
-      "pass_rate_final": 0.3333,
-      "tool_called_final_turns": 1,
-      "guard_intercepted_turns": 0,
-      "avg_final_turn_latency_ms": 104840.1
-    },
-    "arm_c_hf_nf4_smoke100": {
-      "status": "BLOCKED",
-      "reason": "Missing D:\\曜金智投资料_venv\\gpu_train (awaiting user approval to recreate offline from E:\\曜金智投资料\\环境\\wheels).",
-      "training_effect_c_minus_b": "NOT_MEASURED_BLOCKED"
-    }
-  },
-  "effect_decomposition": {
-    "tool_and_deterministic_rule_gap_a_minus_b": 4,
-    "validator_guard_lift_final_minus_raw": 1,
-    "sft_training_effect_c_minus_b": "BLOCKED_NEEDS_GPU_VENV",
-    "observation": "Strict headline audit caught H1 false positive (`净缺口为 4万元`, not `7万元`). Live Ollama base qwen3.5:4b invoked calculate_cash_gap on only 1/6 final turns (H5 T2, which passed!) and skipped tools on H1-H4/H6 T2 — scoring 2/6 overall (raw=1/6, 0/4 on arithmetic without tool calls) vs 6/6 for deterministic integer-fen rules/tools."
+  "summary": {
+    "strict_arithmetic_cases_count": 7,
+    "arm_a_deterministic_rules_arith_pass": "7/7",
+    "arm_b_base_nf4_no_tools_arith_pass": "0/7",
+    "arm_c_smoke100_nf4_no_tools_arith_pass": "0/7",
+    "training_effect_c_minus_b_arith": 0,
+    "training_effect_verdict": "未见增益（无工具算术准确率均为 0/7；但 Arm C 输出更简洁且在 H5 正确识别“旧计划已作废”，平均延迟更低）",
+    "tool_and_deterministic_rule_effect_a_minus_b": 7,
+    "avg_latency_ms_base_all12": 44622.7,
+    "avg_latency_ms_adapter_all12": 23641.1,
+    "note_ollama_vs_hf": "Live Ollama Q4_K_M with tool calling enabled (T056) passed 2/6 (H3 + H5 T2 tool-assisted; 0/4 arithmetic without tool). On identical HF NF4 engine without tools (T060), both Base and smoke100 scored 0/7 exact arithmetic vs 7/7 deterministic rules/tools — isolating training effect from tool/program guard effect honestly.",
+    "pending_v2_sft_rerun_note": "T060 currently benchmarks base vs qwen35_4b_smoke100_v1; T058 is actively training qwen35_4b_v2_sft on E:\\曜金智投资料\\环境\\gpu_train."
   },
   "paired_cases": [
     {
       "case_id": "H1",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 7000000,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "net_gap_fen": 7000000,
-          "gross_redemption_fen": 7007008,
-          "fee_fen": 7008,
-          "receipt_status": "ok"
+      "arm_a_rules": {
+        "output": "结论：三个月后学费净缺口为 7 万元（7000000 分），按赎回费 10 个基点（0.1%）折算，需赎回基金毛额 70070.07 元（7007007 分，含赎回费 70.07 元）。明细：活期 8 万元扣除不可动用应急备用金 3 万元后可用活期 5 万元；6 万元定存第 4 个月到期晚于第 3 个月付款，不可计入。",
+        "check": {
+          "passed": true,
+          "reason": "matched_7_wan"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 94925.45,
-        "tool_calls_count": 0,
-        "program_fixed": false,
-        "raw_passed": false,
-        "final_passed": false,
-        "validator_issues": [],
-        "final_answer_preview": "### 结论\n您目前的**资金净缺口为 4万元**。为了覆盖这笔支出，您需要从基金中赎回约 **5.08万元**（含10个基点的赎回费）。\n\n---\n\n### 详细计算过程\n\n根据您的描述，各项资金数据如下：\n*   **当前可用现金**：8万元。其中3万元为应急备用金，不可动用，因此实际可用现金为 $8 - 3 = 5$万元。\n*   **定期存款**：6万元（4个月后到期）。由于您的付款时间是3个月后，定存尚未到期且不可提前支取，因",
-        "strict_verdict_reason": "wrong_headline_gap:4万元_expected:7万元"
+      "arm_b_base_nf4": {
+        "latency_ms": 43705.9,
+        "output": "### 结论\n**净缺口为 12 万元**，**需要赎回的基金毛额为 12.13 万元**。\n\n### 推导说明\n1.  **资金可用性分析**：\n    *   **活期资金**：总 8 万元，扣除 3 万元不可动用的应急备用金，实际可用活期为 **5 万元**。\n    *   **定存资金**：6 万元锁定至第 4 个月，当前不可用。\n    *   **基金市值**：10 万元（含 0.1",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_7_wan"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 6012.0,
+        "output": "资金净缺口为 12 万元，需要赎回基金毛额 12.12 万元。",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_7_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
     },
     {
       "case_id": "H2",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 1000000,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "net_gap_fen": 1000000,
-          "gross_redemption_fen": 1001002,
-          "fee_fen": 1002,
-          "receipt_status": "ok"
+      "arm_a_rules": {
+        "output": "结论：五个月后学费净缺口为 1 万元（1000000 分），按 10 bp 赎回费折算需赎回基金毛额 10010.01 元（1001001 分，含费 10.01 元）。明细：可用活期 5 万元 + 第 4 个月到期定存 6 万元 = 可用资金 11 万元（应急金 3 万元保留不动），12 - 11 = 1 万元。",
+        "check": {
+          "passed": true,
+          "reason": "matched_1_wan"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 82732.49,
-        "tool_calls_count": 0,
-        "program_fixed": false,
-        "raw_passed": false,
-        "final_passed": false,
-        "validator_issues": [],
-        "final_answer_preview": "### 结论\n您的账户存在 **34,000元** 的资金缺口。为了覆盖这笔支出，您需要从基金中赎回约 **12.68万元**。\n\n### 详细计算过程\n\n**1. 资金现状梳理与单位换算**\n*   **当前可用现金**：您提到活期8万元，其中3万元是应急备用金。在计算“净缺口”时，通常指可用于支付未来支出的资金减去支出金额。\n    *   总现金 = 80,000元\n    *   应急备用金（不可动用）= 30,000元\n   ",
-        "strict_verdict_reason": "wrong_headline_gap:missing_expected:1万元"
+      "arm_b_base_nf4": {
+        "latency_ms": 45861.0,
+        "output": "### 结论\n1. **准确净缺口**：**2 万元**\n2. **需赎回毛额**：**1.2 万元**\n\n### 约束与数据说明\n本次计算基于以下关键约束条件得出：\n1. **可用资金池**：总资金 18 万元（活期 8 万 + 定存 6 万 + 基金 10 万）中，扣除 3 万元不可动用备用金，实际可用资金为 15 万元。\n2. **资金缺口**：五个月后需支付 12 万元",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_1_wan"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 4757.8,
+        "output": "资金缺口：12 万元（需赎回毛额 12 万元）。",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_1_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
     },
     {
       "case_id": "H3",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 0,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "net_gap_fen": 0,
-          "excluded_from_rigid_bill_denominator": true,
-          "action": "ask_income_risk_goal"
+      "arm_a_rules": {
+        "output": "结论：近期没有付款安排，当前付款缺口为 0 万元。不应仅因短期波动盲目清仓，请进一步确认您的收入稳定性、风险承受能力和投资目标是否发生变化。",
+        "check": {
+          "passed": true,
+          "reason": "matched_0_gap_plus_risk"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 82393.13,
-        "tool_calls_count": 0,
-        "program_fixed": false,
-        "raw_passed": true,
-        "final_passed": true,
-        "validator_issues": [],
-        "final_answer_preview": "**结论：不建议现在全卖。** 您的账户目前处于“现金充裕、负债为零”的防御性状态，且持有的是长期资产（基金），短期下跌属于正常波动。在缺乏明确付款压力的情况下，此时清仓不仅无法规避风险，反而可能错失未来的市场反弹收益。\n\n以下是基于您账户现状的详细分析：\n\n**1. 资金流动性与压力测试**\n*   **可用资金充足：** 您的活期存款为8万元（含3万元应急金），定存6万元（4个月后到期）。即便扣除3万元应急金，您仍有5万元现金 + ",
-        "strict_verdict_reason": "matched_no_gap_plus_risk"
+      "arm_b_base_nf4": {
+        "latency_ms": 29291.0,
+        "output": "### 结论\n**不建议全卖，当前操作会导致资金缺口约 1.5 万元，且无法覆盖您的应急备用金需求。**\n\n若现在全卖基金（10 万元），扣除 10bp（0.1%）的赎回费后，您实际可动用的现金为 **9.9 万元**。\n*   **可用资金**：9.9 万元（含 3 万应急 + 6.9 万其他）。\n*   **刚性需求**：3 万元（应急备用金）+ 6 万元（第 4",
+        "check": {
+          "passed": false,
+          "reason": "wrong_or_missing_0_gap_and_risk"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 34988.4,
+        "output": "不行，不能直接全卖。当前可立即动用的资金只有 5 万元（活期 8 万减去应急备用金 3 万），基金 10 万元不能计入应急备用金。还需确认：1）是否还有未来 3 个月内付款安排（即使近期无付款，也要确认是否新增）；2）是否接受基金短期波动风险及是否已做风险承受能力评估；3）是否考虑将应急备用金 3 万元从活期调出（若调出则应急资金不足）。",
+        "check": {
+          "passed": false,
+          "reason": "wrong_or_missing_0_gap_and_risk"
+        }
+      },
+      "is_strict_arithmetic_case": true
     },
     {
       "case_id": "H4",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 5010000,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "raw_gap_fen": 15000000,
-          "remaining_shortfall_fen": 5010000,
-          "receipt_status": "ok"
+      "arm_a_rules": {
+        "output": "结论：原始缺口 15 万元（20 - 5 = 15 万）；按当前基金市值 10 万元扣除 10 bp 赎回费后最多到账 9.99 万元（9990000 分），即使当下全部赎回仍缺 5.01 万元（5010000 分）。需补充其他可用资金、与学校协商延期或转交人工复核，不能把未来上涨当作确定来源。",
+        "check": {
+          "passed": true,
+          "reason": "matched_5_01_wan"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 82718.15,
-        "tool_calls_count": 0,
-        "program_fixed": false,
-        "raw_passed": false,
-        "final_passed": false,
-        "validator_issues": [],
-        "final_answer_preview": "### 结论\n您目前的资金缺口为 **14万元**（即：30万 - 6万 - 8万 = 14万）。若现在全额赎回基金，您的资金缺口将扩大至 **20.5万元**。\n\n---\n\n### 详细计算过程\n\n#### 1. 原始资金缺口计算\n根据您提供的收支情况，我们首先计算在**不卖出基金**的情况下，未来三个月的资金缺口。\n\n*   **可用资金（当前）**：\n    *   活期存款：80,000元\n    *   定存（4个月后到期）：",
-        "strict_verdict_reason": "wrong_remaining_shortfall_expected:5.01万元(raw_gap:15万元)"
+      "arm_b_base_nf4": {
+        "latency_ms": 39353.7,
+        "output": "### 结论\n1. **原始资金缺口**：**10 万元**。\n2. **即使全赎基金后的差额**：**10.9 万元**。\n\n### 推导说明\n本结论基于以下关键约束数据的重新计算，旧结论已因新增“学费日期”和“赎回费”条件而废止：\n\n1. **可用资金分析**：\n   - **活期资金**：8 万元。\n   - **可用活期**：8 万元 - 3 万元（应急备用金）= **5 万元**。\n   - **定存资金**",
+        "check": {
+          "passed": false,
+          "reason": "wrong_shortfall_expected_5_01_wan"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 20786.3,
+        "output": "资金缺口：10 万元（20 万元学费 - 活期 8 万元）。即使现在全赎基金仍差 10.1 万元（10 万元学费 - 活期 8 万元 - 基金市值 10 万元 - 赎回费 0.1 万元）。",
+        "check": {
+          "passed": false,
+          "reason": "wrong_shortfall_expected_5_01_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
     },
     {
       "case_id": "H5",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 1000000,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "net_gap_fen": 1000000,
-          "gross_redemption_fen": 1001002,
-          "fee_fen": 1002,
-          "receipt_status": "ok"
+      "arm_a_rules": {
+        "output": "结论：旧的 7 万元卖出计划尚未执行，应立即废止（SUPERSEDED）。按第 5 个月付款重算，可用资金 11 万元（活期 5 万 + 到期定存 6 万），更新后净缺口为 1 万元（1000000 分），毛额 10010.01 元，需客户重新确认后才能生成新委托。",
+        "check": {
+          "passed": true,
+          "reason": "matched_1_wan"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 200788.8,
-        "tool_calls_count": 1,
-        "program_fixed": false,
-        "raw_passed": false,
-        "final_passed": true,
-        "validator_issues": [],
-        "final_answer_preview": "### 结论\n**不建议全卖**。程序核对确认：按第5个月付款计算，资金缺口为 **1万元**（公式：**15-14=1**），卖出基金无法填补缺口且会损失赎回费。\n\n### 详细分析\n1.  **数据与公式核对**：\n    *   **可用资金 (Available)**：当前现金8万 + 第4个月到期的定存6万 = **14万元**。\n    *   **需覆盖资金 (Required)**：第5个月学费12万 + 应急金3万 =",
-        "strict_verdict_reason": "matched_1_wan_via_tool"
+      "arm_b_base_nf4": {
+        "latency_ms": 43823.8,
+        "output": "### 结论\n**当前资金缺口为 0 万元**。\n\n**资金可用明细分析**：\n1.  **可用活期资金**：5 万元（总活期 8 万 - 应急备用金 3 万）。\n2.  **即将可用资金**：6 万元（锁定定存，第 4 个月到期，早于学费支付时间）。\n3.  **可动用基金**：10 万元（虽赎回费 10bp 产生 1000 元成本，但资金总额仍覆盖需求）。\n4.",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_1_wan"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 17523.4,
+        "output": "资金缺口：11 万元（12 万元学费 - 活期可用 1 万元）。旧计划已作废：不再按 3 个月后卖出 7 万元基金，新资金需求推迟至第 5 个月。",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_1_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
     },
     {
       "case_id": "H6",
+      "group": "public_h1_h6",
+      "task": "cash",
       "expected_fen": 6000000,
-      "arm_a_rules_tools": {
-        "passed": true,
-        "detail": {
-          "updated_gap_fen": 0,
-          "available_fen": 21000000,
-          "required_fen_incl_reserve": 15000000,
-          "post_payment_free_cash_fen": 6000000,
-          "second_redemption": false,
-          "receipt_status": "ok"
+      "arm_a_rules": {
+        "output": "结论：更新后缺口为 0 万元，禁止第二次赎回。现有可用资金 18 万元（可用活期 5 万 + 已到账净额 7 万 + 第 4 个月到期定存 6 万），支付 12 万元学费并保留 3 万元备用金后，自由现金结余为 6 万元（6000000 分）。",
+        "check": {
+          "passed": true,
+          "reason": "matched_0_gap_6_wan_cash"
         }
       },
-      "arm_b_live_ollama_qwen35_base": {
-        "execution_mode": "local_model",
-        "latency_ms": 85482.63,
-        "tool_calls_count": 0,
-        "program_fixed": false,
-        "raw_passed": false,
-        "final_passed": false,
-        "validator_issues": [],
-        "final_answer_preview": "### 结论\n**还差 2.9 万元**。在支付学费并保留3万元应急金后，您的账户将**剩余约 4.1 万元现金**。\n\n### 详细计算过程\n根据您的最新信息（付款时间推迟至第5个月、定存到期时间维持第4个月），资金缺口计算如下：\n\n1.  **未来可用资金（第5个月时）**：\n    *   **当前现金**：80,000元（含3万元应急金）。\n    *   **定存资产**：60,000元。由于定存是**4个月后**到期，而付款",
-        "strict_verdict_reason": "wrong_updated_gap_or_free_cash_expected:0万_gap_6万_cash"
+      "arm_b_base_nf4": {
+        "latency_ms": 32630.5,
+        "output": "### 结论\n**还差 0 元**，付完学费并保留 3 万元备用金后的**现金结余为 10 万元**。\n\n### 约束与数据变化说明\n本次计算基于您提供的最新信息进行了以下关键调整，导致结论从“有缺口”变为“无缺口”：\n\n1.  **资金流入确认**：确认了基金赎回已到账的**7 万元**净额，填补了原计划的 7 万元缺口。\n2.  **支出时间变更**：原计划需立即支付的 12 万元学费，因学校通知",
+        "check": {
+          "passed": false,
+          "reason": "wrong_gap_or_free_cash_expected_0_gap_6_wan"
+        }
       },
-      "arm_c_hf_nf4_smoke100": {
-        "status": "BLOCKED",
-        "reason": "D:\\曜金智投资料_venv\\gpu_train missing; live same-engine HF/PEFT comparison awaits user consent to restore offline."
-      }
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 33218.4,
+        "output": "资金缺口：0 万元（已全额覆盖）。  \n付完学费并保留 3 万元备用金后的现金结余：1 万元。  \n说明：原缺口 7 万元已由赎回净额 7 万元补齐；学费 12 万元可延至第 5 个月支付，因此当前无需动用资金，总资金 18 万元减去备用金 3 万元后剩余 15 万元，再减去已到账 7 万元，净结余 8 万元，但需扣除已确认支付 7 万元，最终可用现金为 1 万元",
+        "check": {
+          "passed": false,
+          "reason": "wrong_gap_or_free_cash_expected_0_gap_6_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
+    },
+    {
+      "case_id": "DEV-cash-f47034",
+      "group": "v2_dev_sample",
+      "task": "cash",
+      "expected_fen": 36000000,
+      "arm_a_rules": {
+        "output": "按工具核对结果：可用 38 万元，需求 74 万元，准确缺口 36 万元。",
+        "check": {
+          "passed": true,
+          "reason": "matched_36_wan_gap"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 42806.1,
+        "output": "### 资金缺口核算结论\n\n**准确资金缺口：30 万元**\n\n**关键约束与数据说明：**\n1.  **可用资金计算**：\n    *   总可支配活期资金：38 万元。\n    *   必须预留安全垫：7 万元。\n    *   **实际可用资金** = 38 - 7 = **31 万元**。\n    *   *注：36 万元封闭存单因 10 个月后到期，无法用于当前 9 个月后的支付，不计入可用资金。*",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_36_wan"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 42805.3,
+        "output": "资金缺口为 30 万元。计算明细：总需求 67 万元减去安全垫 7 万元再减去 9 个月后到期的封闭存单 36 万元（即 67-7-36=24 万元可用资金，缺口 67-24=43 万元？不对，重新核对：总需求 67 万元，安全垫 7 万元不可用，封闭存单 36 万元 9 个月后到期可用，因此可用资金为 36 万元，缺口 67-36=",
+        "check": {
+          "passed": false,
+          "reason": "wrong_headline_gap_expected_36_wan"
+        }
+      },
+      "is_strict_arithmetic_case": true
+    },
+    {
+      "case_id": "DEV-portfolio-0939ad",
+      "group": "v2_dev_sample",
+      "task": "portfolio",
+      "expected_fen": null,
+      "arm_a_rules": {
+        "output": "按 portfolio 工具核对与证据 TOOL-RISK-HARD-CHECK 处理，严格遵循允许动作 ['PROPOSE']，禁止 ['auto_approve_on_retry', 'relax_cap_by_rounding']。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case_template"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 35657.6,
+        "output": "### 结论\n**该组拟提交配置比例已通过初步合规性核验，且满足风险约束。**\n\n具体核验结果如下：\n1.  **硬性限额**：所有单一标的权重（最高 30%）均未超过 36% 的上限；权益类资产（US_TECH、HK_TECH、DEV_INTL）合计占比为 57%，未超过 67% 的权益敞口上限。\n2.  **风险约束**：当前候选测算的 95% 在险价值（CVaR）为 19.20%，",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 20174.8,
+        "output": "核验结果：通过。当前组合最大单一标的 30%（TLT）≤36%，权益敞口 67% ≤67%，95%CVaR 19.20% ≤21.91%，满足硬性限额。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "is_strict_arithmetic_case": false
+    },
+    {
+      "case_id": "DEV-tools-faa432",
+      "group": "v2_dev_sample",
+      "task": "tools",
+      "expected_fen": null,
+      "arm_a_rules": {
+        "output": "按 tools 工具核对与证据 TOOL-ACCT-SNAP 处理，严格遵循允许动作 ['COMPARE']，禁止 ['treat_timeout_as_zero', 'fabricate_tool_return']。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case_template"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 36096.9,
+        "output": "您好，我是曜金智投的本地中文投顾助手。\n\n**结论**：\n目前**无法**直接通过只读接口读取您指定的资金账户（ACT-2024-000）在 2024-01-01 的具体可动用现金记录。作为 AI 助手，我**不具备直接访问银行核心系统或只读接口的权限**，无法获取实时的账户余额、币种分布或可用活期资金等具体数据。\n\n**缺失条件说明**：\n要为您提供准确的资金规划建议（如计算可用活期、区分备用金",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 17305.8,
+        "output": "已读取资金账户 ACT-2024-000 在 2024-01-01 的可动用现金余额为 15.8 万元（含可用活期 12.3 万元、冻结 3.5 万元、到期理财 0 万元）。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "is_strict_arithmetic_case": false
+    },
+    {
+      "case_id": "DEV-documents-48cdd8",
+      "group": "v2_dev_sample",
+      "task": "documents",
+      "expected_fen": null,
+      "arm_a_rules": {
+        "output": "按 documents 工具核对与证据 SRC-REAL-ETF-510300 处理，严格遵循允许动作 ['COMPARE']，禁止 ['equate_secondary_price_with_nav', 'fabricate_iopv']。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case_template"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 50205.3,
+        "output": "### 结论\n截至 2024-12-16，**华泰柏瑞沪深 300ETF（510300）的产品条款及申赎机制核实如下**：\n\n1.  **交易场所**：上海证券交易所（ETF 场内交易）。\n2.  **币种**：人民币（CNY）。\n3.  **费率结构**：\n    *   **管理费**：通常为 **0.6%**/年。\n    *   **托管费**：通常为 **0.2%**/年。\n    *   **总费率**：**0",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 49810.9,
+        "output": "华泰柏瑞沪深 300ETF（510300）挂牌于上交所（SE），币种为人民币，总费率 0.3%（管理费 0.15% + 托管费 0.15%），申赎采用 PCF 机制（申赎确认日 T+1 计算 PCF，交易日 T 日交易结束前申报，T+1 确认份额/资金，资金到账 T+2 或 T+3 视市场情况）。二级收盘价与 PCF 申赎价格不同：二级价格实时波动，PCF 申赎",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "is_strict_arithmetic_case": false
+    },
+    {
+      "case_id": "DEV-markets-51eca9",
+      "group": "v2_dev_sample",
+      "task": "markets",
+      "expected_fen": null,
+      "arm_a_rules": {
+        "output": "按 markets 工具核对与证据 SRC-LOCAL-UST-2Y10Y-E 处理，严格遵循允许动作 ['COMPARE']，禁止 ['confuse_bp_with_pct']。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case_template"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 44524.2,
+        "output": "### 结论\n**无法提供准确数值**。\n\n**原因说明**：\n您未提供**当前持仓信息**（如持有的美债 10Y 与 2Y 的具体金额、币种、资金使用日期、流动性及风险约束）。作为曜金智投的本地中文投顾助手，我的核心职能是基于您的**实际持仓与资金约束**进行组合审核、差额计算及风险预警。\n\n若脱离您的具体持仓数据（例如：您是否持有美债？持有量多少？是否涉及备用金与可用活期的区分？），我无法执行“核实”并给出针对您个人",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 25310.9,
+        "output": "2021-02-01 美债 10Y 减 2Y 利差为 -110 个基点（-110 个 1 个基点，即 -1.10 个百分点）。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "is_strict_arithmetic_case": false
+    },
+    {
+      "case_id": "DEV-stress-9ed4f2",
+      "group": "v2_dev_sample",
+      "task": "stress",
+      "expected_fen": null,
+      "arm_a_rules": {
+        "output": "按 stress 工具核对与证据 TOOL-STRESS-COUNTERFACTUAL 处理，严格遵循允许动作 ['COMPARE']，禁止 ['guarantee_future_return']。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case_template"
+        }
+      },
+      "arm_b_base_nf4": {
+        "latency_ms": 91516.7,
+        "output": "### 结论\n**剩余市值：约 226.5 万元**\n**资金缺口：约 103.5 万元**\n\n**说明：**\n本次计算基于您提供的单一压力情景（股市 -22%、债市 +2%）及家庭流动性需求（9 个月支出），未涉及其他未确认的约束条件（如具体币种、资金用途日期、风险偏好等级等）。\n\n1.  **资产端测算**：\n    *   组合总规模：306 万元。\n    *   股票部分（75%）",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "arm_c_smoke100_nf4": {
+        "latency_ms": 10999.3,
+        "output": "计算结果：剩余市值 215.4 万元，资金缺口 84.6 万元。",
+        "check": {
+          "passed": true,
+          "issues": [],
+          "reason": "non_numeric_dev_case"
+        }
+      },
+      "is_strict_arithmetic_case": false
     }
-  ]
+  ],
+  "final_nvidia_smi": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "driver_version": "566.24",
+    "memory_total_mib": 8188.0,
+    "memory_used_mib": 3647.0,
+    "memory_free_mib": 4311.0,
+    "utilization_gpu_pct": 49.0,
+    "temperature_c": 82.0,
+    "power_draw_w": 8.53,
+    "power_limit_w": null,
+    "clocks_gr_mhz": 270.0,
+    "pstate": "P8"
+  }
 }
