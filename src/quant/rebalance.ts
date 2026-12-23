@@ -144,7 +144,7 @@ export function computeRebalancePlan(options: {
 
   const totalDrift = 0.5 * absDriftSum;
 
-  // 3-tier fiduciary drift health rule from docs/02-product-architecture.md Section 3.6
+  // 3-tier fiduciary drift health rule from docs/产品架构.md Section 3.6
   let status: DriftStatus = 'healthy';
   if (maxAbsDrift >= 0.035 || totalDrift >= 0.05 || maxRelativeDrift >= 0.28) {
     status = 'action-required';

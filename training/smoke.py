@@ -34,7 +34,7 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 DEFAULT_TRAIN_JSONL = WORKSPACE_ROOT / "training" / "artifacts" / "starter_corpus" / "train.jsonl"
 DEFAULT_REPORT = WORKSPACE_ROOT / "training" / "artifacts" / "smoke_100steps_report.json"
 

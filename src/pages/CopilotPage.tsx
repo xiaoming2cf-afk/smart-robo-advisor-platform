@@ -28,6 +28,7 @@ import { useWealthStore } from '@/store/useWealthStore';
 import type {
   CopilotActionCard,
   CopilotActionType,
+  CopilotExecutionMode,
   CopilotMessage,
   StrategyEngine,
 } from '@/types/wealth';
@@ -98,6 +99,15 @@ const TAILORED_QUICK_PROMPTS: readonly QuickPromptChip[] = [
     prompt: '测算我这套全球 ETF 组合的加权费率 TER，对比传统 1.50% 主动基金 10 年能省多少钱？',
   },
 ];
+
+const EXECUTION_MODE_META: Record<
+  CopilotExecutionMode,
+  { labelCn: string; tone: StatusTone }
+> = {
+  local_model: { labelCn: '本地模型 Qwen3.5-4B', tone: 'emerald' },
+  validator_intercepted: { labelCn: '本地校验修正', tone: 'amber' },
+  model_unavailable: { labelCn: '本地模型暂不可用', tone: 'crimson' },
+};
 
 const ENGINE_LABEL_MAP: Record<StrategyEngine, string> = {
   mvo: 'Markowitz MVO',
@@ -275,13 +285,24 @@ const AssistantAdvisoryCard: React.FC<MessageCardProps> = ({
       <div className="flex-1 min-w-0 rounded-2xl bg-[var(--bg-surface-2)]/95 border border-[var(--border-subtle)] shadow-[var(--shadow-card)] overflow-hidden">
         {/* Card Top Strip */}
         <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-3)]/45 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[var(--text-primary)]">
-              Aurelia Virtual CIO
+              曜金本地投顾 CIO
             </span>
-            <StatusBadge tone="gold" size="xs">
-              量化实盘归因
-            </StatusBadge>
+            {message.executionMode ? (
+              <StatusBadge
+                tone={EXECUTION_MODE_META[message.executionMode]?.tone ?? 'neutral'}
+                size="xs"
+                dot
+              >
+                {message.executionBadgeCn ??
+                  EXECUTION_MODE_META[message.executionMode]?.labelCn}
+              </StatusBadge>
+            ) : (
+              <StatusBadge tone="gold" size="xs">
+                量化上下文快照
+              </StatusBadge>
+            )}
           </div>
           <span className="num-tabular text-[11px] text-[var(--text-tertiary)]">
             {formatMessageTime(message.timestamp)}
@@ -325,6 +346,71 @@ const AssistantAdvisoryCard: React.FC<MessageCardProps> = ({
 
           {/* Rich Markdown Body */}
           <StructuredNarrative content={message.contentCn} />
+
+          {/* Verified Tool Receipts & Evidence Badges */}
+          {((message.toolReceipts && message.toolReceipts.length > 0) ||
+            (message.evidenceIds && message.evidenceIds.length > 0)) && (
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
+              {message.toolReceipts && message.toolReceipts.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="micro-label text-[var(--gold-primary)]">
+                    TOOL RECEIPTS · 确定性工具回执 ({message.toolReceipts.length})
+                  </div>
+                  <div className="space-y-1.5">
+                    {message.toolReceipts.map((rc) => (
+                      <div
+                        key={rc.callId}
+                        className="rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] px-2.5 py-2 text-[11px] space-y-0.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="num-tabular font-semibold text-[var(--text-primary)]">
+                            {rc.toolName}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <StatusBadge
+                              tone={
+                                rc.status === 'ok'
+                                  ? 'emerald'
+                                  : rc.status === 'missing'
+                                    ? 'amber'
+                                    : 'crimson'
+                              }
+                              size="xs"
+                            >
+                              {rc.status}
+                            </StatusBadge>
+                            {rc.evidenceId && (
+                              <StatusBadge tone="gold" size="xs" className="num-tabular">
+                                {rc.evidenceId}
+                              </StatusBadge>
+                            )}
+                          </div>
+                        </div>
+                        {(rc.displayFormula || rc.displaySummaryCn) && (
+                          <div className="num-tabular text-[var(--text-secondary)]">
+                            {rc.displayFormula ? `公式：${rc.displayFormula}` : ''}
+                            {rc.displayFormula && rc.displaySummaryCn ? ' · ' : ''}
+                            {rc.displaySummaryCn ?? ''}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {message.evidenceIds && message.evidenceIds.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10.5px] text-[var(--text-tertiary)]">证据编号：</span>
+                  {message.evidenceIds.map((eid) => (
+                    <StatusBadge key={eid} tone="gold" size="xs" className="num-tabular">
+                      {eid}
+                    </StatusBadge>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* 1-Click Executable Action Cards */}
           {message.actions && message.actions.length > 0 && (
@@ -504,17 +590,16 @@ export const CopilotPage: React.FC = () => {
       decimals: 0,
     });
 
-  const submitPrompt = (rawText: string) => {
+  const submitPrompt = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || pendingPrompt) return;
     setInput('');
     setPendingPrompt(text);
-
-    timerRef.current = window.setTimeout(() => {
-      sendCopilotMessage(text);
+    try {
+      await sendCopilotMessage(text);
+    } finally {
       setPendingPrompt(null);
-      timerRef.current = null;
-    }, 240);
+    }
   };
 
   const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -550,13 +635,22 @@ export const CopilotPage: React.FC = () => {
       {/* Page Header */}
       <SectionHeader
         editorial
-        eyebrow="PRIVATE-BANK AI CIO WORKSPACE"
-        title="Aurelia AI 投顾专家 · 虚拟首席投资官"
-        subtitle={`100% 绑定实时量化组合、协方差矩阵与压力测试快照 · 零幻觉可解释决策与一键落盘执行`}
+        eyebrow="LOCAL QWEN3.5-4B ADVISORY WORKSPACE"
+        title="投顾对话 · 本地模型与确定性工具协同"
+        subtitle={`绑定实时持仓上下文与确定性金融工具回执 · 展示真实执行路径（本地模型 / 本地校验修正 / 暂不可用）`}
         badge={
-          <StatusBadge tone="emerald" size="sm" dot pulse>
-            Live Telemetry Grounded
-          </StatusBadge>
+          (() => {
+            const lastAssistant = [...copilotMessages]
+              .reverse()
+              .find((m) => m.role === 'assistant' && m.executionMode);
+            const mode = lastAssistant?.executionMode;
+            const meta = mode ? EXECUTION_MODE_META[mode] : null;
+            return (
+              <StatusBadge tone={meta?.tone ?? 'gold'} size="sm" dot pulse={mode === 'local_model'}>
+                {lastAssistant?.executionBadgeCn ?? meta?.labelCn ?? '本地模型 Qwen3.5-4B 待命'}
+              </StatusBadge>
+            );
+          })()
         }
         action={
           <>

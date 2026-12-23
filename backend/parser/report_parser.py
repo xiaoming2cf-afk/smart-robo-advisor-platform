@@ -320,10 +320,21 @@ def _detect_company_and_period(text: str) -> Tuple[str, Optional[str], str]:
     return company, ticker, period
 
 
-def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Dict[str, Dict[str, Any]], str, str]:
-    """Extracts the 10 canonical financial metrics and per-field provenance from raw or table-formatted text."""
+def _extract_metrics_with_pages(
+    text: str,
+    page_texts: Optional[Sequence[Tuple[int, str]]] = None,
+) -> Tuple[Dict[str, Optional[float]], Dict[str, Dict[str, Any]], str, str]:
+    """Extracts the 10 canonical financial metrics and per-field provenance (including page & snippet)."""
     currency, base_unit = _detect_currency_and_unit(text)
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if page_texts:
+        indexed_lines: List[Tuple[int, str]] = []
+        for page_no, p_txt in page_texts:
+            for ln in p_txt.splitlines():
+                stripped = ln.strip()
+                if stripped:
+                    indexed_lines.append((int(page_no), stripped))
+    else:
+        indexed_lines = [(1, ln.strip()) for ln in text.splitlines() if ln.strip()]
 
     metrics: Dict[str, Optional[float]] = {k: None for k in _METRIC_PATTERNS}
     provenance: Dict[str, Dict[str, Any]] = {}
@@ -331,13 +342,13 @@ def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Di
     for metric_key, patterns in _METRIC_PATTERNS.items():
         found_val: Optional[float] = None
         found_line: str = ""
+        found_page: int = 1
         for pat in patterns:
-            # Match label + optional parenthetical bilingual alias + delimiter (:, |, whitespace) + number + optional unit
             full_re = re.compile(
                 rf"(?:{pat})(?:\s*[\(（][^\)）]{{1,24}}[\)）])?\s*[:：|\t ]+\s*{_NUM_CAPTURE}\s*{_UNIT_CAPTURE}",
                 flags=re.IGNORECASE,
             )
-            for line in lines:
+            for page_no, line in indexed_lines:
                 m = full_re.search(line)
                 if m:
                     raw_num = _parse_numeric_token(m.group("val"))
@@ -345,7 +356,8 @@ def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Di
                     if metric_key in _AMOUNT_METRICS:
                         raw_num = _normalize_amount_to_base_unit(raw_num, unit_tok, base_unit)
                     found_val = round(raw_num, 4)
-                    found_line = line[:140]
+                    found_line = line[:160]
+                    found_page = page_no
                     break
             if found_val is not None:
                 break
@@ -357,6 +369,8 @@ def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Di
                 "value": found_val,
                 "unit": "%" if metric_key in _RATIO_METRICS else base_unit,
                 "matched_line": found_line,
+                "page": found_page,
+                "snippet": found_line,
             }
 
     # Safely derive ratio metrics if not explicitly printed (tagged strictly as `derived`)
@@ -373,6 +387,8 @@ def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Di
             "value": derived_dar,
             "unit": "%",
             "formula": "total_liabilities / total_assets * 100",
+            "page": provenance.get("total_liabilities", {}).get("page"),
+            "snippet": f"derived from total_liabilities={tl}, total_assets={ta}",
         }
 
     if metrics["roe"] is None and eq and eq > 0 and np_val is not None:
@@ -383,9 +399,16 @@ def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Di
             "value": derived_roe,
             "unit": "%",
             "formula": "net_profit / shareholders_equity * 100",
+            "page": provenance.get("net_profit", {}).get("page"),
+            "snippet": f"derived from net_profit={np_val}, shareholders_equity={eq}",
         }
 
     return metrics, provenance, currency, base_unit
+
+
+def extract_metrics_from_text(text: str) -> Tuple[Dict[str, Optional[float]], Dict[str, Dict[str, Any]], str, str]:
+    """Extracts the 10 canonical financial metrics and per-field provenance from raw or table-formatted text."""
+    return _extract_metrics_with_pages(text, page_texts=None)
 
 
 def validate_accounting_identities(
@@ -723,14 +746,27 @@ class FinancialReportParser:
         page_count: int = 1,
         tables_extracted: int = 0,
         ocr_used: bool = False,
+        input_source_kind: str = "pasted_text",
+        page_texts: Optional[Sequence[Tuple[int, str]]] = None,
+        source_file_path: Optional[str] = None,
     ) -> Dict[str, Any]:
+        if input_source_kind not in ("uploaded_file", "pasted_text", "builtin_demo"):
+            raise ValueError(f"Invalid input_source_kind: {input_source_kind!r}")
         det_company, det_ticker, det_period = _detect_company_and_period(text)
-        metrics, provenance, currency, unit = extract_metrics_from_text(text)
+        metrics, provenance, currency, unit = _extract_metrics_with_pages(text, page_texts=page_texts)
         validation = validate_accounting_identities(metrics)
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
+        page_locators = [
+            {"page": int(pno), "char_count": len(pt), "snippet": pt[:160].replace("\n", " ")}
+            for pno, pt in (page_texts if page_texts else [(1, text)])
+        ]
+
         return {
             "source_id": source_id or f"SRC-RPT-CUSTOM-{digest[:8].upper()}",
+            "inputSourceKind": input_source_kind,
+            "is_demo_sample": input_source_kind == "builtin_demo",
+            "source_file_path": source_file_path,
             "sha256": digest,
             "company_name": company_name or det_company,
             "ticker": ticker or det_ticker,
@@ -741,6 +777,7 @@ class FinancialReportParser:
                 "pdf_engine": f"PyMuPDF (fitz {fitz.__doc__.splitlines()[0] if fitz.__doc__ else getattr(fitz, '__version__', 'installed')})",
                 "pymupdf_version": getattr(fitz, "__version__", "installed"),
                 "extraction_method": extraction_method,
+                "input_source_kind": input_source_kind,
                 "page_count": page_count,
                 "tables_extracted": tables_extracted,
                 "ocr_used": ocr_used,
@@ -748,6 +785,7 @@ class FinancialReportParser:
                 "ocr_available": self.ocr_adapter.is_available(),
                 "extracted_metric_count": sum(1 for v in metrics.values() if v is not None),
             },
+            "page_locators": page_locators,
             "metrics": metrics,
             "metric_provenance": provenance,
             "accounting_validation": validation,
@@ -761,6 +799,7 @@ class FinancialReportParser:
         company_name: Optional[str] = None,
         ticker: Optional[str] = None,
         report_period: Optional[str] = None,
+        source_file_path: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Extracts text and tables from PDF bytes via PyMuPDF (`fitz`), invoking OCR adapter on scanned pages."""
         if not pdf_bytes:
@@ -768,11 +807,13 @@ class FinancialReportParser:
 
         doc = fitz.open(stream=pdf_bytes, filetype="pdf")
         page_texts: List[str] = []
+        indexed_page_texts: List[Tuple[int, str]] = []
+        page_ocr_flags: Dict[int, bool] = {}
         tables_count = 0
         ocr_used = False
         try:
             page_count = len(doc)
-            for page in doc:
+            for page_idx, page in enumerate(doc, start=1):
                 text_part = page.get_text("text") or ""
                 table_lines: List[str] = []
 
@@ -795,6 +836,7 @@ class FinancialReportParser:
                 if table_lines:
                     combined_page = (combined_page + "\n" + "\n".join(table_lines)).strip()
 
+                this_page_ocr = False
                 # Trigger pluggable OCR fallback if page is image/scan-based (insufficient selectable text)
                 if len(re.sub(r"\s+", "", combined_page)) < self.min_text_chars_per_page:
                     if self.ocr_adapter.is_available():
@@ -803,9 +845,12 @@ class FinancialReportParser:
                         if ocr_text.strip():
                             combined_page = ocr_text.strip()
                             ocr_used = True
+                            this_page_ocr = True
 
+                page_ocr_flags[page_idx] = this_page_ocr
                 if combined_page:
                     page_texts.append(combined_page)
+                    indexed_page_texts.append((page_idx, combined_page))
         finally:
             doc.close()
 
@@ -828,7 +873,12 @@ class FinancialReportParser:
             page_count=page_count,
             tables_extracted=tables_count,
             ocr_used=ocr_used,
+            input_source_kind="uploaded_file",
+            page_texts=indexed_page_texts,
+            source_file_path=source_file_path,
         )
+        for ploc in res["page_locators"]:
+            ploc["ocr_used"] = page_ocr_flags.get(ploc["page"], False)
         res["filename"] = filename
         res["pdf_sha256"] = pdf_hash
         return res
@@ -849,6 +899,7 @@ class FinancialReportParser:
             company_name=company_name,
             ticker=ticker,
             report_period=report_period,
+            source_file_path=str(p.resolve()),
         )
 
     def parse_sample_report(self, sample_id: str) -> Dict[str, Any]:
@@ -862,6 +913,8 @@ class FinancialReportParser:
             report_period=s["report_period"],
             source_id=s["source_id"],
             extraction_method="sample_institutional_statement",
+            input_source_kind="builtin_demo",
+            page_texts=[(1, s["text"])],
         )
         res["sample_id"] = sample_id
         res["sector_cn"] = s["sector_cn"]

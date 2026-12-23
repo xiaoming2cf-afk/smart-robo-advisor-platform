@@ -30,9 +30,11 @@ import {
 import type { MarketRegime } from '../types/agentsSim';
 import type {
   AccountingIdentityCheck,
+  ApprovalStatus,
   AssetReturnForecastItem,
   AssetVolForecastItem,
   HmmTimelinePoint,
+  InfeasibleReport,
   InvestorMemoryResponse,
   LangGraphRunRequest,
   LangGraphRunResponse,
@@ -44,6 +46,8 @@ import type {
   ModelOpsLicenseEntry,
   ModelOpsRoadmapPhase,
   ModelOpsStatusResponse,
+  PortfolioAdoptRequest,
+  PortfolioAdoptResponse,
   QuantMlOverviewResponse,
   QuantMlRunRequest,
   QuantMlStrategyId,
@@ -54,6 +58,7 @@ import type {
   RagSearchResponse,
   ReportAnalyzeRequest,
   ReportAnalyzeResponse,
+  ReportInputSourceKind,
   ReportMetricItem,
   ReportSampleSummary,
   ReportSamplesResponse,
@@ -417,10 +422,21 @@ export async function searchHybridRagApi(req: RagSearchRequest): Promise<RagSear
   });
 
   if (raw && Array.isArray(raw.results)) {
+    const meta = (raw.metadata ?? raw.kb_stats ?? {}) as AnyRecord;
+    const kbStats = (raw.kb_stats ?? {}) as AnyRecord;
+    const bgem3Loaded = bool(meta.bgem3_loaded ?? kbStats.bgem3_loaded, false);
+    const activeRetriever = str(
+      meta.active_retriever ?? kbStats.active_retriever ?? raw.active_retriever,
+      bgem3Loaded ? 'bm25_plus_bgem3_faiss' : 'bm25_plus_lsa_faiss'
+    );
     return {
       source: 'python-backend',
       query: str(raw.query, req.query),
-      vectorBackend: str(raw.vector_backend ?? raw.vectorBackend, 'FAISS IndexFlatIP + BM25Okapi (RRF k=60)'),
+      vectorBackend: str(raw.vector_backend ?? raw.vectorBackend, 'faiss.IndexFlatIP'),
+      activeRetriever,
+      bgem3Loaded,
+      denseEncoder: str(meta.dense_encoder ?? kbStats.dense_encoder, bgem3Loaded ? 'BAAI/bge-m3' : 'TF-IDF+LSA'),
+      fallbackReason: (meta.fallback_reason ?? kbStats.fallback_reason ?? null) as string | null,
       docCount: num(raw.doc_count ?? raw.docCount, localKbDocCount),
       latencyMs: num(raw.latency_ms ?? raw.latencyMs, Math.round(performance.now() - t0)),
       results: raw.results.map((r: AnyRecord) => ({
@@ -474,7 +490,11 @@ export async function searchHybridRagApi(req: RagSearchRequest): Promise<RagSear
   return {
     source: 'local-snapshot',
     query: req.query,
-    vectorBackend: 'Local Snapshot (BM25 + FAISS/BGE-M3 RRF k=60)',
+    vectorBackend: 'local_snapshot_lexical',
+    activeRetriever: 'bm25_plus_lsa_faiss',
+    bgem3Loaded: false,
+    denseEncoder: 'TF-IDF+LSA (离线快照)',
+    fallbackReason: '离线快照模式，未加载 BGE-M3 模型权重',
     docCount: localKbDocCount,
     latencyMs: Math.max(2, Math.round(performance.now() - t0)),
     results: scored,
@@ -925,10 +945,14 @@ function analyzeReportLocally(req: ReportAnalyzeRequest): ReportAnalyzeResponse 
     verified: val !== null && allIdentitiesPassed,
   });
 
+  const localSourceKind: ReportInputSourceKind =
+    req.text && req.text.trim() ? 'pasted_text' : 'builtin_demo';
+
   return {
     source: 'local-snapshot',
     reportTitle: title,
     extractorEngine: 'PyMuPDF + RapidOCR Gate (Local Mirror)',
+    inputSourceKind: localSourceKind,
     ocrTriggered: false,
     allIdentitiesPassed,
     identityErrorPct,
@@ -1060,10 +1084,22 @@ export async function analyzeFinancialReportApi(
     identityChecks.every((c) => c.passed)
   );
 
+  const rawSourceKind = str(
+    raw.inputSourceKind ?? raw.input_source_kind ?? raw.extraction_metadata?.input_source_kind,
+    req.text && req.text.trim() ? 'pasted_text' : 'builtin_demo'
+  );
+  const inputSourceKind: ReportInputSourceKind =
+    rawSourceKind === 'uploaded_file'
+      ? 'uploaded_file'
+      : rawSourceKind === 'pasted_text'
+        ? 'pasted_text'
+        : 'builtin_demo';
+
   return {
     source: 'python-backend',
     reportTitle: str(raw.report_title ?? raw.reportTitle ?? raw.title, fallback.reportTitle),
     extractorEngine: str(raw.extractor_engine ?? raw.extractorEngine ?? raw.engine, 'PyMuPDF 1.27 + RapidOCR'),
+    inputSourceKind,
     ocrTriggered: bool(raw.ocr_triggered ?? raw.ocrTriggered, false),
     allIdentitiesPassed,
     identityErrorPct: num(raw.identity_error_pct ?? raw.identityErrorPct ?? rawVal.balance_sheet_diff_pct, fallback.identityErrorPct),
@@ -1794,6 +1830,104 @@ export async function runQuantMlApi(req: QuantMlRunRequest): Promise<QuantMlOver
 // 6. LangGraph StateGraph Execution (`POST /api/enterprise/langgraph/run`)
 // ============================================================================
 
+const APPROVAL_STATUS_CN_MAP: Record<ApprovalStatus, string> = {
+  needsInput: '待补充信息',
+  revising: '重新计算中',
+  approved: '已通过',
+  infeasible: '没有可行组合',
+  unavailable: '暂不可用',
+};
+
+function normalizeApprovalStatus(raw: unknown, canAdoptFlag?: boolean): ApprovalStatus {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (
+    s === 'needsInput' ||
+    s === 'revising' ||
+    s === 'approved' ||
+    s === 'infeasible' ||
+    s === 'unavailable'
+  ) {
+    return s;
+  }
+  const u = s.toUpperCase();
+  if (u === 'APPROVED' || u === 'PASS') return 'approved';
+  if (u === 'VETO' || u === 'REVISING') return 'revising';
+  if (u === 'INFEASIBLE' || u === 'REJECTED') return 'infeasible';
+  if (u === 'NEEDS_INPUT') return 'needsInput';
+  if (canAdoptFlag === true) return 'approved';
+  return 'unavailable';
+}
+
+export async function computePortfolioDigestHex(weights: WeightMap): Promise<string> {
+  const pairs: Array<[string, string]> = Object.keys(weights)
+    .sort()
+    .map((aid) => {
+      const val = Number(weights[aid as AssetId]);
+      return [aid, Number.isFinite(val) ? val.toFixed(8) : 'NON_FINITE'];
+    });
+  const payload = JSON.stringify(pairs);
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const buf = new TextEncoder().encode(payload);
+    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hashBuf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return pseudoSha256(payload);
+}
+
+export async function adoptPortfolioApi(
+  req: PortfolioAdoptRequest
+): Promise<PortfolioAdoptResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`${ENTERPRISE_BASE}/portfolio/adopt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+      signal: controller.signal,
+    });
+    const body = (await res.json().catch(() => null)) as AnyRecord | null;
+    if (!res.ok) {
+      const detail = (body?.detail ?? body ?? {}) as AnyRecord;
+      return {
+        ok: false,
+        adopted: false,
+        brokerageConnected: false,
+        messageCn: str(
+          detail.message_cn ?? detail.message,
+          `后端风控审批拒绝采纳该目标配置方案 (HTTP ${res.status})`
+        ),
+        errorCode: str(detail.code, `HTTP_${res.status}`),
+        httpStatus: res.status,
+      };
+    }
+    return {
+      ok: true,
+      adopted: bool(body?.adopted, true),
+      brokerageConnected: bool(body?.brokerage_connected, false),
+      adoptionId: str(body?.adoption_id ?? body?.adoptionId, ''),
+      approvalStatus: normalizeApprovalStatus(body?.approval_status, true),
+      messageCn: str(
+        body?.message_cn,
+        '已通过后端风控复核并采纳为目标配置方案（非实盘交易，未连接券商下单）'
+      ),
+      httpStatus: res.status,
+    };
+  } catch {
+    return {
+      ok: false,
+      adopted: false,
+      brokerageConnected: false,
+      messageCn: '后端审批服务暂不可达，无法完成服务端风控复核，未采纳目标配置方案。',
+      errorCode: 'BACKEND_UNAVAILABLE',
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function runLocalLangGraphFallback(req: LangGraphRunRequest): LangGraphRunResponse {
   const persona = PERSONA_MAP[(req.persona_id as PersonaId)] ?? PERSONA_MAP['affluent-growth'];
   const strict = req.strict_audit !== false;
@@ -1905,16 +2039,25 @@ function runLocalLangGraphFallback(req: LangGraphRunRequest): LangGraphRunRespon
     runId: `lg-local-${Date.now().toString().slice(-6)}`,
     personaId: persona.id,
     query: req.query,
+    approvalStatus: 'unavailable',
+    approvalStatusCn: APPROVAL_STATUS_CN_MAP.unavailable,
+    canAdopt: false,
+    portfolioDigest: undefined,
+    accountVersion: 1,
+    constraintVersion: 1,
+    fiduciaryLimits: undefined,
+    marketSnapshot: undefined,
+    infeasibleReport: null,
     vetoTriggered: strict,
     remediationRounds: strict ? 1 : 0,
     totalDurationMs,
     externalLlmDependency: 0,
-    adapterMode: 'QwenLocalAdapter (Deterministic Grounded Fallback)',
+    adapterMode: '离线快照（未连接后端审批引擎）',
     localEndpoint: 'http://127.0.0.1:8080/v1',
     fabricatedFiguresCount: 0,
     citationsVerifiedRate: 1.0,
     citations: ['[SRC-KB-004]', '[SRC-KB-011]', '[SRC-KB-023]', '[SRC-MACRO-FED-PBOC-2026Q4]'],
-    finalAnswerCn: `【LangGraph 8节点全链路投顾决议 · ${persona.nameCn}】\n\n针对您的诉求「${req.query}」，系统已协同 DuckDB 数仓 [SRC-MACRO-FED-PBOC-2026Q4]、混合 RAG 法规库 [SRC-KB-004][SRC-KB-011][SRC-KB-023] 与 CVXPY 凸优化引擎完成全闭环运算${strict ? '（并在第 1 轮触发风控 VETO 后完成硬约束回炉修正）' : ''}：\n\n1. **量化组合绩效**：推荐体制元配置方案预期年化净收益 **${(recMetrics.expectedReturn * 100).toFixed(2)}%**、年化波动率 **${(recMetrics.volatility * 100).toFixed(2)}%**、夏普比率 **${recMetrics.sharpe.toFixed(2)}**，95% CVaR 严格满足适当性硬约束 [SRC-KB-004]。\n2. **税务与执行纪律**：同步识别 30 天防洗售替代 ETF 换仓空间 [SRC-KB-011]，并采用 BL-CVXPY 与 HRP 混合分散结构降低尾部相关性冲击 [SRC-KB-023]。\n3. **零幻觉与本地合规保障**：本次推理外部大模型调用次数为 **0**，全部百分比数值经程序化 Grounding Verifier 核验，**虚构金融数据 = 0 次**。`,
+    finalAnswerCn: `【LangGraph 离线快照 · ${persona.nameCn}】\n\n当前未连接后端实时审批服务，以下为本地参考推演（状态：**暂不可用**，不可直接采纳）：\n\n1. **组合参考指标**：预期年化 **${(recMetrics.expectedReturn * 100).toFixed(2)}%**、年化波动 **${(recMetrics.volatility * 100).toFixed(2)}%**、夏普比率 **${recMetrics.sharpe.toFixed(2)}** [SRC-KB-004]。\n2. **引用来源**：[SRC-KB-004]、[SRC-KB-011]、[SRC-KB-023]、[SRC-MACRO-FED-PBOC-2026Q4]。`,
     recommendedWeights: recW,
     nodes,
   };
@@ -1958,12 +2101,64 @@ export async function runLangGraphApi(req: LangGraphRunRequest): Promise<LangGra
 
   const grounding = (raw.grounding_verification ?? raw.grounding ?? raw.grounding_report ?? {}) as AnyRecord;
   const adapter = (raw.qwen_telemetry ?? raw.adapter ?? raw.qwen_adapter ?? {}) as AnyRecord;
+  const riskAudit = (raw.risk_audit ?? {}) as AnyRecord;
+  const approvalStatus = normalizeApprovalStatus(
+    raw.approval_status ?? riskAudit.approval_status,
+    bool(raw.can_adopt ?? riskAudit.can_adopt, false)
+  );
+  const canAdopt = approvalStatus === 'approved' && bool(raw.can_adopt ?? riskAudit.can_adopt, false);
+  const rawInf = (raw.infeasible_report ?? riskAudit.infeasible_report) as AnyRecord | null | undefined;
+  const infeasibleReport: InfeasibleReport | null =
+    rawInf && typeof rawInf === 'object'
+      ? {
+          reasonCn: str(rawInf.reason_cn ?? rawInf.summary_cn, '当前约束组合下不存在可行配置方案。'),
+          failedConstraints: Array.isArray(rawInf.failed_constraints ?? rawInf.failed_checks)
+            ? ((rawInf.failed_constraints ?? rawInf.failed_checks) as AnyRecord[]).map((fc, i) => ({
+                checkId: str(fc.check_id ?? fc.checkId ?? fc.id, `CHECK_${i + 1}`),
+                ruleCn: str(fc.rule_cn ?? fc.ruleCn ?? fc.name_cn, str(fc.check_id, '硬约束')),
+                detailCn: str(fc.detail_cn ?? fc.detailCn ?? fc.message_cn ?? fc.reason, ''),
+                actual: fc.actual,
+                limit: fc.limit,
+              }))
+            : [],
+          userAdjustableOptions: Array.isArray(rawInf.user_adjustable_options ?? rawInf.adjustable_options)
+            ? ((rawInf.user_adjustable_options ?? rawInf.adjustable_options) as AnyRecord[]).map((opt, i) => ({
+                optionId: str(opt.option_id ?? opt.optionId ?? opt.id, `OPT_${i + 1}`),
+                labelCn: str(opt.label_cn ?? opt.labelCn ?? opt.title, '调整约束条件'),
+                descriptionCn: str(opt.description_cn ?? opt.descriptionCn ?? opt.detail_cn, ''),
+                suggestedChange: str(opt.suggested_change ?? opt.suggestedChange, ''),
+              }))
+            : [],
+        }
+      : null;
+
+  const fiduciaryLimits = (
+    raw.fiduciary_limits ??
+    riskAudit.fiduciary_limits ??
+    raw.investor_profile?.fiduciary_compliance ??
+    undefined
+  ) as Record<string, unknown> | undefined;
+  const marketSnapshot = (raw.market_snapshot ?? raw.market_warehouse ?? undefined) as
+    | Record<string, unknown>
+    | undefined;
 
   return {
     source: 'python-backend',
     runId: str(raw.run_id ?? raw.runId, fb.runId),
     personaId: str(raw.persona_id ?? raw.personaId, req.persona_id),
     query: str(raw.query, req.query),
+    approvalStatus,
+    approvalStatusCn: str(
+      raw.approval_status_cn ?? riskAudit.approval_status_cn,
+      APPROVAL_STATUS_CN_MAP[approvalStatus]
+    ),
+    canAdopt,
+    portfolioDigest: str(raw.portfolio_digest ?? riskAudit.portfolio_digest, '') || undefined,
+    accountVersion: num(raw.account_version ?? raw.accountVersion, 1),
+    constraintVersion: num(raw.constraint_version ?? raw.constraintVersion, 1),
+    fiduciaryLimits,
+    marketSnapshot,
+    infeasibleReport,
     vetoTriggered: bool(raw.veto_triggered ?? raw.vetoTriggered, fb.vetoTriggered),
     remediationRounds: num(raw.remediation_rounds ?? raw.remediationRounds ?? raw.veto_rounds, fb.remediationRounds),
     totalDurationMs: num(raw.total_duration_ms ?? raw.totalDurationMs, fb.totalDurationMs),
@@ -1991,7 +2186,7 @@ export async function runLangGraphApi(req: LangGraphRunRequest): Promise<LangGra
 
 const ROADMAP_11_PHASES: ModelOpsRoadmapPhase[] = [
   { phase: 'Phase 01', titleCn: '硬件诊断与显存策略锁定', milestoneCn: 'RTX 4060 8GB NF4 QLoRA + HP P900 BF16 DoRA 双档配置', exitGateCn: 'env_report.json 显存预算与磁盘安全校验通过', status: 'completed' },
-  { phase: 'Phase 02', titleCn: '20 目录企业级文件体系初始化', milestoneCn: 'E:\\智能投顾系统 20 主目录 87 子目录与 MANIFEST.md', exitGateCn: 'bootstrap_20dir_system.py 幂等校验通过', status: 'completed' },
+  { phase: 'Phase 02', titleCn: '20 目录企业级文件体系初始化', milestoneCn: 'E:\\智能投顾系统 20 主目录 87 子目录与 MANIFEST.md', exitGateCn: 'layout.py 幂等校验通过', status: 'completed' },
   { phase: 'Phase 03', titleCn: 'Qwen3.5-4B 基座锁定与校验', milestoneCn: '强制锁定 Qwen/Qwen3.5-4B + SHA-256 防替换锁', exitGateCn: '禁止静默降级至 1.5B/3B 测试通过', status: 'completed' },
   { phase: 'Phase 04', titleCn: '65K 12 领域零泄漏数据工场', milestoneCn: '55,250 Train / 6,500 Val / 3,250 Test + FinMCP 防火墙', exitGateCn: '4 轴零泄漏 + Python 数学 100% 验真 (<1e-4)', status: 'completed' },
   { phase: 'Phase 05', titleCn: '100 步本地冒烟训练验证', milestoneCn: 'NF4 QLoRA 100 步 Loss 5.11→0.86，峰值显存 4.98GB', exitGateCn: '0 NaN/Inf 且峰值显存 ≤ 7.5GB', status: 'completed' },
@@ -2144,21 +2339,21 @@ const LOCAL_MODELOPS_STATUS: ModelOpsStatusResponse = {
   },
   roadmap11Phases: ROADMAP_11_PHASES,
   layout20Dirs: {
-    targetRoot: 'E:\\智能投顾系统',
-    provisioningCommand: 'python scripts/bootstrap_20dir_system.py --target "E:\\智能投顾系统"',
+    targetRoot: 'E:\\曜金智投资料',
+    provisioningCommand: 'python scripts/layout.py --target "E:\\曜金智投资料"',
     directoryCount: 20,
     totalSubdirectories: 87,
     directories: LOCAL_20_DIRS,
   },
   eval10Kpi: {
-    overallBadge: 'ALL_10_KPI_PASS',
-    passedKpis: 10,
+    overallBadge: 'PENDING_EVAL',
+    passedKpis: 0,
     totalKpis: 10,
-    testSamplesEvaluated: 61,
-    soakIterations: 150,
-    soakP50Ms: 25.29,
-    soakP95Ms: 95.58,
-    soakThroughputIps: 27.65,
+    testSamplesEvaluated: 0,
+    soakIterations: 0,
+    soakP50Ms: 0,
+    soakP95Ms: 0,
+    soakThroughputIps: 0,
     kpis: LOCAL_10_KPIS,
   },
 };

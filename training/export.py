@@ -10,8 +10,8 @@ Guarantees:
     against hard tolerances (tool format drop <= 0.5%, math drop <= 0.5%, constraint satisfaction = 100%).
 
 Usage:
-  python training/06_export_quantized.py --dry-run-export
-  python training/06_export_quantized.py --format awq --base-dir ... --adapter-dir ... --output-dir ...
+  python training/export.py --dry-run-export
+  python training/export.py --format awq --base-dir ... --adapter-dir ... --output-dir ...
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ if str(WORKSPACE_ROOT) not in sys.path:
 
 from training.data_factory.schema import TOOL_SCHEMAS  # noqa: E402
 
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 
 
 def generate_constrained_tool_grammars(grammar_dir: Path) -> Dict[str, Any]:

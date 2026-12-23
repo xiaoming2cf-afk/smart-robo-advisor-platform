@@ -20,8 +20,21 @@ import { toast } from 'sonner';
 import { cn, LUXURY_EASE } from '@/lib/cn';
 import { PERSONA_MAP } from '@/data/assets';
 import { useWealthStore } from '@/store/useWealthStore';
-import type { CopilotActionCard, CopilotActionType } from '@/types/wealth';
-import { GoldButton, StatusBadge } from '@/components/ui';
+import type {
+  CopilotActionCard,
+  CopilotActionType,
+  CopilotExecutionMode,
+} from '@/types/wealth';
+import { GoldButton, StatusBadge, type StatusTone } from '@/components/ui';
+
+const DRAWER_EXECUTION_MODE_META: Record<
+  CopilotExecutionMode,
+  { labelCn: string; tone: StatusTone }
+> = {
+  local_model: { labelCn: '本地模型 Qwen3.5-4B', tone: 'emerald' },
+  validator_intercepted: { labelCn: '本地校验修正', tone: 'amber' },
+  model_unavailable: { labelCn: '本地模型暂不可用', tone: 'crimson' },
+};
 import { formatCurrency } from '@/components/viz';
 import { convertCurrency } from '@/components/layout/navigation';
 
@@ -146,16 +159,16 @@ export const CopilotDrawer: React.FC = () => {
     };
   }, []);
 
-  const submitQuery = (raw: string) => {
+  const submitQuery = async (raw: string) => {
     const text = raw.trim();
     if (!text || pendingPrompt) return;
     setInput('');
     setPendingPrompt(text);
-    timerRef.current = window.setTimeout(() => {
-      sendCopilotMessage(text);
+    try {
+      await sendCopilotMessage(text);
+    } finally {
       setPendingPrompt(null);
-      timerRef.current = null;
-    }, 220);
+    }
   };
 
   const handleActionClick = (act: CopilotActionCard) => {
@@ -207,13 +220,29 @@ export const CopilotDrawer: React.FC = () => {
                   <Sparkles className="h-4.5 w-4.5" strokeWidth={1.7} />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                      Aurelia AI CIO
+                      投顾对话
                     </h2>
-                    <StatusBadge tone="emerald" size="xs" dot pulse>
-                      实时感知
-                    </StatusBadge>
+                    {(() => {
+                      const lastAssistant = [...copilotMessages]
+                        .reverse()
+                        .find((m) => m.role === 'assistant' && m.executionMode);
+                      const mode = lastAssistant?.executionMode;
+                      const meta = mode ? DRAWER_EXECUTION_MODE_META[mode] : null;
+                      return (
+                        <StatusBadge
+                          tone={meta?.tone ?? 'gold'}
+                          size="xs"
+                          dot
+                          pulse={mode === 'local_model'}
+                        >
+                          {lastAssistant?.executionBadgeCn ??
+                            meta?.labelCn ??
+                            '本地模型 Qwen3.5-4B'}
+                        </StatusBadge>
+                      );
+                    })()}
                   </div>
                   <p className="text-[11px] text-[var(--text-tertiary)] truncate">
                     {persona.nameCn} · {riskDnaResult.tierCode} · {formatMoney(totalCapital)}
@@ -309,6 +338,24 @@ export const CopilotDrawer: React.FC = () => {
                           : 'rounded-tl-md bg-[var(--bg-surface-2)] border-[var(--border-subtle)] text-[var(--text-secondary)]',
                       )}
                     >
+                      {!isUser && msg.executionMode && (
+                        <div className="flex items-center gap-1.5 flex-wrap mb-2">
+                          <StatusBadge
+                            tone={DRAWER_EXECUTION_MODE_META[msg.executionMode]?.tone ?? 'neutral'}
+                            size="xs"
+                            dot
+                          >
+                            {msg.executionBadgeCn ??
+                              DRAWER_EXECUTION_MODE_META[msg.executionMode]?.labelCn}
+                          </StatusBadge>
+                          {msg.evidenceIds?.map((eid) => (
+                            <StatusBadge key={eid} tone="gold" size="xs" className="num-tabular">
+                              {eid}
+                            </StatusBadge>
+                          ))}
+                        </div>
+                      )}
+
                       {msg.summaryCn && (
                         <div className="text-[12.5px] font-semibold text-[var(--text-primary)] leading-snug mb-2 pb-2 border-b border-[var(--border-subtle)]">
                           {msg.summaryCn}
@@ -336,6 +383,34 @@ export const CopilotDrawer: React.FC = () => {
                         </p>
                       ) : (
                         <CompactMarkdown content={msg.contentCn} />
+                      )}
+
+                      {!isUser && msg.toolReceipts && msg.toolReceipts.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] space-y-1">
+                          {msg.toolReceipts.map((rc) => (
+                            <div
+                              key={rc.callId}
+                              className="flex items-center justify-between gap-1.5 text-[10.5px] num-tabular"
+                            >
+                              <span className="text-[var(--text-tertiary)] truncate">
+                                工具 {rc.toolName}
+                                {rc.displayFormula ? ` (${rc.displayFormula})` : ''}
+                              </span>
+                              <StatusBadge
+                                tone={
+                                  rc.status === 'ok'
+                                    ? 'emerald'
+                                    : rc.status === 'missing'
+                                      ? 'amber'
+                                      : 'crimson'
+                                }
+                                size="xs"
+                              >
+                                {rc.status}
+                              </StatusBadge>
+                            </div>
+                          ))}
+                        </div>
                       )}
 
                       {msg.actions && msg.actions.length > 0 && (

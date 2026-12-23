@@ -3,8 +3,8 @@
  * 4 Client Personas, 6 Crisis/Macro Stress Scenarios, Black-Litterman Views,
  * Seeded Tax Lots & 3-Year Historical NAV Series.
  *
- * All numeric assumptions strictly follow `docs/02-product-architecture.md` and
- * semantic color tokens strictly follow `docs/03-design-system.md`.
+ * All numeric assumptions strictly follow `docs/产品架构.md` and
+ * semantic color tokens strictly follow `docs/界面设计规范.md`.
  */
 
 import type {
@@ -552,7 +552,7 @@ export const DEFAULT_BL_VIEWS: BlackLittermanView[] = [
 
 /**
  * 6 Historical Crisis & Forward-Looking Macro Stress Scenarios
- * Exact shock vectors from docs/02-product-architecture.md Section 3.5
+ * Exact shock vectors from docs/产品架构.md Section 3.5
  */
 export const STRESS_SCENARIOS: readonly StressScenario[] = [
   {

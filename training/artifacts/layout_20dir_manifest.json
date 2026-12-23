@@ -1,415 +1,435 @@
 {
-  "schema_version": "2.0.0",
-  "project": "Aurelia Wealth · 曜金智投 — 20-Directory Enterprise System Layout",
-  "generated_at_utc": "2026-12-22T14:51:38.679975+00:00",
+  "schema_version": "3.0.0",
+  "project": "Aurelia Wealth · 曜金智投 — 20 Semantic Chinese Folders Layout",
+  "generated_at_utc": "2026-12-23T05:29:14.395345+00:00",
   "mode": "dry_run_manifest",
-  "target_root": "E:\\智能投顾系统",
-  "locked_base_model_path": "E:\\智能投顾系统\\01_基础模型\\Qwen3.5-4B",
+  "target_root": "E:\\曜金智投资料",
+  "training_device": "RTX 4060 Laptop 8GB",
+  "data_drive": "E: HP P900",
+  "locked_base_model_path": "E:\\曜金智投资料\\模型\\基础权重\\Qwen3.5-4B",
   "directory_count": 20,
-  "total_subdirectories": 87,
-  "provisioning_command": "python scripts/bootstrap_20dir_system.py --target \"E:\\智能投顾系统\"",
+  "total_subdirectories": 81,
+  "plannedFolders": [
+    "模型/基础权重",
+    "模型/微调适配器",
+    "模型/量化与推理镜像",
+    "数据/原始语料",
+    "数据/清洗与脱敏",
+    "数据/训练验证测试集",
+    "知识与财报/知识库与检索索引",
+    "数据/行情与宏观数仓",
+    "知识与财报/财报与解析缓存",
+    "引擎/量化预测与组合优化",
+    "引擎/投顾流程与编排",
+    "引擎/投资者记忆与反馈",
+    "训练/配置与实验记录",
+    "评测/基准与评测报告",
+    "合规/审计与证据链",
+    "评测/压力与稳定性测试",
+    "应用/前后端与本地服务",
+    "运维/监控与运行日志",
+    "运维/安全与离线交付",
+    "运维/版本与恢复"
+  ],
+  "provisioning_command": "python scripts/layout.py --target \"E:\\曜金智投资料\"",
   "directories": [
     {
       "index": 1,
-      "dir_name": "01_基础模型",
-      "en_slug": "base_models",
-      "purpose_cn": "锁定基座模型权重与嵌入/重排模型仓库（强制锁定 Qwen3.5-4B，禁止静默替换小模型）。",
+      "dir_name": "模型/基础权重",
+      "en_slug": "base-models",
+      "purpose_cn": "锁定基座模型权重与嵌入/重排模型仓库（固定基座 Qwen/Qwen3.5-4B，禁止静默替换小模型）。",
       "subdirectories": [
         "Qwen3.5-4B",
         "BGE-M3",
-        "BGE-Reranker-v2-m3",
-        "checksums"
+        "BGE-Reranker",
+        "校验清单"
       ],
       "repo_mapping": [
-        "training/02_fetch_lock_model.py",
-        "training/config/qwen35_4b_enterprise.yaml"
+        "training/weights.py",
+        "training/config/qwen.yaml"
       ],
-      "phase_owner": "Phase 03",
-      "storage_tier": "NVMe-SSD (Read-Only after SHA-256 lock)",
-      "governance_policy": "必须存在 manifest.sha256 并在每次训练/推理启动前校验 safetensors 完整性。",
-      "full_path_preview": "E:\\智能投顾系统\\01_基础模型"
+      "phase_owner": "模型锁定",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "必须存在 SHA-256 校验清单并在每次训练或推理启动前校验权重完整性。",
+      "full_path_preview": "E:\\曜金智投资料\\模型\\基础权重"
     },
     {
       "index": 2,
-      "dir_name": "02_微调权重与适配器",
-      "en_slug": "finetuned_adapters",
-      "purpose_cn": "存放 100步冒烟、Stage-1 SFT/DoRA、Stage-2 Verifiable GRPO 适配器与合并后 BF16 权重。",
+      "dir_name": "模型/微调适配器",
+      "en_slug": "finetuned-adapters",
+      "purpose_cn": "存放冒烟验证、监督微调（SFT/DoRA）、可验证奖励强化（GRPO）适配器与合并权重。",
       "subdirectories": [
-        "smoke_100steps",
-        "stage1_sft_dora",
-        "stage2_grpo_verifiable",
-        "merged_bf16"
+        "冒烟检查点",
+        "监督微调",
+        "强化微调",
+        "合并权重"
       ],
       "repo_mapping": [
-        "training/03_smoke_train_100steps.py",
-        "training/04_train_sft_lora.py",
-        "training/05_train_grpo_verifiable.py"
+        "training/smoke.py",
+        "training/supervised.py",
+        "training/grpo.py"
       ],
-      "phase_owner": "Phase 05–07",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "每次 checkpoint 保存 adapter_config.json、adapter_model.safetensors 及训练指标日志。",
-      "full_path_preview": "E:\\智能投顾系统\\02_微调权重与适配器"
+      "phase_owner": "模型训练",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "每次 checkpoint 均保存适配器配置、权重文件与训练指标日志。",
+      "full_path_preview": "E:\\曜金智投资料\\模型\\微调适配器"
     },
     {
       "index": 3,
-      "dir_name": "03_量化导出与推理镜像",
-      "en_slug": "quantized_serving",
-      "purpose_cn": "离线本地量化权重 (AWQ W4A16 / GGUF Q4_K_M / Q8_0 / INT8) 及 XGrammar/Outlines JSON Schema 语法文件。",
+      "dir_name": "模型/量化与推理镜像",
+      "en_slug": "quantized-serving",
+      "purpose_cn": "存放本地量化权重（AWQ / GGUF / INT8）与结构化工具调用语法约束文件。",
       "subdirectories": [
-        "awq_4bit",
-        "gguf_q4_k_m",
-        "gguf_q8_0",
-        "int8_smoothquant",
-        "grammars_xgrammar"
+        "AWQ量化",
+        "GGUF量化",
+        "INT8量化",
+        "工具语法约束"
       ],
       "repo_mapping": [
-        "training/06_export_quantized.py",
+        "training/export.py",
         "training/artifacts/tool_grammars"
       ],
-      "phase_owner": "Phase 08",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "必须通过量化前后能力漂移门禁（漂移<1.0%，硬约束保持100%）且外部大模型依赖=0。",
-      "full_path_preview": "E:\\智能投顾系统\\03_量化导出与推理镜像"
+      "phase_owner": "量化导出",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "量化前后需通过回归门禁且推理期间外部大模型依赖为 0。",
+      "full_path_preview": "E:\\曜金智投资料\\模型\\量化与推理镜像"
     },
     {
       "index": 4,
-      "dir_name": "04_原始语料与开源数据集",
-      "en_slug": "raw_datasets",
-      "purpose_cn": "管理 Fin-R1、Qwen-DianJin、FinMCP-Bench(仅评测)、FinQA、ConvFinQA、FinCUGE、FinanceIQ 及自建投顾与工具轨迹。",
+      "dir_name": "数据/原始语料",
+      "en_slug": "raw-datasets",
+      "purpose_cn": "存放金融问答、财报推理、投顾对话与评测隔离集（FinMCP-Bench 仅限评测）。",
       "subdirectories": [
-        "Fin-R1",
-        "Qwen-DianJin",
-        "FinMCP-Bench_EVAL_ONLY",
-        "FinQA",
-        "ConvFinQA",
-        "FinCUGE",
-        "FinanceIQ",
-        "SelfBuilt_Advisory",
-        "SelfBuilt_ToolTraces"
+        "开源语料",
+        "评测隔离集",
+        "自建投顾语料",
+        "工具调用轨迹"
       ],
       "repo_mapping": [
-        "training/data_factory/schema.py"
+        "training/data_factory/schema.py",
+        "training/data_factory/grounded_corpus.py"
       ],
-      "phase_owner": "Phase 04",
-      "storage_tier": "HDD/SSD Bulk",
-      "governance_policy": "FinMCP-Bench_EVAL_ONLY 强制设置 eval_only=True 防火墙，严禁进入 train/val。",
-      "full_path_preview": "E:\\智能投顾系统\\04_原始语料与开源数据集"
+      "phase_owner": "数据工厂",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "评测隔离集强制标记仅限评测，严禁混入训练集或验证集。",
+      "full_path_preview": "E:\\曜金智投资料\\数据\\原始语料"
     },
     {
       "index": 5,
-      "dir_name": "05_数据清洗与脱敏工厂",
-      "en_slug": "data_cleaning_factory",
-      "purpose_cn": "存放 SimHash+Jaccard 近重复去重、Python数学验真、PII 脱敏及被门禁拦截的隔离样本。",
+      "dir_name": "数据/清洗与脱敏",
+      "en_slug": "data-cleaning",
+      "purpose_cn": "存放近重复去重、Python 数学验真、敏感信息脱敏与异常拦截隔离样本。",
       "subdirectories": [
-        "dedup_simhash",
-        "math_verified",
-        "pii_masked",
-        "rejected_quarantine"
+        "去重结果",
+        "数学验真",
+        "脱敏输出",
+        "拦截隔离"
       ],
       "repo_mapping": [
         "training/data_factory/pipeline.py"
       ],
-      "phase_owner": "Phase 04",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "所有数值样本误差必须 <1e-4，所有引用必须命中不可变 PROVENANCE_REGISTRY。",
-      "full_path_preview": "E:\\智能投顾系统\\05_数据清洗与脱敏工厂"
+      "phase_owner": "数据工厂",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "所有数值样本误差需满足验真阈值，引用必须命中来源登记表。",
+      "full_path_preview": "E:\\曜金智投资料\\数据\\清洗与脱敏"
     },
     {
       "index": 6,
-      "dir_name": "06_训练验证测试切分集",
-      "en_slug": "isolated_splits",
-      "purpose_cn": "65,000 样本组隔离切分产物（55,250 train / 6,500 val / 3,250 test）及零泄漏证明清单。",
+      "dir_name": "数据/训练验证测试集",
+      "en_slug": "isolated-splits",
+      "purpose_cn": "存放按实体/时间/来源/案例四轴组隔离切分的训练、验证与独立测试集。",
       "subdirectories": [
-        "train_55250",
-        "val_6500",
-        "test_3250_isolated",
-        "manifests"
+        "训练集",
+        "验证集",
+        "独立测试集",
+        "切分清单"
       ],
       "repo_mapping": [
         "training/artifacts/starter_corpus"
       ],
-      "phase_owner": "Phase 04",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "按 (entity_id, time_bucket, source_id, case_id) 严格隔离，跨集重叠事件必须为 0。",
-      "full_path_preview": "E:\\智能投顾系统\\06_训练验证测试切分集"
+      "phase_owner": "数据工厂",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "跨集重叠事件必须为 0，并附带零泄漏核验清单。",
+      "full_path_preview": "E:\\曜金智投资料\\数据\\训练验证测试集"
     },
     {
       "index": 7,
-      "dir_name": "07_金融知识库与RAG索引",
-      "en_slug": "hybrid_rag_kb",
-      "purpose_cn": "BGE-M3 稠密向量 FAISS 索引、BM25 词法索引、金融法规与研报分块及 [SRC-KB-xxx] 溯源表。",
+      "dir_name": "知识与财报/知识库与检索索引",
+      "en_slug": "hybrid-rag-kb",
+      "purpose_cn": "存放金融法规、投研知识切片、BM25 词法索引与向量检索索引及来源哈希。",
       "subdirectories": [
-        "raw_docs",
-        "chunks_provenance",
-        "faiss_index",
-        "bm25_index"
+        "原始文档",
+        "知识切片",
+        "向量索引",
+        "词法索引"
       ],
       "repo_mapping": [
         "backend/rag/hybrid_kb.py"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "每条知识文档均绑定 SHA-256、as_of_date 及权威机构标签，支撑 100% 来源可追溯。",
-      "full_path_preview": "E:\\智能投顾系统\\07_金融知识库与RAG索引"
+      "phase_owner": "知识检索",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "每条知识文档均绑定 SHA-256 与生效日期，真实上报当前检索器。",
+      "full_path_preview": "E:\\曜金智投资料\\知识与财报\\知识库与检索索引"
     },
     {
       "index": 8,
-      "dir_name": "08_行情与宏观数据仓库",
-      "en_slug": "market_macro_warehouse",
-      "purpose_cn": "DuckDB + Hive 分区 Parquet 金融数据仓库（10大全球ETF行情、宏观周期指标、不可变溯源账本）。",
+      "dir_name": "数据/行情与宏观数仓",
+      "en_slug": "market-macro-warehouse",
+      "purpose_cn": "存放 DuckDB 与 Parquet 金融行情、宏观利率与不可变来源登记表。",
       "subdirectories": [
-        "duckdb",
-        "parquet/market_prices",
-        "parquet/macro_indicators",
-        "parquet/provenance_registry"
+        "数仓文件",
+        "行情分区",
+        "宏观指标",
+        "来源登记"
       ],
       "repo_mapping": [
         "backend/warehouse/duckdb_store.py",
-        "backend/data_universe.py"
+        "backend/warehouse/real_data_pipeline.py"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "严格 Point-in-Time 时间戳管理，严禁回测前视偏差（Look-ahead Bias）。",
-      "full_path_preview": "E:\\智能投顾系统\\08_行情与宏观数据仓库"
+      "phase_owner": "行情数仓",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "严格时间点对齐管理，禁止回测前视偏差，禁止空值静默转零。",
+      "full_path_preview": "E:\\曜金智投资料\\数据\\行情与宏观数仓"
     },
     {
       "index": 9,
-      "dir_name": "09_财报文档与OCR解析缓存",
-      "en_slug": "report_ocr_parser",
-      "purpose_cn": "PyMuPDF 财报 PDF 抽取、RapidOCR/PaddleOCR 扫描件降级缓存与三表会计恒等式校验结果。",
+      "dir_name": "知识与财报/财报与解析缓存",
+      "en_slug": "report-parser-cache",
+      "purpose_cn": "存放 PyMuPDF 财报文本提取、OCR 识别缓存与三表会计恒等式校验记录。",
       "subdirectories": [
-        "pdf_inbox",
-        "pymupdf_extracted",
-        "ocr_fallback",
-        "accounting_validated"
+        "上传财报",
+        "文本抽取",
+        "识别缓存",
+        "勾稽校验"
       ],
       "repo_mapping": [
         "backend/parser/report_parser.py"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "SSD",
-      "governance_policy": "强制校验 总资产 = 总负债 + 股东权益，异常识别即阻断入库。",
-      "full_path_preview": "E:\\智能投顾系统\\09_财报文档与OCR解析缓存"
+      "phase_owner": "财报解析",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "显式区分上传文件、粘贴文本与内置示例，会计恒等式异常立即拦截。",
+      "full_path_preview": "E:\\曜金智投资料\\知识与财报\\财报与解析缓存"
     },
     {
       "index": 10,
-      "dir_name": "10_量化预测与组合优化引擎",
-      "en_slug": "quant_ml_engine",
-      "purpose_cn": "贝叶斯+LightGBM风险画像、HMM体制识别、ElasticNet/LGBM收益预测、GARCH/HAR-RV/DCC、BL+HRP+CVXPY优化与Walk-Forward回测。",
+      "dir_name": "引擎/量化预测与组合优化",
+      "en_slug": "quant-ml-engine",
+      "purpose_cn": "存放风险画像、体制识别、收益预测、波动率建模、凸优化与样本外回测产物。",
       "subdirectories": [
-        "risk_profile_bayesian",
-        "regime_hmm",
-        "return_forecast",
-        "vol_dcc_garch",
-        "portfolio_cvxpy_hrp",
-        "walkforward_backtest"
+        "风险画像",
+        "市场体制",
+        "收益预测",
+        "波动相关性",
+        "组合优化",
+        "样本外回测"
       ],
       "repo_mapping": [
         "backend/quant_service.py",
         "backend/quant_ml"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "SSD",
-      "governance_policy": "全部数值计算由确定性 Python/SciPy/CVXPY 执行，严禁由大模型口算替代。",
-      "full_path_preview": "E:\\智能投顾系统\\10_量化预测与组合优化引擎"
+      "phase_owner": "量化引擎",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "所有金融数值计算由确定性 Python 引擎执行，禁止模型口算替代。",
+      "full_path_preview": "E:\\曜金智投资料\\引擎\\量化预测与组合优化"
     },
     {
       "index": 11,
-      "dir_name": "11_多智能体与LangGraph编排",
-      "en_slug": "langgraph_multi_agent",
-      "purpose_cn": "LangGraph StateGraph 编排定义、5大投委会智能体 Prompt、15类工具Schema与风控 VETO 环路规则。",
+      "dir_name": "引擎/投顾流程与编排",
+      "en_slug": "langgraph-orchestration",
+      "purpose_cn": "存放投顾状态图编排、5态审批契约、工具白名单注册表与风控复议规则。",
       "subdirectories": [
-        "graphs",
-        "prompts",
-        "tool_schemas",
-        "veto_policies"
+        "状态图定义",
+        "提示词模板",
+        "工具注册表",
+        "风控规则"
       ],
       "repo_mapping": [
         "backend/langgraph_engine/graph.py",
-        "backend/agents"
+        "backend/langgraph_engine/risk_approval.py"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "SSD",
-      "governance_policy": "任何硬约束违规必须触发 RiskControlNode -> AllocationNode VETO 重算直至 100% 合规。",
-      "full_path_preview": "E:\\智能投顾系统\\11_多智能体与LangGraph编排"
+      "phase_owner": "流程编排",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "仅在 approved 且可采纳状态下允许采纳目标方案，绝不自动放行。",
+      "full_path_preview": "E:\\曜金智投资料\\引擎\\投顾流程与编排"
     },
     {
       "index": 12,
-      "dir_name": "12_投资者长期记忆与反馈库",
-      "en_slug": "investor_memory_dpo",
-      "purpose_cn": "SQLite WAL 长期投资者记忆库、贝叶斯风险演化轨迹与用户反馈转 DPO/GRPO 持续学习语料。",
+      "dir_name": "引擎/投资者记忆与反馈",
+      "en_slug": "investor-memory-feedback",
+      "purpose_cn": "存放 SQLite WAL 投资者长期记忆、贝叶斯风险轨迹与反馈偏好样本。",
       "subdirectories": [
-        "sqlite_wal",
-        "dpo_feedback_pairs",
-        "persona_snapshots"
+        "记忆数据库",
+        "偏好样本",
+        "画像快照"
       ],
       "repo_mapping": [
         "backend/memory/sqlite_memory.py"
       ],
-      "phase_owner": "Phase 09",
-      "storage_tier": "NVMe-SSD (Encrypted Backup)",
-      "governance_policy": "开启 WAL 与外键约束；导出训练偏好对前强制执行 PII 匿名脱敏。",
-      "full_path_preview": "E:\\智能投顾系统\\12_投资者长期记忆与反馈库"
+      "phase_owner": "记忆存储",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "开启 WAL 与外键约束；导出偏好样本前完成敏感信息脱敏。",
+      "full_path_preview": "E:\\曜金智投资料\\引擎\\投资者记忆与反馈"
     },
     {
       "index": 13,
-      "dir_name": "13_训练配置与实验追踪",
-      "en_slug": "training_configs_tracking",
-      "purpose_cn": "YAML 生产超参配置、GPU 环境诊断报告、训练曲线、显存峰值追踪与实验对比记录。",
+      "dir_name": "训练/配置与实验记录",
+      "en_slug": "training-configs-logs",
+      "purpose_cn": "存放训练超参配置、RTX 4060 环境诊断报告、训练曲线与显存占用记录。",
       "subdirectories": [
-        "configs",
-        "metrics_logs",
-        "hyperparam_sweeps",
-        "env_reports"
+        "训练配置",
+        "指标日志",
+        "超参记录",
+        "环境报告"
       ],
       "repo_mapping": [
-        "training/config/qwen35_4b_enterprise.yaml",
-        "training/01_check_gpu_env.py",
+        "training/config/qwen.yaml",
+        "training/environment.py",
         "training/artifacts"
       ],
-      "phase_owner": "Phase 01 & 05–07",
-      "storage_tier": "SSD",
-      "governance_policy": "每次实验自动记录 Git Commit、数据集 SHA-256 与硬件 Profile。",
-      "full_path_preview": "E:\\智能投顾系统\\13_训练配置与实验追踪"
+      "phase_owner": "模型训练",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "每次实验自动记录 Git Commit、数据哈希与真实训练设备信息。",
+      "full_path_preview": "E:\\曜金智投资料\\训练\\配置与实验记录"
     },
     {
       "index": 14,
-      "dir_name": "14_10大KPI评测与基准报告",
-      "en_slug": "kpi_evaluation_reports",
-      "purpose_cn": "10大工程验收 KPI 自动化基准评测脚本、FinMCP-Bench 评测结果与历史版本对比报告。",
+      "dir_name": "评测/基准与评测报告",
+      "en_slug": "evaluation-benchmarks",
+      "purpose_cn": "存放自动化基准评测脚本、240 题回归测试与版本对比报告。",
       "subdirectories": [
-        "benchmarks",
-        "finmcp_eval",
-        "kpi_reports",
-        "drift_audits"
+        "基准评测",
+        "回归测试",
+        "评分报告",
+        "漂移审计"
       ],
       "repo_mapping": [
-        "evaluation/eval_benchmark.py",
-        "evaluation/latest_eval_report.json"
+        "evaluation/benchmark.py",
+        "evaluation/scoring.py",
+        "evaluation/regression_240.py"
       ],
-      "phase_owner": "Phase 10",
-      "storage_tier": "SSD",
-      "governance_policy": "上线发布前 10 项 KPI 必须 100% PASS，独立测试集虚构数据必须为 0 次。",
-      "full_path_preview": "E:\\智能投顾系统\\14_10大KPI评测与基准报告"
+      "phase_owner": "评测验收",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "如实记录逐题结果与汇总指标，禁止虚构或硬编码全量通过。",
+      "full_path_preview": "E:\\曜金智投资料\\评测\\基准与评测报告"
     },
     {
       "index": 15,
-      "dir_name": "15_合规审计与可追溯证据链",
-      "en_slug": "compliance_provenance_audit",
-      "purpose_cn": "投资者适当性留痕、30天防洗售 (Wash-Sale) 审计、零幻觉证据链与监管报送归档。",
+      "dir_name": "合规/审计与证据链",
+      "en_slug": "compliance-audit",
+      "purpose_cn": "存放投资者适当性留痕、30天防洗售审计、工具回执与引用核验归档。",
       "subdirectories": [
-        "provenance_ledger",
-        "suitability_logs",
-        "wash_sale_audits",
-        "zero_hallucination_proofs"
+        "来源台账",
+        "适当性记录",
+        "洗售审计",
+        "引用核验"
       ],
       "repo_mapping": [
         "backend/agents/tools.py",
-        "evaluation/eval_benchmark.py"
+        "evaluation/benchmark.py"
       ],
-      "phase_owner": "Phase 10",
-      "storage_tier": "WORM / Append-Only Archive",
-      "governance_policy": "所有投顾建议可逆向追溯至具体 [SRC-xxxx] 源记录与确定性工具调用 ID。",
-      "full_path_preview": "E:\\智能投顾系统\\15_合规审计与可追溯证据链"
+      "phase_owner": "合规审计",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "每条投顾建议均可追溯至具体证据编号与确定性工具调用回执。",
+      "full_path_preview": "E:\\曜金智投资料\\合规\\审计与证据链"
     },
     {
       "index": 16,
-      "dir_name": "16_压力测试与24小时压测",
-      "en_slug": "stress_and_24h_soak",
-      "purpose_cn": "6大历史/宏观极端压力情景沙盒、24小时连续运行稳定性压测心跳日志与内存/延迟剖析。",
+      "dir_name": "评测/压力与稳定性测试",
+      "en_slug": "stress-and-soak",
+      "purpose_cn": "存放历史极端压力情景测试、长时稳定性运行日志与延迟剖析报告。",
       "subdirectories": [
-        "soak_24h",
-        "stress_scenarios",
-        "latency_profiles",
-        "watchdog_logs"
+        "长时压测",
+        "危机情景",
+        "延迟剖析",
+        "监控心跳"
       ],
       "repo_mapping": [
-        "evaluation/eval_benchmark.py",
+        "evaluation/benchmark.py",
         "backend/simulation"
       ],
-      "phase_owner": "Phase 11",
-      "storage_tier": "SSD",
-      "governance_policy": "24小时连续运行压测要求 0 崩溃、0 NaN/Inf、内存无持续爬坡泄漏。",
-      "full_path_preview": "E:\\智能投顾系统\\16_压力测试与24小时压测"
+      "phase_owner": "稳定性测试",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "记录真实延迟分位数与异常计数，出现崩溃或 NaN 立即告警。",
+      "full_path_preview": "E:\\曜金智投资料\\评测\\压力与稳定性测试"
     },
     {
       "index": 17,
-      "dir_name": "17_前后端应用与部署编排",
-      "en_slug": "app_and_deployment",
-      "purpose_cn": "曜金智投 FastAPI 后端、React/Three.js/ECharts 前端构建产物与本地 vLLM/llama.cpp 服务编排。",
+      "dir_name": "应用/前后端与本地服务",
+      "en_slug": "app-and-local-service",
+      "purpose_cn": "存放 FastAPI 后端、React 前端构建产物与本地 Ollama/vLLM 服务编排。",
       "subdirectories": [
-        "backend_fastapi",
-        "frontend_aurelia",
-        "local_vllm_service",
-        "service_scripts"
+        "后端服务",
+        "前端产物",
+        "本地推理服务",
+        "启动脚本"
       ],
       "repo_mapping": [
         "backend/main.py",
         "src/",
         "package.json"
       ],
-      "phase_owner": "Phase 09–11",
-      "storage_tier": "NVMe-SSD",
-      "governance_policy": "生产推理仅绑定 127.0.0.1 / 内网端点，严禁外联任何云端闭源大模型。",
-      "full_path_preview": "E:\\智能投顾系统\\17_前后端应用与部署编排"
+      "phase_owner": "应用交付",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "推理服务仅绑定本机回环地址，不连接任何云端闭源大模型。",
+      "full_path_preview": "E:\\曜金智投资料\\应用\\前后端与本地服务"
     },
     {
       "index": 18,
-      "dir_name": "18_运维监控与运行日志",
-      "en_slug": "ops_monitoring_logs",
-      "purpose_cn": "推理延迟日志、GPU 显存/温度遥测、告警规则与结构化异常追踪。",
+      "dir_name": "运维/监控与运行日志",
+      "en_slug": "ops-monitoring-logs",
+      "purpose_cn": "存放推理延迟日志、GPU 显存与温度遥测、告警规则与异常追踪。",
       "subdirectories": [
-        "inference_logs",
-        "gpu_telemetry",
-        "alert_rules",
-        "error_traces"
+        "推理日志",
+        "设备遥测",
+        "告警规则",
+        "异常追踪"
       ],
       "repo_mapping": [
-        "training/01_check_gpu_env.py"
+        "training/environment.py"
       ],
-      "phase_owner": "Phase 11",
-      "storage_tier": "SSD (Log Rotation 90d)",
-      "governance_policy": "按日滚动归档并屏蔽敏感客户明文身份信息。",
-      "full_path_preview": "E:\\智能投顾系统\\18_运维监控与运行日志"
+      "phase_owner": "运行监控",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "按日轮转归档并屏蔽客户敏感明文标识。",
+      "full_path_preview": "E:\\曜金智投资料\\运维\\监控与运行日志"
     },
     {
       "index": 19,
-      "dir_name": "19_安全权限与离线交付包",
-      "en_slug": "security_airgap_bundles",
-      "purpose_cn": "内网离线 Python Wheel 包、SHA-256 锁定清单、RBAC 策略与开源许可证合规台账。",
+      "dir_name": "运维/安全与离线交付",
+      "en_slug": "security-offline-bundles",
+      "purpose_cn": "存放离线依赖包、SHA-256 锁定清单、权限策略与开源协议台账。",
       "subdirectories": [
-        "airgap_wheels",
-        "sha256_locks",
-        "rbac_policies",
-        "license_compliance"
+        "离线依赖包",
+        "校验清单",
+        "权限策略",
+        "协议台账"
       ],
       "repo_mapping": [
         "training/data_factory/schema.py",
         "backend/requirements.txt"
       ],
-      "phase_owner": "Phase 03 & 11",
-      "storage_tier": "Encrypted Storage",
-      "governance_policy": "确保全部依赖与开源数据集均为商用允许协议（Apache-2.0 / MIT / 自研）。",
-      "full_path_preview": "E:\\智能投顾系统\\19_安全权限与离线交付包"
+      "phase_owner": "安全交付",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "确保全部依赖与商用语料满足开源许可合规要求。",
+      "full_path_preview": "E:\\曜金智投资料\\运维\\安全与离线交付"
     },
     {
       "index": 20,
-      "dir_name": "20_历史版本与备份",
-      "en_slug": "version_archive_backups",
-      "purpose_cn": "可一键回滚的模型版本快照、SQLite/DuckDB 定期冷备与历史配置归档。",
+      "dir_name": "运维/版本与恢复",
+      "en_slug": "version-and-recovery",
+      "purpose_cn": "存放可回滚的模型快照、数据库冷备、配置归档与命名迁移台账。",
       "subdirectories": [
-        "model_snapshots",
-        "db_backups",
-        "config_archive",
-        "rollback_points"
+        "模型快照",
+        "数据冷备",
+        "配置归档",
+        "回滚基线"
       ],
       "repo_mapping": [
-        "scripts/bootstrap_20dir_system.py"
+        "scripts/layout.py"
       ],
-      "phase_owner": "Phase 11",
-      "storage_tier": "RAID / Cold Backup HDD",
-      "governance_policy": "保留至少最近 3 个通过 10 大 KPI 门禁的完整可回滚生产基线。",
-      "full_path_preview": "E:\\智能投顾系统\\20_历史版本与备份"
+      "phase_owner": "备份恢复",
+      "storage_tier": "E: HP P900 数据盘",
+      "governance_policy": "保留最近通过完整回归门禁的可回滚基线。",
+      "full_path_preview": "E:\\曜金智投资料\\运维\\版本与恢复"
     }
   ]
 }

@@ -1,6 +1,6 @@
 """
 Aurelia Wealth · 曜金智投 — Pydantic v2 API Request & Response Contracts.
-Strictly aligned with `docs/04-agents-and-simulation-architecture.md` Section 4.
+Strictly aligned with `docs/投顾流程与市场模拟.md` Section 4.
 """
 
 from __future__ import annotations
@@ -73,11 +73,18 @@ class CommitteeRunRequest(BaseModel):
     streamDelayMs: Optional[int] = Field(default=None, ge=0, le=1000)
 
 
+class ChatHistoryMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
 class AgentChatRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
     query: Optional[str] = Field(default=None, max_length=2000)
     message: Optional[str] = Field(default=None, max_length=2000)
+    messages: Optional[List[ChatHistoryMessage]] = None
+    history: Optional[List[ChatHistoryMessage]] = None
     personaId: str = "affluent-growth"
     riskScore: float = Field(default=64.0, ge=1.0, le=100.0)
     totalCapitalCny: float = Field(default=2480000.0, ge=10000.0)
@@ -89,6 +96,10 @@ class AgentChatRequest(BaseModel):
     harvestedTaxTotal: Optional[float] = None
     blViews: Optional[List[Dict[str, Any]]] = None
     llmConfig: Optional[LLMConfigInput] = None
+    treasuryFixture: Optional[Dict[str, Any]] = None
+    treasuryFixtures: Optional[Dict[str, Dict[str, Any]]] = None
+    ollamaBaseUrl: Optional[str] = None
+    ollamaModel: Optional[str] = None
 
 
 class ShockInjectionInput(BaseModel):

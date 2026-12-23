@@ -233,7 +233,7 @@
     "exception_count": 0,
     "nan_inf_count": 0,
     "pass_rate": 1.0,
-    "watchdog_24h_command": "python evaluation/eval_benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl"
+    "watchdog_24h_command": "python evaluation/benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl"
   },
   "airgap_zero_external_llm_audit": {
     "external_llm_dependency_count": 0,

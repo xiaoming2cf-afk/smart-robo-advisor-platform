@@ -2,7 +2,7 @@
 Aurelia Wealth · 曜金智投 — Canonical 10-Asset Global ETF Universe, Capital Market Assumptions,
 Cholesky-Verified 10x10 Correlation Matrix, 6 Stress Scenarios, 6 BL Views & 4 Client Personas.
 
-100% numerically mirrored from `src/data/assets.ts` and `docs/02-product-architecture.md`.
+100% numerically mirrored from `src/data/assets.ts` and `docs/产品架构.md`.
 """
 
 from __future__ import annotations

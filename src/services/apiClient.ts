@@ -1374,67 +1374,43 @@ export async function sendAgentChatApi(
       headers: buildHeaders(byok),
       body: JSON.stringify(req),
     },
-    12000
+    130000
   );
   if (remote && remote.contentCn) {
-    return { ...remote, engineSource: 'python-backend' };
+    return {
+      ...remote,
+      executionMode: remote.executionMode ?? 'local_model',
+      executionBadgeCn: remote.executionBadgeCn ?? '本地模型 Qwen3.5-4B',
+      modelAvailable: remote.modelAvailable ?? remote.executionMode !== 'model_unavailable',
+      engineSource: 'python-backend',
+    };
   }
 
-  // Local Copilot Engine fallback
-  const persona = PERSONA_MAP[req.personaId];
-  const riskDna = evaluateRiskDna(persona.riskDnaAnswers);
-  const lots = buildSeededTaxLots(req.currentWeights, req.totalCapitalCny, req.personaId);
-  const currentMetrics = computePortfolioMetrics(req.currentWeights);
-  const targetMetrics = computePortfolioMetrics(req.targetWeights);
-  const rebalancePlan = computeRebalancePlan({
-    currentWeights: req.currentWeights,
-    targetWeights: req.targetWeights,
-    totalCapital: req.totalCapitalCny,
-    taxLots: lots,
-  });
-  const stressResults = runAllStressTests(req.currentWeights, req.totalCapitalCny);
-  const blViews = req.blViews ?? DEFAULT_BL_VIEWS;
-  const blResult = computeBlackLitterman({ views: blViews, riskDnaScore: req.riskScore });
-  const riskParityResult = computeRiskParity({ respectBoxConstraints: true });
-  const monteCarlo = runMonteCarloSimulation(req.targetWeights, {
-    initialCapital: req.totalCapitalCny,
-    monthlyContribution: req.monthlyContributionCny ?? persona.monthlyContributionCny,
-    horizonYears: 10,
-    goalAmount: Math.round(req.totalCapitalCny * 3.0),
-    inflationRate: 0.025,
-    realTerms: false,
-    fatTailMode: false,
-    numPaths: 600,
-    seed: 20261222,
-  });
-
-  const msg = generateCopilotResponse(req.query, {
-    persona,
-    totalCapital: req.totalCapitalCny,
-    activeEngine: req.activeEngine,
-    riskDna,
-    currentWeights: req.currentWeights,
-    targetWeights: req.targetWeights,
-    currentMetrics,
-    targetMetrics,
-    rebalancePlan,
-    stressResults,
-    monteCarlo,
-    blViews,
-    blResult,
-    riskParityResult,
-    harvestedTaxTotal: req.harvestedTaxTotal ?? 0,
-    monthlyContribution: req.monthlyContributionCny ?? persona.monthlyContributionCny,
-  });
-
+  // Honest unavailability state — NEVER pretend frontend static rules are the local Qwen3.5-4B model!
+  const nowIso = new Date().toISOString();
   return {
-    id: msg.id,
-    timestamp: msg.timestamp,
-    summaryCn: msg.summaryCn ?? '',
-    contentCn: msg.contentCn,
-    metrics: msg.metrics ?? [],
-    methodologyNoteCn: msg.methodologyNoteCn,
-    actions: msg.actions ?? [],
+    id: `msg-unavail-${Date.now()}`,
+    timestamp: nowIso,
+    summaryCn: '本地模型暂不可用：无法连接后端 `/api/agents/chat` 或本地 Ollama Qwen3.5-4B 服务。',
+    contentCn:
+      '### 本地模型暂不可用\n\n' +
+      '当前未能连接后端推理接口 `/api/agents/chat`（或本地 Ollama `qwen3.5:4b` 超时/未启动）。\n\n' +
+      '- **真实状态**：本次未生成模型回答，系统已拦截并**不会**用前端静态规则伪装成本地模型输出。\n' +
+      '- **恢复方式**：请确认 `uvicorn backend.main:app` 与本地 Ollama `qwen3.5:4b` 服务正在运行后重新发送。',
+    metrics: [
+      { labelCn: '执行路径', value: '本地模型暂不可用', tone: 'crimson' },
+      { labelCn: '基座模型', value: 'qwen3.5:4b', tone: 'crimson' },
+      { labelCn: '工具回执', value: '0 次', tone: 'neutral' },
+    ],
+    methodologyNoteCn: '前端未回退至静态规则模板；所有主对话均要求经由本地后端 Qwen3.5-4B 工具调用链路返回。',
+    actions: [],
+    executionMode: 'model_unavailable',
+    executionBadgeCn: '本地模型暂不可用',
+    modelName: 'qwen3.5:4b',
+    modelAvailable: false,
+    toolReceipts: [],
+    evidenceIds: [],
+    error: 'backend_or_ollama_unreachable',
     engineSource: 'local-quant',
   };
 }
@@ -1450,7 +1426,7 @@ const REGIME_ORDER: readonly MarketRegime[] = [
   'RECOVERY',
 ];
 
-/** Exact 4x4 monthly Markov transition matrix from docs/04-agents-and-simulation-architecture.md */
+/** Exact 4x4 monthly Markov transition matrix from docs/投顾流程与市场模拟.md */
 const REGIME_TRANSITION: Record<MarketRegime, readonly [number, number, number, number]> = {
   EXPANSION: [0.92, 0.05, 0.03, 0.0],
   STAGFLATION: [0.06, 0.82, 0.08, 0.04],

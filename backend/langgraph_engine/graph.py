@@ -44,6 +44,13 @@ from ..quant_ml.portfolio_cvxpy_hrp import (
     solve_bl_cvxpy_cvar,
     solve_regime_meta_allocation,
 )
+from .risk_approval import (
+    APPROVAL_STATUS_LABELS_CN,
+    ApprovalStatus,
+    compute_portfolio_digest,
+    evaluate_portfolio_risk_approval,
+    map_legacy_approval_status,
+)
 
 try:
     from importlib.metadata import version as _pkg_version
@@ -179,6 +186,13 @@ class AdvisoryGraphState(TypedDict, total=False):
     revision_round: int
     veto_directives: Dict[str, Any]
     veto_triggered_ever: bool
+
+    # Unified risk approval contract fields
+    approval_status: ApprovalStatus
+    approval_status_cn: str
+    can_adopt: bool
+    portfolio_digest: Optional[str]
+    infeasible_report: Optional[Dict[str, Any]]
 
     # Reducers (append-only across parallel branches & cyclic rounds)
     execution_trace: Annotated[List[Dict[str, Any]], operator.add]
@@ -372,11 +386,22 @@ class QwenLocalAdapter:
         stag_res = next((s for s in audit["stress_scenarios"] if s["scenarioId"] == "STAGFLATION"), audit["stress_scenarios"][-1])
 
         # Build verified deterministic Tool-First memo (guaranteed 0 hallucinations!)
-        veto_line = (
-            f"风控节点在第 1 轮触发 VETO 驳回回路（原因：{veto_hist[0]['reason']}），自动收紧 CVaR 与权益上限后于第 {state.get('revision_round', 1) + 1} 轮复核 100% 通过。"
-            if veto_hist
-            else "组合方案一次性通过全部硬约束审计（预算归一化、单资产上限、权益上限、95% CVaR 硬边界与 2008 危机压力红线 100% 达标）。"
-        )
+        approval_status = audit.get("approval_status") or map_legacy_approval_status(None, audit.get("approved"))
+        if approval_status == "approved":
+            veto_line = (
+                f"风控节点在第 1 轮触发 VETO 驳回回路（原因：{veto_hist[0]['reason']}），自动收紧 CVaR 与权益上限后于第 {state.get('revision_round', 1) + 1} 轮复核 100% 通过。"
+                if veto_hist
+                else "组合方案一次性通过全部硬约束审计（预算归一化、单资产上限、权益上限、95% CVaR 硬边界与 2008 危机压力红线 100% 达标）。"
+            )
+        else:
+            failed_desc = "；".join(
+                f"{c['name']}（实际 {c['actual']} vs 限额 {c['limit']}，差额 {c.get('gap', 0)}）"
+                for c in audit.get("failed_checks", [])
+            )
+            veto_line = (
+                f"组合未通过硬风控审批，当前状态为「{APPROVAL_STATUS_LABELS_CN.get(approval_status, approval_status)} ({approval_status})」，"
+                f"禁止采纳或执行。失败约束：{failed_desc or audit.get('reason_cn', '请检查输入或行情状态')}。"
+            )
 
         deterministic_memo = (
             f"【曜金智投 · LangGraph 投决执行纪要】\n"
@@ -765,62 +790,59 @@ def _risk_control_node(state: AdvisoryGraphState) -> Dict[str, Any]:
     rev_round = int(state.get("revision_round", 0))
     max_revisions = int(state.get("max_revisions", 2))
 
-    fid = state["risk_assessment"]["fiduciary_compliance"]
-    proposal = state["allocation_proposal"]
-    weights = proposal["weights"]
-    w_vec = weights_dict_to_vector(weights)
-    total_cap = float(state.get("total_capital_cny", 2480000.0))
+    fid = (state.get("risk_assessment") or {}).get("fiduciary_compliance")
+    proposal = state.get("allocation_proposal") or {}
+    weights = proposal.get("weights")
+    proposal_metrics = proposal.get("metrics") if isinstance(proposal, dict) else None
+    market_snapshot = state.get("warehouse_snapshot")
+    total_cap = state.get("total_capital_cny", 2480000.0)
 
-    stress_results = evaluate_stress_scenarios(weights, total_capital=total_cap)
-    gfc_res = next(s for s in stress_results if s["scenarioId"] == "GFC_2008")
+    audit = evaluate_portfolio_risk_approval(
+        weights=weights,
+        fiduciary_limits=fid,
+        total_capital_cny=total_cap,
+        proposal_metrics=proposal_metrics,
+        market_snapshot=market_snapshot,
+        revision_round=rev_round,
+        max_revisions=max_revisions,
+        require_market_snapshot=False,
+    )
 
-    # Strict fiduciary checks against investor's suitability limits
-    cvar_actual = float(proposal["metrics"]["scenarioCvar95"])
-    cvar_limit = float(fid["max_cvar_95"])
-    eq_actual = float(proposal["equity_weight"])
-    eq_limit = float(fid["max_equity_cap"])
-    single_max = float(np.max(w_vec))
-    single_limit = float(fid["max_single_asset_cap"])
-    gfc_actual = float(gfc_res["portfolioReturn"])  # negative
-    gfc_limit = float(fid["max_stress_2008_drawdown"])  # negative (e.g., -0.24)
-    sum_w = float(np.sum(w_vec))
-
-    checks = [
-        {"name": "budget_sum_one", "passed": abs(sum_w - 1.0) <= 1e-4, "actual": round(sum_w, 6), "limit": 1.0},
-        {"name": "single_asset_cap", "passed": single_max <= single_limit + 1e-3, "actual": round(single_max, 4), "limit": round(single_limit, 4)},
-        {"name": "equity_class_cap", "passed": eq_actual <= eq_limit + 1e-3, "actual": round(eq_actual, 4), "limit": round(eq_limit, 4)},
-        {"name": "hard_cvar_95", "passed": cvar_actual <= cvar_limit + 1e-3, "actual": round(cvar_actual, 4), "limit": round(cvar_limit, 4)},
-        {"name": "stress_2008_drawdown", "passed": gfc_actual >= gfc_limit - 0.005, "actual": round(gfc_actual, 4), "limit": round(gfc_limit, 4)},
-    ]
-
-    failed = [c for c in checks if not c["passed"]]
-    all_passed = len(failed) == 0
+    approval_status: ApprovalStatus = audit["approval_status"]
+    failed = audit["failed_checks"]
+    checks = audit["checks"]
 
     update: Dict[str, Any] = {
-        "risk_audit": {
-            "round": rev_round + 1,
-            "approved": all_passed or rev_round >= max_revisions,
-            "all_hard_checks_passed": all_passed,
-            "hard_constraint_satisfaction_rate": round(sum(1 for c in checks if c["passed"]) / len(checks), 4),
-            "checks": checks,
-            "failed_checks": failed,
-            "stress_scenarios": stress_results,
-        }
+        "risk_audit": audit,
+        "approval_status": approval_status,
+        "approval_status_cn": audit["approval_status_cn"],
+        "can_adopt": bool(audit["can_adopt"]),
+        "portfolio_digest": audit.get("portfolio_digest"),
+        "infeasible_report": audit.get("infeasible_report"),
     }
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    if not all_passed and rev_round < max_revisions:
-        reason = "; ".join(f"{c['name']}({c['actual']} vs limit {c['limit']})" for c in failed)
-        # Tighten constraints for cyclic remediation back to AllocationEngineNode
+    if approval_status == "revising":
+        reason = "; ".join(
+            f"{c['name']}({c['actual']} vs limit {c['limit']}, gap {c['gap']})"
+            for c in failed
+        )
+        # Tighten directives for cyclic remediation — NEVER relax limits!
+        cvar_limit = float(fid["max_cvar_95"])
+        eq_limit = float(fid["max_equity_cap"])
+        single_limit = float(fid["max_single_asset_cap"])
         shrink = 0.88 if rev_round == 0 else 0.78
+        stress_prob = float(
+            (state.get("forecast_bundle") or {}).get("regime_hmm", {}).get("stress_probability", 0.35)
+        )
         new_directives = {
             "max_cvar_95": round(cvar_limit * 0.94, 4),
             "max_equity_cap": round(min(eq_limit, eq_limit * shrink), 4),
             "max_single_asset_cap": round(min(single_limit, 0.30), 4),
-            "max_vol_cap": round(float(fid["max_vol_cap"]) * 0.95, 4),
+            "max_vol_cap": round(float(fid.get("max_vol_cap", 0.14)) * 0.95, 4),
             "min_defensive_weight": round(max(0.30, 1.0 - eq_limit * shrink), 4),
-            "override_stress_prob": min(0.85, float(state["forecast_bundle"]["regime_hmm"]["stress_probability"]) + 0.30),
+            "override_stress_prob": min(0.85, stress_prob + 0.30),
         }
         update["revision_round"] = rev_round + 1
         update["veto_directives"] = new_directives
@@ -829,6 +851,7 @@ def _risk_control_node(state: AdvisoryGraphState) -> Dict[str, Any]:
             {
                 "round": rev_round + 1,
                 "decision": "VETO",
+                "approval_status": "revising",
                 "reason": reason,
                 "tightened_directives": new_directives,
             }
@@ -838,18 +861,49 @@ def _risk_control_node(state: AdvisoryGraphState) -> Dict[str, Any]:
                 "node": "RiskControlNode",
                 "round": rev_round + 1,
                 "status": "VETO_ROUTED_TO_ALLOCATION",
+                "approval_status": "revising",
                 "elapsed_ms": elapsed_ms,
                 "summary": f"VETO round {rev_round + 1}: {reason} -> routing back to AllocationEngineNode",
             }
         ]
-    else:
+    elif approval_status == "approved":
+        gfc_res = next((s for s in audit["stress_scenarios"] if s["scenarioId"] == "GFC_2008"), None)
+        gfc_actual = float(gfc_res["portfolioReturn"]) if gfc_res else 0.0
         update["execution_trace"] = [
             {
                 "node": "RiskControlNode",
                 "round": rev_round + 1,
                 "status": "APPROVED",
+                "approval_status": "approved",
                 "elapsed_ms": elapsed_ms,
-                "summary": f"APPROVED round {rev_round + 1}: {sum(1 for c in checks if c['passed'])}/{len(checks)} hard checks passed, GFC_2008={gfc_actual:.2%}",
+                "summary": f"APPROVED round {rev_round + 1}: {len(checks)}/{len(checks)} hard checks passed, GFC_2008={gfc_actual:.2%}",
+            }
+        ]
+    else:
+        # infeasible | needsInput | unavailable — NEVER auto-approved!
+        reason = "; ".join(
+            f"{c['name']}({c['actual']} vs limit {c['limit']}, gap {c['gap']})"
+            for c in failed
+        ) or audit.get("reason_cn", approval_status)
+        if approval_status == "infeasible":
+            update["veto_triggered_ever"] = True
+            update["veto_history"] = [
+                {
+                    "round": rev_round + 1,
+                    "decision": "INFEASIBLE",
+                    "approval_status": "infeasible",
+                    "reason": reason,
+                    "tightened_directives": {},
+                }
+            ]
+        update["execution_trace"] = [
+            {
+                "node": "RiskControlNode",
+                "round": rev_round + 1,
+                "status": audit["legacy_status"],
+                "approval_status": approval_status,
+                "elapsed_ms": elapsed_ms,
+                "summary": f"{approval_status.upper()} round {rev_round + 1}: {reason}",
             }
         ]
 
@@ -858,9 +912,13 @@ def _risk_control_node(state: AdvisoryGraphState) -> Dict[str, Any]:
 
 def _risk_control_router(state: AdvisoryGraphState) -> str:
     audit = state["risk_audit"]
-    if not audit["all_hard_checks_passed"] and not audit["approved"]:
+    status = audit.get("approval_status")
+    if status == "revising":
         return "veto_reallocate"
-    return "approved_explain"
+    if status == "approved" and audit.get("approved") is True and audit.get("all_hard_checks_passed") is True:
+        return "approved_explain"
+    # infeasible / needsInput / unavailable -> terminate without approval
+    return "infeasible_explain"
 
 
 def _decision_explanation_node(state: AdvisoryGraphState) -> Dict[str, Any]:
@@ -903,6 +961,8 @@ def _feedback_memory_node(state: AdvisoryGraphState) -> Dict[str, Any]:
     expl = state["decision_explanation"]
     veto_ever = bool(state.get("veto_triggered_ever", False))
 
+    audit = state.get("risk_audit") or {}
+    approval_status = audit.get("approval_status", "infeasible")
     mem_record: Dict[str, Any] = {
         "investor_id": investor_id,
         "persisted_to_sqlite": False,
@@ -910,6 +970,8 @@ def _feedback_memory_node(state: AdvisoryGraphState) -> Dict[str, Any]:
         "regime": hmm["current_regime"],
         "final_risk_score": risk["fiduciary_compliance"]["final_risk_score"],
         "veto_triggered": veto_ever,
+        "approval_status": approval_status,
+        "adopted": False,
         "citations": expl["grounding_audit"]["citations_found"],
         "dpo_feedback_ready": True,
     }
@@ -932,16 +994,23 @@ def _feedback_memory_node(state: AdvisoryGraphState) -> Dict[str, Any]:
                 evidence_source="langgraph_advisory_run",
                 notes_cn=f"LangGraph 投决自动更新后验风险画像（{risk['fiduciary_compliance']['risk_tier']}）",
             )
+            # NEVER persist an unapproved portfolio as 'approved' or 'adopted'!
+            persisted_status = "approved" if approval_status == "approved" else str(approval_status)
             adv_row = store.add_advisory_memory(
                 investor_id=investor_id,
                 session_type="langgraph_council",
                 regime=hmm["current_regime"],
                 decision_title=f"LangGraph 体制自适应配置 ({hmm['current_regime_cn']})",
                 cio_rationale=expl["memo_cn"][:800],
-                portfolio_snapshot={"target_weights": alloc["weights"], "metrics": alloc["metrics"]},
+                portfolio_snapshot={
+                    "target_weights": alloc["weights"],
+                    "metrics": alloc["metrics"],
+                    "approval_status": approval_status,
+                    "can_adopt": approval_status == "approved",
+                },
                 citations=expl["grounding_audit"]["citations_found"],
                 veto_triggered=veto_ever,
-                status="approved",
+                status=persisted_status,
             )
             mem_record["persisted_to_sqlite"] = True
             mem_record["memory_id"] = adv_row["memory_id"]
@@ -1004,6 +1073,7 @@ def build_advisory_state_graph() -> Tuple[Any, str]:
         {
             "veto_reallocate": "AllocationEngineNode",
             "approved_explain": "DecisionExplanationNode",
+            "infeasible_explain": "DecisionExplanationNode",
         },
     )
     g.add_edge("DecisionExplanationNode", "FeedbackMemoryNode")
@@ -1088,6 +1158,11 @@ def run_advisory_graph(
         },
         "allocation": final_state["allocation_proposal"],
         "risk_audit": final_state["risk_audit"],
+        "approval_status": final_state.get("approval_status", final_state["risk_audit"].get("approval_status")),
+        "approval_status_cn": final_state.get("approval_status_cn", final_state["risk_audit"].get("approval_status_cn")),
+        "can_adopt": bool(final_state.get("can_adopt", False)),
+        "portfolio_digest": final_state.get("portfolio_digest", final_state["risk_audit"].get("portfolio_digest")),
+        "infeasible_report": final_state.get("infeasible_report", final_state["risk_audit"].get("infeasible_report")),
         "decision_explanation": final_state["decision_explanation"],
         "memory_record": final_state["memory_record"],
         "execution_trace": final_state.get("execution_trace", []),

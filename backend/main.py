@@ -4,7 +4,7 @@ Aurelia Wealth · 曜金智投 — FastAPI Multi-Agent AI & Quantitative Simulat
 Run locally with:
     uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 
-Endpoints (aligned 100% with `docs/04-agents-and-simulation-architecture.md`):
+Endpoints (aligned 100% with `docs/投顾流程与市场模拟.md`):
   - GET  /api/health
   - POST /api/quant/optimize
   - POST /api/agents/committee/run

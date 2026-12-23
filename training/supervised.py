@@ -31,7 +31,7 @@ if str(WORKSPACE_ROOT) not in sys.path:
 
 from training.data_factory.schema import EVAL_ONLY_DATASETS  # noqa: E402
 
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 
 
 def load_and_audit_splits(train_path: Path, val_path: Path) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:

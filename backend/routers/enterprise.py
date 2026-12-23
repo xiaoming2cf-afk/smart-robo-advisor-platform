@@ -32,6 +32,10 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from ..data_universe import ASSET_IDS, CLIENT_PERSONAS, get_risk_tier_meta
 from ..quant_service import compute_portfolio_metrics
 from ..langgraph_engine import run_advisory_graph
+from ..langgraph_engine.risk_approval import (
+    PortfolioAdoptionError,
+    get_default_adoption_store,
+)
 from ..memory import get_default_memory_store
 from ..parser import list_sample_reports, parse_financial_text, parse_sample_report
 from ..quant_ml import (
@@ -205,6 +209,45 @@ class LangGraphRunRequest(BaseModel):
     persist_memory: bool = Field(default=False, validation_alias=AliasChoices("persist_memory", "persistMemory"))
     qwen_mode: Literal["deterministic", "local_auto", "local_strict"] = Field(
         default="deterministic", validation_alias=AliasChoices("qwen_mode", "qwenMode")
+    )
+
+
+class PortfolioAdoptRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    owner_id: str = Field(
+        ...,
+        min_length=1,
+        max_length=120,
+        validation_alias=AliasChoices("owner_id", "ownerId", "investor_id", "investorId", "persona_id", "personaId"),
+    )
+    proposal_id: Optional[str] = Field(
+        default=None, validation_alias=AliasChoices("proposal_id", "proposalId")
+    )
+    weights: Dict[str, Any] = Field(..., min_length=1)
+    portfolio_digest: str = Field(
+        ..., min_length=16, max_length=128, validation_alias=AliasChoices("portfolio_digest", "portfolioDigest")
+    )
+    account_version: int = Field(
+        ..., ge=1, validation_alias=AliasChoices("account_version", "accountVersion")
+    )
+    constraint_version: int = Field(
+        ..., ge=1, validation_alias=AliasChoices("constraint_version", "constraintVersion")
+    )
+    idempotency_key: str = Field(
+        ..., min_length=1, max_length=160, validation_alias=AliasChoices("idempotency_key", "idempotencyKey")
+    )
+    fiduciary_limits: Dict[str, Any] = Field(
+        ..., validation_alias=AliasChoices("fiduciary_limits", "fiduciaryLimits")
+    )
+    market_snapshot: Optional[Dict[str, Any]] = Field(
+        default=None, validation_alias=AliasChoices("market_snapshot", "marketSnapshot")
+    )
+    total_capital_cny: float = Field(
+        default=1_000_000.0, validation_alias=AliasChoices("total_capital_cny", "totalCapitalCny")
+    )
+    approval_status: Optional[str] = Field(
+        default=None, validation_alias=AliasChoices("approval_status", "approvalStatus")
     )
 
 
@@ -904,14 +947,19 @@ async def enterprise_langgraph_run(req: LangGraphRunRequest) -> Dict[str, Any]:
         for c in (grounding.get("citations_found") or result.get("source_ids") or [])
     ]
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    adoption_store = get_default_adoption_store()
+    versions = adoption_store.get_versions(req.persona_id)
+    run_id = f"lg-{int(time.time() * 1000) % 1000000}"
 
     return _to_json_safe(
         {
             **result,
-            "run_id": f"lg-{int(time.time() * 1000) % 1000000}",
+            "run_id": run_id,
             "persona_id": req.persona_id,
             "query": req.query,
             "strict_audit": req.strict_audit,
+            "account_version": versions["account_version"],
+            "constraint_version": versions["constraint_version"],
             "remediation_rounds": max(0, int(result.get("revision_rounds_executed", 1)) - 1),
             "total_duration_ms": result.get("total_elapsed_ms", elapsed_ms),
             "adapter_mode": expl.get("inference_engine", "QwenLocalAdapter (Deterministic Grounded)"),
@@ -930,6 +978,49 @@ async def enterprise_langgraph_run(req: LangGraphRunRequest) -> Dict[str, Any]:
             "recommended_weights": result.get("allocation", {}).get("weights", {}),
             "nodes": formatted_nodes,
             "latency_ms": elapsed_ms,
+        }
+    )
+
+
+@router.post("/portfolio/adopt")
+async def enterprise_portfolio_adopt(req: PortfolioAdoptRequest) -> Dict[str, Any]:
+    """
+    Strict backend portfolio adoption endpoint:
+      - Verifies request ownership, portfolio SHA-256 digest, account version, constraint version,
+        market snapshot freshness, idempotency key, and independently re-runs all hard risk checks.
+      - Rejects unapproved / stale / tampered / cross-owner requests (403/404/409).
+      - Advisory plan only (`brokerage_connected = False`); never connects to a real brokerage.
+    """
+    t0 = time.perf_counter()
+    store = get_default_adoption_store()
+    try:
+        receipt = store.adopt_portfolio(
+            owner_id=req.owner_id,
+            weights=req.weights,
+            portfolio_digest=req.portfolio_digest,
+            account_version=req.account_version,
+            constraint_version=req.constraint_version,
+            idempotency_key=req.idempotency_key,
+            fiduciary_limits=req.fiduciary_limits,
+            market_snapshot=req.market_snapshot,
+            total_capital_cny=req.total_capital_cny,
+            proposal_id=req.proposal_id,
+            claimed_approval_status=req.approval_status,
+        )
+    except PortfolioAdoptionError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={
+                "code": exc.code,
+                "message_cn": exc.message_cn,
+                "details": exc.details,
+            },
+        ) from exc
+
+    return _to_json_safe(
+        {
+            **receipt,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
     )
 

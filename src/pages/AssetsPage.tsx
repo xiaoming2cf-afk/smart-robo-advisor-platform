@@ -1212,9 +1212,13 @@ export const AssetsPage: React.FC = () => {
       [headers, ...rows].map((r) => r.map(escapeCell).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
     const link = document.createElement('a');
     link.href = url;
-    link.download = `aurelia-execution-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `模拟交易流水（${yyyy}年${mm}月${dd}日）.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

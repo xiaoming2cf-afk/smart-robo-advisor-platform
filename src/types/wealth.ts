@@ -510,6 +510,26 @@ export interface CopilotMetricBadge {
   tone: 'gold' | 'emerald' | 'crimson' | 'sapphire' | 'neutral';
 }
 
+export type CopilotExecutionMode =
+  | 'local_model'
+  | 'validator_intercepted'
+  | 'model_unavailable';
+
+export interface CopilotToolReceipt {
+  callId: string;
+  requestId: string;
+  toolName: string;
+  arguments: Record<string, unknown>;
+  status: 'ok' | 'missing' | 'error';
+  data?: Record<string, unknown>;
+  missingFields?: string[];
+  evidenceId?: string | null;
+  displayFormula?: string | null;
+  displaySummaryCn?: string | null;
+  error?: string | null;
+  durationMs?: number;
+}
+
 export interface CopilotMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -519,6 +539,13 @@ export interface CopilotMessage {
   metrics?: CopilotMetricBadge[];
   methodologyNoteCn?: string;
   actions?: CopilotActionCard[];
+  executionMode?: CopilotExecutionMode;
+  executionBadgeCn?: string;
+  modelName?: string;
+  modelAvailable?: boolean;
+  toolReceipts?: CopilotToolReceipt[];
+  evidenceIds?: string[];
+  error?: string | null;
 }
 
 export interface CopilotLiveContext {

@@ -6,9 +6,9 @@ substitution to any smaller base model), downloads full safetensors & tokenizer 
 generates an immutable `manifest.sha256` lockfile, and verifies every byte on demand.
 
 Usage:
-  python training/02_fetch_lock_model.py --dry-run
-  python training/02_fetch_lock_model.py --source modelscope --download --verify
-  python training/02_fetch_lock_model.py --model-dir "E:\\智能投顾系统\\01_基础模型\\Qwen3.5-4B" --verify
+  python training/weights.py --dry-run
+  python training/weights.py --source modelscope --download --verify
+  python training/weights.py --model-dir "E:\\智能投顾系统\\01_基础模型\\Qwen3.5-4B" --verify
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Tuple
 import yaml
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 
 
 def assert_locked_model_id(requested_repo: str, cfg: Dict[str, Any]) -> None:
@@ -188,7 +188,7 @@ def main() -> int:
             "local_weights_present": len(safetensors) > 0,
             "local_lockfile_present": lockfile.exists(),
             "required_files": cfg["base_model"]["integrity_policy"]["required_files"],
-            "next_command_on_workstation": f"python training/02_fetch_lock_model.py --source {args.source} --download --generate-lock --verify",
+            "next_command_on_workstation": f"python training/weights.py --source {args.source} --download --generate-lock --verify",
         }
         out_plan = WORKSPACE_ROOT / "training" / "artifacts" / "model_lock_inspection.json"
         out_plan.parent.mkdir(parents=True, exist_ok=True)

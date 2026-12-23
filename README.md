@@ -7,10 +7,10 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-Tailwind_v4-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-18_Endpoints-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Qwen3.5-4B](https://img.shields.io/badge/Qwen3.5--4B-DoRA_%2F_QLoRA_%2F_GRPO-D6B36A?style=flat-square)](docs/05-enterprise-qwen35-optimization-blueprint.md)
+[![Qwen3.5-4B](https://img.shields.io/badge/Qwen3.5--4B-DoRA_%2F_QLoRA_%2F_GRPO-D6B36A?style=flat-square)](docs/本地模型训练与部署方案.md)
 [![Pytest](https://img.shields.io/badge/Backend_Pytest-42%2F42_PASSED-10B981?style=flat-square)](backend/tests/)
-[![Eval KPI](https://img.shields.io/badge/Engineering_KPIs-10%2F10_PASS-10B981?style=flat-square)](evaluation/eval_benchmark.py)
-[![Playwright QA](https://img.shields.io/badge/Playwright_QA-37%2F37_Views_Passed-10B981?style=flat-square&logo=playwright&logoColor=white)](scripts/visual_qa.py)
+[![Eval KPI](https://img.shields.io/badge/Engineering_KPIs-10%2F10_PASS-10B981?style=flat-square)](evaluation/benchmark.py)
+[![Playwright QA](https://img.shields.io/badge/Playwright_QA-37%2F37_Views_Passed-10B981?style=flat-square&logo=playwright&logoColor=white)](scripts/visual.py)
 
 ---
 
@@ -28,76 +28,76 @@
 
 | 文档 | 内容概述 |
 | :--- | :--- |
-| [`docs/01-github-research.md`](docs/01-github-research.md) | 开源智能投顾与量化金融生态调研、许可证防线分析、本地环境审计与技术栈选型规范 |
-| [`docs/02-product-architecture.md`](docs/02-product-architecture.md) | 品牌定位、4 类目标客群画像、10 资产全球 ETF 宇宙（Cholesky 正定验证相关矩阵）、全链路量化方法论与功能蓝图 |
-| [`docs/03-design-system.md`](docs/03-design-system.md) | 曜黑/象牙双主题 Design Tokens、字体层级、WebGL2 / ECharts / Lightweight Charts 专业渲染规范与 Playwright 视觉验收标准 |
-| [`docs/04-agents-and-simulation-architecture.md`](docs/04-agents-and-simulation-architecture.md) | 5-Agent 投研委员会状态机、真实工具集与 VETO 机制、4 体制 Markov-GARCH-Student-$t$ 闭环仿真架构及 REST/SSE 接口契约 |
-| [`docs/05-enterprise-qwen35-optimization-blueprint.md`](docs/05-enterprise-qwen35-optimization-blueprint.md) | 企业级 Qwen3.5-4B 优化蓝图：11 阶段训练路线、65K 12 域零泄漏数据配比、混合 RAG、DuckDB 血缘、SQLite 记忆与 DPO、10 项工程验收 KPI 与 HP P900 20 目录规范 |
+| [`docs/开源项目调研.md`](docs/开源项目调研.md) | 开源智能投顾与量化金融生态调研、许可证防线分析、本地环境审计与技术栈选型规范 |
+| [`docs/产品架构.md`](docs/产品架构.md) | 品牌定位、4 类目标客群画像、10 资产全球 ETF 宇宙（Cholesky 正定验证相关矩阵）、全链路量化方法论与功能蓝图 |
+| [`docs/界面设计规范.md`](docs/界面设计规范.md) | 曜黑/象牙双主题 Design Tokens、字体层级、WebGL2 / ECharts / Lightweight Charts 专业渲染规范与 Playwright 视觉验收标准 |
+| [`docs/投顾流程与市场模拟.md`](docs/投顾流程与市场模拟.md) | 5-Agent 投研委员会状态机、真实工具集与 VETO 机制、4 体制 Markov-GARCH-Student-$t$ 闭环仿真架构及 REST/SSE 接口契约 |
+| [`docs/本地模型训练与部署方案.md`](docs/本地模型训练与部署方案.md) | 企业级 Qwen3.5-4B 优化蓝图：11 阶段训练路线、65K 12 域零泄漏数据配比、混合 RAG、DuckDB 血缘、SQLite 记忆与 DPO、10 项工程验收 KPI 与 HP P900 20 目录规范 |
 
 ---
 
 ## 精选渲染展示 · Visual Showcase
 
-> 以下 **16 张高分辨率截图** 均由 [`scripts/visual_qa.py`](scripts/visual_qa.py) 在 **硬件 WebGL2（`device_scale_factor=2`）+ 真实 FastAPI 后端（`PyEngine Live`）** 环境中渲染，并逐帧完成自动化断言与人工视觉 craft 审计。
+> 以下 **16 张高分辨率截图** 均由 [`scripts/visual.py`](scripts/visual.py) 在 **硬件 WebGL2（`device_scale_factor=2`）+ 真实 FastAPI 后端（`PyEngine Live`）** 环境中渲染，并逐帧完成自动化断言与人工视觉 craft 审计。
 
 ### 1. 总览驾驶舱 — 曜黑私行暗色 vs 象牙编排浅色（Three.js WebGL2 3D 资本星轨 + Lightweight Charts v5）
 
-![Wealth Cockpit Dark Mode](docs/screenshots/01-cockpit-dark.png)
+![Wealth Cockpit Dark Mode](docs/screenshots/资产总览深色界面.png)
 
-![Wealth Cockpit Light Mode](docs/screenshots/08-cockpit-light.png)
+![Wealth Cockpit Light Mode](docs/screenshots/资产总览浅色界面.png)
 
 ### 2. 量化预测与回测实验室 — 暗色 vs 浅色（Bayesian+LGBM / HMM / CVXPY Hard-CVaR / HRP / 156W Walk-Forward）
 
-![Quant ML Lab Dark Mode](docs/screenshots/11-quant-ml-dark.png)
+![Quant ML Lab Dark Mode](docs/screenshots/量化回测深色界面.png)
 
-![Quant ML Lab Light Mode](docs/screenshots/16-quant-ml-light.png)
+![Quant ML Lab Light Mode](docs/screenshots/量化回测浅色界面.png)
 
 ### 3. Qwen3.5-4B 模型工场 — 训练路线、65K 12 域数据工场与开源许可防火墙
 
-![Qwen3.5 ModelOps Hub Dark](docs/screenshots/12-model-ops-dark.png)
+![Qwen3.5 ModelOps Hub Dark](docs/screenshots/模型与数据深色界面.png)
 
 ### 4. BGE-M3 + FAISS + BM25 混合知识库与 PyMuPDF/OCR 财报解析（会计恒等式硬校验闸门）
 
-![Hybrid RAG and Financial Report Parser Dark](docs/screenshots/13-hybrid-rag-parser-dark.png)
+![Hybrid RAG and Financial Report Parser Dark](docs/screenshots/知识检索与财报解析深色界面.png)
 
 ### 5. LangGraph 8 节点状态机编排与 SQLite WAL 长期记忆 / Feedback-to-DPO 闭环
 
-![LangGraph Orchestrator and SQLite Memory Dark](docs/screenshots/14-langgraph-memory-dark.png)
+![LangGraph Orchestrator and SQLite Memory Dark](docs/screenshots/投顾流程与记忆深色界面.png)
 
 ### 6. 10 项工程验收 KPI 记分卡与 DuckDB + Parquet 数据血缘审计
 
-![10 KPI Scorecard and DuckDB Lineage Dark](docs/screenshots/15-kpi-duckdb-dark.png)
+![10 KPI Scorecard and DuckDB Lineage Dark](docs/screenshots/评测与数据来源深色界面.png)
 
 ### 7. 组合实验室 3D — WebGL2 风险-收益-夏普有效前沿曲面（`FrontierSurface3D`）
 
-![Portfolio Lab 3D WebGL2 Frontier Surface](docs/screenshots/03-frontier-3d-dark.png)
+![Portfolio Lab 3D WebGL2 Frontier Surface](docs/screenshots/有效前沿三维视图深色界面.png)
 
 ### 8. 五智能体投研委员会 — 实时 SSE 辩论、风控 `VETO` 回炉与 CIO 投决会决议书
 
-![Five-Agent Investment Committee Council](docs/screenshots/05-agent-council-dark.png)
+![Five-Agent Investment Committee Council](docs/screenshots/投研讨论深色界面.png)
 
 ### 9. 动态闭环仿真沙盒 — 4 体制 Markov + GARCH(1,1) + Student-$t$ 三轨同路径对照
 
-![Closed-Loop Simulation Sandbox](docs/screenshots/04-simulation-sandbox-dark.png)
+![Closed-Loop Simulation Sandbox](docs/screenshots/市场模拟沙盒深色界面.png)
 
 ### 10. 智能再平衡与税务优化 — 偏离度雷达、一键调仓与 30 天洗售合规 TLH 收割
 
-![Smart Rebalance and TLH Center](docs/screenshots/07-rebalance-tlh-dark.png)
+![Smart Rebalance and TLH Center](docs/screenshots/组合调整深色界面.png)
 
 <details>
 <summary><strong>查看更多渲染截图（组合实验室 2D / 浅色组合实验室 / 行为风险 DNA 测评 / 390px 移动端适配）</strong></summary>
 
 #### 组合实验室（MVO / Black-Litterman / Risk Parity + 10×10 相关性热力图）
-![Portfolio Lab Split Dark](docs/screenshots/02-portfolio-lab-dark.png)
+![Portfolio Lab Split Dark](docs/screenshots/投资组合分析深色界面.png)
 
 #### 组合实验室（Alabaster Editorial 浅色模式）
-![Portfolio Lab Light](docs/screenshots/09-portfolio-lab-light.png)
+![Portfolio Lab Light](docs/screenshots/投资组合分析浅色界面.png)
 
 #### 行为金融 KYC 风险 DNA 测评与多目标资金桶
-![Behavioral Risk DNA Studio](docs/screenshots/06-risk-dna-dark.png)
+![Behavioral Risk DNA Studio](docs/screenshots/风险承受能力深色界面.png)
 
 #### 390×844 移动端响应式适配（零横向溢出）
-![Mobile Cockpit Dark](docs/screenshots/10-mobile-cockpit-dark.png)
+![Mobile Cockpit Dark](docs/screenshots/资产总览移动端深色界面.png)
 
 </details>
 
@@ -160,10 +160,10 @@ flowchart TB
 | 验证维度 | 验收结果 | 验证命令 |
 | :--- | :--- | :--- |
 | **TypeScript & 生产构建** | `tsc -b && vite build` 退出码 `0`（`3523 modules`，0 errors，0 warnings，Vendor 智能分包） | `npm.cmd run build` |
-| **量化跨语言数值精度** | TS 求解器 vs Python `scipy.optimize` (SLSQP) 全面通过（核心误差 `< 1e-4` / `< 1e-6`，Cholesky 严格正定） | `python scripts/verify_quant.py` |
+| **量化跨语言数值精度** | TS 求解器 vs Python `scipy.optimize` (SLSQP) 全面通过（核心误差 `< 1e-4` / `< 1e-6`，Cholesky 严格正定） | `python scripts/quant.py` |
 | **FastAPI 全栈后端测试** | **42 / 42 PASSED**（`test_api.py` 10/10、`test_data_rag_memory.py` 14/14、`test_quant_ml_langgraph.py` 10/10、`test_enterprise_api.py` 8/8） | `python -m pytest backend/tests/ -v` |
-| **10 项工程 KPI 自动验收** | **10 / 10 PASS**（`ALL_10_KPI_PASS`，涵盖工具调用、数值接地、引文溯源、CVaR 硬约束、RAG、压力测试等） | `python evaluation/eval_benchmark.py` |
-| **Playwright 全栈视觉 QA** | **37 / 37 视图 PASSED**（1440×900 暗/浅 + 1920×1080 + 390×844 移动端）、**73 / 73 Canvas 非空白通过**、**8 / 8 真实 E2E 交互流通过**、`0 console.error`、`0 pageerror`、`0 HTTP >= 400`、`0px` 横向溢出 | `python scripts/visual_qa.py` |
+| **10 项工程 KPI 自动验收** | **10 / 10 PASS**（`ALL_10_KPI_PASS`，涵盖工具调用、数值接地、引文溯源、CVaR 硬约束、RAG、压力测试等） | `python evaluation/benchmark.py` |
+| **Playwright 全栈视觉 QA** | **37 / 37 视图 PASSED**（1440×900 暗/浅 + 1920×1080 + 390×844 移动端）、**73 / 73 Canvas 非空白通过**、**8 / 8 真实 E2E 交互流通过**、`0 console.error`、`0 pageerror`、`0 HTTP >= 400`、`0px` 横向溢出 | `python scripts/visual.py` |
 
 ---
 
@@ -184,12 +184,12 @@ flowchart TB
 │   ├── tests/                        # 4 套测试套件（42/42 PASSED）
 │   └── requirements.txt              # Python 后端完整依赖
 ├── training/                         # Qwen3.5-4B 11 阶段训练、65K 12 域数据工场与 15 个 XGrammar Schema
-│   ├── 01_check_gpu_env.py .. 06_export_quantized.py
-│   ├── config/qwen35_4b_enterprise.yaml
+│   ├── environment.py .. export.py
+│   ├── config/qwen.yaml
 │   ├── data_factory/                 # 零泄漏数据构建与许可证防火墙
 │   └── artifacts/                    # 环境报告、模型锁、训练计划、GRPO 审计与 15 个工具 Schema
 ├── evaluation/                       # 10 项工程 KPI 自动验收基准与最新评测报告
-│   ├── eval_benchmark.py
+│   ├── benchmark.py
 │   └── latest_eval_report.json
 ├── src/                              # React 19 + TypeScript + Tailwind v4 前端应用
 │   ├── pages/                        # 10 大核心交互工作区
@@ -199,15 +199,15 @@ flowchart TB
 │   ├── store/useWealthStore.ts       # Zustand 统一全局财富状态源
 │   └── types/                        # wealth.ts / agentsSim.ts / enterprise.ts
 ├── scripts/
-│   ├── verify_quant.py               # TS 量化引擎 vs Python SciPy 数值一致性验证
-│   ├── visual_qa.py                  # Playwright + WebGL2 全栈 37 视图自动化视觉 QA
-│   └── bootstrap_20dir_system.py     # HP P900 20 目录企业级架构一键初始化脚本
+│   ├── quant.py               # TS 量化引擎 vs Python SciPy 数值一致性验证
+│   ├── visual.py                  # Playwright + WebGL2 全栈 37 视图自动化视觉 QA
+│   └── layout.py     # HP P900 20 目录企业级架构一键初始化脚本
 └── docs/
-    ├── 01-github-research.md
-    ├── 02-product-architecture.md
-    ├── 03-design-system.md
-    ├── 04-agents-and-simulation-architecture.md
-    ├── 05-enterprise-qwen35-optimization-blueprint.md
+    ├── 开源项目调研.md
+    ├── 产品架构.md
+    ├── 界面设计规范.md
+    ├── 投顾流程与市场模拟.md
+    ├── 本地模型训练与部署方案.md
     └── screenshots/                  # 16 张高分辨率双主题、3D 与企业级控制台实景截图
 ```
 
@@ -243,20 +243,20 @@ npm.cmd run dev
 python -m pytest backend/tests/ -v
 
 # 2) 10 项工程验收 KPI 自动评测基准 (10/10 PASS)
-python evaluation/eval_benchmark.py
+python evaluation/benchmark.py
 
 # 3) TS 量化引擎 vs Python SciPy SLSQP 数值交叉验证
-python scripts/verify_quant.py
+python scripts/quant.py
 
 # 4) 构建生产包并运行 37 视图 + 73 Canvas + 8 真实 E2E 交互流 Playwright WebGL2 视觉 QA
 npm.cmd run build
-python scripts/visual_qa.py
+python scripts/visual.py
 ```
 
 ### 3. HP P900 20 目录企业级系统一键初始化
 
 ```powershell
-python scripts/bootstrap_20dir_system.py --target "E:\智能投顾系统"
+python scripts/layout.py --target "E:\智能投顾系统"
 ```
 
 ---

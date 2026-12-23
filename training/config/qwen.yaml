@@ -313,15 +313,15 @@ quantization_and_deployment:
 phases_11:
   - phase: 1
     name: "硬件环境诊断与算力画像"
-    script: "training/01_check_gpu_env.py"
+    script: "training/environment.py"
     exit_gate: "GPU/CUDA/VRAM/BF16/依赖包诊断报告落盘且选定匹配硬件 Profile"
   - phase: 2
     name: "20目录企业工程骨架初始化"
-    script: "scripts/bootstrap_20dir_system.py"
+    script: "scripts/layout.py"
     exit_gate: "01_基础模型至20_历史版本与备份 20个目录规范与索引清单生成完毕"
   - phase: 3
     name: "Qwen3.5-4B 基座锁定与 SHA-256 校验"
-    script: "training/02_fetch_lock_model.py"
+    script: "training/weights.py"
     exit_gate: "锁定 Qwen3.5-4B，零替代小模型，manifest.sha256 全量通过校验"
   - phase: 4
     name: "65,000 样本 12 域数据工厂与零泄漏切分"
@@ -329,19 +329,19 @@ phases_11:
     exit_gate: "12域精确配比、SimHash+Jaccard去重、FinMCP-Bench防火墙、组隔离0泄漏、100%公式验算"
   - phase: 5
     name: "Qwen3.5-4B 100 步本地冒烟验证"
-    script: "training/03_smoke_train_100steps.py"
+    script: "training/smoke.py"
     exit_gate: "在 Qwen3.5-4B 本体跑满 100 步，0 NaN/Inf、显存低于红线、Loss 显著下降"
   - phase: 6
     name: "Stage-1 全量 SFT DoRA/LoRA 领域精调"
-    script: "training/04_train_sft_lora.py"
+    script: "training/supervised.py"
     exit_gate: "55,250 训练 / 6,500 验证收敛，Eval Loss 达标并落盘完整适配器"
   - phase: 7
     name: "Stage-2 Fin-R1 可验证奖励 GRPO 强化"
-    script: "training/05_train_grpo_verifiable.py"
+    script: "training/grpo.py"
     exit_gate: "5维确定性程序奖励收敛，工具调用>=99%、数值一致>=99%、硬约束100%"
   - phase: 8
     name: "本地量化导出 (AWQ/GGUF/INT8) 与约束解码"
-    script: "training/06_export_quantized.py"
+    script: "training/export.py"
     exit_gate: "量化前后能力漂移<1.0%，XGrammar/Outlines JSON Schema 生成完毕，外部依赖=0"
   - phase: 9
     name: "量化引擎 + 混合RAG + LangGraph 全链路集成"
@@ -349,11 +349,11 @@ phases_11:
     exit_gate: "DuckDB+Parquet+BGE-M3/BM25+SQLite+CVXPY/HRP+VETO环路端到端打通"
   - phase: 10
     name: "10 大验收 KPI 自动化基准评测"
-    script: "evaluation/eval_benchmark.py"
+    script: "evaluation/benchmark.py"
     exit_gate: "10项硬指标全部 PASS，独立测试集虚构数据=0，硬约束=100%"
   - phase: 11
     name: "24小时连续运行稳定性压测与离线交付"
-    script: "evaluation/eval_benchmark.py --soak-hours 24"
+    script: "evaluation/benchmark.py --soak-hours 24"
     exit_gate: "连续运行0崩溃/0内存泄漏/0外部LLM调用，形成可回滚版本基线"
 
 # ------------------------------------------------------------------------------

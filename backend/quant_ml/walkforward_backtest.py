@@ -247,6 +247,8 @@ def _run_walkforward_impl(
     rebalance_freq_weeks: int = 4,
     weekly_returns_df: Optional[pd.DataFrame] = None,
     weekly_macro_df: Optional[pd.DataFrame] = None,
+    apply_ter_drag: bool = True,
+    include_reconciliation_ledger: bool = False,
 ) -> Dict[str, Any]:
     if weekly_returns_df is None or weekly_macro_df is None:
         panel = get_canonical_market_panel(n_weeks=260)
@@ -317,6 +319,17 @@ def _run_walkforward_impl(
     hard_cvar_satisfied_steps = 0
     oos_regime_labels: List[str] = []
     oos_stress_probs: List[float] = []
+    ledger_rows: List[Dict[str, Any]] = []
+    # Track period-by-period transaction cost & gross/net attribution cleanly
+    period_tx_drag: Dict[str, np.ndarray] = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
+    period_turnover: Dict[str, np.ndarray] = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
+    period_gross_ret: Dict[str, np.ndarray] = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
+    period_ter_drag: Dict[str, np.ndarray] = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
+    # Legacy (pre-fix) NAV tracker strictly for reconciliation diff reporting
+    legacy_nav = {sid: np.ones(n_oos + 1, dtype=np.float64) for sid, _ in strategies}
+    legacy_rets = {sid: np.zeros(n_oos, dtype=np.float64) for sid, _ in strategies}
+
+    ter_week_vec = (TER_VECTOR / 52.0) if apply_ter_drag else np.zeros(len(ASSET_IDS), dtype=np.float64)
 
     for step in range(n_oos):
         t = start_idx + step
@@ -327,8 +340,10 @@ def _run_walkforward_impl(
         oos_regime_labels.append(hmm_warmup["regimes"][reg_idx])
         oos_stress_probs.append(round(p_stress, 4))
 
+        step_rebalanced = False
         # Rebalance every `rebalance_freq_weeks` using strictly past returns `ret_mat[:t]`
         if step % rebalance_freq_weeks == 0:
+            step_rebalanced = True
             rebalance_count += 1
             hist_ret = ret_mat[:t]
             hist_cpi = cpi_arr[:t]
@@ -368,38 +383,107 @@ def _run_walkforward_impl(
                     delta = np.abs(w_tgt - cur_weights[sid])
                     one_way_turn = float(0.5 * np.sum(delta))
                     tx_drag = float(np.sum(delta * ONE_WAY_TX_RATE_VEC))
+                if tx_drag >= 1.0:
+                    raise ValueError(f"Unrealistic transaction cost drag {tx_drag:.4f} >= 100% at step {step} for {sid}")
                 total_turnover[sid] += one_way_turn
                 total_tx_cost[sid] += tx_drag
-                # Deduct rebalance execution cost immediately from NAV
-                nav[sid][step] *= max(0.95, 1.0 - tx_drag)
+                period_turnover[sid][step] = one_way_turn
+                period_tx_drag[sid][step] = tx_drag
+                # Legacy bug reproduction: mutating nav[step] without adjusting weekly_rets[step]
+                legacy_nav[sid][step] *= max(0.95, 1.0 - tx_drag)
                 cur_weights[sid] = w_tgt.copy()
 
         # Realize out-of-sample week `t` asset returns
         r_week = ret_mat[t]
-        ter_week = TER_VECTOR / 52.0
-        net_asset_r = r_week - ter_week
+        net_asset_r = r_week - ter_week_vec
 
         for sid, _ in strategies:
             w_cur = cur_weights[sid]
-            port_r = float(w_cur @ net_asset_r)
-            weekly_rets[sid][step] = port_r
-            nav[sid][step + 1] = nav[sid][step] * (1.0 + port_r)
+            beg_nav = float(nav[sid][step])
+            ext_cashflow = 0.0
+            tx_rate = float(period_tx_drag[sid][step])
+            tx_amount = (beg_nav + ext_cashflow) * tx_rate
+            nav_after_tx = (beg_nav + ext_cashflow) - tx_amount
+
+            gross_r = float(w_cur @ r_week)
+            ter_r = float(w_cur @ ter_week_vec)
+            port_r_after_ter = float(w_cur @ net_asset_r)
+            end_nav = nav_after_tx * (1.0 + port_r_after_ter)
+
+            # Reconciled period net return: EXACTLY matches (end_nav / beg_nav) - 1 when ext_cashflow == 0!
+            net_ret = (end_nav / beg_nav) - 1.0 if beg_nav > 1e-15 else 0.0
+
+            nav[sid][step + 1] = end_nav
+            weekly_rets[sid][step] = net_ret
+            period_gross_ret[sid][step] = gross_r
+            period_ter_drag[sid][step] = ter_r
+
+            # Legacy bug reproduction values
+            legacy_rets[sid][step] = port_r_after_ter
+            legacy_nav[sid][step + 1] = legacy_nav[sid][step] * (1.0 + port_r_after_ter)
+
+            if include_reconciliation_ledger:
+                ledger_rows.append(
+                    {
+                        "date": oos_dates[step],
+                        "step": step,
+                        "strategy_id": sid,
+                        "rebalanced": step_rebalanced,
+                        "beg_nav": round(beg_nav, 10),
+                        "ext_cashflow": ext_cashflow,
+                        "one_way_turnover": round(float(period_turnover[sid][step]), 8),
+                        "tx_cost_rate": round(tx_rate, 10),
+                        "tx_cost_amount": round(tx_amount, 10),
+                        "ter_drag_rate": round(ter_r, 10),
+                        "gross_market_ret": round(gross_r, 10),
+                        "port_ret_ex_tx": round(port_r_after_ter, 10),
+                        "net_ret_reconciled": round(net_ret, 10),
+                        "end_nav": round(end_nav, 10),
+                        "period_identity_err": abs((beg_nav * (1.0 + net_ret)) - end_nav),
+                        "legacy_ret_ex_tx": round(port_r_after_ter, 10),
+                        "legacy_nav_end": round(float(legacy_nav[sid][step + 1]), 10),
+                        "legacy_vs_fixed_ret_diff": round(port_r_after_ter - net_ret, 10),
+                    }
+                )
+
             # Natural weight drift after week t return
             grown = w_cur * (1.0 + net_asset_r)
             s_grown = float(np.sum(grown))
             if s_grown > 1e-12:
                 cur_weights[sid] = grown / s_grown
 
-    # Compute drawdown curves, rolling 26-week Sharpe, and institutional summaries
+    # Compute drawdown curves, rolling 26-week Sharpe, reconciliation audit, and institutional summaries
     strategy_summaries: List[Dict[str, Any]] = []
     equity_curves_out: Dict[str, List[float]] = {}
     drawdown_curves_out: Dict[str, List[float]] = {}
     rolling_sharpe_out: Dict[str, List[Optional[float]]] = {}
+    reconciliation_audit: Dict[str, Dict[str, Any]] = {}
 
     for sid, name_cn in strategies:
         eq = nav[sid][1:]  # aligned with oos_dates (length n_oos)
         peak = np.maximum.accumulate(np.concatenate([[1.0], eq]))[1:]
         dd = eq / peak - 1.0
+
+        # Exact cumulative return reconciliation check
+        compounded_net = float(np.prod(1.0 + weekly_rets[sid]))
+        nav_ratio = float(nav[sid][-1] / nav[sid][0])
+        recon_error = abs(compounded_net - nav_ratio)
+        legacy_compounded = float(np.prod(1.0 + legacy_rets[sid]))
+        legacy_nav_ratio = float(legacy_nav[sid][-1] / legacy_nav[sid][0])
+        legacy_recon_error = abs(legacy_compounded - legacy_nav_ratio)
+        legacy_vs_true_nav = abs(legacy_compounded - nav_ratio)
+        reconciliation_audit[sid] = {
+            "compounded_net_return_factor": round(compounded_net, 12),
+            "nav_end_over_start": round(nav_ratio, 12),
+            "abs_reconciliation_error": recon_error,
+            "reconciled": recon_error < 1e-10,
+            "legacy_compounded_factor": round(legacy_compounded, 12),
+            "legacy_nav_ratio": round(legacy_nav_ratio, 12),
+            "legacy_abs_error": legacy_recon_error,
+            "legacy_vs_true_nav_error": legacy_vs_true_nav,
+            "ter_deducted_externally": bool(apply_ter_drag),
+            "total_tx_cost_pct": round(float(total_tx_cost[sid]), 8),
+        }
 
         # Rolling 26-week annualized Sharpe
         r_series = pd.Series(weekly_rets[sid])
@@ -427,7 +511,7 @@ def _run_walkforward_impl(
     meta_sum = next(s for s in strategy_summaries if s["strategy_id"] == "regime_meta")
     bench_sum = next(s for s in strategy_summaries if s["strategy_id"] == "benchmark_6040")
 
-    return {
+    result: Dict[str, Any] = {
         "config": {
             "risk_dna_score": round(float(risk_dna_score), 2),
             "oos_weeks": int(n_oos),
@@ -436,9 +520,12 @@ def _run_walkforward_impl(
             "warmup_weeks": int(start_idx),
             "anti_lookahead_verified": True,
             "hard_cvar_compliance_rate": round(hard_cvar_satisfied_steps / max(1, rebalance_count), 4),
+            "ter_deducted_externally": bool(apply_ter_drag),
+            "reconciliation_all_passed": all(r["reconciled"] for r in reconciliation_audit.values()),
             "start_date": oos_dates[0],
             "end_date": oos_dates[-1],
         },
+        "reconciliation_audit": reconciliation_audit,
         "strategies": strategy_summaries,
         "meta_vs_6040_delta": {
             "sharpe_delta": round(meta_sum["sharpe_ratio"] - bench_sum["sharpe_ratio"], 4),
@@ -454,6 +541,9 @@ def _run_walkforward_impl(
         "rolling_sharpe_26w": rolling_sharpe_out,
         "source_ids": source_ids + ["SRC-BACKTEST-PIT-156W", "SRC-METRIC-DEFLATED-SHARPE"],
     }
+    if include_reconciliation_ledger:
+        result["reconciliation_ledger"] = ledger_rows
+    return result
 
 
 def run_walkforward_backtest(
@@ -462,9 +552,16 @@ def run_walkforward_backtest(
     rebalance_freq_weeks: int = 4,
     weekly_returns_df: Optional[pd.DataFrame] = None,
     weekly_macro_df: Optional[pd.DataFrame] = None,
+    apply_ter_drag: bool = True,
+    include_reconciliation_ledger: bool = False,
 ) -> Dict[str, Any]:
     """Public entry point for strict point-in-time 156-week 4-strategy walk-forward backtest."""
-    if weekly_returns_df is None and weekly_macro_df is None:
+    if (
+        weekly_returns_df is None
+        and weekly_macro_df is None
+        and apply_ter_drag
+        and not include_reconciliation_ledger
+    ):
         return _cached_walkforward(int(round(risk_dna_score)), int(oos_weeks), int(rebalance_freq_weeks))
     return _run_walkforward_impl(
         risk_dna_score=risk_dna_score,
@@ -472,4 +569,6 @@ def run_walkforward_backtest(
         rebalance_freq_weeks=rebalance_freq_weeks,
         weekly_returns_df=weekly_returns_df,
         weekly_macro_df=weekly_macro_df,
+        apply_ter_drag=apply_ter_drag,
+        include_reconciliation_ledger=include_reconciliation_ledger,
     )

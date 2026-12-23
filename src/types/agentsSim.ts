@@ -1,7 +1,7 @@
 /**
  * Aurelia Wealth · 曜金智投 — Multi-Agent Investment Committee & Dynamic Simulation Type Contracts
  *
- * Strictly aligned with `docs/04-agents-and-simulation-architecture.md` and the FastAPI backend
+ * Strictly aligned with `docs/投顾流程与市场模拟.md` and the FastAPI backend
  * (`/api/health`, `/api/quant/optimize`, `/api/agents/committee/*`, `/api/agents/chat`,
  * `/api/simulation/closed-loop`, `/api/simulation/montecarlo`).
  */
@@ -262,14 +262,21 @@ export type CommitteeStreamEvent =
       };
     };
 
+export interface AgentChatHistoryItem {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface AgentChatRequest {
   query: string;
+  messages?: AgentChatHistoryItem[];
   personaId: PersonaId;
   riskScore: number;
   totalCapitalCny: number;
   activeEngine: StrategyEngine;
   currentWeights: WeightMap;
   targetWeights: WeightMap;
+  marginalTaxRate?: number;
   blViews?: BlackLittermanView[];
   monthlyContributionCny?: number;
   harvestedTaxTotal?: number;
@@ -277,12 +284,22 @@ export interface AgentChatRequest {
 
 export interface AgentChatResponse {
   id: string;
+  requestId?: string;
   timestamp: string;
   summaryCn: string;
   contentCn: string;
   metrics: CopilotMetricBadge[];
   methodologyNoteCn?: string;
   actions: CopilotActionCard[];
+  executionMode: 'local_model' | 'validator_intercepted' | 'model_unavailable';
+  executionBadgeCn: string;
+  modelName?: string;
+  modelAvailable: boolean;
+  toolReceipts?: Array<Record<string, unknown>>;
+  evidenceIds?: string[];
+  validatorIssues?: string[];
+  latencyMs?: number;
+  error?: string | null;
   engineSource: EngineSource;
 }
 

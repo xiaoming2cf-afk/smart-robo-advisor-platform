@@ -29,10 +29,10 @@ import {
   computeRiskParity,
   createInitialCopilotWelcomeMessage,
   evaluateRiskDna,
-  generateCopilotResponse,
   runAllStressTests,
   runMonteCarloSimulation,
 } from '../quant';
+import { sendAgentChatApi } from '../services/apiClient';
 import type {
   BlackLittermanResult,
   BlackLittermanView,
@@ -149,6 +149,7 @@ export interface WealthStoreState {
 
   // AI Copilot Thread
   copilotMessages: CopilotMessage[];
+  copilotLoading: boolean;
 
   // Live Derived Quantitative Snapshots (kept atomically synchronized)
   currentMetrics: PortfolioMetrics;
@@ -206,7 +207,7 @@ export interface WealthStoreState {
   resampleMonteCarlo: () => void;
   setSelectedStressScenario: (scenarioId: StressScenarioId) => void;
 
-  sendCopilotMessage: (text: string) => void;
+  sendCopilotMessage: (text: string) => Promise<void>;
   executeCopilotAction: (action: CopilotActionCard) => void;
   clearCopilotHistory: () => void;
 }
@@ -350,6 +351,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
   copilotOpen: false,
   commandOpen: false,
   backendConnected: false,
+  copilotLoading: false,
   ...initialPersonaState,
 
   toggleTheme: () =>
@@ -863,7 +865,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   setSelectedStressScenario: (selectedStressScenarioId) => set({ selectedStressScenarioId }),
 
-  sendCopilotMessage: (text) => {
+  sendCopilotMessage: async (text) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     const state = get();
@@ -873,12 +875,82 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
       timestamp: new Date().toISOString(),
       contentCn: trimmed,
     };
-    const ctx = buildCopilotContext(state);
-    const assistantMsg = generateCopilotResponse(trimmed, ctx);
+
+    // Build real multi-turn conversation history (excluding welcome card without user prompt)
+    const history = state.copilotMessages
+      .filter((m) => m.role === 'user' || (m.role === 'assistant' && !m.id.startsWith('welcome-')))
+      .slice(-12)
+      .map((m) => ({
+        role: m.role,
+        content: m.contentCn,
+      }));
 
     set({
-      copilotMessages: [...state.copilotMessages, userMsg, assistantMsg],
+      copilotMessages: [...state.copilotMessages, userMsg],
+      copilotLoading: true,
     });
+
+    try {
+      const resp = await sendAgentChatApi({
+        query: trimmed,
+        messages: history,
+        personaId: state.activePersonaId,
+        riskScore: state.effectiveRiskScore,
+        totalCapitalCny: state.totalCapital,
+        activeEngine: state.activeEngine,
+        currentWeights: state.currentWeights,
+        targetWeights: state.targetWeights,
+        marginalTaxRate: state.marginalTaxRate,
+        blViews: state.blViews,
+        monthlyContributionCny: state.monthlyContribution,
+        harvestedTaxTotal: state.harvestedTaxTotal,
+      });
+
+      const assistantMsg: CopilotMessage = {
+        id: resp.id,
+        role: 'assistant',
+        timestamp: resp.timestamp,
+        summaryCn: resp.summaryCn,
+        contentCn: resp.contentCn,
+        metrics: resp.metrics,
+        methodologyNoteCn: resp.methodologyNoteCn,
+        actions: resp.actions,
+        executionMode: resp.executionMode,
+        executionBadgeCn: resp.executionBadgeCn,
+        modelName: resp.modelName,
+        modelAvailable: resp.modelAvailable,
+        toolReceipts: resp.toolReceipts as CopilotMessage['toolReceipts'],
+        evidenceIds: resp.evidenceIds,
+        error: resp.error,
+      };
+
+      set((curr) => ({
+        copilotMessages: [...curr.copilotMessages, assistantMsg],
+        copilotLoading: false,
+      }));
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      const unavailableMsg: CopilotMessage = {
+        id: `msg-err-${Date.now()}`,
+        role: 'assistant',
+        timestamp: new Date().toISOString(),
+        summaryCn: '本地模型暂不可用：请求后端推理接口异常。',
+        contentCn: `### 本地模型暂不可用\n\n请求 \`/api/agents/chat\` 失败：\`${errMsg}\`。系统未回退至静态规则模板。`,
+        metrics: [
+          { labelCn: '执行路径', value: '本地模型暂不可用', tone: 'crimson' },
+          { labelCn: '基座模型', value: 'qwen3.5:4b', tone: 'crimson' },
+        ],
+        executionMode: 'model_unavailable',
+        executionBadgeCn: '本地模型暂不可用',
+        modelName: 'qwen3.5:4b',
+        modelAvailable: false,
+        error: errMsg,
+      };
+      set((curr) => ({
+        copilotMessages: [...curr.copilotMessages, unavailableMsg],
+        copilotLoading: false,
+      }));
+    }
   },
 
   executeCopilotAction: (action) => {

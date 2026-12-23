@@ -35,7 +35,9 @@ import { cn, LUXURY_EASE, SPRING_TACTILE } from '@/lib/cn';
 import { PERSONA_MAP, USD_CNY_RATE } from '@/data/assets';
 import { useWealthStore } from '@/store/useWealthStore';
 import {
+  adoptPortfolioApi,
   analyzeFinancialReportApi,
+  computePortfolioDigestHex,
   getInvestorMemoryApi,
   getModelOpsStatusApi,
   getReportSamplesApi,
@@ -46,6 +48,7 @@ import {
   searchHybridRagApi,
 } from '@/services/enterpriseApi';
 import type {
+  ApprovalStatus,
   EnterpriseSource,
   InvestorMemoryResponse,
   LangGraphRunResponse,
@@ -53,6 +56,7 @@ import type {
   ModelOpsStatusResponse,
   RagSearchResponse,
   ReportAnalyzeResponse,
+  ReportInputSourceKind,
   ReportSampleSummary,
   WarehouseSummaryResponse,
 } from '@/types/enterprise';
@@ -87,29 +91,69 @@ interface ModelOpsTabSpec {
 const MODELOPS_TABS: readonly ModelOpsTabSpec[] = [
   {
     id: 'training-65k',
-    labelCn: 'Qwen3.5-4B 训练与 65K 数据工场',
-    subCn: '双硬件微调 · 11阶段 · 20目录',
+    labelCn: '模型训练与样本',
+    subCn: 'RTX 4060 训练 · E: HP P900 数据盘',
     icon: Cpu,
   },
   {
     id: 'rag-parser',
-    labelCn: 'BGE-M3 混合知识库与财报解析',
-    subCn: 'FAISS+BM25 RRF · PyMuPDF 勾稽',
+    labelCn: '知识检索与财报解析',
+    subCn: '混合检索 · PyMuPDF 会计勾稽',
     icon: BookOpen,
   },
   {
     id: 'langgraph-memory',
-    labelCn: 'LangGraph 编排与 SQLite 记忆',
-    subCn: '8节点 VETO 回路 · WAL · DPO',
+    labelCn: '投顾流程与记忆',
+    subCn: '5态风控审批 · WAL 记忆 · DPO',
     icon: Workflow,
   },
   {
     id: 'kpi-warehouse',
-    labelCn: '10 项工程 KPI 与 DuckDB 血缘',
-    subCn: '10/10 验收门禁 · Parquet 校验',
+    labelCn: '评测与数据来源',
+    subCn: '按实测结果展示 · Parquet 血缘',
     icon: ShieldCheck,
   },
 ];
+
+const APPROVAL_STATUS_META: Record<
+  ApprovalStatus,
+  { labelCn: string; tone: StatusTone; hintCn: string }
+> = {
+  needsInput: {
+    labelCn: '待补充信息',
+    tone: 'amber',
+    hintCn: '缺少必要风险/资金参数，补充后再发起计算',
+  },
+  revising: {
+    labelCn: '重新计算中',
+    tone: 'sapphire',
+    hintCn: '风控回路正在修订约束方案，暂不可采纳',
+  },
+  approved: {
+    labelCn: '已通过',
+    tone: 'emerald',
+    hintCn: '硬约束复核通过，可采纳为目标配置方案（非实盘交易）',
+  },
+  infeasible: {
+    labelCn: '没有可行组合',
+    tone: 'crimson',
+    hintCn: '当前约束下无可行解，已禁止采纳，请调整下方约束选项',
+  },
+  unavailable: {
+    labelCn: '暂不可用',
+    tone: 'neutral',
+    hintCn: '审批引擎未就绪或行情过期，暂不可采纳',
+  },
+};
+
+const INPUT_SOURCE_KIND_META: Record<
+  ReportInputSourceKind,
+  { labelCn: string; tone: StatusTone }
+> = {
+  uploaded_file: { labelCn: '上传文件', tone: 'emerald' },
+  pasted_text: { labelCn: '粘贴文本', tone: 'sapphire' },
+  builtin_demo: { labelCn: '内置示例', tone: 'gold' },
+};
 
 const QUICK_RAG_QUERIES: readonly string[] = [
   '30天洗售规则与TLH合规',
@@ -231,6 +275,7 @@ export const ModelOpsHubPage: React.FC = () => {
   const theme = useWealthStore((s) => s.theme);
   const currency = useWealthStore((s) => s.currency);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
+  const totalCapital = useWealthStore((s) => s.totalCapital);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
 
   const persona = PERSONA_MAP[activePersonaId];
@@ -267,6 +312,7 @@ export const ModelOpsHubPage: React.FC = () => {
   const [lgStrictAudit, setLgStrictAudit] = useState<boolean>(true);
   const [lgResult, setLgResult] = useState<LangGraphRunResponse | null>(null);
   const [lgRunning, setLgRunning] = useState<boolean>(false);
+  const [lgAdopting, setLgAdopting] = useState<boolean>(false);
 
   const [memoryData, setMemoryData] = useState<InvestorMemoryResponse | null>(null);
   const [fbRating, setFbRating] = useState<number>(5);
@@ -304,8 +350,12 @@ export const ModelOpsHubPage: React.FC = () => {
       }
       setReportResult(rep);
       if (showToast) {
-        toast.success('已同步最新 ModelOps 评测与 DuckDB 数仓血缘快照', {
-          description: `10-KPI: ${ops.eval10Kpi.passedKpis}/${ops.eval10Kpi.totalKpis} PASS · 溯源率 ${(wh.traceabilityRate * 100).toFixed(0)}%`,
+        const evalText =
+          ops.eval10Kpi.testSamplesEvaluated > 0
+            ? `实测评测：${ops.eval10Kpi.passedKpis}/${ops.eval10Kpi.totalKpis}`
+            : '尚未评测';
+        toast.success('已同步最新模型与数据状态快照', {
+          description: `${evalText} · 溯源率 ${(wh.traceabilityRate * 100).toFixed(0)}%`,
         });
       }
     } finally {
@@ -344,11 +394,11 @@ export const ModelOpsHubPage: React.FC = () => {
   const handleCopyBootstrapCmd = () => {
     const cmd =
       modelOps?.layout20Dirs.provisioningCommand ??
-      'python scripts/bootstrap_20dir_system.py --target "E:\\智能投顾系统"';
+      'python scripts/layout.py --target "E:\\曜金智投资料"';
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(cmd).catch(() => {});
     }
-    toast.success('已复制 20 目录一键初始化命令', { description: cmd });
+    toast.success('已复制 20 目录初始化命令', { description: cmd });
   };
 
   const handleSearchRag = async (overrideQuery?: string) => {
@@ -442,6 +492,47 @@ export const ModelOpsHubPage: React.FC = () => {
     void handleAnalyzeCustomText(corrupted);
   };
 
+  const handleAdoptLangGraphWeights = async () => {
+    if (!lgResult) return;
+    if (lgResult.approvalStatus !== 'approved' || !lgResult.canAdopt) {
+      toast.error('当前方案未通过风控审批，禁止采纳');
+      return;
+    }
+    setLgAdopting(true);
+    try {
+      const digest =
+        lgResult.portfolioDigest ??
+        (await computePortfolioDigestHex(lgResult.recommendedWeights));
+      const resp = await adoptPortfolioApi({
+        owner_id: lgResult.personaId,
+        proposal_id: lgResult.runId,
+        weights: lgResult.recommendedWeights,
+        portfolio_digest: digest,
+        account_version: lgResult.accountVersion,
+        constraint_version: lgResult.constraintVersion,
+        idempotency_key: `lg-${lgResult.runId}-${digest.slice(0, 12)}`,
+        fiduciary_limits: lgResult.fiduciaryLimits ?? {},
+        market_snapshot: lgResult.marketSnapshot,
+        total_capital_cny: totalCapital,
+        approval_status: lgResult.approvalStatus,
+      });
+      if (!resp.ok || !resp.adopted) {
+        toast.error('后端风控复核未通过，未采纳目标配置方案', {
+          description: resp.messageCn,
+        });
+        return;
+      }
+      applyTargetWeights(lgResult.recommendedWeights, 'black-litterman');
+      toast.success('已采纳为目标配置方案（非实盘交易）', {
+        description: resp.adoptionId
+          ? `审批回执 ${resp.adoptionId} · 仅更新目标配置方案，未连接券商下单`
+          : resp.messageCn,
+      });
+    } finally {
+      setLgAdopting(false);
+    }
+  };
+
   const handleRunLangGraph = async (overridePrompt?: string) => {
     const q = (overridePrompt ?? lgQuery).trim();
     if (!q) return;
@@ -454,8 +545,9 @@ export const ModelOpsHubPage: React.FC = () => {
         strict_audit: lgStrictAudit,
       });
       setLgResult(res);
-      toast.success('LangGraph 8 节点全链路编排执行完成', {
-        description: `${res.nodes.length} 节点 · ${res.totalDurationMs}ms · 虚构数据 ${res.fabricatedFiguresCount} 次 · 外部 LLM 依赖 ${res.externalLlmDependency}`,
+      const statusLabel = APPROVAL_STATUS_META[res.approvalStatus]?.labelCn ?? res.approvalStatusCn;
+      toast.success(`投顾流程执行完成 · 审批状态：${statusLabel}`, {
+        description: `${res.nodes.length} 节点 · ${res.totalDurationMs}ms · 外部 LLM 依赖 ${res.externalLlmDependency}`,
       });
     } finally {
       setLgRunning(false);
@@ -631,8 +723,8 @@ export const ModelOpsHubPage: React.FC = () => {
       {/* Page Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="AURELIA ENTERPRISE MODELOPS & KNOWLEDGE HUB"
-        title="Qwen3.5-4B 模型工场与知识评测中心"
+        eyebrow="AURELIA MODEL & DATA CENTER"
+        title="模型与数据"
         subtitle={`全本地闭环 AI 底座 · 锁定 ${modelOps?.lockedBaseModel ?? 'Qwen/Qwen3.5-4B'} · 当前受托客群：${persona.nameCn}`}
         badge={
           <div className="flex items-center gap-2 flex-wrap">
@@ -642,14 +734,24 @@ export const ModelOpsHubPage: React.FC = () => {
               dot
               pulse={isBackendLive}
             >
-              {isBackendLive ? 'FastAPI Enterprise Live' : 'Verified Enterprise Snapshot'}
+              {isBackendLive ? 'FastAPI 实时连接' : '离线参考快照'}
             </StatusBadge>
             <StatusBadge tone="emerald" size="sm" icon={<Lock className="h-3 w-3" />}>
               外部 LLM 依赖: {modelOps?.externalLlmDependency ?? 0}
             </StatusBadge>
-            <StatusBadge tone="gold" size="sm">
-              {modelOps?.eval10Kpi.overallBadge ?? 'ALL_10_KPI_PASS'} (
-              {modelOps?.eval10Kpi.passedKpis ?? 10}/{modelOps?.eval10Kpi.totalKpis ?? 10})
+            <StatusBadge
+              tone={
+                modelOps && modelOps.eval10Kpi.testSamplesEvaluated > 0
+                  ? modelOps.eval10Kpi.passedKpis === modelOps.eval10Kpi.totalKpis
+                    ? 'emerald'
+                    : 'amber'
+                  : 'neutral'
+              }
+              size="sm"
+            >
+              {modelOps && modelOps.eval10Kpi.testSamplesEvaluated > 0
+                ? `实测结果：${modelOps.eval10Kpi.passedKpis}/${modelOps.eval10Kpi.totalKpis}`
+                : '尚未评测'}
             </StatusBadge>
           </div>
         }
@@ -779,13 +881,13 @@ export const ModelOpsHubPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
                 <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="micro-label">LOCAL SMOKE PROFILE</span>
-                    <StatusBadge tone="emerald" size="xs">
-                      PASS
+                    <span className="micro-label">训练设备 · LOCAL GPU</span>
+                    <StatusBadge tone={modelOps.smokeTrain.passed ? 'emerald' : 'amber'} size="xs">
+                      {modelOps.smokeTrain.passed ? '按实测结果展示' : '待验证'}
                     </StatusBadge>
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                    {modelOps.gpuProfile.gpuName}
+                    RTX 4060 Laptop 8GB
                   </div>
                   <div className="num-tabular text-xl font-bold text-[var(--gold-bright)]">
                     {modelOps.gpuProfile.smokePeakVramGb.toFixed(2)} GB{' '}
@@ -802,19 +904,19 @@ export const ModelOpsHubPage: React.FC = () => {
 
                 <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="micro-label">HP P900 PRODUCTION</span>
-                    <StatusBadge tone="gold" size="xs">
-                      BF16 DoRA
+                    <span className="micro-label">数据盘 · STORAGE DRIVE</span>
+                    <StatusBadge tone="sapphire" size="xs">
+                      外置 NVMe 数据盘
                     </StatusBadge>
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-primary)]">
-                    全量 55,250 样本零量化损失微调
+                    E: HP P900（仅用于模型/数据/日志存储）
                   </div>
                   <div className="num-tabular text-xl font-bold text-[var(--analytics-sapphire)]">
-                    r=32 · α=64
+                    E:\曜金智投资料
                   </div>
                   <div className="text-[11px] text-[var(--text-secondary)]">
-                    淘汰低效裸 INT8 LoRA · 冻结视觉塔专攻金融工具
+                    承载环境、权重缓存、样本库与运行记录（非 GPU 算力节点）
                   </div>
                 </div>
 
@@ -975,8 +1077,8 @@ export const ModelOpsHubPage: React.FC = () => {
                     11 阶段企业级落地路线图与硬性准出红线 (Exit Gates)
                   </h3>
                 </div>
-                <StatusBadge tone="emerald" size="sm" dot>
-                  10 / 11 已验证就绪 · Phase 06 待 HP P900 满载训练
+                <StatusBadge tone="gold" size="sm" dot>
+                  按实测状态展示 · 训练设备 RTX 4060 Laptop 8GB / 数据盘 E: HP P900
                 </StatusBadge>
               </div>
 
@@ -992,7 +1094,7 @@ export const ModelOpsHubPage: React.FC = () => {
                     p.status === 'completed'
                       ? '已验证'
                       : p.status === 'ready-for-gpu'
-                        ? '待 P900 GPU'
+                        ? '待 GPU 训练'
                         : '进行中';
 
                   return (
@@ -1037,7 +1139,7 @@ export const ModelOpsHubPage: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <div className="micro-label text-[var(--gold-primary)]">
-                      HP P900 20-DIRECTORY ENTERPRISE SYSTEM MAP
+                      E: HP P900 数据盘 20 目录规划结构
                     </div>
                     <h3 className="text-[15px] font-semibold text-[var(--text-primary)] truncate">
                       {modelOps.layout20Dirs.targetRoot}（{modelOps.layout20Dirs.directoryCount}{' '}
@@ -1148,15 +1250,20 @@ export const ModelOpsHubPage: React.FC = () => {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
                   <div className="micro-label text-[var(--gold-primary)]">
-                    HYBRID FINANCIAL KNOWLEDGE BASE · BGE-M3 / FAISS + BM25 RRF
+                    HYBRID FINANCIAL KNOWLEDGE BASE · 混合检索器实时状态
                   </div>
                   <h3 className="text-base font-semibold text-[var(--text-primary)] mt-0.5">
                     实时混合金融法规与投研知识库检索引擎
                   </h3>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <StatusBadge tone="sapphire" size="xs">
-                    {ragResult?.vectorBackend ?? 'FAISS IndexFlatIP + BM25Okapi'}
+                  <StatusBadge
+                    tone={ragResult?.bgem3Loaded ? 'emerald' : 'sapphire'}
+                    size="xs"
+                    className="num-tabular"
+                  >
+                    当前检索器：{ragResult?.activeRetriever ?? 'bm25_plus_lsa_faiss'}（
+                    {ragResult?.bgem3Loaded ? 'BGE-M3 已加载' : 'BM25 + LSA/FAISS'}）
                   </StatusBadge>
                   <StatusBadge tone="gold" size="xs" className="num-tabular">
                     语料库 {ragResult?.docCount ?? 44} 篇 · {ragResult?.latencyMs ?? 4}ms
@@ -1468,6 +1575,16 @@ export const ModelOpsHubPage: React.FC = () => {
                           >
                             恒等式误差 {reportResult.identityErrorPct.toFixed(3)}%
                           </StatusBadge>
+                          <StatusBadge
+                            tone={
+                              INPUT_SOURCE_KIND_META[reportResult.inputSourceKind]?.tone ?? 'gold'
+                            }
+                            size="xs"
+                          >
+                            输入来源：
+                            {INPUT_SOURCE_KIND_META[reportResult.inputSourceKind]?.labelCn ??
+                              '内置示例'}
+                          </StatusBadge>
                         </div>
                         <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                           {reportResult.reportTitle} · 引擎：{reportResult.extractorEngine}
@@ -1624,29 +1741,44 @@ export const ModelOpsHubPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Grounding & Local Telemetry Strip */}
+              {/* Grounding & 5-State Approval Telemetry Strip */}
               {lgResult && (
                 <>
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3">
                       <div className="text-[11px] text-[var(--text-tertiary)]">
-                        程序化零幻觉校验
+                        风控审批状态（5态契约）
                       </div>
-                      <div className="num-tabular text-lg font-bold text-[var(--alpha-emerald)] mt-0.5">
-                        {lgResult.fabricatedFiguresCount} 次虚构
+                      <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                        <StatusBadge
+                          tone={
+                            APPROVAL_STATUS_META[lgResult.approvalStatus]?.tone ?? 'neutral'
+                          }
+                          size="sm"
+                          dot
+                        >
+                          {APPROVAL_STATUS_META[lgResult.approvalStatus]?.labelCn ??
+                            lgResult.approvalStatusCn}
+                        </StatusBadge>
+                        <code className="num-tabular text-[10px] text-[var(--text-tertiary)]">
+                          {lgResult.approvalStatus}
+                        </code>
                       </div>
-                      <div className="text-[10.5px] text-[var(--text-tertiary)]">
-                        引用命中率 {(lgResult.citationsVerifiedRate * 100).toFixed(0)}%
+                      <div className="text-[10.5px] text-[var(--text-tertiary)] mt-1">
+                        {APPROVAL_STATUS_META[lgResult.approvalStatus]?.hintCn}
                       </div>
                     </div>
 
                     <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3">
-                      <div className="text-[11px] text-[var(--text-tertiary)]">本地适配器模式</div>
-                      <div className="num-tabular text-lg font-bold text-[var(--gold-bright)] mt-0.5">
-                        外部 LLM = {lgResult.externalLlmDependency}
+                      <div className="text-[11px] text-[var(--text-tertiary)]">引用与数值校验</div>
+                      <div className="num-tabular text-lg font-bold text-[var(--alpha-emerald)] mt-0.5">
+                        {lgResult.fabricatedFiguresCount === 0
+                          ? '引用检查通过'
+                          : `检出 ${lgResult.fabricatedFiguresCount} 处异常`}
                       </div>
-                      <div className="num-tabular text-[10.5px] text-[var(--text-tertiary)] truncate">
-                        {lgResult.localEndpoint}
+                      <div className="text-[10.5px] text-[var(--text-tertiary)]">
+                        引用命中率 {(lgResult.citationsVerifiedRate * 100).toFixed(0)}% · 外部 LLM ={' '}
+                        {lgResult.externalLlmDependency}
                       </div>
                     </div>
 
@@ -1655,14 +1787,18 @@ export const ModelOpsHubPage: React.FC = () => {
                       <div
                         className={cn(
                           'num-tabular text-lg font-bold mt-0.5',
-                          lgResult.vetoTriggered
+                          lgResult.approvalStatus === 'infeasible'
                             ? 'text-[var(--risk-crimson)]'
-                            : 'text-[var(--alpha-emerald)]'
+                            : lgResult.vetoTriggered
+                              ? 'text-[var(--gold-primary)]'
+                              : 'text-[var(--alpha-emerald)]'
                         )}
                       >
-                        {lgResult.vetoTriggered
-                          ? `触发 ×${Math.max(1, lgResult.remediationRounds)} 已修正`
-                          : '一次合规通过'}
+                        {lgResult.approvalStatus === 'infeasible'
+                          ? '重算后仍无可行解'
+                          : lgResult.vetoTriggered
+                            ? `触发 ×${Math.max(1, lgResult.remediationRounds)} 已复核`
+                            : '按实测结果展示'}
                       </div>
                       <div className="text-[10.5px] text-[var(--text-tertiary)]">
                         {lgResult.nodes.length} 节点轨迹
@@ -1745,12 +1881,60 @@ export const ModelOpsHubPage: React.FC = () => {
                             <Sparkles className="h-3.5 w-3.5" />
                             GROUNDED LOCAL EXPLANATION
                           </span>
-                          <StatusBadge tone="emerald" size="xs">
-                            零幻觉核验通过
+                          <StatusBadge
+                            tone={
+                              lgResult.fabricatedFiguresCount === 0 ? 'emerald' : 'crimson'
+                            }
+                            size="xs"
+                          >
+                            {lgResult.fabricatedFiguresCount === 0
+                              ? '引用检查通过'
+                              : `检出 ${lgResult.fabricatedFiguresCount} 处引用异常`}
                           </StatusBadge>
                         </div>
 
                         {renderFormattedNarrative(lgResult.finalAnswerCn)}
+
+                        {lgResult.approvalStatus === 'infeasible' && lgResult.infeasibleReport && (
+                          <div className="rounded-xl bg-[var(--risk-crimson-soft)] border border-[color:color-mix(in_srgb,var(--risk-crimson)_40%,transparent)] p-3 space-y-2">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--risk-crimson)]">
+                              <AlertOctagon className="h-4 w-4 shrink-0" />
+                              <span>没有可行组合 · 已拦截采纳</span>
+                            </div>
+                            <p className="text-[11.5px] text-[var(--text-secondary)]">
+                              {lgResult.infeasibleReport.reasonCn}
+                            </p>
+                            {lgResult.infeasibleReport.failedConstraints.length > 0 && (
+                              <div className="space-y-1">
+                                <div className="text-[10.5px] font-semibold text-[var(--text-primary)]">
+                                  未通过的硬约束：
+                                </div>
+                                <ul className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+                                  {lgResult.infeasibleReport.failedConstraints.map((fc, i) => (
+                                    <li key={`${fc.checkId}-${i}`} className="num-tabular">
+                                      • {fc.ruleCn || fc.checkId}
+                                      {fc.detailCn ? `：${fc.detailCn}` : ''}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                            {lgResult.infeasibleReport.userAdjustableOptions.length > 0 && (
+                              <div className="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
+                                <div className="text-[10.5px] font-semibold text-[var(--text-primary)]">
+                                  用户可调整选项：
+                                </div>
+                                <ul className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+                                  {lgResult.infeasibleReport.userAdjustableOptions.map((opt) => (
+                                    <li key={opt.optionId}>
+                                      • <strong>{opt.labelCn}</strong>：{opt.descriptionCn}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
                           <div className="micro-label">VERIFIED CITATIONS · 可追溯证据链</div>
@@ -1767,13 +1951,16 @@ export const ModelOpsHubPage: React.FC = () => {
                           variant="primary"
                           size="sm"
                           fullWidth
+                          loading={lgAdopting}
+                          disabled={
+                            lgResult.approvalStatus !== 'approved' || lgResult.canAdopt !== true
+                          }
                           leftIcon={<Zap className="h-3.5 w-3.5" />}
-                          onClick={() => {
-                            applyTargetWeights(lgResult.recommendedWeights, 'black-litterman');
-                            toast.success('已采纳 LangGraph 推荐配置权重至全站组合');
-                          }}
+                          onClick={() => void handleAdoptLangGraphWeights()}
                         >
-                          采纳 LangGraph 合规配置权重
+                          {lgResult.approvalStatus === 'approved' && lgResult.canAdopt
+                            ? '采纳为目标配置方案（非实盘交易）'
+                            : `当前状态「${APPROVAL_STATUS_META[lgResult.approvalStatus]?.labelCn ?? lgResult.approvalStatusCn}」不可采纳`}
                         </GoldButton>
                       </div>
                     </div>
@@ -2024,16 +2211,17 @@ export const ModelOpsHubPage: React.FC = () => {
                 <div className="space-y-1">
                   <div className="micro-label text-[var(--gold-primary)] flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    10-KPI INSTITUTIONAL ENGINEERING ACCEPTANCE SCORECARD
+                    EVALUATION SCORECARD &amp; DATA PROVENANCE
                   </div>
                   <h3 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
-                    10 项核心工程验收 KPI 全量自动化门禁 · {modelOps.eval10Kpi.passedKpis} /{' '}
-                    {modelOps.eval10Kpi.totalKpis} 全部达标
+                    {modelOps.eval10Kpi.testSamplesEvaluated > 0
+                      ? `工程评测按实测结果展示 · ${modelOps.eval10Kpi.passedKpis} / ${modelOps.eval10Kpi.totalKpis} 项达标`
+                      : '尚未评测 · 等待运行独立评测集后按实测结果展示'}
                   </h3>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)] num-tabular">
                     <span>独立隔离测试集：{modelOps.eval10Kpi.testSamplesEvaluated} 条</span>
                     <span>·</span>
-                    <span>稳定性压测：{modelOps.eval10Kpi.soakIterations} 轮 (0 崩溃)</span>
+                    <span>稳定性压测：{modelOps.eval10Kpi.soakIterations} 轮</span>
                     <span>·</span>
                     <span>P50 {modelOps.eval10Kpi.soakP50Ms.toFixed(1)}ms</span>
                     <span>·</span>
@@ -2042,8 +2230,20 @@ export const ModelOpsHubPage: React.FC = () => {
                     <span>{modelOps.eval10Kpi.soakThroughputIps.toFixed(1)} iter/s</span>
                   </div>
                 </div>
-                <StatusBadge tone="emerald" size="md" dot>
-                  {modelOps.eval10Kpi.overallBadge}
+                <StatusBadge
+                  tone={
+                    modelOps.eval10Kpi.testSamplesEvaluated > 0
+                      ? modelOps.eval10Kpi.passedKpis === modelOps.eval10Kpi.totalKpis
+                        ? 'emerald'
+                        : 'amber'
+                      : 'neutral'
+                  }
+                  size="md"
+                  dot
+                >
+                  {modelOps.eval10Kpi.testSamplesEvaluated > 0
+                    ? modelOps.eval10Kpi.overallBadge
+                    : '尚未评测'}
                 </StatusBadge>
               </div>
             </GlassCard>

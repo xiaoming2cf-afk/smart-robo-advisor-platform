@@ -780,7 +780,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_01_cockpit_dark_1440.png",
                     save_fullpage_name="full_01_cockpit_dark_1440.png",
-                    docs_copy_name="01-cockpit-dark.png",
+                    docs_copy_name="资产总览深色界面.png",
                     expected_webgl=1,
                     expected_charts=2,
                 )
@@ -872,7 +872,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_02_risk_dna_dark_1440.png",
                     save_fullpage_name="full_02_risk_dna_dark_1440.png",
-                    docs_copy_name="06-risk-dna-dark.png",
+                    docs_copy_name="风险承受能力深色界面.png",
                     expected_charts=1,
                 )
 
@@ -885,7 +885,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_03_portfolio_lab_dark_1440.png",
                     save_fullpage_name="full_03_portfolio_lab_dark_1440.png",
-                    docs_copy_name="02-portfolio-lab-dark.png",
+                    docs_copy_name="投资组合分析深色界面.png",
                     expected_webgl=1,
                     expected_charts=3,
                 )
@@ -904,7 +904,7 @@ class VisualQARunner:
                 self.wait_for_page_settle(page, extra_ms=500)
                 vp3d = self.brain_dir / "qa_03b_portfolio_lab_3d_dark_1440.png"
                 page.screenshot(path=str(vp3d), full_page=False)
-                shutil.copy2(vp3d, self.docs_dir / "03-frontier-3d-dark.png")
+                shutil.copy2(vp3d, self.docs_dir / "有效前沿三维视图深色界面.png")
                 self.audit_current_view(
                     page,
                     scope="1440-dark:portfolio-lab-3d",
@@ -926,7 +926,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_04a_simulation_sandbox_dark_1440.png",
                     save_fullpage_name="full_04a_simulation_sandbox_dark_1440.png",
-                    docs_copy_name="04-simulation-sandbox-dark.png",
+                    docs_copy_name="市场模拟沙盒深色界面.png",
                     expected_charts=1,
                 )
 
@@ -1065,7 +1065,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_05_agent_council_dark_1440.png",
                     save_fullpage_name="full_05_agent_council_dark_1440.png",
-                    docs_copy_name="05-agent-council-dark.png",
+                    docs_copy_name="投研讨论深色界面.png",
                 )
 
                 # 6. Assets Dark (record baseline ledger count BEFORE Rebalance/TLH Flow 4!)
@@ -1089,7 +1089,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_07_rebalance_dark_1440.png",
                     save_fullpage_name="full_07_rebalance_dark_1440.png",
-                    docs_copy_name="07-rebalance-tlh-dark.png",
+                    docs_copy_name="组合调整深色界面.png",
                     expected_charts=2,
                 )
 
@@ -1183,7 +1183,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_22_quant_ml_dark_1440.png",
                     save_fullpage_name="full_22_quant_ml_dark_1440.png",
-                    docs_copy_name="11-quant-ml-dark.png",
+                    docs_copy_name="量化回测深色界面.png",
                     expected_charts=5,
                 )
 
@@ -1241,7 +1241,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_23a_model_ops_dark_1440.png",
                     save_fullpage_name="full_23a_model_ops_tab1_dark_1440.png",
-                    docs_copy_name="12-model-ops-dark.png",
+                    docs_copy_name="模型与数据深色界面.png",
                     expected_charts=1,
                 )
 
@@ -1280,7 +1280,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_23b_hybrid_rag_parser_dark_1440.png",
                     save_fullpage_name="full_23b_model_ops_tab2_dark_1440.png",
-                    docs_copy_name="13-hybrid-rag-parser-dark.png",
+                    docs_copy_name="知识检索与财报解析深色界面.png",
                 )
 
                 # Click 模拟 OCR 错字拦截 and verify Accounting Identity Gate catches discrepancy!
@@ -1333,7 +1333,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_23c_langgraph_memory_dark_1440.png",
                     save_fullpage_name="full_23c_model_ops_tab3_dark_1440.png",
-                    docs_copy_name="14-langgraph-memory-dark.png",
+                    docs_copy_name="投顾流程与记忆深色界面.png",
                 )
 
                 # Submit live SQLite feedback -> verify DPO export confirmation
@@ -1387,7 +1387,7 @@ class VisualQARunner:
                     theme="dark",
                     save_viewport_name="qa_23d_kpi_duckdb_dark_1440.png",
                     save_fullpage_name="full_23d_model_ops_tab4_dark_1440.png",
-                    docs_copy_name="15-kpi-duckdb-dark.png",
+                    docs_copy_name="评测与数据来源深色界面.png",
                 )
 
                 # ================================================================
@@ -1406,13 +1406,13 @@ class VisualQARunner:
                 self.set_theme(page_l, "light")
 
                 light_map = {
-                    "cockpit": ("qa_09_cockpit_light_1440.png", "full_09_cockpit_light_1440.png", "08-cockpit-light.png", 1, 2),
-                    "portfolio-lab": ("qa_10_portfolio_lab_light_1440.png", "full_10_portfolio_lab_light_1440.png", "09-portfolio-lab-light.png", 1, 3),
+                    "cockpit": ("qa_09_cockpit_light_1440.png", "full_09_cockpit_light_1440.png", "资产总览浅色界面.png", 1, 2),
+                    "portfolio-lab": ("qa_10_portfolio_lab_light_1440.png", "full_10_portfolio_lab_light_1440.png", "投资组合分析浅色界面.png", 1, 3),
                     "agent-council": ("qa_11_agent_council_light_1440.png", "full_11_agent_council_light_1440.png", None, 0, 0),
                     "simulation": ("qa_12_simulation_light_1440.png", "full_12_simulation_light_1440.png", None, 0, 1),
                     "rebalance": ("qa_13_rebalance_light_1440.png", "full_13_rebalance_light_1440.png", None, 0, 2),
                     "risk-dna": ("qa_14_risk_dna_light_1440.png", "full_14_risk_dna_light_1440.png", None, 0, 1),
-                    "quant-ml": ("qa_24_quant_ml_light_1440.png", "full_24_quant_ml_light_1440.png", "16-quant-ml-light.png", 0, 5),
+                    "quant-ml": ("qa_24_quant_ml_light_1440.png", "full_24_quant_ml_light_1440.png", "量化回测浅色界面.png", 0, 5),
                     "model-ops": ("qa_25_model_ops_light_1440.png", "full_25_model_ops_light_1440.png", None, 0, 1),
                 }
                 for pid in LIGHT_MODE_PAGES:
@@ -1501,7 +1501,7 @@ class VisualQARunner:
                 self.set_theme(page_m, "dark")
 
                 mob_map = {
-                    "cockpit": ("qa_18_mobile_cockpit_dark_390.png", "full_18_mobile_cockpit_dark_390.png", "10-mobile-cockpit-dark.png", 1, 2),
+                    "cockpit": ("qa_18_mobile_cockpit_dark_390.png", "full_18_mobile_cockpit_dark_390.png", "资产总览移动端深色界面.png", 1, 2),
                     "rebalance": ("qa_19_mobile_rebalance_dark_390.png", "full_19_mobile_rebalance_dark_390.png", None, 0, 2),
                     "agent-council": ("qa_20_mobile_agent_council_dark_390.png", "full_20_mobile_agent_council_dark_390.png", None, 0, 0),
                     "simulation": ("qa_21_mobile_simulation_dark_390.png", "full_21_mobile_simulation_dark_390.png", None, 0, 1),

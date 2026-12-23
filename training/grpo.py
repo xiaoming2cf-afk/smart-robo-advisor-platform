@@ -13,8 +13,8 @@ Computes Fin-R1 group-relative advantages `A_i = (R_i - mean(R)) / (std(R) + eps
 rollouts per prompt with clipped policy surrogate & reference KL regularization (`beta=0.04`).
 
 Usage:
-  python training/05_train_grpo_verifiable.py --dry-run-reward-audit
-  python training/05_train_grpo_verifiable.py --profile hp_p900_workstation_bf16_dora
+  python training/grpo.py --dry-run-reward-audit
+  python training/grpo.py --profile hp_p900_workstation_bf16_dora
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from training.data_factory.pipeline import (  # noqa: E402
 )
 from training.data_factory.schema import PROVENANCE_REGISTRY  # noqa: E402
 
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 DEFAULT_VAL_JSONL = WORKSPACE_ROOT / "training" / "artifacts" / "starter_corpus" / "val.jsonl"
 NUMBER_REGEX = re.compile(r"[-+]?\d+(?:,\d{3})*(?:\.\d+)?%?")
 

@@ -42,8 +42,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     items: [
       {
         id: 'cockpit',
-        labelCn: '总览驾驶舱',
-        shortLabelCn: '总览',
+        labelCn: '资产总览',
+        shortLabelCn: '资产总览',
         labelEn: 'Wealth Cockpit',
         descriptionCn: '净值走势、3D 多资产资本星图与核心风控指标',
         icon: LayoutDashboard,
@@ -51,8 +51,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'risk-dna',
-        labelCn: '风险DNA测评',
-        shortLabelCn: '风险DNA',
+        labelCn: '风险承受能力与投资目标',
+        shortLabelCn: '风险目标',
         labelEn: 'Risk DNA & Goals',
         descriptionCn: '行为金融 KYC 画像、C1–C5 短板护栏与多目标资金桶',
         icon: ShieldCheck,
@@ -60,8 +60,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'portfolio-lab',
-        labelCn: '组合实验室',
-        shortLabelCn: '组合',
+        labelCn: '投资组合分析',
+        shortLabelCn: '组合分析',
         labelEn: 'Portfolio Lab',
         descriptionCn: 'Markowitz 有效前沿、Black-Litterman 观点与风险平价',
         icon: Compass,
@@ -69,8 +69,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'rebalance',
-        labelCn: '智能再平衡',
-        shortLabelCn: '再平衡',
+        labelCn: '组合调整',
+        shortLabelCn: '组合调整',
         labelEn: 'Smart Rebalance & TLH',
         descriptionCn: '漂移雷达监测、现金流无摩擦调仓与税务亏损收割',
         icon: Scale,
@@ -78,8 +78,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'assets',
-        labelCn: '资产与ETF池',
-        shortLabelCn: '资产池',
+        labelCn: '资产与基金',
+        shortLabelCn: '资产基金',
         labelEn: 'Asset Universe & Ledger',
         descriptionCn: '10 大全球核心 ETF 穿透、费率归因与审计流水账本',
         icon: Layers,
@@ -94,8 +94,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     items: [
       {
         id: 'agent-council',
-        labelCn: '多智能体投研室',
-        shortLabelCn: '智能体',
+        labelCn: '投研讨论',
+        shortLabelCn: '投研讨论',
         labelEn: 'Aurelia Agent Council',
         descriptionCn: '5-Agent 投委会辩论、风控官否决权与实时工具推理链',
         icon: Bot,
@@ -104,8 +104,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'simulation',
-        labelCn: '实时闭环仿真与压力测试',
-        shortLabelCn: '仿真',
+        labelCn: '市场模拟与压力测试',
+        shortLabelCn: '市场模拟',
         labelEn: 'SimLab & Monte Carlo',
         descriptionCn: 'Markov+GARCH 闭环仿真、蒙特卡洛置信锥与 6 大危机穿透',
         icon: Activity,
@@ -113,8 +113,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'copilot',
-        labelCn: 'AI投顾专家',
-        shortLabelCn: 'AI专家',
+        labelCn: '投顾对话',
+        shortLabelCn: '投顾对话',
         labelEn: 'AI Wealth Copilot',
         descriptionCn: '绑定实时持仓的可解释虚拟 CIO 与一键执行建议卡',
         icon: Sparkles,
@@ -130,7 +130,7 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       {
         id: 'quant-ml',
         labelCn: '量化预测与回测',
-        shortLabelCn: '量化ML',
+        shortLabelCn: '量化回测',
         labelEn: 'Quant ML & Backtest',
         descriptionCn: 'HMM 状态、LightGBM 预测、DCC-GARCH、CVXPY 硬约束与样本外回测',
         icon: BrainCircuit,
@@ -139,10 +139,10 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       },
       {
         id: 'model-ops',
-        labelCn: 'Qwen3.5模型工场',
-        shortLabelCn: '模型工场',
+        labelCn: '模型与数据',
+        shortLabelCn: '模型数据',
         labelEn: 'Qwen3.5 ModelOps Hub',
-        descriptionCn: 'Qwen3.5-4B 训练、65K 数据工场、混合 RAG、LangGraph 与 10 项 KPI',
+        descriptionCn: '模型训练与样本、知识检索与财报解析、投顾流程与记忆、评测与数据来源',
         icon: Cpu,
         group: 'quant-ops',
         badgeTag: '4B',

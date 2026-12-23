@@ -6,15 +6,15 @@ Tests ALL 10 mandatory acceptance KPIs against:
   - Verified leak-free independent test split (`training/artifacts/starter_corpus/test.jsonl`,
     including `FinMCP-Bench` eval-only cases)
   - Real deterministic SciPy/NumPy quant & VETO tools (`backend/quant_service.py`, `backend/agents/tools.py`)
-  - Fin-R1 deterministic `VerifiableFinancialRewardEngine` (`training/05_train_grpo_verifiable.py`)
+  - Fin-R1 deterministic `VerifiableFinancialRewardEngine` (`training/grpo.py`)
   - Air-gap local runtime monitor (`external_llm_dependency == 0`)
 
 Outputs: `evaluation/latest_eval_report.json`
 
 Usage:
-  python evaluation/eval_benchmark.py
-  python evaluation/eval_benchmark.py --soak-iters 150
-  python evaluation/eval_benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl
+  python evaluation/benchmark.py
+  python evaluation/benchmark.py --soak-iters 150
+  python evaluation/benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl
 """
 
 from __future__ import annotations
@@ -74,10 +74,10 @@ from training.data_factory.schema import (  # noqa: E402
 )
 import importlib  # noqa: E402
 
-_grpo_mod = importlib.import_module("training.05_train_grpo_verifiable")
+_grpo_mod = importlib.import_module("training.grpo")
 VerifiableFinancialRewardEngine = _grpo_mod.VerifiableFinancialRewardEngine
 
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 DEFAULT_TEST_JSONL = WORKSPACE_ROOT / "training" / "artifacts" / "starter_corpus" / "test.jsonl"
 DEFAULT_MANIFEST = WORKSPACE_ROOT / "training" / "artifacts" / "starter_corpus" / "dataset_manifest.json"
 DEFAULT_REPORT = WORKSPACE_ROOT / "evaluation" / "latest_eval_report.json"
@@ -269,7 +269,7 @@ def run_soak_stability_stress_test(
         "exception_count": len(errors),
         "nan_inf_count": nan_count,
         "pass_rate": round(pass_rate, 6),
-        "watchdog_24h_command": "python evaluation/eval_benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl",
+        "watchdog_24h_command": "python evaluation/benchmark.py --soak-hours 24 --watchdog-log evaluation/soak_24h_watchdog.jsonl",
     }
 
 

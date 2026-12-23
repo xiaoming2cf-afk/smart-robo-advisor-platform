@@ -1,7 +1,7 @@
 """
 Aurelia SimLab — 3-Track Closed-Loop Autonomous Agent vs Buy & Hold vs Behavioral Panic Investor Comparator.
 
-Strictly implements `docs/04-agents-and-simulation-architecture.md` Section 3.2 & 4.6:
+Strictly implements `docs/投顾流程与市场模拟.md` Section 3.2 & 4.6:
   Runs all tracks on the EXACT SAME Markov + GARCH(1,1) + Student-t simulated market path & cashflows:
     - Track A (`Autonomous Agent`): Drift rebalancing, 1-month lagged regime defense (zero lookahead!),
       automated Tax-Loss Harvesting (TLH) with 30-day wash-sale lock & tax savings reinvestment,
@@ -679,7 +679,7 @@ def run_closed_loop_simulation(
 ) -> Dict[str, Any]:
     """
     Full 3-Track Closed-Loop Dynamic Financial Simulation (`POST /api/simulation/closed-loop`).
-    Strictly matches `docs/04-agents-and-simulation-architecture.md` Section 4.6 response schema.
+    Strictly matches `docs/投顾流程与市场模拟.md` Section 4.6 response schema.
     """
     if target_weights:
         base_target = weights_dict_to_vector(target_weights)

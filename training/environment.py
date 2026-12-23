@@ -5,7 +5,7 @@ Inspects actual NVIDIA GPU hardware via `nvidia-smi`, PyTorch CUDA/BF16 capabili
 installed LLM fine-tuning & inference packages (`transformers`, `peft`, `bitsandbytes`,
 `accelerate`, `trl`, `datasets`, `vllm`, `llama_cpp`, `xgrammar`, `outlines`, `modelscope`),
 system RAM, CPU cores, and disk capacity, then recommends the optimal Qwen3.5-4B hardware
-profile from `training/config/qwen35_4b_enterprise.yaml`.
+profile from `training/config/qwen.yaml`.
 
 Outputs: `training/artifacts/env_report.json`
 """
@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen35_4b_enterprise.yaml"
+DEFAULT_CONFIG = WORKSPACE_ROOT / "training" / "config" / "qwen.yaml"
 DEFAULT_OUTPUT = WORKSPACE_ROOT / "training" / "artifacts" / "env_report.json"
 
 
@@ -288,7 +288,7 @@ def build_env_report(config_path: Path) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Phase 01: Local GPU/CUDA/VRAM/BF16 & Package Diagnostics")
-    parser.add_argument("--config", type=str, default=str(DEFAULT_CONFIG), help="Path to qwen35_4b_enterprise.yaml")
+    parser.add_argument("--config", type=str, default=str(DEFAULT_CONFIG), help="Path to qwen.yaml")
     parser.add_argument("--output", type=str, default=str(DEFAULT_OUTPUT), help="Path to write env_report.json")
     args = parser.parse_args()
 

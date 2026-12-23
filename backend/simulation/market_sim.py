@@ -2,7 +2,7 @@
 Aurelia SimLab — 4-Regime Markov Switching + GARCH(1,1) Volatility Clustering +
 Correlated Multivariate Student-t (df=5) Multi-Asset Market Simulator.
 
-Strictly follows `docs/04-agents-and-simulation-architecture.md` Section 3.1:
+Strictly follows `docs/投顾流程与市场模拟.md` Section 3.1:
   - 4 Regimes: EXPANSION, STAGFLATION, CRISIS, RECOVERY
   - Exact 4x4 monthly Markov transition matrix
   - Regime-specific drift mu(s_t), volatility scale k_vol(s_t), and correlation matrix R(s_t)

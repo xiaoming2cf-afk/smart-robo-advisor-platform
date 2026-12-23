@@ -2,7 +2,7 @@
 Aurelia Wealth · 曜金智投 — Institutional Python Quantitative Optimization & Vectorized Monte Carlo Engine.
 
 Powered by NumPy + SciPy SLSQP (`scipy.optimize.minimize`), matching the exact mathematical
-specifications in `docs/02-product-architecture.md` and `src/quant/*`:
+specifications in `docs/产品架构.md` and `src/quant/*`:
   1. Markowitz Mean-Variance Optimization (Utility MVO, GMVP, Max-Sharpe, Target-Return, 38-pt Frontier)
   2. He-Litterman (1999) Black-Litterman Bayesian Posterior Model
   3. Equal Risk Contribution (ERC / Risk Parity) — both Spinu CCD & SLSQP Box-Constrained

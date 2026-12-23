@@ -370,11 +370,11 @@ export const CommandPalette: React.FC = () => {
               </Command.Item>
 
               <Command.Item
-                value="打开 qwen3.5 模型工场 modelops rag faiss bm25 langgraph sqlite 10 kpi model-ops"
+                value="打开 qwen3.5 模型与数据 modelops rag faiss bm25 langgraph sqlite 评测 model-ops"
                 onSelect={() =>
                   runAndClose(() => {
                     setActivePage('model-ops');
-                    toast.info('已进入 Qwen3.5-4B 模型工场与混合 RAG 评测中心');
+                    toast.info('已进入模型与数据中心（训练、检索、流程与评测）');
                   })
                 }
                 className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-xs cursor-pointer"
@@ -382,7 +382,7 @@ export const CommandPalette: React.FC = () => {
                 <span className="flex items-center gap-2.5">
                   <Cpu className="h-4 w-4 text-[var(--gold-primary)]" />
                   <span className="font-medium text-[var(--text-primary)]">
-                    打开 Qwen3.5-4B 模型工场、混合 RAG 与 10 项 KPI 验收台
+                    打开模型与数据中心（训练、知识检索与评测）
                   </span>
                 </span>
                 <span className="num-tabular text-[10px] text-[var(--gold-primary)]">4B</span>

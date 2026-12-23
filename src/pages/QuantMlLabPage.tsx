@@ -20,7 +20,11 @@ import {
 } from 'lucide-react';
 import { cn, SPRING_TACTILE } from '@/lib/cn';
 import { ASSETS, ASSET_IDS, ASSET_MAP, PERSONA_MAP } from '@/data/assets';
-import { runQuantMlApi } from '@/services/enterpriseApi';
+import {
+  adoptPortfolioApi,
+  computePortfolioDigestHex,
+  runQuantMlApi,
+} from '@/services/enterpriseApi';
 import { useWealthStore } from '@/store/useWealthStore';
 import type { MarketRegime } from '@/types/agentsSim';
 import type {
@@ -117,6 +121,7 @@ function computeNiceAxisBounds(
 export const QuantMlLabPage: React.FC = () => {
   const theme = useWealthStore((s) => s.theme);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
+  const totalCapital = useWealthStore((s) => s.totalCapital);
   const riskDnaResult = useWealthStore((s) => s.riskDnaResult);
   const applyTargetWeights = useWealthStore((s) => s.applyTargetWeights);
   const setActivePage = useWealthStore((s) => s.setActivePage);
@@ -130,6 +135,7 @@ export const QuantMlLabPage: React.FC = () => {
   const [cvarCeilingPct, setCvarCeilingPct] = useState<number>(initialCvar);
   const [data, setData] = useState<QuantMlOverviewResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isAdopting, setIsAdopting] = useState<boolean>(false);
   const [volViewMode, setVolViewMode] = useState<'vol' | 'dcc'>('vol');
 
   const requestSeqRef = useRef(0);
@@ -194,18 +200,65 @@ export const QuantMlLabPage: React.FC = () => {
     void fetchQuantMl(selectedTier, cvarCeilingPct, activePersonaId, true);
   }, [selectedTier, cvarCeilingPct, activePersonaId, fetchQuantMl]);
 
-  const handleAdoptMetaWeights = useCallback(() => {
+  const canAdoptMeta = Boolean(
+    data &&
+      data.allocation.allHardConstraintsPassed &&
+      data.allocation.strategies.regime_meta.hardConstraintsPassed
+  );
+
+  const handleAdoptMetaWeights = useCallback(async () => {
     if (!data) return;
     const meta = data.allocation.strategies.regime_meta;
-    applyTargetWeights(data.allocation.recommendedMetaWeights, 'black-litterman');
-    toast.success('已采纳「体制元配置器 (BL+HRP+CVaR)」权重至全站目标组合', {
-      description: `预期年化 ${formatPercent(meta.expectedReturn)} · 年化波动 ${formatPercent(meta.volatility)} · 95% CVaR ${(meta.cvar95 * 100).toFixed(2)}% (硬约束 100% 满足)`,
-      action: {
-        label: '前往智能再平衡',
-        onClick: () => setActivePage('rebalance'),
-      },
-    });
-  }, [data, applyTargetWeights, setActivePage]);
+    if (!data.allocation.allHardConstraintsPassed || !meta.hardConstraintsPassed) {
+      toast.error('硬约束未通过，禁止采纳为目标配置方案');
+      return;
+    }
+    setIsAdopting(true);
+    try {
+      const weights = data.allocation.recommendedMetaWeights;
+      const digest = await computePortfolioDigestHex(weights);
+      const tierEquityCaps: Record<RiskTierCode, number> = {
+        C1: 0.25,
+        C2: 0.45,
+        C3: 0.65,
+        C4: 0.8,
+        C5: 0.95,
+      };
+      const resp = await adoptPortfolioApi({
+        owner_id: activePersonaId,
+        proposal_id: `quant-ml-meta-${selectedTier}`,
+        weights,
+        portfolio_digest: digest,
+        account_version: 1,
+        constraint_version: 1,
+        idempotency_key: `quant-ml-${activePersonaId}-${selectedTier}-${digest.slice(0, 12)}`,
+        fiduciary_limits: {
+          risk_tier: selectedTier,
+          max_cvar_95: Math.abs(data.allocation.maxCvarLimit),
+          max_equity_cap: tierEquityCaps[selectedTier] ?? 0.8,
+          max_single_asset_weight: 0.4,
+        },
+        total_capital_cny: totalCapital,
+        approval_status: 'approved',
+      });
+      if (!resp.ok || !resp.adopted) {
+        toast.error('后端风控复核未通过，未采纳目标配置方案', {
+          description: resp.messageCn,
+        });
+        return;
+      }
+      applyTargetWeights(weights, 'black-litterman');
+      toast.success('已采纳为目标配置方案（非实盘交易）', {
+        description: `预期年化 ${formatPercent(meta.expectedReturn)} · 年化波动 ${formatPercent(meta.volatility)} · 95% CVaR ${(meta.cvar95 * 100).toFixed(2)}% · 仅更新目标方案，不触发实盘交易`,
+        action: {
+          label: '前往组合调整',
+          onClick: () => setActivePage('rebalance'),
+        },
+      });
+    } finally {
+      setIsAdopting(false);
+    }
+  }, [data, activePersonaId, selectedTier, totalCapital, applyTargetWeights, setActivePage]);
 
   // Extract headline metrics cleanly
   const metaWfStats = useMemo(() => {
@@ -1228,11 +1281,12 @@ export const QuantMlLabPage: React.FC = () => {
             <GoldButton
               variant="primary"
               size="sm"
-              disabled={!data}
+              loading={isAdopting}
+              disabled={!canAdoptMeta}
               leftIcon={<CheckCircle2 className="h-4 w-4" />}
-              onClick={handleAdoptMetaWeights}
+              onClick={() => void handleAdoptMetaWeights()}
             >
-              采纳元配置器权重至目标组合
+              采纳为目标配置方案（非实盘交易）
             </GoldButton>
           </>
         }
@@ -1896,11 +1950,13 @@ export const QuantMlLabPage: React.FC = () => {
             <GoldButton
               variant="primary"
               size="sm"
+              loading={isAdopting}
+              disabled={!canAdoptMeta}
               leftIcon={<CheckCircle2 className="h-4 w-4" />}
-              onClick={handleAdoptMetaWeights}
+              onClick={() => void handleAdoptMetaWeights()}
               className="self-start lg:self-center shrink-0"
             >
-              采纳元配置器权重至目标组合
+              采纳为目标配置方案（非实盘交易）
             </GoldButton>
           </div>
 

@@ -16,5 +16,5 @@
     "tokenizer_config.json",
     "generation_config.json"
   ],
-  "next_command_on_workstation": "python training/02_fetch_lock_model.py --source modelscope --download --generate-lock --verify"
+  "next_command_on_workstation": "python training/weights.py --source modelscope --download --generate-lock --verify"
 }

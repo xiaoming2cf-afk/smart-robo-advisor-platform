@@ -2,7 +2,7 @@
  * Aurelia Wealth · 曜金智投 — Enterprise AI, Quant ML & ModelOps TypeScript Contracts
  *
  * Strictly aligned with:
- *   - `docs/05-enterprise-qwen35-optimization-blueprint.md`
+ *   - `docs/本地模型训练与部署方案.md`
  *   - Backend `/api/enterprise/*` FastAPI router (DuckDB/Parquet, BM25+FAISS Hybrid RAG,
  *     SQLite WAL Memory/DPO, PyMuPDF+OCR Financial Report Parser, Quant ML Stack,
  *     LangGraph StateGraph, and Qwen3.5-4B ModelOps + 10-KPI Evaluation Benchmark).
@@ -91,6 +91,10 @@ export interface RagSearchResponse {
   source: EnterpriseSource;
   query: string;
   vectorBackend: string;
+  activeRetriever: string;
+  bgem3Loaded: boolean;
+  denseEncoder?: string;
+  fallbackReason?: string | null;
   docCount: number;
   latencyMs: number;
   results: RagChunkResult[];
@@ -216,10 +220,13 @@ export interface AccountingIdentityCheck {
   diffPct?: number;
 }
 
+export type ReportInputSourceKind = 'uploaded_file' | 'pasted_text' | 'builtin_demo';
+
 export interface ReportAnalyzeResponse {
   source: EnterpriseSource;
   reportTitle: string;
   extractorEngine: string;
+  inputSourceKind: ReportInputSourceKind;
   ocrTriggered: boolean;
   allIdentitiesPassed: boolean;
   identityErrorPct: number;
@@ -437,11 +444,48 @@ export interface LangGraphNodeTrace {
   outputs: Record<string, unknown>;
 }
 
+export type ApprovalStatus =
+  | 'needsInput'
+  | 'revising'
+  | 'approved'
+  | 'infeasible'
+  | 'unavailable';
+
+export interface FailedConstraintItem {
+  checkId: string;
+  ruleCn?: string;
+  detailCn?: string;
+  actual?: unknown;
+  limit?: unknown;
+}
+
+export interface UserAdjustableOption {
+  optionId: string;
+  labelCn: string;
+  descriptionCn: string;
+  suggestedChange?: string;
+}
+
+export interface InfeasibleReport {
+  reasonCn: string;
+  failedConstraints: FailedConstraintItem[];
+  userAdjustableOptions: UserAdjustableOption[];
+}
+
 export interface LangGraphRunResponse {
   source: EnterpriseSource;
   runId: string;
   personaId: string;
   query: string;
+  approvalStatus: ApprovalStatus;
+  approvalStatusCn: string;
+  canAdopt: boolean;
+  portfolioDigest?: string;
+  accountVersion: number;
+  constraintVersion: number;
+  fiduciaryLimits?: Record<string, unknown>;
+  marketSnapshot?: Record<string, unknown>;
+  infeasibleReport?: InfeasibleReport | null;
   vetoTriggered: boolean;
   remediationRounds: number;
   totalDurationMs: number;
@@ -454,6 +498,31 @@ export interface LangGraphRunResponse {
   finalAnswerCn: string;
   recommendedWeights: WeightMap;
   nodes: LangGraphNodeTrace[];
+}
+
+export interface PortfolioAdoptRequest {
+  owner_id: string;
+  proposal_id?: string;
+  weights: WeightMap;
+  portfolio_digest: string;
+  account_version: number;
+  constraint_version: number;
+  idempotency_key: string;
+  fiduciary_limits: Record<string, unknown>;
+  market_snapshot?: Record<string, unknown>;
+  total_capital_cny?: number;
+  approval_status?: ApprovalStatus;
+}
+
+export interface PortfolioAdoptResponse {
+  ok: boolean;
+  adopted: boolean;
+  brokerageConnected: boolean;
+  adoptionId?: string;
+  approvalStatus?: ApprovalStatus;
+  messageCn: string;
+  errorCode?: string;
+  httpStatus?: number;
 }
 
 // ============================================================================

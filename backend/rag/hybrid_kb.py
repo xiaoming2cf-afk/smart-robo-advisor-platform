@@ -751,19 +751,30 @@ class BGEM3PluggableEmbedder:
         self._try_load_local_bge()
 
     def _try_load_local_bge(self) -> None:
+        self.bgem3_loaded: bool = False
+        self.dense_encoder: str = "tfidf_char_wb_svd_lsa"
+        self.fallback_reason: Optional[str] = (
+            "BAAI/bge-m3 local weights not configured or not found on disk; using deterministic TF-IDF+SVD LSA fallback."
+        )
         if not self.requested_bge_path:
             return
         path = Path(self.requested_bge_path)
         if not path.exists():
+            self.fallback_reason = f"Requested BGE-M3 path does not exist: {path}; using TF-IDF+SVD LSA fallback."
             return
         try:
             from sentence_transformers import SentenceTransformer  # type: ignore
 
             self._bge_model = SentenceTransformer(str(path), local_files_only=True)
             self.mode = "bge-m3-local"
+            self.bgem3_loaded = True
+            self.dense_encoder = "BAAI/bge-m3"
+            self.fallback_reason = None
             self.model_name = "BAAI/bge-m3 (local)"
-        except Exception:
+        except Exception as exc:
             self._bge_model = None
+            self.bgem3_loaded = False
+            self.fallback_reason = f"Failed to load local BGE-M3 weights ({type(exc).__name__}); using TF-IDF+SVD LSA fallback."
 
     @staticmethod
     def _l2_normalize(mat: np.ndarray) -> np.ndarray:
@@ -796,7 +807,7 @@ class BGEM3PluggableEmbedder:
         dense = self._svd.fit_transform(tfidf_mat)
         normed = self._l2_normalize(dense)
         self.embedding_dim = int(normed.shape[1])
-        self.model_name = f"local-bilingual-lsa-{self.embedding_dim}d (BAAI/bge-m3 pluggable adapter)"
+        self.model_name = f"local-bilingual-lsa-{self.embedding_dim}d (BAAI/bge-m3 NOT loaded)"
         return normed
 
     def encode_query(self, query: str) -> np.ndarray:
@@ -952,12 +963,21 @@ class HybridFinancialKB:
             counts[d.category] = counts.get(d.category, 0) + 1
         return [{"category": cat, "doc_count": cnt} for cat, cnt in counts.items()]
 
+    def _active_retriever_name(self) -> str:
+        dense_tag = "bgem3" if self.embedder.bgem3_loaded else "lsa"
+        idx_tag = "faiss" if self.vector_backend == "faiss.IndexFlatIP" else "numpy"
+        return f"bm25_plus_{dense_tag}_{idx_tag}"
+
     def get_kb_stats(self) -> Dict[str, Any]:
         return {
             "total_documents": len(self._documents),
             "curated_baseline_count": len(CURATED_FINANCIAL_CORPUS),
             "custom_ingested_count": max(0, len(self._documents) - len(CURATED_FINANCIAL_CORPUS)),
             "categories": self.list_categories(),
+            "active_retriever": self._active_retriever_name(),
+            "bgem3_loaded": bool(self.embedder.bgem3_loaded),
+            "dense_encoder": self.embedder.dense_encoder,
+            "fallback_reason": self.embedder.fallback_reason,
             "lexical_backend": "rank_bm25.BM25Okapi",
             "vector_backend": self.vector_backend,
             "faiss_version": FAISS_VERSION,
@@ -1108,6 +1128,10 @@ class HybridFinancialKB:
             "top_k": top_n,
             "results": results,
             "metadata": {
+                "active_retriever": self._active_retriever_name(),
+                "bgem3_loaded": bool(self.embedder.bgem3_loaded),
+                "dense_encoder": self.embedder.dense_encoder,
+                "fallback_reason": self.embedder.fallback_reason,
                 "lexical_backend": "rank_bm25.BM25Okapi",
                 "vector_backend": self.vector_backend,
                 "faiss_version": FAISS_VERSION,

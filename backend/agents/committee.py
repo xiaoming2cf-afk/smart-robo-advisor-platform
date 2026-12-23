@@ -2,7 +2,7 @@
 Aurelia Agent Council — True 5-Agent Investment Committee State-Machine Orchestrator.
 
 Implements the exact state machine and REST/SSE contract from
-`docs/04-agents-and-simulation-architecture.md` Sections 2 & 4.3–4.4:
+`docs/投顾流程与市场模拟.md` Sections 2 & 4.3–4.4:
   Round 1: MacroStrategistAgent (`macro-agent`) -> QuantAllocatorAgent (`quant-agent`)
   Round 2: RiskGuardianAgent (`risk-agent`) — Bear Challenger with real VETO power!
            If VETO -> QuantAllocatorAgent runs Round 2 constrained SciPy SLSQP revision!
