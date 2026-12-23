@@ -70,7 +70,7 @@
       "phase": "P1",
       "topic": "并发与重试",
       "status": "PASS",
-      "observed": "8 concurrent identical retries produced 1 order (ord_268b063ab0b0) & single lock (7007007 fen); command lookup returned original receipt; modified payload under same key returned 409 IDEMPOTENCY_CONFLICT.",
+      "observed": "8 concurrent identical retries produced 1 order (ord_28eadebe56e2) & single lock (7007007 fen); command lookup returned original receipt; modified payload under same key returned 409 IDEMPOTENCY_CONFLICT.",
       "evidence": "evaluation/p1_results.json, backend/tests/test_p1_ledger.py::test_T008_idempotency_sequential_concurrent_timeout_and_409"
     },
     {
@@ -78,7 +78,7 @@
       "phase": "P1",
       "topic": "竞态",
       "status": "PASS",
-      "observed": "Two concurrent 6000000-fen redemptions against 10000000-fen fund: 1 succeeded (ord_b657da4bb456), 1 rejected (409:VERSION_CONFLICT), locked_fen=6000000 <= 10000000, zero oversell.",
+      "observed": "Two concurrent 6000000-fen redemptions against 10000000-fen fund: 1 succeeded (ord_4759f462d6ab), 1 rejected (409:VERSION_CONFLICT), locked_fen=6000000 <= 10000000, zero oversell.",
       "evidence": "evaluation/p1_results.json, backend/tests/test_p1_ledger.py::test_T009_concurrent_competing_orders_race_guard"
     },
     {
@@ -286,7 +286,7 @@
       "phase": "P2",
       "topic": "交接单",
       "status": "PASS",
-      "observed": "{\"scenarios_verified\":[\"infeasible\",\"settlement_conflict\",\"risk_contradiction\"],\"handoff_ids\":{\"infeasible\":\"ho_1e3b409c9a\",\"settlement_conflict\":\"ho_d85f235fb1\",\"risk_contradiction\":\"ho_8b78e73efe\"},\"settlement_conflict_splits_filled_and_cancellable\":true,\"can_bypass_client_choice\":false}",
+      "observed": "{\"scenarios_verified\":[\"infeasible\",\"settlement_conflict\",\"risk_contradiction\"],\"handoff_ids\":{\"infeasible\":\"ho_b754deff89\",\"settlement_conflict\":\"ho_f09a7f5289\",\"risk_contradiction\":\"ho_eec6e45297\"},\"settlement_conflict_splits_filled_and_cancellable\":true,\"can_bypass_client_choice\":false}",
       "evidence": "evaluation/p2_backend_results.json, backend/tests/test_p2_backend_tools_stream.py::test_t035_structured_human_handoff_tickets"
     },
     {

@@ -51,6 +51,14 @@ from ..memory.household_ledger import (
     get_default_ledger,
     new_id,
 )
+from ..memory.ledger_upgrades import (
+    confirm_statement_import,
+    correct_imported_record,
+    initiate_withdrawal,
+    preview_statement_import,
+    process_withdrawal_callback,
+    submit_unified_execution_intent,
+)
 
 router = APIRouter(prefix="/api/v2", tags=["Household Ledger v2"])
 
@@ -62,8 +70,11 @@ router = APIRouter(prefix="/api/v2", tags=["Household Ledger v2"])
 class SessionIssueRequest(BaseModel):
     principal: str = Field(..., min_length=1)
     role: str = Field(default="client")
+    tenant_id: str = Field(default="default")
+    auth_mode: str = Field(default="authoritative")
     allowed_households: List[str] = Field(default_factory=list)
     allowed_branches: List[str] = Field(default_factory=list)
+    valid_seconds: Optional[int] = None
     as_of: Optional[str] = None
 
 
@@ -115,18 +126,76 @@ class UpdateBillRequest(BaseModel):
 
 class PayBillRequest(BaseModel):
     max_pay_fen: Optional[int] = None
+    external_payment_id: Optional[str] = None
 
 
 class PreviewRequest(BaseModel):
     bill_id: Optional[str] = None
     asset_id: Optional[str] = None
     redeem_gross_fen: Optional[int] = None
+    action_kind: str = "SELL"
+    qty: Optional[str] = None
+    unit_price_fen: Optional[int] = None
+    fixed_fee_fen: Optional[int] = None
 
 
 class CreateProposalRequest(BaseModel):
     bill_id: Optional[str] = None
     payment_fact_confirmed: bool = True
     custom_redeem_gross_fen: Optional[int] = None
+    share_rounding_mode: str = "fen"
+
+
+class CreateBuyProposalRequest(BaseModel):
+    asset_id: str = Field(..., min_length=1)
+    qty: str = Field(..., min_length=1)
+    unit_price_fen: int = Field(..., gt=0)
+    fixed_fee_fen: Optional[int] = None
+    fee_bps: int = 0
+    ticker: Optional[str] = None
+    min_order_fen: int = 100
+
+
+class StatementImportRequest(BaseModel):
+    source_name: str = "csv_upload"
+    rows: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+class CorrectImportRequest(BaseModel):
+    new_category: Optional[str] = None
+    new_amount_fen: Optional[int] = None
+    reason: str = "人工校正分类/金额"
+
+
+class ReserveCashRequest(BaseModel):
+    source_id: str = Field(..., min_length=1)
+    amount_fen: int = Field(..., gt=0)
+    purpose: str = "BILL_ALLOCATION"
+    bill_id: Optional[str] = None
+    allow_partial: bool = False
+
+
+class ReversePaymentRequest(BaseModel):
+    reason: str = "支付退回冲正"
+
+
+class InitiateWithdrawalRequest(BaseModel):
+    amount_fen: int = Field(..., gt=0)
+    bill_id: Optional[str] = None
+    order_id: Optional[str] = None
+
+
+class WithdrawalCallbackRequest(BaseModel):
+    target_stage: str = Field(..., min_length=1)
+    external_event_id: str = Field(..., min_length=1)
+
+
+class UnifiedIntentRequest(BaseModel):
+    source_channel: str = Field(..., min_length=1)
+    proposal_id: str = Field(..., min_length=1)
+    option_id: str = Field(..., min_length=1)
+    review_id: Optional[str] = None
+    client_explicit_accept: bool = False
 
 
 class ReviewOptionRequest(BaseModel):
@@ -148,6 +217,9 @@ class PlaceOrderRequest(BaseModel):
     line_no: int = 1
     expected_version: Optional[int] = None
     override_gross_fen: Optional[int] = None
+    side_override: Optional[str] = None
+    quote_available: bool = True
+    lot_strategy: str = "FIFO"
 
 
 class CancelOrderRequest(BaseModel):
@@ -158,8 +230,10 @@ class CancelOrderRequest(BaseModel):
 class PostFillRequest(BaseModel):
     account_id: str = Field(..., min_length=1)
     fill_gross_fen: Optional[int] = None
+    fill_qty: Optional[str] = None
     fill_id: Optional[str] = None
     exec_price_fen: Optional[int] = None
+    fee_fen_override: Optional[int] = None
     settlement_delay_days: int = 0
 
 
@@ -281,11 +355,30 @@ async def issue_session_route(
         res = _ledger().issue_session(
             principal=req.principal,
             role=req.role,
+            tenant_id=req.tenant_id,
+            auth_mode=req.auth_mode,
             allowed_households=req.allowed_households,
             allowed_branches=req.allowed_branches,
+            valid_seconds=req.valid_seconds,
             as_of=req.as_of,
         )
-        return _ok(res, request_id=req_id, resource_id=res["token"], origin=["demo"])
+        # Never expose plaintext bearer token in resource_id (`U1.02`)!
+        return _ok(res, request_id=req_id, resource_id=res["session_id"], origin=[req.auth_mode])
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/sessions/revoke")
+async def revoke_session_route(
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = _ledger().revoke_session(tok or "")
+        return _ok(res, request_id=req_id, resource_id=res["session_id"])
     except LedgerError as exc:
         return _err(exc, req_id)
 
@@ -360,6 +453,8 @@ async def get_snapshot_route(
     account_id: str,
     branch_id: Optional[str] = Query(default=None),
     owner_id: Optional[str] = Query(default=None),
+    requested_role: Optional[str] = Query(default=None),
+    as_of: Optional[str] = Query(default=None),
     authorization: Optional[str] = Header(default=None),
     x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
     x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
@@ -372,6 +467,8 @@ async def get_snapshot_route(
             account_id=account_id,
             branch_id=branch_id,
             forged_owner_id=owner_id,
+            requested_role=requested_role,
+            as_of=as_of,
         )
         return _ok(
             snap,
@@ -512,6 +609,7 @@ async def pay_bill_route(
             account_id=account_id,
             bill_id=bill_id,
             max_pay_fen=req.max_pay_fen,
+            external_payment_id=req.external_payment_id,
             request_id=req_id,
         )
         return _ok(res, request_id=req_id, resource_id=bill_id)
@@ -523,6 +621,11 @@ async def pay_bill_route(
 async def get_calendar_route(
     account_id: str,
     horizon_months: int = Query(default=6, ge=1, le=60),
+    window_days: Optional[int] = Query(default=None, ge=1, le=1095),
+    from_at: Optional[str] = Query(default=None),
+    to_at: Optional[str] = Query(default=None),
+    tz_name: str = Query(default="Asia/Shanghai"),
+    same_day_time_order_known: bool = Query(default=True),
     authorization: Optional[str] = Header(default=None),
     x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
     x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
@@ -530,7 +633,16 @@ async def get_calendar_route(
     req_id = x_request_id or new_id("req")
     tok = _extract_token(authorization, x_session_token)
     try:
-        res = _ledger().get_cash_calendar(token=tok or "", account_id=account_id, horizon_months=horizon_months)
+        res = _ledger().get_cash_calendar(
+            token=tok or "",
+            account_id=account_id,
+            horizon_months=horizon_months,
+            window_days=window_days,
+            from_at=from_at,
+            to_at=to_at,
+            tz_name=tz_name,
+            same_day_time_order_known=same_day_time_order_known,
+        )
         return _ok(res, request_id=req_id, resource_id=account_id, as_of=res["as_of"])
     except LedgerError as exc:
         return _err(exc, req_id)
@@ -553,6 +665,10 @@ async def preview_action_route(
             bill_id=req.bill_id,
             asset_id=req.asset_id,
             redeem_gross_fen=req.redeem_gross_fen,
+            action_kind=req.action_kind,
+            qty=req.qty,
+            unit_price_fen=req.unit_price_fen,
+            fixed_fee_fen=req.fixed_fee_fen,
         )
         return _ok(res, request_id=req_id, resource_id=account_id, execution_mode="local_preview")
     except LedgerError as exc:
@@ -577,6 +693,7 @@ async def create_proposal_route(
             bill_id=req.bill_id,
             payment_fact_confirmed=req.payment_fact_confirmed,
             custom_redeem_gross_fen=req.custom_redeem_gross_fen,
+            share_rounding_mode=req.share_rounding_mode,
             request_id=req_id,
             idem_key=idempotency_key,
         )
@@ -588,6 +705,37 @@ async def create_proposal_route(
             as_of=prop["basis"]["as_of"],
             version=prop["basis"]["account_version"],
         )
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/buy-proposals")
+async def create_buy_proposal_route(
+    account_id: str,
+    req: CreateBuyProposalRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = _ledger().create_buy_proposal(
+            token=tok or "",
+            account_id=account_id,
+            asset_id=req.asset_id,
+            qty=req.qty,
+            unit_price_fen=req.unit_price_fen,
+            fixed_fee_fen=req.fixed_fee_fen,
+            fee_bps=req.fee_bps,
+            ticker=req.ticker,
+            min_order_fen=req.min_order_fen,
+            request_id=req_id,
+            idem_key=idempotency_key,
+        )
+        prop = res["proposal"]
+        return _ok(res, request_id=req_id, resource_id=prop["proposal_id"], as_of=prop["basis"]["as_of"], version=prop["basis"]["account_version"])
     except LedgerError as exc:
         return _err(exc, req_id)
 
@@ -665,6 +813,9 @@ async def place_order_route(
             line_no=req.line_no,
             expected_version=exp_ver,
             override_gross_fen=req.override_gross_fen,
+            side_override=req.side_override,
+            quote_available=req.quote_available,
+            lot_strategy=req.lot_strategy,
             request_id=req_id,
             idem_key=idempotency_key,
         )
@@ -712,8 +863,10 @@ async def post_fill_route(
             account_id=req.account_id,
             order_id=order_id,
             fill_gross_fen=req.fill_gross_fen,
+            fill_qty=req.fill_qty,
             fill_id=req.fill_id,
             exec_price_fen=req.exec_price_fen,
+            fee_fen_override=req.fee_fen_override,
             settlement_delay_days=req.settlement_delay_days,
             request_id=req_id,
         )
@@ -1112,6 +1265,195 @@ async def resolve_handoff_route(
     try:
         res = _ledger().resolve_handoff(token=tok or "", handoff_id=handoff_id, advisor_notes=req.advisor_notes)
         return _ok(res, request_id=req_id, resource_id=handoff_id, execution_mode="human")
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/imports/preview")
+async def preview_import_route(
+    account_id: str,
+    req: StatementImportRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = preview_statement_import(_ledger(), tok or "", account_id, req.rows, source_name=req.source_name)
+        return _ok(res, request_id=req_id, resource_id=account_id, execution_mode="local_preview")
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/imports/confirm")
+async def confirm_import_route(
+    account_id: str,
+    req: StatementImportRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = confirm_statement_import(
+            _ledger(), tok or "", account_id, req.rows, source_name=req.source_name, request_id=req_id, idem_key=idempotency_key
+        )
+        return _ok(res, request_id=req_id, resource_id=res["batch_id"])
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/imports/{record_id}/correct")
+async def correct_import_route(
+    account_id: str,
+    record_id: str,
+    req: CorrectImportRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = correct_imported_record(
+            _ledger(),
+            tok or "",
+            account_id,
+            record_id,
+            new_category=req.new_category,
+            new_amount_fen=req.new_amount_fen,
+            reason=req.reason,
+            request_id=req_id,
+        )
+        return _ok(res, request_id=req_id, resource_id=res["correction_id"])
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/reservations")
+async def reserve_cash_route(
+    account_id: str,
+    req: ReserveCashRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = _ledger().reserve_cash_explicit(
+            token=tok or "",
+            account_id=account_id,
+            source_id=req.source_id,
+            amount_fen=req.amount_fen,
+            purpose=req.purpose,
+            bill_id=req.bill_id,
+            idem_key=idempotency_key,
+            allow_partial=req.allow_partial,
+        )
+        return _ok(res, request_id=req_id, resource_id=res["allocation_id"])
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/bills/payments/{payment_id}/reverse")
+async def reverse_bill_payment_route(
+    account_id: str,
+    payment_id: str,
+    req: ReversePaymentRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = _ledger().reverse_bill_payment(
+            token=tok or "",
+            account_id=account_id,
+            payment_id=payment_id,
+            reason=req.reason,
+            request_id=req_id,
+        )
+        return _ok(res, request_id=req_id, resource_id=res.get("reversal_journal_id", payment_id))
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/withdrawals")
+async def initiate_withdrawal_route(
+    account_id: str,
+    req: InitiateWithdrawalRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = initiate_withdrawal(
+            _ledger(), tok or "", account_id, amount_fen=req.amount_fen, bill_id=req.bill_id, order_id=req.order_id
+        )
+        return _ok(res, request_id=req_id, resource_id=res["withdrawal_id"])
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/withdrawals/{withdrawal_id}/callback")
+async def withdrawal_callback_route(
+    account_id: str,
+    withdrawal_id: str,
+    req: WithdrawalCallbackRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = process_withdrawal_callback(
+            _ledger(),
+            tok or "",
+            account_id,
+            withdrawal_id,
+            target_stage=req.target_stage,
+            external_event_id=req.external_event_id,
+            request_id=req_id,
+        )
+        return _ok(res, request_id=req_id, resource_id=withdrawal_id)
+    except LedgerError as exc:
+        return _err(exc, req_id)
+
+
+@router.post("/accounts/{account_id}/unified-intent")
+async def unified_execution_intent_route(
+    account_id: str,
+    req: UnifiedIntentRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_session_token: Optional[str] = Header(default=None, alias="X-Session-Token"),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    x_request_id: Optional[str] = Header(default=None, alias="X-Request-Id"),
+) -> Any:
+    req_id = x_request_id or new_id("req")
+    tok = _extract_token(authorization, x_session_token)
+    try:
+        res = submit_unified_execution_intent(
+            _ledger(),
+            token=tok or "",
+            account_id=account_id,
+            source_channel=req.source_channel,
+            proposal_id=req.proposal_id,
+            option_id=req.option_id,
+            review_id=req.review_id,
+            client_explicit_accept=req.client_explicit_accept,
+            idem_key=idempotency_key,
+            request_id=req_id,
+        )
+        return _ok(res, request_id=req_id, resource_id=res.get("order_id") or res["choice_id"])
     except LedgerError as exc:
         return _err(exc, req_id)
 

@@ -11,6 +11,16 @@ const LEDGER_V2_BASE = '/api/v2';
 
 export type PortalRole = 'client' | 'advisor' | 'researcher';
 
+export type AccountScope = 'personal' | 'authorized_family';
+
+export type DemoStartingPointId =
+  | 'zero_start'
+  | 'su_yan'
+  | 'lin_zhixing'
+  | 'chen_qiming'
+  | 'zhou_wanqing'
+  | 'blank_missing';
+
 export type ComputeSourceMode =
   | 'backend_quant'
   | 'local_preview'
@@ -61,6 +71,12 @@ export interface LedgerHouseholdSummary {
   template_id?: string;
   clock_at?: string;
   account_version?: number;
+  accounts?: Array<{
+    account_id: string;
+    branch_id?: string;
+    clock_at?: string;
+    account_version?: number;
+  }>;
 }
 
 export interface LedgerBillItem {
@@ -69,7 +85,8 @@ export interface LedgerBillItem {
   amount_fen: number;
   paid_fen?: number;
   remaining_fen?: number;
-  gap_fen?: number;
+  gap_fen?: number | null;
+  coverage_status?: 'covered' | 'shortfall' | 'pending' | 'no_bill';
   due_month?: number | null;
   due_at?: string | null;
   due_date_known?: boolean;

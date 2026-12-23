@@ -13,12 +13,13 @@ import { CommandPalette } from './CommandPalette';
 import { CopilotDrawer } from '@/components/copilot/CopilotDrawer';
 import { useBackendHealth } from './useBackendHealth';
 import {
-  MOBILE_DOCK_IDS,
-  NAV_GROUPS,
+  ACCOUNT_SCOPE_LABELS,
+  MOBILE_DOCK_IDS_BY_ROLE,
   NAV_ITEM_MAP,
   PORTAL_ROLE_LABELS,
   ROLE_VISIBLE_PAGES,
   formatMoneyCompact,
+  getNavGroupsForRole,
   type NavPageId,
 } from './navigation';
 
@@ -36,6 +37,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
   const setActivePage = useWealthStore((s) => s.setActivePage);
   const portalRole = useWealthStore((s) => s.portalRole);
   const setPortalRole = useWealthStore((s) => s.setPortalRole);
+  const accountScope = useWealthStore((s) => s.accountScope);
+  const setAccountScope = useWealthStore((s) => s.setAccountScope);
   const initLedgerSession = useWealthStore((s) => s.initLedgerSession);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
   const switchPersona = useWealthStore((s) => s.switchPersona);
@@ -48,11 +51,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
     void initLedgerSession();
   }, [initLedgerSession]);
 
-  const visiblePages = ROLE_VISIBLE_PAGES[portalRole];
-  const visibleGroups = NAV_GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((it) => visiblePages.includes(it.id)),
-  })).filter((g) => g.items.length > 0);
+  const visibleGroups = getNavGroupsForRole(portalRole);
+  const mobileDockIds = MOBILE_DOCK_IDS_BY_ROLE[portalRole];
 
   const handleNav = (id: NavPageId) => {
     setActivePage(id as PageId);
@@ -126,6 +126,25 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
               </div>
 
               <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+                {/* Mobile Scope Selector (个人账户 / 已授权家庭) */}
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
+                  {(['personal', 'authorized_family'] as const).map((sc) => (
+                    <button
+                      key={sc}
+                      type="button"
+                      onClick={() => setAccountScope(sc)}
+                      className={cn(
+                        'rounded-lg py-1.5 text-[11px] font-medium transition-colors',
+                        accountScope === sc
+                          ? 'bg-[var(--analytics-sapphire-soft)] text-[var(--analytics-sapphire)] border border-[color:color-mix(in_srgb,var(--analytics-sapphire)_35%,transparent)]'
+                          : 'text-[var(--text-tertiary)]'
+                      )}
+                    >
+                      {ACCOUNT_SCOPE_LABELS[sc].labelCn}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Mobile Role Portal Switcher */}
                 <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
                   {(['client', 'advisor', 'researcher'] as const).map((r) => (
@@ -270,7 +289,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/92 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5 h-16 px-1">
-          {MOBILE_DOCK_IDS.map((id) => {
+          {mobileDockIds.map((id) => {
             const item = NAV_ITEM_MAP[id];
             const Icon = item.icon;
             const isActive = activePage === id;

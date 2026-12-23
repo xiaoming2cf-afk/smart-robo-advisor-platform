@@ -107,12 +107,18 @@ export const RebalancePage: React.FC = () => {
   const setMarginalTaxRate = useWealthStore((s) => s.setMarginalTaxRate);
   const executeRebalance = useWealthStore((s) => s.executeRebalance);
   const executeTlhHarvest = useWealthStore((s) => s.executeTlhHarvest);
+  const submitUnifiedProposalFlow = useWealthStore((s) => s.submitUnifiedProposalFlow);
   const setActivePage = useWealthStore((s) => s.setActivePage);
 
   const [isExecutingRebalance, setIsExecutingRebalance] = useState(false);
   const [harvestingLotId, setHarvestingLotId] = useState<string | null>(null);
   const [sortDriftByMagnitude, setSortDriftByMagnitude] = useState(true);
   const [includeUpfrontSubFee, setIncludeUpfrontSubFee] = useState(true);
+  // U8: Explicit proposal option selection — starts null (NEVER auto-select option 1 or auto-accept!)
+  const [selectedProposalOption, setSelectedProposalOption] = useState<
+    'OPT_HOLD' | 'OPT_BUY_FIRST' | 'OPT_SELL_REDEEM' | null
+  >(null);
+  const [proposalSubmitting, setProposalSubmitting] = useState(false);
 
   const tokens = useMemo(() => getChartTheme(theme), [theme]);
   const persona = PERSONA_MAP[activePersonaId];
@@ -1152,6 +1158,112 @@ export const RebalancePage: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* U8: Explicit Option Selection + Bidirectional BUY/SELL + Explicit Confirmation Gate */}
+        <div className="rounded-2xl border border-[var(--border-gold)] bg-[var(--bg-inset)]/70 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="micro-label text-[var(--gold-primary)]">
+                EXPLICIT PROPOSAL CHOICE &amp; BIDIRECTIONAL BUY/SELL · 预览 / 选案 / 复核 / 明示确认
+              </div>
+              <div className="text-xs font-semibold text-[var(--text-primary)] mt-0.5">
+                请显式选择方案（不自动选中、不自动同意；支持保持现状、首次模拟买入 BUY 与卖出提款 SELL）
+              </div>
+            </div>
+            <StatusBadge tone="sapphire" size="xs">
+              预览不改账 (mutated=false)
+            </StatusBadge>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[
+              {
+                id: 'OPT_HOLD' as const,
+                title: '保持现状 (HOLD)',
+                desc: '不发起买卖，保留现有持仓与现金结构',
+              },
+              {
+                id: 'OPT_BUY_FIRST' as const,
+                title: '首次 / 追加模拟买入 (BUY)',
+                desc: '用可用现金或增量入金执行首次模拟建仓/定投买入',
+              },
+              {
+                id: 'OPT_SELL_REDEEM' as const,
+                title: '按需卖出 / 提款筹资 (SELL)',
+                desc: '按费用与到账日优先顺序卖出筹资，保留最小单位拦截',
+              },
+            ].map((opt) => {
+              const active = selectedProposalOption === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`proposal-opt-${opt.id}`}
+                  onClick={() => {
+                    setSelectedProposalOption(opt.id);
+                    if (opt.id === 'OPT_BUY_FIRST') setRebalanceMode('cash-inflow');
+                    if (opt.id === 'OPT_SELL_REDEEM') setRebalanceMode('full');
+                  }}
+                  className={cn(
+                    'rounded-xl border p-2.5 text-left transition-colors space-y-1',
+                    active
+                      ? 'bg-[var(--gold-wash)] border-[var(--border-gold-strong)]'
+                      : 'bg-[var(--bg-surface-2)]/85 border-[var(--border-subtle)] hover:border-[var(--border-gold)]'
+                  )}
+                >
+                  <div className="text-xs font-semibold text-[var(--text-primary)]">{opt.title}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {(
+              [
+                { decision: 'ACCEPT', label: '明示同意 (ACCEPT)', variant: 'primary' },
+                { decision: 'PARTIAL', label: '部分执行 (PARTIAL)', variant: 'secondary' },
+                { decision: 'DEFER', label: '推迟 (DEFER)', variant: 'ghost' },
+                { decision: 'DECLINE', label: '拒绝 (DECLINE)', variant: 'ghost' },
+                { decision: 'HUMAN', label: '转人工 (HUMAN)', variant: 'ghost' },
+              ] as const
+            ).map((btn) => (
+              <GoldButton
+                key={btn.decision}
+                variant={btn.variant}
+                size="xs"
+                loading={proposalSubmitting}
+                disabled={!selectedProposalOption}
+                onClick={async () => {
+                  if (!selectedProposalOption) return;
+                  if (selectedProposalOption === 'OPT_HOLD') {
+                    toast.info('已选择「保持现状 (HOLD)」：账户持仓与现金未发生任何变更');
+                    return;
+                  }
+                  setProposalSubmitting(true);
+                  try {
+                    const flow = await submitUnifiedProposalFlow({
+                      optionId: selectedProposalOption,
+                      decision: btn.decision,
+                      reason: `组合调整页显式选择 ${selectedProposalOption} 并提交 ${btn.decision}`,
+                    });
+                    if (!flow.ok) {
+                      toast.error('服务端复核/确认未通过', { description: flow.messageCn });
+                    } else {
+                      toast.success(`已记录明示决定 ${btn.decision}（非实盘交易）`, {
+                        description: flow.messageCn,
+                      });
+                    }
+                  } finally {
+                    setProposalSubmitting(false);
+                  }
+                }}
+              >
+                {btn.label}
+              </GoldButton>
+            ))}
+          </div>
+        </div>
 
         {/* Primary Execution Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">

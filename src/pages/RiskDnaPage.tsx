@@ -561,11 +561,12 @@ export const RiskDnaPage: React.FC = () => {
   // Live Monte Carlo Achievement Probability for each Wealth Goal Bucket
   const enrichedGoals = useMemo(() => {
     return goals.map((goal) => {
+      // U8: Preserve small goals & principals verbatim (e.g. ¥3,000 goal / ¥500 principal)
       const mc = runMonteCarloSimulation(targetWeights, {
-        initialCapital: Math.max(10000, goal.currentAllocatedCny),
+        initialCapital: Math.max(0, goal.currentAllocatedCny),
         monthlyContribution: Math.max(0, goal.monthlyContributionCny),
         horizonYears: Math.max(1, Math.min(30, goal.horizonYears)),
-        goalAmount: Math.max(50000, goal.targetAmountCny),
+        goalAmount: Math.max(1, goal.targetAmountCny),
         inflationRate: 0.025,
         realTerms: false,
         fatTailMode: false,
@@ -590,10 +591,10 @@ export const RiskDnaPage: React.FC = () => {
   const draftGoalPreview = useMemo(() => {
     if (!showAddGoal) return null;
     const mc = runMonteCarloSimulation(targetWeights, {
-      initialCapital: Math.max(10000, newGoalAllocatedCny),
+      initialCapital: Math.max(0, newGoalAllocatedCny),
       monthlyContribution: Math.max(0, newGoalMonthlyCny),
       horizonYears: Math.max(1, Math.min(30, newGoalHorizon)),
-      goalAmount: Math.max(100000, newGoalTargetCny),
+      goalAmount: Math.max(1, newGoalTargetCny),
       inflationRate: 0.025,
       realTerms: false,
       fatTailMode: false,
@@ -1859,30 +1860,30 @@ export const RiskDnaPage: React.FC = () => {
                     <div className="lg:col-span-7 space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <LuxurySlider
-                          label="目标金额"
+                          label="目标金额（支持小额如 ¥3,000 起）"
                           value={newGoalTargetCny}
-                          min={500000}
+                          min={500}
                           max={20000000}
-                          step={100000}
+                          step={500}
                           onChange={setNewGoalTargetCny}
                           valueFormatter={(v) =>
                             formatCurrency(v * currencyFactor, {
                               currency,
-                              compact: true,
+                              compact: v >= 100000,
                             })
                           }
                         />
                         <LuxurySlider
-                          label="初始分配资金"
+                          label="初始分配资金（支持 ¥500 起）"
                           value={newGoalAllocatedCny}
-                          min={50000}
+                          min={0}
                           max={Math.max(10000000, newGoalTargetCny)}
-                          step={50000}
+                          step={100}
                           onChange={setNewGoalAllocatedCny}
                           valueFormatter={(v) =>
                             formatCurrency(v * currencyFactor, {
                               currency,
-                              compact: true,
+                              compact: v >= 100000,
                             })
                           }
                         />
@@ -1891,7 +1892,7 @@ export const RiskDnaPage: React.FC = () => {
                           value={newGoalMonthlyCny}
                           min={0}
                           max={100000}
-                          step={1000}
+                          step={100}
                           onChange={setNewGoalMonthlyCny}
                           valueFormatter={(v) =>
                             `${formatCurrency(v * currencyFactor, { currency })}/月`
@@ -1900,7 +1901,7 @@ export const RiskDnaPage: React.FC = () => {
                         <LuxurySlider
                           label="目标达成期限"
                           value={newGoalHorizon}
-                          min={3}
+                          min={1}
                           max={30}
                           step={1}
                           onChange={setNewGoalHorizon}

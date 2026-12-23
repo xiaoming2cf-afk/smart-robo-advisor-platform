@@ -24,13 +24,14 @@ import { useWealthStore } from '@/store/useWealthStore';
 import type { PageId, PersonaId } from '@/types/wealth';
 import { BrandEmblem, StatusBadge } from '@/components/ui';
 import {
+  ACCOUNT_SCOPE_LABELS,
   PORTAL_ROLE_LABELS,
   ROLE_VISIBLE_PAGES,
   convertCurrency,
   currencySymbol,
   formatMoneyCompact,
 } from './navigation';
-import type { ComputeSourceMode, PortalRole } from '@/services/ledgerApi';
+import type { AccountScope, ComputeSourceMode, PortalRole } from '@/services/ledgerApi';
 import type { BackendHealthState } from './useBackendHealth';
 
 export interface TopBarProps {
@@ -58,6 +59,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   const toggleCopilot = useWealthStore((s) => s.toggleCopilot);
   const portalRole = useWealthStore((s) => s.portalRole);
   const setPortalRole = useWealthStore((s) => s.setPortalRole);
+  const accountScope = useWealthStore((s) => s.accountScope);
+  const setAccountScope = useWealthStore((s) => s.setAccountScope);
   const clockAt = useWealthStore((s) => s.clockAt);
   const computeSource = useWealthStore((s) => s.computeSource);
   const lastRunId = useWealthStore((s) => s.lastRunId);
@@ -192,18 +195,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {/* Live Portfolio Net Worth & Daily P&L Pill */}
-          <div className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 px-2 sm:px-3 py-1 sm:py-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 px-2 sm:px-3 py-1 sm:py-1.5 shrink-0 whitespace-nowrap">
             <button
               type="button"
               onClick={toggleCurrency}
               title="点击切换 CNY ¥ / USD $ 计价币种"
-              className="flex items-baseline gap-0.5 sm:gap-1 text-left group min-w-0"
+              className="flex items-baseline gap-0.5 sm:gap-1 text-left group shrink-0 whitespace-nowrap"
             >
-              <span className="hidden xl:inline text-[11px] text-[var(--text-tertiary)] mr-1">
+              <span className="hidden 2xl:inline text-[11px] text-[var(--text-tertiary)] mr-1 whitespace-nowrap">
                 组合净值
               </span>
-              <span className="text-[11px] sm:text-xs font-medium text-[var(--gold-primary)]">{sym}</span>
-              <span className="num-tabular text-xs sm:text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--gold-bright)] transition-colors truncate">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--gold-primary)] shrink-0">{sym}</span>
+              <span className="num-tabular text-xs sm:text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--gold-bright)] transition-colors whitespace-nowrap">
                 <NumberFlow value={displayCapital} locales="en-US" />
               </span>
             </button>
@@ -264,19 +267,52 @@ export const TopBar: React.FC<TopBarProps> = ({
             )}
           </button>
 
-          {/* Simulated Clock Pill */}
+          {/* Simulated Clock + 模拟交易 Paper Badge */}
           <div
             data-testid="simulated-clock-pill"
-            title={`当前模拟账本时钟：${clockAt}`}
+            title={`当前模拟账本时点：${clockAt} · 全程模拟交易（不连接真实券商）`}
             className="hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-inset)]/80 px-2.5 py-1 text-[10.5px] num-tabular text-[var(--text-secondary)] shrink-0"
           >
             <Clock className="h-3 w-3 text-[var(--gold-primary)] shrink-0" />
             <span>{clockAt.slice(0, 10)}</span>
+            <span className="text-[var(--border-default)]">·</span>
+            <span className="text-[var(--gold-primary)] font-semibold">模拟交易</span>
           </div>
         </div>
 
         {/* Right Controls */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Account Scope Selector (个人账户 / 已授权家庭) */}
+          <div
+            role="group"
+            aria-label="账户范围切换"
+            data-testid="scope-selector"
+            className="hidden xl:inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]/85 p-0.5"
+          >
+            {(['personal', 'authorized_family'] as const).map((sc: AccountScope) => {
+              const active = accountScope === sc;
+              return (
+                <button
+                  key={sc}
+                  type="button"
+                  onClick={() => {
+                    setAccountScope(sc);
+                    toast.info(`已切换账户范围：${ACCOUNT_SCOPE_LABELS[sc].labelCn}`);
+                  }}
+                  className={cn(
+                    'rounded-lg px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap',
+                    active
+                      ? 'bg-[var(--analytics-sapphire-soft)] text-[var(--analytics-sapphire)] border border-[color:color-mix(in_srgb,var(--analytics-sapphire)_35%,transparent)]'
+                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] border border-transparent'
+                  )}
+                >
+                  <span className="2xl:hidden">{ACCOUNT_SCOPE_LABELS[sc].shortCn}</span>
+                  <span className="hidden 2xl:inline">{ACCOUNT_SCOPE_LABELS[sc].labelCn}</span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Role Portal Switcher (client / advisor / researcher) */}
           <div
             role="group"

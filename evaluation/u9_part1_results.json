@@ -1,0 +1,599 @@
+{
+  "stage": "U9",
+  "records": {
+    "U9.01": {
+      "id": "U9.01",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "early decisions invariant, digests match, zero future/judge leak",
+      "observed": {
+        "early_months_1_to_12_identical": true,
+        "all_7_exogenous_digests_identical": true,
+        "shuffled_model_call_order_invariant": true,
+        "leaked_forbidden_keys": [],
+        "no_future_events_visible": true
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_01_branch_rerun_invariance",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:08.604492+00:00",
+      "duration_ms": 406.39,
+      "error": null,
+      "next_action": null
+    },
+    "U9.02": {
+      "id": "U9.02",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "480 + fixed 8250 + matched early 62 + month-end + cross-month rolling",
+      "observed": {
+        "denominator_scenarios": 480,
+        "baseline_safe_count": 188,
+        "unique_cashflow_paths": 240,
+        "executable_policies": {
+          "new_shortfalls": [
+            0,
+            66,
+            42,
+            28,
+            14,
+            0
+          ],
+          "mean_invested_cny": [
+            0.0,
+            20000.0,
+            10000.0,
+            8250.0,
+            7250.0,
+            7270.83
+          ],
+          "harmed_count_vs_pause": {
+            "全月暂停": 0,
+            "按原计划": 358,
+            "按预计日期": 138,
+            "到账复核": 44,
+            "复核并多留一万": 26,
+            "月末复核": 0
+          },
+          "mean_incremental_gap_cny": {
+            "全月暂停": 0.0,
+            "按原计划": 13979.17,
+            "按预计日期": 4572.92,
+            "到账复核": 1145.83,
+            "复核并多留一万": 416.67,
+            "月末复核": 0.0
+          },
+          "avg_days_exposed_per_yuan": {
+            "全月暂停": 0.0,
+            "按原计划": 29.0,
+            "按预计日期": 29.0,
+            "到账复核": 21.59,
+            "复核并多留一万": 18.59,
+            "月末复核": 0.0
+          }
+        },
+        "ex_post_matched_decomposition": {
+          "fixed_amount_cny": 8250,
+          "fixed_new_shortfalls": 34,
+          "matched_early_new_shortfalls": 62,
+          "is_executable_forecast": false
+        },
+        "cross_month_rolling_comparison": {
+          "fixed_30d_benchmark": {
+            "preserved_unchanged": true,
+            "invest_fen": 200000,
+            "day1_cash_after_invest_fen": 50000,
+            "next_month_rent_gap_fen": 130000
+          },
+          "rolling_cross_month_rule": {
+            "invest_fen": 70000,
+            "day1_cash_after_invest_fen": 180000,
+            "reserved_next_month_rent_fen": 180000,
+            "next_month_rent_gap_fen": 0,
+            "next_month_day5_payday_fen": 600000,
+            "reduced_invest_fen": 130000,
+            "time_cost_days": 7
+          }
+        }
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_02_personal_cash_decomposition",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:09.034041+00:00",
+      "duration_ms": 117.77,
+      "error": null,
+      "next_action": null
+    },
+    "U9.03": {
+      "id": "U9.03",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "4 household modes on identical facts with winners/harmed/baseline-hard",
+      "observed": {
+        "comparable_visible_facts": true,
+        "separate_individual": {
+          "member_surplus_or_gap_fen": {
+            "M1": -50000,
+            "M2": 0
+          },
+          "baseline_hard_members": [
+            "M1"
+          ]
+        },
+        "sum_balances_only": {
+          "edu_hard_claimed_fen": 250000,
+          "ret_soft_claimed_fen": 200000,
+          "total_claimed_fen": 450000,
+          "double_claimed_overpromise_fen": 100000
+        },
+        "shared_budget": {
+          "monthly_budget_fen": 350000,
+          "total_requested_fen": 450000,
+          "oversubscribed_fen": 100000,
+          "allocations_fen": {
+            "edu_hard": 250000,
+            "ret_soft": 100000
+          },
+          "unmet_fen": {
+            "edu_hard": 0,
+            "ret_soft": 100000
+          },
+          "remaining_budget_fen": 0,
+          "total_allocated_fen": 350000,
+          "negotiation_required": true
+        },
+        "family_joint_opt": {
+          "edu_hard_funded_fen": 250000,
+          "ret_soft_funded_fen": 100000,
+          "unmet_soft_goal_fen": 100000,
+          "winners": [
+            "M1_hard_edu_protected"
+          ],
+          "harmed_members": [
+            "M2_transfers_50k_surplus_and_ret_soft_short_100k"
+          ],
+          "joint_hard_goal_met": true
+        }
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_03_household_extension_comparison",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:09.275123+00:00",
+      "duration_ms": 0.06,
+      "error": null,
+      "next_action": null
+    },
+    "U9.04": {
+      "id": "U9.04",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "real PIT 510300/511010 OOS + 10/25/50 bps sensitivity; synthetic separated",
+      "observed": {
+        "source_kind": "real_observed",
+        "synthetic_results_separated": true,
+        "benchmark_assets": [
+          "510300.SH",
+          "511010.SH"
+        ],
+        "ust_pit_rows_available": 5003,
+        "total_aligned_trading_days": 484,
+        "warmup_days": 60,
+        "oos_trading_days": 424,
+        "oos_start": "2024-04-08",
+        "oos_end": "2025-12-31",
+        "fee_sensitivity_results": {
+          "static_6040": {
+            "bps_10": {
+              "strategy": "static_6040",
+              "extra_oneway_bps": 10.0,
+              "total_return": 0.218243,
+              "annualized_return": 0.124489,
+              "annualized_volatility": 0.116916,
+              "max_drawdown": -0.090838,
+              "total_turnover": 0.1926,
+              "total_cost_pct": 0.000385,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 3
+            },
+            "bps_25": {
+              "strategy": "static_6040",
+              "extra_oneway_bps": 25.0,
+              "total_return": 0.217539,
+              "annualized_return": 0.124102,
+              "annualized_volatility": 0.116916,
+              "max_drawdown": -0.090941,
+              "total_turnover": 0.1926,
+              "total_cost_pct": 0.000963,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 3
+            },
+            "bps_50": {
+              "strategy": "static_6040",
+              "extra_oneway_bps": 50.0,
+              "total_return": 0.216367,
+              "annualized_return": 0.123459,
+              "annualized_volatility": 0.116916,
+              "max_drawdown": -0.091113,
+              "total_turnover": 0.1926,
+              "total_cost_pct": 0.001926,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 3
+            }
+          },
+          "risk_parity": {
+            "bps_10": {
+              "strategy": "risk_parity",
+              "extra_oneway_bps": 10.0,
+              "total_return": 0.078127,
+              "annualized_return": 0.045724,
+              "annualized_volatility": 0.024454,
+              "max_drawdown": -0.011955,
+              "total_turnover": 0.6401,
+              "total_cost_pct": 0.00128,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 0
+            },
+            "bps_25": {
+              "strategy": "risk_parity",
+              "extra_oneway_bps": 25.0,
+              "total_return": 0.076058,
+              "annualized_return": 0.044531,
+              "annualized_volatility": 0.024454,
+              "max_drawdown": -0.012168,
+              "total_turnover": 0.6401,
+              "total_cost_pct": 0.0032,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 0
+            },
+            "bps_50": {
+              "strategy": "risk_parity",
+              "extra_oneway_bps": 50.0,
+              "total_return": 0.072618,
+              "annualized_return": 0.042545,
+              "annualized_volatility": 0.024454,
+              "max_drawdown": -0.012524,
+              "total_turnover": 0.6401,
+              "total_cost_pct": 0.006401,
+              "defensive_regime_days": 0,
+              "failure_days_dd_le_8pct": 0
+            }
+          },
+          "dynamic_defensive": {
+            "bps_10": {
+              "strategy": "dynamic_defensive",
+              "extra_oneway_bps": 10.0,
+              "total_return": 0.091912,
+              "annualized_return": 0.05365,
+              "annualized_volatility": 0.101793,
+              "max_drawdown": -0.111775,
+              "total_turnover": 3.9532,
+              "total_cost_pct": 0.007906,
+              "defensive_regime_days": 100,
+              "failure_days_dd_le_8pct": 23
+            },
+            "bps_25": {
+              "strategy": "dynamic_defensive",
+              "extra_oneway_bps": 25.0,
+              "total_return": 0.079022,
+              "annualized_return": 0.04624,
+              "annualized_volatility": 0.101793,
+              "max_drawdown": -0.11596,
+              "total_turnover": 3.9532,
+              "total_cost_pct": 0.019766,
+              "defensive_regime_days": 100,
+              "failure_days_dd_le_8pct": 26
+            },
+            "bps_50": {
+              "strategy": "dynamic_defensive",
+              "extra_oneway_bps": 50.0,
+              "total_return": 0.057843,
+              "annualized_return": 0.033985,
+              "annualized_volatility": 0.101793,
+              "max_drawdown": -0.122902,
+              "total_turnover": 3.9532,
+              "total_cost_pct": 0.039532,
+              "defensive_regime_days": 100,
+              "failure_days_dd_le_8pct": 43
+            }
+          }
+        },
+        "synthetic_cohort_note": "10-asset synthetic panel results reside separately in evaluation/p3_results.json."
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_04_real_pit_and_fee_sensitivity",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:09.399896+00:00",
+      "duration_ms": 9788.13,
+      "error": null,
+      "next_action": null
+    },
+    "U9.05": {
+      "id": "U9.05",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "A-G factor decomp with experiment_id; D/E/F/G0/G1 NOT_RUN",
+      "observed": {
+        "experiment_id": "U9_ARMS_FACTOR_DECOMP_V1",
+        "not_conflated_with_T060": true,
+        "executed_arms": [
+          "A",
+          "B",
+          "C"
+        ],
+        "not_run_arms": [
+          "D",
+          "E",
+          "F",
+          "G0",
+          "G1"
+        ],
+        "factors": {
+          "inquiry_and_rule_delta_A_minus_C": {
+            "arm_pair": "A_vs_C",
+            "source_kind": "synthetic_rules",
+            "mean_diff": 0.2125,
+            "ci_95": [
+              0.05614583333333334,
+              0.4083333333333333
+            ],
+            "status": "EXECUTED"
+          },
+          "fixed_rebalance_delta_A_minus_B": {
+            "arm_pair": "A_vs_B",
+            "source_kind": "synthetic_rules",
+            "mean_diff": 0.09583333333333334,
+            "ci_95": [
+              0.016666666666666666,
+              0.21052083333333324
+            ],
+            "status": "EXECUTED"
+          },
+          "base_model_effect_D": {
+            "arm": "D",
+            "source_kind": "local_base_model",
+            "status": "NOT_RUN"
+          },
+          "external_model_effect_E": {
+            "arm": "E",
+            "source_kind": "external_model",
+            "status": "NOT_RUN"
+          },
+          "adapter_training_effect_F": {
+            "arm": "F",
+            "source_kind": "local_adapter_model",
+            "status": "NOT_RUN"
+          },
+          "human_advisor_crossover_G0_G1": {
+            "arms": [
+              "G0",
+              "G1"
+            ],
+            "source_kind": "human_real",
+            "status": "NOT_RUN"
+          }
+        },
+        "proxy_vs_human_separated": true
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_05_factor_decomposition",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:19.247154+00:00",
+      "duration_ms": 1455.25,
+      "error": null,
+      "next_action": null
+    },
+    "U9.06": {
+      "id": "U9.06",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "frozen denom, NA empty, original vs revised, attrition sensitivity",
+      "observed": {
+        "empty_denom_returns": "NA",
+        "frozen_original_plan": {
+          "primary_arrears_rate": 0.75,
+          "revised_plan_arrears_rate": 0.5,
+          "eligible_denominator": 4,
+          "overdue_count": 3,
+          "cured_after_overdue_count": 0,
+          "zero_bill_count": 1,
+          "initially_infeasible_count": 1,
+          "missed_inquiry_kept_in_denom_count": 1,
+          "rescheduled_count": 1,
+          "mean_overdue_days": 0.0,
+          "mean_owed_at_due_fen": 4000000.0,
+          "reserve_breach_rate": 0.0,
+          "mean_fees_fen": 0.0,
+          "mean_net_worth_fen": 10000000.0,
+          "worst_5pct_mean_net_worth_fen": 2000000.0
+        },
+        "complete_case_sensitivity": 0.6666666666666666,
+        "attrition_bounds": {
+          "best_case": 0.5,
+          "worst_case": 0.75
+        }
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_06_frozen_denominator_audit",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:21.060015+00:00",
+      "duration_ms": 0.05,
+      "error": null,
+      "next_action": null
+    },
+    "U9.07": {
+      "id": "U9.07",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "grids refuse probabilities/p-values; paired trial reports CIs & heterogeneity",
+      "observed": {
+        "grid_120_refusal": {
+          "row_count": 120,
+          "inference_kind": "conditional_deterministic_grid_only",
+          "empirical_probability": "NOT_APPLICABLE",
+          "p_value": "NOT_APPLICABLE",
+          "independent_significance_allowed": false,
+          "refusal_reason": "The 120-row H1-H4 fixture is a deterministic synthetic factorial grid, not an i.i.d. random sample; empirical probabilities and independent-sample p-values are invalid and strictly refused."
+        },
+        "grid_480_refusal": {
+          "row_count": 480,
+          "inference_kind": "conditional_deterministic_grid_only",
+          "empirical_probability": "NOT_APPLICABLE",
+          "p_value": "NOT_APPLICABLE",
+          "independent_significance_allowed": false,
+          "refusal_reason": "The 120-row H1-H4 fixture is a deterministic synthetic factorial grid, not an i.i.d. random sample; empirical probabilities and independent-sample p-values are invalid and strictly refused."
+        },
+        "independent_trial": {
+          "unit": "household_id x path_id",
+          "pairing_preserved": true,
+          "overall": {
+            "mean_diff": 0.245,
+            "ci_95_low": 0.135,
+            "ci_95_high": 0.405,
+            "n_households": 20,
+            "n_paths": 10,
+            "n_pairs": 200,
+            "n_boot": 400,
+            "seed": 202612,
+            "pairing_preserved": true
+          },
+          "heterogeneity": {
+            "brief": {
+              "mean_diff": 0.49,
+              "ci_95_low": 0.35975,
+              "ci_95_high": 0.65,
+              "n_households": 10,
+              "n_paths": 10,
+              "n_pairs": 100,
+              "n_boot": 400,
+              "seed": 202613,
+              "pairing_preserved": true
+            },
+            "full": {
+              "mean_diff": 0.0,
+              "ci_95_low": 0.0,
+              "ci_95_high": 0.0,
+              "n_households": 10,
+              "n_paths": 10,
+              "n_pairs": 100,
+              "n_boot": 400,
+              "seed": 202614,
+              "pairing_preserved": true
+            }
+          },
+          "unsupported_conclusions": [
+            "No real-world population probability claimed from synthetic cohort.",
+            "No human advisor productivity claim made (G0/G1 NOT_RUN)."
+          ]
+        }
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_07_preregistered_stats_and_refusals",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:21.276517+00:00",
+      "duration_ms": 236.27,
+      "error": null,
+      "next_action": null
+    },
+    "U9.08": {
+      "id": "U9.08",
+      "phase": "U9",
+      "status": "PASS",
+      "expected": "30/90/365d revisit with did-not-execute counterfactual & maturity labels",
+      "observed": {
+        "elapsed_days": 95,
+        "source_clock": "SIMULATED_CLOCK",
+        "checkpoints": {
+          "day_30": {
+            "horizon_days": 30,
+            "maturity_status": "SIMULATED_CLOCK",
+            "proposal_action": "EARLY_REDEEM_FOR_BILL",
+            "actual_action": "EARLY_REDEEM_FOR_BILL",
+            "proposal_fee_fen": 700707,
+            "actual_fee_fen": 700707,
+            "payment_on_time": true,
+            "proposal_net_worth_fen": 24028993,
+            "actual_net_worth_fen": 24028993,
+            "did_not_execute_net_worth_fen": 23604993,
+            "net_worth_diff_vs_no_exec_fen": 424000
+          },
+          "day_90": {
+            "horizon_days": 90,
+            "maturity_status": "SIMULATED_CLOCK",
+            "proposal_action": "EARLY_REDEEM_FOR_BILL",
+            "actual_action": "EARLY_REDEEM_FOR_BILL",
+            "proposal_fee_fen": 700707,
+            "actual_fee_fen": 700707,
+            "payment_on_time": true,
+            "proposal_net_worth_fen": 24100993,
+            "actual_net_worth_fen": 24100993,
+            "did_not_execute_net_worth_fen": 23628993,
+            "net_worth_diff_vs_no_exec_fen": 472000
+          },
+          "day_365": {
+            "horizon_days": 365,
+            "maturity_status": "IMMATURE",
+            "proposal_net_worth_fen": null,
+            "actual_net_worth_fen": null,
+            "did_not_execute_net_worth_fen": null,
+            "net_worth_diff_vs_no_exec_fen": null
+          }
+        }
+      },
+      "evidence": "backend/tests/test_u9_experiments.py::test_u9_08_revisit_checkpoints",
+      "command": "python -m pytest backend/tests/test_u9_experiments.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u9-part1-local-20261223",
+      "seed": 202612,
+      "data_version": "pit-real+synthetic-u9-v1",
+      "rule_version": "u9-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:12:21.551006+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    }
+  }
+}

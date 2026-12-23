@@ -41,8 +41,10 @@ import {
   listHouseholdsApi,
   recordClientChoiceApi,
   reviewProposalOptionApi,
+  type AccountScope,
   type ComputeSourceMode,
   type CreateHouseholdPayload,
+  type DemoStartingPointId,
   type LedgerAccountSnapshot,
   type LedgerHouseholdSummary,
   type PortalRole,
@@ -131,8 +133,19 @@ export interface WealthStoreState {
   commandOpen: boolean;
   backendConnected: boolean;
 
-  // P2 Three-Tier Portal, Shared Household Ledger & Honest Compute Source
+  // P2/U8 Three-Tier Portal, Scope, Shared Household Ledger, Auto-Savings & Honest Compute Source
   portalRole: PortalRole;
+  accountScope: AccountScope;
+  activeDemoSeed: DemoStartingPointId;
+  autoSavingsPlan: {
+    enabled: boolean;
+    monthlyAmountCny: number;
+    nextRunDate: string;
+    paused: boolean;
+    skippedNext: boolean;
+    inFlightAmountCny: number;
+    catchUpAllowed: boolean;
+  };
   sessionToken: string | null;
   activeHouseholdId: string | null;
   activeAccountId: string | null;
@@ -202,6 +215,11 @@ export interface WealthStoreState {
   toggleCommand: () => void;
   setBackendConnected: (connected: boolean) => void;
   setPortalRole: (role: PortalRole) => void;
+  setAccountScope: (scope: AccountScope) => void;
+  applyDemoStartingPoint: (seedId: DemoStartingPointId) => void;
+  pauseAutoSavingsPlan: () => void;
+  skipNextAutoSavings: () => void;
+  resumeAutoSavingsPlan: () => void;
   setComputeSource: (source: ComputeSourceMode, runId?: string | null) => void;
   initLedgerSession: (role?: PortalRole) => Promise<boolean>;
   refreshAccountSnapshot: (accountId?: string) => Promise<LedgerAccountSnapshot | null>;
@@ -406,6 +424,8 @@ const personaStateCache: Partial<Record<PersonaId, PersonaSlice>> = {
 };
 // T030: Monotonic request sequence for in-flight Copilot calls — invalidated immediately on household switch
 let activeChatReqSeq = 0;
+// U8: Monotonic session sequence — prevents stale role tokens from querying cross-role accounts (403)
+let activeSessionSeq = 0;
 
 function extractPersonaSlice(state: WealthStoreState): PersonaSlice {
   return {
@@ -452,8 +472,19 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
   backendConnected: false,
   copilotLoading: false,
 
-  // P2 Three-Tier & Shared Ledger defaults
+  // P2/U8 Three-Tier & Shared Ledger defaults
   portalRole: 'researcher',
+  accountScope: 'personal',
+  activeDemoSeed: 'lin_zhixing',
+  autoSavingsPlan: {
+    enabled: true,
+    monthlyAmountCny: initialPersonaState.monthlyContribution,
+    nextRunDate: '2026-04-15',
+    paused: false,
+    skippedNext: false,
+    inFlightAmountCny: 0,
+    catchUpAllowed: false,
+  },
   sessionToken: null,
   activeHouseholdId: null,
   activeAccountId: null,
@@ -509,9 +540,166 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     })),
 
   setPortalRole: (portalRole) => {
-    set({ portalRole });
+    activeSessionSeq += 1;
+    set({
+      portalRole,
+      sessionToken: null,
+      activeHouseholdId: null,
+      activeAccountId: null,
+      households: [],
+      accountSnapshot: null,
+      selectedBillId: null,
+    });
     void get().initLedgerSession(portalRole);
   },
+
+  setAccountScope: (accountScope) => {
+    set({ accountScope });
+  },
+
+  applyDemoStartingPoint: (seedId) => {
+    const nowIso = new Date().toISOString();
+    if (seedId === 'zero_start') {
+      const zeroWeights = { ...PERSONA_MAP['nextgen-global'].seededTargetWeights };
+      const starterGoal: FinancialGoal = {
+        id: `goal-zero-${Date.now()}`,
+        nameCn: '首笔应急与起步目标',
+        category: 'wealth',
+        targetAmountCny: 3000,
+        currentAllocatedCny: 500,
+        monthlyContributionCny: 300,
+        horizonYears: 1,
+        priority: 'essential',
+      };
+      const emptyPlan = computeRebalancePlan({
+        currentWeights: zeroWeights,
+        targetWeights: zeroWeights,
+        totalCapital: 500,
+        taxLots: [],
+        mode: 'cash-inflow',
+        cashInflowCny: 500,
+        driftThreshold: DEFAULT_DRIFT_THRESHOLD,
+        marginalTaxRate: DEFAULT_MARGINAL_TAX_RATE,
+      });
+      set({
+        activeDemoSeed: seedId,
+        accountScope: 'personal',
+        totalCapital: 500,
+        monthlyContribution: 300,
+        holdingsLots: [],
+        ledgerTransactions: [],
+        goals: [starterGoal],
+        activeGoalId: starterGoal.id,
+        activeGoalVersion: get().activeGoalVersion + 1,
+        rebalancePlan: emptyPlan,
+        autoSavingsPlan: {
+          enabled: false,
+          monthlyAmountCny: 300,
+          nextRunDate: '2026-05-01',
+          paused: false,
+          skippedNext: false,
+          inFlightAmountCny: 0,
+          catchUpAllowed: false,
+        },
+        selectedBillId: null,
+        lastRebalancedAt: null,
+      });
+      return;
+    }
+    if (seedId === 'blank_missing') {
+      const zeroWeights = { ...PERSONA_MAP['affluent-growth'].seededTargetWeights };
+      const emptyPlan = computeRebalancePlan({
+        currentWeights: zeroWeights,
+        targetWeights: zeroWeights,
+        totalCapital: 0,
+        taxLots: [],
+        mode: 'full',
+        cashInflowCny: 0,
+        driftThreshold: DEFAULT_DRIFT_THRESHOLD,
+        marginalTaxRate: DEFAULT_MARGINAL_TAX_RATE,
+      });
+      set({
+        activeDemoSeed: seedId,
+        accountScope: 'personal',
+        totalCapital: 0,
+        monthlyContribution: 0,
+        holdingsLots: [],
+        ledgerTransactions: [],
+        goals: [],
+        activeGoalId: null,
+        activeGoalVersion: get().activeGoalVersion + 1,
+        rebalancePlan: emptyPlan,
+        autoSavingsPlan: {
+          enabled: false,
+          monthlyAmountCny: 0,
+          nextRunDate: '待设置',
+          paused: true,
+          skippedNext: false,
+          inFlightAmountCny: 0,
+          catchUpAllowed: false,
+        },
+        selectedBillId: null,
+        lastRebalancedAt: nowIso,
+      });
+      return;
+    }
+    const mapSeedToPersona: Record<
+      Exclude<DemoStartingPointId, 'zero_start' | 'blank_missing'>,
+      { personaId: PersonaId; scope: AccountScope }
+    > = {
+      su_yan: { personaId: 'nextgen-global', scope: 'personal' },
+      lin_zhixing: { personaId: 'affluent-growth', scope: 'authorized_family' },
+      chen_qiming: { personaId: 'hnw-private', scope: 'authorized_family' },
+      zhou_wanqing: { personaId: 'retirement-preservation', scope: 'personal' },
+    };
+    const cfg = mapSeedToPersona[seedId];
+    const fresh = buildPersonaState(cfg.personaId);
+    personaStateCache[cfg.personaId] = fresh;
+    set({
+      ...fresh,
+      activeDemoSeed: seedId,
+      accountScope: cfg.scope,
+      selectedBillId: null,
+      copilotLoading: false,
+      activeGoalId: fresh.goals[0]?.id ?? null,
+      autoSavingsPlan: {
+        enabled: true,
+        monthlyAmountCny: fresh.monthlyContribution,
+        nextRunDate: '2026-04-15',
+        paused: false,
+        skippedNext: false,
+        inFlightAmountCny: 0,
+        catchUpAllowed: false,
+      },
+    });
+  },
+
+  pauseAutoSavingsPlan: () =>
+    set((state) => ({
+      autoSavingsPlan: {
+        ...state.autoSavingsPlan,
+        paused: true,
+        skippedNext: true,
+      },
+    })),
+
+  skipNextAutoSavings: () =>
+    set((state) => ({
+      autoSavingsPlan: {
+        ...state.autoSavingsPlan,
+        skippedNext: true,
+      },
+    })),
+
+  resumeAutoSavingsPlan: () =>
+    set((state) => ({
+      autoSavingsPlan: {
+        ...state.autoSavingsPlan,
+        enabled: true,
+        paused: false,
+        skippedNext: false,
+      },
+    })),
 
   setComputeSource: (computeSource, runId) =>
     set((state) => ({
@@ -521,10 +709,12 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   initLedgerSession: async (roleOverride) => {
     const role = roleOverride ?? get().portalRole;
+    const seq = ++activeSessionSeq;
     const issued = await issueSessionApi({
       principal: `web-${role}-demo`,
       role,
     });
+    if (seq !== activeSessionSeq) return false;
     if (!issued.ok) {
       set({
         backendConnected: false,
@@ -541,13 +731,25 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     });
 
     const listRes = await listHouseholdsApi({ token });
-    if (listRes.ok && listRes.data.households.length > 0) {
-      const first = listRes.data.households[0];
-      const currentAccId = get().activeAccountId ?? first.account_id;
+    if (seq !== activeSessionSeq) return false;
+    const normalizedHouseholds: LedgerHouseholdSummary[] = listRes.ok
+      ? listRes.data.households.map((h) => ({
+          ...h,
+          account_id: h.account_id || h.accounts?.[0]?.account_id || '',
+          clock_at: h.clock_at ?? h.accounts?.[0]?.clock_at,
+          account_version: h.account_version ?? h.accounts?.[0]?.account_version,
+        }))
+      : [];
+    const usableHouseholds = normalizedHouseholds.filter((h) => Boolean(h.account_id));
+
+    if (listRes.ok && usableHouseholds.length > 0) {
+      const first = usableHouseholds[0];
+      const currentAccId = get().activeAccountId;
       const matched =
-        listRes.data.households.find((h) => h.account_id === currentAccId) ?? first;
+        (currentAccId ? usableHouseholds.find((h) => h.account_id === currentAccId) : undefined) ??
+        first;
       set({
-        households: listRes.data.households,
+        households: usableHouseholds,
         activeHouseholdId: matched.household_id,
         activeAccountId: matched.account_id,
       });
@@ -557,6 +759,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
         { template_id: 'H_BASE', name: PERSONA_MAP[get().activePersonaId].nameCn },
         { token }
       );
+      if (seq !== activeSessionSeq) return false;
       if (created.ok) {
         const snap = created.data.snapshot;
         set({
@@ -581,9 +784,11 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   refreshAccountSnapshot: async (accountIdOverride) => {
     const state = get();
+    const seq = activeSessionSeq;
     const accId = accountIdOverride ?? state.activeAccountId;
     if (!accId || !state.sessionToken) return null;
     const res = await getAccountSnapshotApi(accId, { token: state.sessionToken });
+    if (seq !== activeSessionSeq) return null;
     if (!res.ok) {
       if (res.error.httpStatus === 0) {
         set({ backendConnected: false, computeSource: 'backend_offline' });
@@ -726,9 +931,35 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     const options = Array.isArray(proposal?.options)
       ? (proposal.options as Array<Record<string, unknown>>)
       : [];
-    const chosenOptionId =
-      params?.optionId ??
-      String(options[0]?.option_id ?? 'OPT_HOLD');
+    const realOptionIds = options
+      .map((o) => String(o.option_id ?? ''))
+      .filter((id) => id.length > 0);
+    if (realOptionIds.length === 0) {
+      return {
+        ok: false,
+        proposalId,
+        requestId: propRes.requestId,
+        messageCn: `提案草案 ${proposalId} 未返回可复核选项，无法继续提交复核。`,
+      };
+    }
+
+    // Resolve dynamic backend option_id (never pass synthetic UI IDs like OPT_BUY_FIRST to /review!)
+    let chosenOptionId = realOptionIds[0];
+    if (params?.optionId && realOptionIds.includes(params.optionId)) {
+      chosenOptionId = params.optionId;
+    } else if (params?.optionId === 'OPT_HOLD') {
+      const holdOpt = options.find((o) =>
+        String(o.kind ?? o.action ?? o.label_cn ?? o.title ?? '').toLowerCase().includes('hold') ||
+        String(o.label_cn ?? o.title ?? '').includes('保持现状')
+      );
+      if (holdOpt?.option_id) chosenOptionId = String(holdOpt.option_id);
+    } else if (params?.optionId === 'OPT_SELL_REDEEM') {
+      const sellOpt = options.find((o) =>
+        String(o.kind ?? o.action ?? '').toLowerCase().includes('redeem') ||
+        String(o.kind ?? o.action ?? '').toLowerCase().includes('sell')
+      );
+      if (sellOpt?.option_id) chosenOptionId = String(sellOpt.option_id);
+    }
 
     const revRes = await reviewProposalOptionApi(
       proposalId,
@@ -862,7 +1093,8 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
   setTotalCapital: (capital) =>
     set((state) => {
-      const safeCap = Math.max(50000, Math.round(capital));
+      // U8: Preserve small principals verbatim (e.g. ¥500) without inflating to ¥50,000
+      const safeCap = Math.max(0, Math.round(capital));
       const scale = state.totalCapital > 0 ? safeCap / state.totalCapital : 1;
       const holdingsLots = state.holdingsLots.map((lot) => {
         const currentValueCny = Math.round(lot.currentValueCny * scale);

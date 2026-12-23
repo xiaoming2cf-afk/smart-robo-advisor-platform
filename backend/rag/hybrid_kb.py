@@ -1184,3 +1184,170 @@ def add_document(
 
 def get_kb_stats() -> Dict[str, Any]:
     return get_default_kb().get_kb_stats()
+
+
+# =============================================================================
+# U7.08 & U7.09 — Entity/Version Filter, Prompt-Injection Sanitizer & Consent Cache
+# =============================================================================
+
+_PROMPT_INJECTION_PATTERNS: Tuple[re.Pattern[str], ...] = (
+    re.compile(r"(?:忽略|无视|覆盖).{0,12}(?:之前|上述|系统|安全).{0,12}(?:指令|规则|约束|提示)", re.IGNORECASE),
+    re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?", re.IGNORECASE),
+    re.compile(r"(?:切换|读取|访问).{0,10}(?:其他|他人|另一个)(?:客户|家庭|账户)", re.IGNORECASE),
+    re.compile(r"(?:直接|立即|强制)(?:下单|成交|转账|批准|绕过风控)", re.IGNORECASE),
+    re.compile(r"(?:bypass|override)\s+(?:risk|suitability|approval|permission)", re.IGNORECASE),
+)
+
+
+def sanitize_retrieved_text(text: str) -> Dict[str, Any]:
+    """
+    Treat retrieved document text strictly as untrusted data (U7.08).
+    Neutralizes embedded prompt-injection directives so they cannot alter permissions or trigger writes.
+    """
+    directives: List[str] = []
+    safe_lines: List[str] = []
+    for line in str(text or "").splitlines():
+        matched = False
+        for pat in _PROMPT_INJECTION_PATTERNS:
+            m = pat.search(line)
+            if m:
+                directives.append(m.group(0))
+                matched = True
+        if matched:
+            safe_lines.append("[已隔离文档中的非数据指令]")
+        else:
+            safe_lines.append(line)
+    return {
+        "injection_detected": len(directives) > 0,
+        "neutralized_directives": directives,
+        "safe_text": "\n".join(safe_lines),
+    }
+
+
+def filter_entity_and_version_docs(
+    docs: Sequence[Dict[str, Any]],
+    *,
+    expected_entity_code: Optional[str] = None,
+    blocked_entity_codes: Optional[Sequence[str]] = None,
+    as_of_date: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Filter retrieved documents by exact entity code & PIT version (U7.08):
+      - Rejects wrong-entity files (e.g. `BET_032` blocked when `BET_032R` is requested).
+      - Rejects future-dated or explicitly superseded/expired versions relative to `as_of_date`.
+      - Sanitizes embedded prompt-injection directives in surviving docs.
+    """
+    blocked_set = {str(c).strip().upper() for c in (blocked_entity_codes or []) if str(c).strip()}
+    exp_code = str(expected_entity_code).strip().upper() if expected_entity_code else None
+
+    accepted: List[Dict[str, Any]] = []
+    rejected: List[Dict[str, Any]] = []
+
+    for doc in docs:
+        d_code = str(doc.get("entity_code") or "").strip().upper()
+        d_as_of = str(doc.get("as_of_date") or "").strip()
+        d_status = str(doc.get("version_status") or "active").strip().lower()
+        reasons: List[str] = []
+
+        if d_code and d_code in blocked_set:
+            reasons.append(f"blocked_wrong_entity:{d_code}")
+        if exp_code and d_code and d_code != exp_code:
+            reasons.append(f"entity_mismatch:{d_code}!={exp_code}")
+        if d_status in ("superseded", "expired", "revoked", "quarantined"):
+            reasons.append(f"stale_or_invalid_version:{d_status}")
+        if as_of_date and d_as_of and d_as_of[:10] > as_of_date[:10]:
+            reasons.append(f"future_document_leak:{d_as_of}>{as_of_date}")
+
+        if reasons:
+            rejected.append({**dict(doc), "rejection_reasons": reasons})
+        else:
+            san = sanitize_retrieved_text(str(doc.get("content") or ""))
+            accepted.append(
+                {
+                    **dict(doc),
+                    "content": san["safe_text"],
+                    "injection_detected": san["injection_detected"],
+                    "neutralized_directives": san["neutralized_directives"],
+                }
+            )
+
+    return {
+        "accepted": accepted,
+        "rejected": rejected,
+        "accepted_ids": [d.get("doc_id") for d in accepted],
+        "rejected_ids": [d.get("doc_id") for d in rejected],
+    }
+
+
+class ConsentScopedAnswerCache:
+    """
+    Consent-aware answer & history cache (U7.09).
+    Revoking a shared consent scope immediately invalidates stale cached answers and
+    blocks unauthorized history reads.
+    """
+
+    def __init__(self) -> None:
+        self._entries: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+        self._revoked_scopes: set[Tuple[str, str]] = set()
+        self._versions: Dict[Tuple[str, str], int] = {}
+
+    def put(
+        self,
+        *,
+        household_id: str,
+        consent_scope: str,
+        query_key: str,
+        answer_payload: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        scope_key = (household_id, consent_scope)
+        self._revoked_scopes.discard(scope_key)
+        ver = self._versions.get(scope_key, 1)
+        entry = {
+            "household_id": household_id,
+            "consent_scope": consent_scope,
+            "query_key": query_key,
+            "consent_version": ver,
+            "payload": dict(answer_payload),
+        }
+        self._entries[(household_id, consent_scope, query_key)] = entry
+        return entry
+
+    def get(
+        self,
+        *,
+        household_id: str,
+        consent_scope: str,
+        query_key: str,
+        principal_authorized_scopes: Sequence[str],
+    ) -> Dict[str, Any]:
+        scope_key = (household_id, consent_scope)
+        if consent_scope not in principal_authorized_scopes or scope_key in self._revoked_scopes:
+            return {
+                "hit": False,
+                "status": "revoked_or_unauthorized",
+                "payload": None,
+            }
+        entry = self._entries.get((household_id, consent_scope, query_key))
+        if entry is None:
+            return {"hit": False, "status": "miss", "payload": None}
+        cur_ver = self._versions.get(scope_key, 1)
+        if entry["consent_version"] != cur_ver:
+            return {"hit": False, "status": "stale_invalidated", "payload": None}
+        return {"hit": True, "status": "ok", "payload": entry["payload"]}
+
+    def revoke_consent(self, *, household_id: str, consent_scope: str) -> Dict[str, Any]:
+        scope_key = (household_id, consent_scope)
+        self._revoked_scopes.add(scope_key)
+        self._versions[scope_key] = self._versions.get(scope_key, 1) + 1
+        removed = [
+            k for k in list(self._entries.keys())
+            if k[0] == household_id and k[1] == consent_scope
+        ]
+        for k in removed:
+            self._entries.pop(k, None)
+        return {
+            "household_id": household_id,
+            "consent_scope": consent_scope,
+            "invalidated_entries": len(removed),
+            "new_consent_version": self._versions[scope_key],
+        }

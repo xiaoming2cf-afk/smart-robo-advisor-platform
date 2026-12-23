@@ -45,7 +45,8 @@ export function computeTenYearFeeSavings(
   const netActive = Math.max(0.005, expectedGrossReturn - benchmarkTer);
   const terminalAurelia = totalCapital * Math.pow(1 + netAurelia, 10);
   const terminalActive = totalCapital * Math.pow(1 + netActive, 10);
-  return Math.max(0, Math.round(terminalAurelia - terminalActive));
+  // U8: Preserve signed fee difference honestly — never clamp negative fee savings to 0!
+  return Math.round(terminalAurelia - terminalActive);
 }
 
 export function scanTlhOpportunities(
@@ -109,7 +110,8 @@ export function computeRebalancePlan(options: {
     marginalTaxRate = DEFAULT_MARGINAL_TAX_RATE,
   } = options;
 
-  const safeCapital = Math.max(10000, totalCapital);
+  // U8: Preserve small principals verbatim (e.g. ¥500) without inflating to ¥10,000
+  const safeCapital = Math.max(0, totalCapital);
   const effectiveInflow = mode === 'cash-inflow' ? Math.max(0, cashInflowCny) : 0;
 
   let absDriftSum = 0;

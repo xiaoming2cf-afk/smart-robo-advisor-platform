@@ -67,9 +67,9 @@
         "risk_contradiction"
       ],
       "handoff_ids": {
-        "infeasible": "ho_1e3b409c9a",
-        "settlement_conflict": "ho_d85f235fb1",
-        "risk_contradiction": "ho_8b78e73efe"
+        "infeasible": "ho_bcec0b9c10",
+        "settlement_conflict": "ho_5f66a30571",
+        "risk_contradiction": "ho_78abf57fab"
       },
       "settlement_conflict_splits_filled_and_cancellable": true,
       "can_bypass_client_choice": false

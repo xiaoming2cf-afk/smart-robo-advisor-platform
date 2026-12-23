@@ -11,8 +11,7 @@ import { useWealthStore } from '@/store/useWealthStore';
 import type { PageId } from '@/types/wealth';
 import { BrandEmblem, StatusBadge } from '@/components/ui';
 import {
-  NAV_GROUPS,
-  ROLE_VISIBLE_PAGES,
+  getNavGroupsForRole,
   formatMoneyCompact,
   type NavPageId,
 } from './navigation';
@@ -32,11 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const currency = useWealthStore((s) => s.currency);
 
-  const visiblePages = ROLE_VISIBLE_PAGES[portalRole];
-  const visibleGroups = NAV_GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((it) => visiblePages.includes(it.id)),
-  })).filter((g) => g.items.length > 0);
+  const visibleGroups = getNavGroupsForRole(portalRole);
 
   const persona = PERSONA_MAP[activePersonaId];
   const driftPct = (rebalancePlan.totalDrift * 100).toFixed(1);

@@ -1,0 +1,327 @@
+[
+  {
+    "id": "U0.01",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Branch, HEAD, working tree, deps, ports, disk & weights snapshot captured without disturbing existing work",
+    "observed": {
+      "branch": "main",
+      "head_short": "a347dda",
+      "ports": {
+        "8000": false,
+        "5173": false,
+        "11434": false
+      },
+      "disk_e_free_gb": 1003.41,
+      "smoke100_matches_baseline": true
+    },
+    "evidence": "evaluation/u0_baseline_snapshot.json",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_01",
+    "commit": "a347dda",
+    "dirty_diff_digest": "73b096a65623799f",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:58:28Z",
+    "duration_ms": 7778.43,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.02",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Zero ID collision between T001-T072 and U0.01-U9.10; selftest explicitly reports platform_tests_executed == 0",
+    "observed": {
+      "upgrade_tests_defined": 100,
+      "neon_tests_defined": 72,
+      "id_collisions": 0,
+      "upgrade_check_platform_tests_executed": 0,
+      "neon_selftest_platform_tests_executed": 0
+    },
+    "evidence": "evaluation/read_upgrade_prompt.py check+manifest; evaluation/neon.py list+selftest",
+    "command": "python -B evaluation/read_upgrade_prompt.py check && python -B evaluation/neon.py selftest",
+    "commit": "a347dda",
+    "dirty_diff_digest": "73b096a65623799f",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:58:45Z",
+    "duration_ms": 11153.51,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.03",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "SHA-256 unchanged across E:\\曜金智投资料, 训练集/, acceptance.csv, and blind files without reading blind answers",
+    "observed": {
+      "files_hashed": 6,
+      "changed_count": 0,
+      "blind_answers_read": false
+    },
+    "evidence": "test_u0_03_readonly_and_blind_sha256_invariance (in-memory ledger isolation)",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_03",
+    "commit": "a347dda",
+    "dirty_diff_digest": "73b096a65623799f",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:58:59Z",
+    "duration_ms": 830.34,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.04",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "18 dimensions + 62 rules mapped; stale BET_032 filtered; BET_032R locates Betterment CRD 149117",
+    "observed": {
+      "dimensions": 18,
+      "rules_mapped": 62,
+      "bet_032_rejected": true,
+      "bet_032r_crd_149117_found": true
+    },
+    "evidence": "竞品公开资料库/05_原文复核与补充/原文检索.py --id BET_032R 149117",
+    "command": "python -B 竞品公开资料库/05_原文复核与补充/原文检索.py --id BET_032R 149117",
+    "commit": "a347dda",
+    "dirty_diff_digest": "73b096a65623799f",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:01Z",
+    "duration_ms": 8694.4,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.05",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "All 80 data sources classified with real evidence and PIT query engine tests pass",
+    "observed": {
+      "catalog_rows": 80,
+      "docs_rows": 80,
+      "classification_5way": {
+        "可用": 49,
+        "待授权": 17,
+        "不可用": 1,
+        "仅研究": 5,
+        "仅试点": 8
+      },
+      "pit_pytest_summary": "18 passed in 6.48s"
+    },
+    "evidence": "训练集/00_governance/catalog_80_status.csv; docs/智能投顾全平台数据清单.csv; test_pit_query_engine.py (18 passed)",
+    "command": "python -B -m pytest 训练集/02_financial_warehouse/test_pit_query_engine.py -q",
+    "commit": "a347dda",
+    "dirty_diff_digest": "73b096a65623799f",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:11Z",
+    "duration_ms": 12826.81,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.06",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "p3_grid_120.csv (120/60/15) and payday_lab.py (2880 rows / 480 scenarios / 188 baseline-ok / 0,66,42,28,14,0) verified independently",
+    "observed": {
+      "grid_120": {
+        "kind": "csv_comparison",
+        "rows": 120,
+        "pairs": 60,
+        "different_arrears": 15
+      },
+      "payday_rows": 2880,
+      "payday_scenarios": 480,
+      "baseline_paid_on_time": 188,
+      "new_shortfalls_6_policies": [
+        0,
+        66,
+        42,
+        28,
+        14,
+        0
+      ]
+    },
+    "evidence": "evaluation/p3_grid_120.csv; evaluation/payday_lab.py -> evaluation/定投情景明细.csv",
+    "command": "python -B evaluation/neon.py check evaluation/p3_grid_120.csv && python -B evaluation/payday_lab.py",
+    "commit": "a347dda",
+    "dirty_diff_digest": "cce421bbbc82e486",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:26Z",
+    "duration_ms": 3351.37,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.07",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Pinpoint exact layer where missing snapshot_gap_fen becomes 0 / covered in CockpitPage (or verify post-fix remediation)",
+    "observed": {
+      "h_base_snapshot_gap_fen": [
+        7000000,
+        1000000
+      ],
+      "backend_gap_fen_populated": true,
+      "frontend_null_to_zero_coercion_removed": true,
+      "remediation_state": "FIXED"
+    },
+    "evidence": "evaluation/payday_lab.py H_BASE output; src/pages/CockpitPage.tsx",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_07",
+    "commit": "a347dda",
+    "dirty_diff_digest": "6b7764247eb05051",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T15:03:43Z",
+    "duration_ms": 5822.47,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.08",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Inventory real UI/backend write paths, roles, defaults, local fallbacks, and bypasses",
+    "observed": {
+      "has_submitUnifiedProposalFlow": true,
+      "has_local_executeRebalance": true,
+      "enterprise_adopt_endpoint": true,
+      "ledger_v2_sessions_issue": true,
+      "bypasses_identified": [
+        "src/store/useWealthStore.ts: executeRebalance updates client state locally when offline/demo",
+        "backend/routers/enterprise.py: /api/enterprise/portfolio/adopt writes to separate portfolio_adoptions.db instead of household_ledger.py",
+        "backend/routers/ledger_v2.py: /api/v2/sessions/issue currently accepts client-supplied role & household_ids for demo sessions"
+      ]
+    },
+    "evidence": "src/store/useWealthStore.ts; backend/routers/enterprise.py; backend/routers/ledger_v2.py",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_08",
+    "commit": "a347dda",
+    "dirty_diff_digest": "7be47e411e0072fc",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:33Z",
+    "duration_ms": 88.24,
+    "error": null,
+    "next_action": "Unify in U1.01 (server-authoritative sessions) and U2.10 (single authorized command path)"
+  },
+  {
+    "id": "U0.09",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Separate trained, mounted, same-engine compared, and customer-outcome P5 arms without inferring missing tests",
+    "observed": {
+      "trained": {
+        "smoke100_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+        "t058_status": "PASS"
+      },
+      "mounted": {
+        "t059_keys": [
+          "audit_log",
+          "base_load_seconds",
+          "fla_triton_patch",
+          "output_changed_under_adapter",
+          "status",
+          "step1_base",
+          "step2_mount_adapter",
+          "step3_rollback_base",
+          "step4_nonexistent_adapter_rejection",
+          "step5_digest_mismatch_rejection"
+        ],
+        "fail_closed_verified": true
+      },
+      "same_engine_compared": {
+        "t060_keys": [
+          "final_nvidia_smi",
+          "paired_cases",
+          "protocol",
+          "status",
+          "summary",
+          "task_id",
+          "timestamp_utc"
+        ]
+      },
+      "customer_outcome_p5": {
+        "executed_arms": [
+          "A",
+          "B",
+          "C"
+        ],
+        "not_run_arms": [
+          "D",
+          "E",
+          "F",
+          "G0",
+          "G1"
+        ]
+      }
+    },
+    "evidence": "evaluation/t058_v2_train_check.json; t059_adapter_mount.json; t060_paired_compare.json; p5_results.json",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_09",
+    "commit": "a347dda",
+    "dirty_diff_digest": "7be47e411e0072fc",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:34Z",
+    "duration_ms": 53.87,
+    "error": null,
+    "next_action": null
+  },
+  {
+    "id": "U0.10",
+    "phase": "U0",
+    "status": "PASS",
+    "expected": "Run manifest, non-overwriting run_id convention, and DB migration baseline SHA-256 recorded",
+    "observed": {
+      "run_id": "run_upgrade_20261223_0836",
+      "next_run_id_example": "run_upgrade_20261223_0936",
+      "non_overwriting_rule": "Each verification run uses a distinct run_id and preserves legacy evaluation/acceptance.csv & evaluation/baseline.json",
+      "db_migration_baseline_hashes": {
+        "investor_memory.db": "1a65e8f088c70708dff5f15043966d1dd9870efc6f18880be2caa9e4f7b12b5d",
+        "portfolio_adoptions.db": "c9f71477730fdec59a12e10f5751e36ee0b2ef60a3fab4b62d451a3f09021679"
+      }
+    },
+    "evidence": "evaluation/u0_baseline_snapshot.json (u0_10_run_manifest)",
+    "command": "python -m pytest backend/tests/test_u0_baseline.py -k test_u0_10",
+    "commit": "a347dda",
+    "dirty_diff_digest": "7be47e411e0072fc",
+    "run_id": "run_upgrade_20261223_0836",
+    "seed": null,
+    "data_version": "v2.0+catalog80",
+    "rule_version": "upgrade-prompt-20261223",
+    "model_digest": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+    "started_at": "2026-12-23T14:59:35Z",
+    "duration_ms": 56.98,
+    "error": null,
+    "next_action": null
+  }
+]

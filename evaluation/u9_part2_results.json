@@ -1,0 +1,36 @@
+[
+  {
+    "id": "U9.10",
+    "phase": "U9",
+    "status": "PASS",
+    "expected": "Clean isolated startup, failing migration rollback with 0 lost journals, model rollback, real BUY+SELL+'客户说停一下' walkthrough, and OpenAPI 5-probe auth audit with 0 token leaks.",
+    "observed": {
+      "clean_startup_ok": true,
+      "migration_rollback_lost_journals": 0,
+      "model_rollback_mode": "base",
+      "first_buy_cash_fen": 599700,
+      "first_buy_nw_fen": 999700,
+      "partial_sell_realized_pnl_fen": 20000,
+      "partial_sell_cash_fen": 819480,
+      "stop_inflight_preserved": "occ_202701_inflight",
+      "stop_scheduled_cancelled": "occ_202702_scheduled",
+      "allow_catchup": false,
+      "openapi_v2_routes_verified": 25,
+      "probes_passed": "5/5",
+      "plaintext_tokens_leaked": 0
+    },
+    "evidence": "evaluation/u9_rollback_and_walkthrough.json, evaluation/u9_openapi_audit.json, backend/tests/test_u9_final_delivery.py::test_U9_10_clean_startup_rollback_walkthrough_and_openapi_audit",
+    "command": "python -B -m pytest backend/tests/test_u9_final_delivery.py -q",
+    "commit": "a347dda",
+    "dirty_diff_digest": "2c52763fed5ab08b",
+    "run_id": "run_upgrade_20261223_u9_10",
+    "seed": null,
+    "data_version": "simulated_fixture.v2",
+    "rule_version": "u9_final_delivery.v1",
+    "model_digest": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+    "started_at": "2026-12-23T15:13:50Z",
+    "duration_ms": 7029,
+    "error": null,
+    "next_action": null
+  }
+]

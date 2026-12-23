@@ -32,7 +32,7 @@ REGISTERED_ADAPTERS: Dict[str, Dict[str, Any]] = {
     },
     "qwen35_4b_v2_sft": {
         "adapter_dir": Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_v2_sft"),
-        "expected_safetensors_sha256": None,
+        "expected_safetensors_sha256": "c644c191aacdd5047c828f542372d2d5b1c649bfe9b1f7fce124e2f50fbb21f8",
         "stage": "v2_sft",
         "description": "Real v2 leak-free corpus NF4 QLoRA SFT adapter on Qwen/Qwen3.5-4B.",
     },
@@ -229,6 +229,25 @@ def list_registered_adapters() -> List[Dict[str, Any]]:
         except ModelRegistryError as exc:
             items.append({"name": name, "available": False, "error": str(exc)})
     return items
+
+
+def verify_all_registered_models(
+    base_model_dir: Path = DEFAULT_BASE_MODEL_DIR,
+    gpu_env_dir: Path = Path(r"E:\曜金智投资料\环境\gpu_train"),
+) -> Dict[str, Any]:
+    """
+    Self-report verifiable on-disk SHA-256 digests for base + all registered adapters
+    and GPU training environment readiness (U7.06).
+    """
+    base_info = verify_base_model(base_model_dir)
+    adapters = list_registered_adapters()
+    gpu_py = gpu_env_dir / "Scripts" / "python.exe"
+    return {
+        "base": base_info,
+        "adapters": {a["name"]: a for a in adapters},
+        "gpu_train_env_dir": str(gpu_env_dir),
+        "gpu_train_python_exists": gpu_py.exists(),
+    }
 
 
 class ModelMountController:

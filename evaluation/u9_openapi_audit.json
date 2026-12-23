@@ -1,0 +1,36 @@
+{
+  "id": "U9.10_OPENAPI",
+  "total_openapi_paths": 60,
+  "required_v2_paths_checked": 25,
+  "missing_v2_paths": [],
+  "probes": {
+    "success_200": {
+      "endpoint": "GET /api/v2/accounts/acct_d04b4200cd9e/snapshot",
+      "status_code": 200,
+      "request_id": "req_d395ab4f45b9"
+    },
+    "reject_403": {
+      "cross_household_status": 403,
+      "cross_household_code": "FORBIDDEN",
+      "role_escalation_status": 403,
+      "role_escalation_code": "FORBIDDEN_ROLE_ESCALATION"
+    },
+    "replay_idempotent_200": {
+      "endpoint": "POST /api/v2/orders",
+      "status_code": 200,
+      "same_order_id": true
+    },
+    "conflict_409": {
+      "endpoint": "POST /api/v2/orders",
+      "status_code": 409,
+      "error_code": "IDEMPOTENCY_CONFLICT"
+    },
+    "offline_revoked_missing_quote": {
+      "missing_quote_status": 409,
+      "missing_quote_code": "QUOTE_UNAVAILABLE",
+      "revoked_session_status": 401,
+      "revoked_session_code": "UNAUTHORIZED"
+    }
+  },
+  "plaintext_tokens_leaked": 0
+}

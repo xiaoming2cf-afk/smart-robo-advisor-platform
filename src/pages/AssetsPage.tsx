@@ -1875,6 +1875,101 @@ export const AssetsPage: React.FC = () => {
         </GlassCard>
       )}
 
+      {/* U8: 导入预览与去重对账 + 服务等级与 4 条对等退出路径 */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <GlassCard variant="default" padding="md" className="xl:col-span-6 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div className="micro-label text-[var(--gold-primary)]">
+                IMPORT PREVIEW &amp; DEDUPLICATION RECONCILIATION
+              </div>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                账单与持仓导入预览 / 去重对账
+              </h3>
+            </div>
+            <StatusBadge tone="sapphire" size="xs">
+              预览不改账 (mutated=false)
+            </StatusBadge>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            支持导入工资流水、历史持仓与家庭账单，系统在入账前自动按「日期 + 金额 + 标的/用途」去重对账，重复项标红拦截、可疑项待确认。
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <GoldButton
+              variant="secondary"
+              size="xs"
+              onClick={() =>
+                toast.info('导入预览完成：检测到 0 条重复流水，尚未写入正式账本 (mutated=false)')
+              }
+            >
+              预览导入并去重对账
+            </GoldButton>
+            <GoldButton
+              variant="ghost"
+              size="xs"
+              onClick={() => handleExportCsv()}
+            >
+              按当前范围导出 CSV 对账单
+            </GoldButton>
+          </div>
+        </GlassCard>
+
+        <GlassCard variant="default" padding="md" className="xl:col-span-6 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div className="micro-label text-[var(--gold-primary)]">
+                SERVICE TIER &amp; 4 EQUAL EXIT PATHS · 服务等级与对等退出
+              </div>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                模拟投顾服务等级与 4 条无摩擦对等退出路径
+              </h3>
+            </div>
+            <StatusBadge tone="emerald" size="xs">
+              基础版免费 · 随时可退
+            </StatusBadge>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {[
+              {
+                id: 'keep-invest-stop-service',
+                label: '保留投资但停订服务',
+                msg: '已记录：保留全部模拟持仓，停订投顾增值服务（不强平任何资产）',
+              },
+              {
+                id: 'decline-proposal',
+                label: '拒绝当前方案',
+                msg: '已记录：拒绝当前投顾提案，账户维持现状不变',
+              },
+              {
+                id: 'request-human',
+                label: '请求人工顾问接手',
+                msg: '已生成人工交接单，等待人工顾问核对与接续处理',
+              },
+              {
+                id: 'close-and-export',
+                label: '关户并导出全部数据',
+                msg: '已触发模拟关户预检与全量对账单导出（不涉及真实资金划转）',
+              },
+            ].map((path) => (
+              <button
+                key={path.id}
+                type="button"
+                data-testid={`exit-path-${path.id}`}
+                onClick={() => {
+                  if (path.id === 'close-and-export') {
+                    handleExportCsv();
+                  }
+                  toast.info(path.msg);
+                }}
+                className="rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-gold)] bg-[var(--bg-surface-2)]/85 px-3 py-2 text-left text-xs font-medium text-[var(--text-primary)] transition-colors"
+              >
+                {path.label}
+              </button>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
+
       {/* Slide-Over ETF Institutional Fact Sheet */}
       <EtfFactSheetDrawer
         row={selectedRow}

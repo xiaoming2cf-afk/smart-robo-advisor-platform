@@ -993,3 +993,126 @@ def parse_pdf_file(
         ticker=ticker,
         report_period=report_period,
     )
+
+
+# =============================================================================
+# U7.02 — Anomaly Quarantine & Selective Recompute
+# =============================================================================
+
+
+def quarantine_report_anomalies(
+    records: Sequence[Dict[str, Any]],
+    *,
+    ocr_confidence_threshold: float = 0.75,
+    max_price_jump_pct: float = 0.35,
+    balance_sheet_rel_tol: float = 0.015,
+) -> Dict[str, Any]:
+    """
+    Inspect financial/market records for U7.02 anomalies:
+      1. 万元 / 亿元 unit confusion (`declared_unit` vs `observed_unit` or magnitude mismatch)
+      2. Balance-sheet miscolumn (`abs(assets - (liabilities + equity)) / assets > tol`)
+      3. Low-confidence OCR (`ocr_confidence < ocr_confidence_threshold`)
+      4. Abnormal price jump (`abs((price - prev_price) / prev_price) > max_price_jump_pct`)
+
+    Quarantines ONLY anomalous records (preserving exact source `page` locator) while
+    unrelated clean records continue to be served without disruption.
+    """
+    served: List[Dict[str, Any]] = []
+    quarantined: List[Dict[str, Any]] = []
+
+    for rec in records:
+        rid = str(rec.get("record_id") or rec.get("symbol") or "unknown")
+        reasons: List[str] = []
+
+        # 1. Unit confusion (万元 vs 亿元)
+        decl_u = str(rec.get("declared_unit") or "").strip()
+        obs_u = str(rec.get("observed_unit") or "").strip()
+        if decl_u and obs_u and decl_u != obs_u:
+            reasons.append(f"unit_confusion_wan_yi: declared={decl_u} != observed={obs_u}")
+
+        # 2. Balance-sheet miscolumn (Assets == Liabilities + Equity)
+        assets = rec.get("total_assets")
+        liab = rec.get("total_liabilities")
+        eq = rec.get("shareholders_equity")
+        if assets is not None and liab is not None and eq is not None:
+            a_f, l_f, e_f = float(assets), float(liab), float(eq)
+            if a_f <= 0 or abs(a_f - (l_f + e_f)) / max(abs(a_f), 1e-9) > balance_sheet_rel_tol:
+                reasons.append(
+                    f"balance_sheet_miscolumn: assets={a_f} != liabilities({l_f}) + equity({e_f})"
+                )
+
+        # 3. Low-confidence OCR
+        ocr_conf = rec.get("ocr_confidence")
+        if ocr_conf is not None and float(ocr_conf) < ocr_confidence_threshold:
+            reasons.append(
+                f"ocr_low_confidence: {float(ocr_conf):.3f} < {ocr_confidence_threshold:.3f}"
+            )
+
+        # 4. Abnormal price jump
+        price = rec.get("price")
+        prev_price = rec.get("prev_price")
+        if price is not None and prev_price is not None and float(prev_price) > 0:
+            jump = abs((float(price) - float(prev_price)) / float(prev_price))
+            if jump > max_price_jump_pct:
+                reasons.append(
+                    f"abnormal_price_jump: prev={prev_price} -> cur={price} ({jump*100:.1f}% > {max_price_jump_pct*100:.1f}%)"
+                )
+
+        if reasons:
+            quarantined.append(
+                {
+                    "record_id": rid,
+                    "symbol": rec.get("symbol"),
+                    "status": "quarantined",
+                    "page": rec.get("page", 1),
+                    "source_file": rec.get("source_file"),
+                    "reasons": reasons,
+                    "raw_record": dict(rec),
+                }
+            )
+        else:
+            served.append(
+                {
+                    **dict(rec),
+                    "record_id": rid,
+                    "status": "served",
+                    "recomputed": False,
+                }
+            )
+
+    return {
+        "served_records": served,
+        "quarantined_records": quarantined,
+        "served_ids": [r["record_id"] for r in served],
+        "quarantined_ids": [r["record_id"] for r in quarantined],
+    }
+
+
+def selective_recompute_after_fix(
+    initial_result: Dict[str, Any],
+    patched_records: Sequence[Dict[str, Any]],
+    *,
+    ocr_confidence_threshold: float = 0.75,
+    max_price_jump_pct: float = 0.35,
+) -> Dict[str, Any]:
+    """
+    Re-validate ONLY the patched records after anomaly remediation.
+    Unaffected previously-served records keep `recomputed=False` (selective recompute).
+    """
+    recheck = quarantine_report_anomalies(
+        patched_records,
+        ocr_confidence_threshold=ocr_confidence_threshold,
+        max_price_jump_pct=max_price_jump_pct,
+    )
+    recomputed_served = [
+        {**r, "recomputed": True} for r in recheck["served_records"]
+    ]
+    unaffected_served = [
+        {**r, "recomputed": False} for r in initial_result.get("served_records", [])
+    ]
+    return {
+        "served_records": unaffected_served + recomputed_served,
+        "remaining_quarantined": recheck["quarantined_records"],
+        "recomputed_ids": [r["record_id"] for r in recomputed_served],
+        "untouched_ids": [r["record_id"] for r in unaffected_served],
+    }

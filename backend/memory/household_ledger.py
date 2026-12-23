@@ -120,7 +120,10 @@ class LedgerError(Exception):
 
 def parse_rfc3339(ts: str) -> datetime:
     norm = ts[:-1] + "+00:00" if ts.endswith("Z") else ts
-    dt = datetime.fromisoformat(norm)
+    try:
+        dt = datetime.fromisoformat(norm)
+    except ValueError as exc:
+        raise LedgerError("INVALID_TIMESTAMP", f"非法时间格式: {ts}", 422) from exc
     if dt.tzinfo is None:
         raise LedgerError("INVALID_TIMESTAMP", "时间必须包含时区偏移", 422)
     return dt
@@ -183,6 +186,36 @@ def solve_gross_for_net_fen(net_needed_fen: int, max_gross_fen: int, fee_bps: in
         else:
             hi = mid
     return lo
+
+
+def solve_whole_unit_gross_for_net_fen(
+    net_needed_fen: int,
+    max_gross_fen: int,
+    unit_price_fen: int = 100,
+    fee_bps: int = 10,
+) -> Dict[str, int]:
+    """
+    Minimum integer share/unit count (multiples of unit_price_fen) <= max_gross_fen
+    whose net proceeds >= net_needed_fen (`U2.08` / S11 whole-share check).
+    """
+    if unit_price_fen <= 0:
+        raise LedgerError("INVALID_UNIT_PRICE", "单位价格必须大于0", 422)
+    max_units = max_gross_fen // unit_price_fen
+    if net_needed_fen <= 0 or max_units <= 0:
+        return {"units": 0, "gross_fen": 0, "fee_fen": 0, "net_fen": 0, "residue_fen": 0}
+    lo, hi = 0, max_units
+    while lo < hi:
+        mid = (lo + hi) // 2
+        g = mid * unit_price_fen
+        if g - calc_fee_fen(g, fee_bps) < net_needed_fen:
+            lo = mid + 1
+        else:
+            hi = mid
+    g = lo * unit_price_fen
+    f = calc_fee_fen(g, fee_bps)
+    net = max(0, g - f)
+    residue = max(0, net - net_needed_fen)
+    return {"units": lo, "gross_fen": g, "fee_fen": f, "net_fen": net, "residue_fen": residue}
 
 
 def dec_str(val: Decimal | str | int) -> str:
@@ -301,10 +334,23 @@ class HouseholdLedger:
 
     def _init_schema(self) -> None:
         ddl = """
+        CREATE TABLE IF NOT EXISTS principal_registry (
+            principal TEXT PRIMARY KEY,
+            role TEXT NOT NULL CHECK(role IN ('client', 'advisor', 'researcher', 'system')),
+            tenant_id TEXT NOT NULL DEFAULT 'default',
+            allowed_households_json TEXT NOT NULL DEFAULT '[]',
+            allowed_branches_json TEXT NOT NULL DEFAULT '[]',
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS sessions (
             token TEXT PRIMARY KEY,
+            session_id TEXT NOT NULL DEFAULT '',
             principal TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('client', 'advisor', 'researcher', 'system')),
+            tenant_id TEXT NOT NULL DEFAULT 'default',
+            auth_mode TEXT NOT NULL DEFAULT 'authoritative',
             allowed_households_json TEXT NOT NULL,
             allowed_branches_json TEXT NOT NULL,
             valid_from TEXT NOT NULL,
@@ -318,6 +364,7 @@ class HouseholdLedger:
             household_id TEXT PRIMARY KEY,
             template_id TEXT,
             owner_ref TEXT NOT NULL,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             name TEXT NOT NULL,
             timezone TEXT NOT NULL,
             created_at TEXT NOT NULL,
@@ -350,6 +397,7 @@ class HouseholdLedger:
             clock_at TEXT NOT NULL,
             base_clock_at TEXT NOT NULL,
             brokerage_connected INTEGER NOT NULL DEFAULT 0,
+            sync_status TEXT NOT NULL DEFAULT 'synced',
             created_at TEXT NOT NULL,
             schema_version TEXT NOT NULL
         );
@@ -528,6 +576,7 @@ class HouseholdLedger:
             branch_id TEXT NOT NULL,
             fill_id TEXT NOT NULL UNIQUE,
             order_id TEXT NOT NULL,
+            direction TEXT NOT NULL DEFAULT 'RECEIVABLE' CHECK(direction IN ('RECEIVABLE','PAYABLE')),
             currency TEXT NOT NULL DEFAULT 'CNY',
             net_fen INTEGER NOT NULL CHECK(net_fen >= 0),
             expected_at TEXT NOT NULL,
@@ -660,6 +709,10 @@ class HouseholdLedger:
             filled_net_fen INTEGER NOT NULL DEFAULT 0,
             locked_qty TEXT NOT NULL DEFAULT '0',
             locked_fen INTEGER NOT NULL DEFAULT 0,
+            fixed_fee_fen INTEGER,
+            committed_freeze_fen INTEGER NOT NULL DEFAULT 0,
+            unfilled_freeze_fen INTEGER NOT NULL DEFAULT 0,
+            lot_strategy TEXT NOT NULL DEFAULT 'FIFO',
             status TEXT NOT NULL CHECK(status IN (
                 'PENDING','OPEN','PARTIALLY_FILLED','FILLED',
                 'CANCEL_PENDING','CANCELLED','REJECTED'
@@ -685,6 +738,9 @@ class HouseholdLedger:
             gross_fen INTEGER NOT NULL CHECK(gross_fen > 0),
             fee_fen INTEGER NOT NULL CHECK(fee_fen >= 0),
             net_fen INTEGER NOT NULL CHECK(net_fen > 0),
+            cost_basis_fen INTEGER NOT NULL DEFAULT 0,
+            realized_pnl_fen INTEGER NOT NULL DEFAULT 0,
+            lot_breakdown_json TEXT NOT NULL DEFAULT '[]',
             occurred_at TEXT NOT NULL,
             created_at TEXT NOT NULL,
             schema_version TEXT NOT NULL
@@ -802,16 +858,163 @@ class HouseholdLedger:
             created_at TEXT NOT NULL,
             schema_version TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS bill_payments (
+            payment_id TEXT PRIMARY KEY,
+            external_payment_id TEXT UNIQUE,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            bill_id TEXT NOT NULL REFERENCES bills(bill_id),
+            paid_fen INTEGER NOT NULL CHECK(paid_fen > 0),
+            late INTEGER NOT NULL DEFAULT 0,
+            journal_id TEXT NOT NULL,
+            reversed_by_journal_id TEXT,
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS import_batches (
+            batch_id TEXT PRIMARY KEY,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            source_name TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('CONFIRMED','REVERSED')),
+            valid_count INTEGER NOT NULL DEFAULT 0,
+            duplicate_count INTEGER NOT NULL DEFAULT 0,
+            paired_transfer_count INTEGER NOT NULL DEFAULT 0,
+            anomaly_count INTEGER NOT NULL DEFAULT 0,
+            net_cash_delta_fen INTEGER NOT NULL DEFAULT 0,
+            net_income_delta_fen INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS import_records (
+            record_id TEXT PRIMARY KEY,
+            batch_id TEXT NOT NULL REFERENCES import_batches(batch_id),
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            external_id TEXT NOT NULL,
+            dedup_fingerprint TEXT NOT NULL,
+            posted_at TEXT NOT NULL,
+            amount_fen INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            category TEXT NOT NULL,
+            counterparty_account TEXT,
+            memo TEXT,
+            status TEXT NOT NULL CHECK(status IN ('POSTED','INTERNAL_TRANSFER_PAIRED','ANOMALY','CORRECTED')),
+            anomaly_reason TEXT,
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL,
+            UNIQUE(account_id, external_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS import_corrections (
+            correction_id TEXT PRIMARY KEY,
+            record_id TEXT NOT NULL REFERENCES import_records(record_id),
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            old_category TEXT NOT NULL,
+            new_category TEXT NOT NULL,
+            old_amount_fen INTEGER NOT NULL,
+            new_amount_fen INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            actor_ref TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS withdrawals (
+            withdrawal_id TEXT PRIMARY KEY,
+            household_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            bill_id TEXT,
+            order_id TEXT,
+            amount_fen INTEGER NOT NULL CHECK(amount_fen > 0),
+            stage TEXT NOT NULL CHECK(stage IN ('SUBMITTED','FILLED','SETTLED','WITHDRAWABLE','BANK_SETTLED','BILL_PAID')),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS callback_inbox (
+            inbox_id TEXT PRIMARY KEY,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id),
+            external_event_id TEXT NOT NULL,
+            target_id TEXT NOT NULL,
+            event_stage TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('APPLIED','PENDING_OUT_OF_ORDER','DUPLICATE_IGNORED')),
+            created_at TEXT NOT NULL,
+            schema_version TEXT NOT NULL,
+            UNIQUE(account_id, external_event_id)
+        );
         """
         with self._write_tx() as conn:
             for stmt in ddl.strip().split(";"):
                 s = stmt.strip()
                 if s:
                     conn.execute(s + ";")
+            self._ensure_upgrade_columns_tx(conn)
+
+    def _ensure_upgrade_columns_tx(self, conn: sqlite3.Connection) -> None:
+        """Non-destructive schema migration for pre-existing SQLite files (`U1.10`)."""
+        migrations = [
+            ("sessions", "session_id", "TEXT NOT NULL DEFAULT ''"),
+            ("sessions", "tenant_id", "TEXT NOT NULL DEFAULT 'default'"),
+            ("sessions", "auth_mode", "TEXT NOT NULL DEFAULT 'authoritative'"),
+            ("households", "tenant_id", "TEXT NOT NULL DEFAULT 'default'"),
+            ("accounts", "sync_status", "TEXT NOT NULL DEFAULT 'synced'"),
+            ("receivables", "direction", "TEXT NOT NULL DEFAULT 'RECEIVABLE'"),
+            ("orders", "fixed_fee_fen", "INTEGER"),
+            ("orders", "committed_freeze_fen", "INTEGER NOT NULL DEFAULT 0"),
+            ("orders", "unfilled_freeze_fen", "INTEGER NOT NULL DEFAULT 0"),
+            ("orders", "lot_strategy", "TEXT NOT NULL DEFAULT 'FIFO'"),
+            ("fills", "cost_basis_fen", "INTEGER NOT NULL DEFAULT 0"),
+            ("fills", "realized_pnl_fen", "INTEGER NOT NULL DEFAULT 0"),
+            ("fills", "lot_breakdown_json", "TEXT NOT NULL DEFAULT '[]'"),
+        ]
+        for tbl, col, spec in migrations:
+            cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
+            if col not in cols:
+                conn.execute(f"ALTER TABLE {tbl} ADD COLUMN {col} {spec};")
 
     # -------------------------------------------------------------------------
-    # Trusted Session & RBAC (`T007`)
+    # Trusted Session & RBAC (`T007`, `U1.01`, `U1.02`)
     # -------------------------------------------------------------------------
+
+    def register_principal(
+        self,
+        principal: str,
+        role: str = "client",
+        tenant_id: str = "default",
+        allowed_households: Optional[Sequence[str]] = None,
+        allowed_branches: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Register authoritative server-side principal role & tenant scope (`U1.01`)."""
+        if role not in ("client", "advisor", "researcher", "system"):
+            raise LedgerError("INVALID_ROLE", f"非法角色: {role}", 422)
+        now = to_utc_iso(self._default_clock)
+        hh_list = list(allowed_households or [])
+        br_list = list(allowed_branches or [])
+        with self._write_tx() as conn:
+            conn.execute(
+                """
+                INSERT INTO principal_registry(
+                    principal, role, tenant_id, allowed_households_json, allowed_branches_json,
+                    created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?)
+                ON CONFLICT(principal) DO UPDATE SET
+                    role = excluded.role,
+                    tenant_id = excluded.tenant_id,
+                    allowed_households_json = excluded.allowed_households_json,
+                    allowed_branches_json = excluded.allowed_branches_json
+                """,
+                (principal, role, tenant_id, json.dumps(hh_list), json.dumps(br_list), now, SCHEMA_VERSION),
+            )
+        return {
+            "principal": principal,
+            "role": role,
+            "tenant_id": tenant_id,
+            "allowed_households": hh_list,
+            "allowed_branches": br_list,
+        }
 
     def issue_session(
         self,
@@ -820,27 +1023,56 @@ class HouseholdLedger:
         allowed_households: Optional[Sequence[str]] = None,
         allowed_branches: Optional[Sequence[str]] = None,
         valid_days: int = 30,
+        valid_seconds: Optional[int] = None,
         as_of: Optional[str] = None,
+        tenant_id: str = "default",
+        auth_mode: str = "authoritative",
     ) -> Dict[str, Any]:
         if role not in ("client", "advisor", "researcher", "system"):
             raise LedgerError("INVALID_ROLE", f"非法角色: {role}", 422)
-        now = to_utc_iso(as_of or self._default_clock)
-        valid_to = to_utc_iso(add_days_iso(as_of or self._default_clock, valid_days))
+        base_dt = parse_rfc3339(as_of or self._default_clock)
+        now = to_utc_iso(base_dt)
+        if valid_seconds is not None:
+            valid_to = to_utc_iso(base_dt + timedelta(seconds=int(valid_seconds)))
+        else:
+            valid_to = to_utc_iso(add_days_iso(as_of or self._default_clock, valid_days))
+        session_id = new_id("sid")
         token = new_id("sess")
         hh_list = list(allowed_households or [])
         br_list = list(allowed_branches or [])
+        effective_role = role
+        effective_tenant = tenant_id
+
         with self._write_tx() as conn:
+            # Authoritative principal registry ALWAYS overrides client-requested role/scope (`U1.01`)!
+            reg = conn.execute(
+                "SELECT * FROM principal_registry WHERE principal = ?",
+                (principal,),
+            ).fetchone()
+            if reg is not None:
+                effective_role = str(reg["role"])
+                effective_tenant = str(reg["tenant_id"])
+                reg_hhs = set(json.loads(reg["allowed_households_json"]))
+                reg_brs = set(json.loads(reg["allowed_branches_json"]))
+                # Client cannot escalate into ungranted households/branches!
+                hh_list = [h for h in hh_list if h in reg_hhs] if hh_list else sorted(reg_hhs)
+                br_list = [b for b in br_list if b in reg_brs] if br_list else sorted(reg_brs)
+
             conn.execute(
                 """
                 INSERT INTO sessions(
-                    token, principal, role, allowed_households_json, allowed_branches_json,
+                    token, session_id, principal, role, tenant_id, auth_mode,
+                    allowed_households_json, allowed_branches_json,
                     valid_from, valid_to, revoked, created_at, schema_version
-                ) VALUES (?,?,?,?,?,?,?,0,?,?)
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?)
                 """,
                 (
                     token,
+                    session_id,
                     principal,
-                    role,
+                    effective_role,
+                    effective_tenant,
+                    auth_mode,
                     json.dumps(hh_list),
                     json.dumps(br_list),
                     now,
@@ -850,14 +1082,26 @@ class HouseholdLedger:
                 ),
             )
         return {
+            "session_id": session_id,
             "token": token,
             "principal": principal,
-            "role": role,
+            "role": effective_role,
+            "tenant_id": effective_tenant,
+            "auth_mode": auth_mode,
             "allowed_households": hh_list,
             "allowed_branches": br_list,
             "valid_from": now,
             "valid_to": valid_to,
         }
+
+    def revoke_session(self, token: str) -> Dict[str, Any]:
+        """Explicitly revoke a session token (`U1.02`)."""
+        with self._write_tx() as conn:
+            row = conn.execute("SELECT session_id FROM sessions WHERE token = ?", (token,)).fetchone()
+            if not row:
+                raise LedgerError("UNAUTHORIZED", "会话不存在", 401)
+            conn.execute("UPDATE sessions SET revoked = 1 WHERE token = ?", (token,))
+            return {"session_id": row["session_id"], "revoked": True}
 
     def grant_session_scope(
         self,
@@ -892,7 +1136,12 @@ class HouseholdLedger:
             (json.dumps(hhs), json.dumps(brs), token),
         )
 
-    def _authenticate_tx(self, conn: sqlite3.Connection, token: Optional[str]) -> Dict[str, Any]:
+    def _authenticate_tx(
+        self,
+        conn: sqlite3.Connection,
+        token: Optional[str],
+        check_clock_iso: Optional[str] = None,
+    ) -> Dict[str, Any]:
         if not token:
             raise LedgerError("UNAUTHORIZED", "缺少有效会话令牌", 401)
         row = conn.execute(
@@ -901,23 +1150,32 @@ class HouseholdLedger:
         ).fetchone()
         if not row:
             raise LedgerError("UNAUTHORIZED", "会话无效或已吊销", 401)
+        ref_clock = parse_rfc3339(check_clock_iso or self._default_clock)
+        if ref_clock > parse_rfc3339(row["valid_to"]):
+            raise LedgerError("SESSION_EXPIRED", "会话已过期，请重新认证", 401)
         return {
+            "session_id": row["session_id"] or "sid_legacy",
             "token": row["token"],
             "principal": row["principal"],
             "role": row["role"],
+            "tenant_id": row["tenant_id"] or "default",
+            "auth_mode": row["auth_mode"] or "authoritative",
             "allowed_households": json.loads(row["allowed_households_json"]),
             "allowed_branches": json.loads(row["allowed_branches_json"]),
             "valid_from": row["valid_from"],
             "valid_to": row["valid_to"],
         }
 
-    def get_me(self, token: str) -> Dict[str, Any]:
+    def get_me(self, token: str, as_of: Optional[str] = None) -> Dict[str, Any]:
         with self._read_conn() as conn:
-            sess = self._authenticate_tx(conn, token)
+            sess = self._authenticate_tx(conn, token, check_clock_iso=as_of)
             hhs = self._list_authorized_households_tx(conn, sess)
             return {
+                "session_id": sess["session_id"],
                 "principal": sess["principal"],
                 "role": sess["role"],
+                "tenant_id": sess["tenant_id"],
+                "auth_mode": sess["auth_mode"],
                 "allowed_household_ids": [h["household_id"] for h in hhs],
                 "households": hhs,
             }
@@ -926,7 +1184,10 @@ class HouseholdLedger:
         self, conn: sqlite3.Connection, sess: Dict[str, Any]
     ) -> List[Dict[str, Any]]:
         if sess["role"] == "system":
-            rows = conn.execute("SELECT * FROM households ORDER BY created_at").fetchall()
+            rows = conn.execute(
+                "SELECT * FROM households WHERE tenant_id = ? ORDER BY created_at",
+                (sess["tenant_id"],),
+            ).fetchall()
         else:
             allowed_hhs = set(sess["allowed_households"])
             m_rows = conn.execute(
@@ -939,8 +1200,8 @@ class HouseholdLedger:
                 return []
             placeholders = ",".join("?" for _ in allowed_hhs)
             rows = conn.execute(
-                f"SELECT * FROM households WHERE household_id IN ({placeholders}) ORDER BY created_at",
-                tuple(sorted(allowed_hhs)),
+                f"SELECT * FROM households WHERE household_id IN ({placeholders}) AND tenant_id = ? ORDER BY created_at",
+                (*sorted(allowed_hhs), sess["tenant_id"]),
             ).fetchall()
         out = []
         for r in rows:
@@ -953,6 +1214,7 @@ class HouseholdLedger:
                     "household_id": r["household_id"],
                     "template_id": r["template_id"],
                     "owner_ref": r["owner_ref"],
+                    "tenant_id": r["tenant_id"],
                     "name": r["name"],
                     "timezone": r["timezone"],
                     "accounts": [dict(a) for a in accts],
@@ -967,14 +1229,27 @@ class HouseholdLedger:
         account_id: str,
         branch_id: Optional[str] = None,
         forged_owner_id: Optional[str] = None,
+        requested_role: Optional[str] = None,
     ) -> sqlite3.Row:
-        """Strictly verify session -> membership/scope -> account/branch ownership."""
+        """Strictly verify session -> tenant -> membership/scope -> account/branch ownership."""
         acct = conn.execute(
             "SELECT * FROM accounts WHERE account_id = ?",
             (account_id,),
         ).fetchone()
         if not acct:
             raise LedgerError("NOT_FOUND", "账户不存在或无权访问", 404)
+
+        # Enforce tenant isolation (`U1.02` org/tenant switch!)
+        hh_row = conn.execute(
+            "SELECT tenant_id FROM households WHERE household_id = ?",
+            (acct["household_id"],),
+        ).fetchone()
+        if hh_row and (hh_row["tenant_id"] or "default") != sess["tenant_id"]:
+            raise LedgerError("FORBIDDEN_TENANT", "无权跨组织访问其他租户账户资源", 403)
+
+        # Client UI role selector can NEVER escalate server permissions (`U1.01`)!
+        if requested_role and requested_role != sess["role"] and sess["role"] == "client":
+            raise LedgerError("FORBIDDEN_ROLE_ESCALATION", "客户端角色切换不可提升服务端权限", 403)
 
         if branch_id and branch_id != acct["branch_id"]:
             raise LedgerError("FORBIDDEN_BRANCH", "无权访问目标分支", 403)
@@ -1474,10 +1749,10 @@ class HouseholdLedger:
 
             conn.execute(
                 """
-                INSERT INTO households(household_id, template_id, owner_ref, name, timezone, created_at, schema_version)
-                VALUES (?,?,?,?,?,?,?)
+                INSERT INTO households(household_id, template_id, owner_ref, tenant_id, name, timezone, created_at, schema_version)
+                VALUES (?,?,?,?,?,?,?,?)
                 """,
-                (hh_id, template_id, sess["principal"], hh_name, tz, now_utc, SCHEMA_VERSION),
+                (hh_id, template_id, sess["principal"], sess["tenant_id"], hh_name, tz, now_utc, SCHEMA_VERSION),
             )
             conn.execute(
                 """
@@ -1787,29 +2062,39 @@ class HouseholdLedger:
         term_deposit_locked_fen = sum(
             b["settled_fen"] for b in buckets if b["kind"] == "TERM_DEPOSIT" and b["status"] == "LOCKED"
         )
-        # Active cash reservations (for orders/bills) against demand cash
-        cash_reserved_fen = sum(
+        # Only count ORDER_FREEZE reservations targeting demand cash buckets against demand cash (`U1.04`)!
+        demand_bucket_ids = {b["bucket_id"] for b in buckets if b["kind"] == "DEMAND_CASH"}
+        order_cash_freeze_fen = sum(
             r["amount_fen"]
             for r in active_res
-            if r["purpose"] in ("ORDER_FREEZE", "BILL_ALLOCATION")
+            if r["purpose"] == "ORDER_FREEZE" and r["source_id"] in demand_bucket_ids
         )
-        # Free spendable cash right now (before counting bill allocations, vs after bill allocations)
-        available_cash_before_bills_fen = max(0, demand_cash_fen - reserve_included_fen)
-        order_cash_freeze_fen = sum(r["amount_fen"] for r in active_res if r["purpose"] == "ORDER_FREEZE")
-        bill_reserved_fen = sum(r["amount_fen"] for r in active_res if r["purpose"] == "BILL_ALLOCATION")
+        bill_reserved_fen = sum(
+            r["amount_fen"]
+            for r in active_res
+            if r["purpose"] == "BILL_ALLOCATION" and r["source_id"] in demand_bucket_ids
+        )
         available_cash_fen = max(0, demand_cash_fen - reserve_included_fen - order_cash_freeze_fen)
         unallocated_cash_fen = max(0, available_cash_fen - bill_reserved_fen)
 
         in_transit_receivable_fen = sum(
-            r["net_fen"] for r in receivables if r["status"] in ("PENDING", "DELAYED")
+            r["net_fen"]
+            for r in receivables
+            if r["status"] in ("PENDING", "DELAYED") and (r.get("direction") or "RECEIVABLE") == "RECEIVABLE"
+        )
+        trade_payables_fen = sum(
+            r["net_fen"]
+            for r in receivables
+            if r["status"] in ("PENDING", "DELAYED") and (r.get("direction") or "RECEIVABLE") == "PAYABLE"
         )
         fund_market_value_fen = sum(p["market_value_fen"] for p in positions)
         fund_locked_fen = sum(p["locked_fen"] for p in positions)
-        recognized_liabilities_fen = sum(
+        bill_liabilities_fen = sum(
             b["outstanding_fen"]
             for b in bills
             if b["charge_state"] in ("DUE", "OVERDUE", "PARTLY_CURED")
         )
+        recognized_liabilities_fen = bill_liabilities_fen + trade_payables_fen
 
         total_assets_fen = (
             demand_cash_fen
@@ -1819,6 +2104,100 @@ class HouseholdLedger:
             + fund_market_value_fen
         )
         net_worth_fen = total_assets_fen - recognized_liabilities_fen
+
+        # Enrich every bill with authoritative S05 / U1.05 coverage & gap projection!
+        res_by_bill: Dict[str, List[Dict[str, Any]]] = {}
+        for r in active_res:
+            if r["purpose"] == "BILL_ALLOCATION" and r["bill_id"]:
+                res_by_bill.setdefault(r["bill_id"], []).append(
+                    {"source_id": r["source_id"], "reserved_fen": int(r["amount_fen"])}
+                )
+        pending_receivables = [
+            r for r in receivables
+            if r["status"] in ("PENDING", "DELAYED") and (r.get("direction") or "RECEIVABLE") == "RECEIVABLE"
+        ]
+        locked_tds = [b for b in buckets if b["kind"] == "TERM_DEPOSIT" and b["status"] == "LOCKED"]
+        sync_status = acct["sync_status"] if "sync_status" in acct.keys() else "synced"
+
+        bill_coverage_list: List[Dict[str, Any]] = []
+        any_pending = sync_status != "synced"
+        any_shortfall = False
+        total_confirmed_gap_fen: Optional[int] = 0
+        for b in bills:
+            bid = b["bill_id"]
+            out_fen = int(b["outstanding_fen"])
+            funding_legs = res_by_bill.get(bid, [])
+            confirmed_funding = sum(leg["reserved_fen"] for leg in funding_legs)
+            expected_extra = sum(
+                int(r["net_fen"])
+                for r in pending_receivables
+                if parse_rfc3339(r["expected_at"]) <= parse_rfc3339(b["due_at"])
+            )
+            reason_codes: List[str] = []
+            if reserve_included_fen > 0:
+                reason_codes.append("RESERVE_PROTECTED")
+            has_ambiguous_td = False
+            for td in locked_tds:
+                rel = self._is_deposit_confirmed_before_bill(td, b)
+                if rel == "AFTER":
+                    reason_codes.append("DEPOSIT_AFTER_DUE")
+                elif rel == "AMBIGUOUS_SAME_MONTH":
+                    has_ambiguous_td = True
+                    reason_codes.append("SAME_MONTH_ORDER_AMBIGUOUS")
+
+            if sync_status != "synced" or has_ambiguous_td or not bool(b.get("due_date_known", 1)):
+                gap_val: Optional[int] = None
+                cov_status = "pending"
+                any_pending = True
+            elif out_fen == 0:
+                gap_val = 0
+                cov_status = "covered"
+            else:
+                gap_val = max(0, out_fen - confirmed_funding)
+                cov_status = "covered" if gap_val == 0 else "shortfall"
+                if gap_val > 0:
+                    any_shortfall = True
+
+            b["confirmed_funding_fen"] = confirmed_funding
+            b["expected_extra_by_due_fen"] = expected_extra
+            b["gap_fen"] = gap_val
+            b["coverage_status"] = cov_status
+            b["funding"] = funding_legs
+            b["reason_codes"] = sorted(set(reason_codes))
+            bill_coverage_list.append(
+                {
+                    "bill_id": bid,
+                    "currency": acct["currency"],
+                    "outstanding_fen": out_fen,
+                    "confirmed_funding_fen": confirmed_funding,
+                    "expected_extra_by_due_fen": expected_extra,
+                    "gap_fen": gap_val,
+                    "coverage_status": cov_status,
+                    "due_at": b["due_at"],
+                    "funding": funding_legs,
+                    "snapshot_version": int(acct["account_version"]),
+                    "reason_codes": b["reason_codes"],
+                }
+            )
+            if total_confirmed_gap_fen is not None:
+                if gap_val is None:
+                    total_confirmed_gap_fen = None
+                else:
+                    total_confirmed_gap_fen += gap_val
+
+        if sync_status != "synced":
+            summary_coverage_status = "pending_sync"
+            total_confirmed_gap_fen = None
+        elif not bills:
+            summary_coverage_status = "no_bill"
+            total_confirmed_gap_fen = 0
+        elif any_pending:
+            summary_coverage_status = "pending"
+            total_confirmed_gap_fen = None
+        elif any_shortfall:
+            summary_coverage_status = "shortfall"
+        else:
+            summary_coverage_status = "covered"
 
         # Journal balance verification
         bal_rows = conn.execute(
@@ -1858,11 +2237,16 @@ class HouseholdLedger:
             "bill_reserved_fen": bill_reserved_fen,
             "term_deposit_locked_fen": term_deposit_locked_fen,
             "in_transit_receivable_fen": in_transit_receivable_fen,
+            "trade_payables_fen": trade_payables_fen,
             "fund_market_value_fen": fund_market_value_fen,
             "fund_locked_fen": fund_locked_fen,
             "recognized_liabilities_fen": recognized_liabilities_fen,
             "total_assets_fen": total_assets_fen,
             "net_worth_fen": net_worth_fen,
+            "sync_status": sync_status,
+            "summary_coverage_status": summary_coverage_status,
+            "total_confirmed_gap_fen": total_confirmed_gap_fen,
+            "bill_coverage": bill_coverage_list,
             "journal_balanced": journal_balanced,
             "buckets": buckets,
             "positions": positions,
@@ -1912,11 +2296,23 @@ class HouseholdLedger:
         account_id: str,
         branch_id: Optional[str] = None,
         forged_owner_id: Optional[str] = None,
+        requested_role: Optional[str] = None,
+        as_of: Optional[str] = None,
     ) -> Dict[str, Any]:
         with self._read_conn() as conn:
-            sess = self._authenticate_tx(conn, token)
-            self._authorize_account_tx(conn, sess, account_id, branch_id, forged_owner_id)
+            sess = self._authenticate_tx(conn, token, check_clock_iso=as_of)
+            self._authorize_account_tx(conn, sess, account_id, branch_id, forged_owner_id, requested_role)
             return self._compute_snapshot_tx(conn, account_id)
+
+    def set_sync_status(self, token: str, account_id: str, sync_status: str) -> Dict[str, Any]:
+        """Set account sync status ('synced' | 'pending_sync') for U1.05 state distinction."""
+        if sync_status not in ("synced", "pending_sync"):
+            raise LedgerError("INVALID_SYNC_STATUS", f"非法同步状态: {sync_status}", 422)
+        with self._write_tx() as conn:
+            sess = self._authenticate_tx(conn, token)
+            self._authorize_account_tx(conn, sess, account_id)
+            conn.execute("UPDATE accounts SET sync_status = ? WHERE account_id = ?", (sync_status, account_id))
+            return {"account_id": account_id, "sync_status": sync_status}
 
     # -------------------------------------------------------------------------
     # Goals, Facts, Reserve Config & Multi-Bill Cash Reservations (`T013`, `T014`, `T015`, `T020`, `T025`)
@@ -2424,12 +2820,18 @@ class HouseholdLedger:
         self, conn: sqlite3.Connection, acct: sqlite3.Row
     ) -> Dict[str, Any]:
         """
-        Enforce `T015`: allocate available cash & maturing deposits across planned/due bills
-        strictly by priority & due date so sum(active reservations for source) <= available_fen.
+        Enforce `T015` & `U1.06`: allocate available cash & confirmed maturing deposits across
+        planned/due bills using incremental Edmonds-Karp max-flow in strict priority order.
+        Guarantees:
+          1. sum(active reservations for source) <= available_fen (zero double allocation)
+          2. Strict priority ordering when shortfalls are unavoidable (`T015`)
+          3. Optimal eligibility-aware re-routing so specialized late-maturing deposits cover
+             eligible late bills instead of wasting early demand cash (`U1.06`)!
         """
+        from collections import deque
+
         account_id = acct["account_id"]
         now_utc = to_utc_iso(acct["clock_at"])
-        # Release previous BILL_ALLOCATION reservations cleanly before reallocating
         conn.execute(
             "UPDATE reservations SET released_at = ? WHERE account_id = ? AND purpose = 'BILL_ALLOCATION' AND released_at IS NULL",
             (now_utc, account_id),
@@ -2438,86 +2840,134 @@ class HouseholdLedger:
             "SELECT * FROM cash_accounts WHERE account_id = ? AND kind = 'DEMAND_CASH' LIMIT 1",
             (account_id,),
         ).fetchone()
-        order_freeze_row = conn.execute(
-            "SELECT COALESCE(SUM(amount_fen), 0) AS s FROM reservations WHERE account_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
-            (account_id,),
-        ).fetchone()
+        demand_order_freeze = 0
+        if demand:
+            row_f = conn.execute(
+                "SELECT COALESCE(SUM(amount_fen), 0) AS s FROM reservations WHERE account_id = ? AND source_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+                (account_id, demand["bucket_id"]),
+            ).fetchone()
+            demand_order_freeze = int(row_f["s"])
         demand_avail = max(
             0,
-            int(demand["settled_fen"]) - int(demand["reserve_included_fen"]) - int(order_freeze_row["s"]),
+            int(demand["settled_fen"]) - int(demand["reserve_included_fen"]) - demand_order_freeze,
         ) if demand else 0
 
         tds = [
             dict(r)
             for r in conn.execute(
-                "SELECT * FROM cash_accounts WHERE account_id = ? AND kind = 'TERM_DEPOSIT' AND status = 'LOCKED' ORDER BY maturity_at ASC",
+                "SELECT * FROM cash_accounts WHERE account_id = ? AND kind = 'TERM_DEPOSIT' AND status = 'LOCKED' ORDER BY maturity_at ASC, bucket_id ASC",
                 (account_id,),
             ).fetchall()
         ]
-        td_remaining: Dict[str, int] = {t["bucket_id"]: int(t["settled_fen"]) for t in tds}
+        bills = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT * FROM bills
+                WHERE account_id = ? AND charge_state IN ('PLANNED','DUE','OVERDUE','PARTLY_CURED') AND outstanding_fen > 0
+                ORDER BY priority ASC, due_at ASC, bill_id ASC
+                """,
+                (account_id,),
+            ).fetchall()
+        ]
 
-        bills = conn.execute(
-            """
-            SELECT * FROM bills
-            WHERE account_id = ? AND charge_state IN ('PLANNED','DUE','OVERDUE','PARTLY_CURED') AND outstanding_fen > 0
-            ORDER BY priority ASC, due_at ASC, bill_id ASC
-            """,
-            (account_id,),
-        ).fetchall()
+        # Build flow network: SRC -> source_node -> bill_node -> SNK
+        # Order sources so specialized term deposits are explored BEFORE general demand cash!
+        src_nodes: List[Tuple[str, str, int, Optional[Dict[str, Any]]]] = []
+        for td in tds:
+            if int(td["settled_fen"]) > 0:
+                src_nodes.append((td["bucket_id"], "TERM_DEPOSIT", int(td["settled_fen"]), td))
+        if demand and demand_avail > 0:
+            src_nodes.append((demand["bucket_id"], "DEMAND_CASH", demand_avail, None))
 
-        rem_demand = demand_avail
+        cap: Dict[str, Dict[str, int]] = {"SRC": {}, "SNK": {}}
+
+        def _add_edge(u: str, v: str, c: int) -> None:
+            cap.setdefault(u, {})
+            cap.setdefault(v, {})
+            cap[u][v] = cap[u].get(v, 0) + c
+            cap[v].setdefault(u, 0)
+
+        for sid, _kind, amt, _td in src_nodes:
+            _add_edge("SRC", f"S:{sid}", amt)
+
+        # Incrementally add each bill in priority order & push max flow to SNK!
+        for b in bills:
+            bid = b["bill_id"]
+            bnode = f"B:{bid}"
+            need = int(b["outstanding_fen"])
+            _add_edge(bnode, "SNK", need)
+            for sid, skind, amt, td_obj in src_nodes:
+                if skind == "DEMAND_CASH":
+                    _add_edge(f"S:{sid}", bnode, min(need, amt))
+                elif td_obj is not None and self._is_deposit_confirmed_before_bill(td_obj, b) == "BEFORE":
+                    _add_edge(f"S:{sid}", bnode, min(need, amt))
+
+            # Augment flow via BFS (Edmonds-Karp) until no augmenting path to SNK exists
+            while True:
+                parent: Dict[str, Optional[str]] = {"SRC": None}
+                q: deque[str] = deque(["SRC"])
+                while q and "SNK" not in parent:
+                    u = q.popleft()
+                    for v, rem_c in cap.get(u, {}).items():
+                        if rem_c > 0 and v not in parent:
+                            parent[v] = u
+                            q.append(v)
+                if "SNK" not in parent:
+                    break
+                push = 10**18
+                v = "SNK"
+                while parent[v] is not None:
+                    u = parent[v]
+                    assert u is not None
+                    push = min(push, cap[u][v])
+                    v = u
+                v = "SNK"
+                while parent[v] is not None:
+                    u = parent[v]
+                    assert u is not None
+                    cap[u][v] -= push
+                    cap[v][u] += push
+                    v = u
+
+        # Read final allocated flows from reverse edges B:bid -> S:sid and persist reservations!
+        demand_allocated = 0
         per_bill: List[Dict[str, Any]] = []
         conflict_detected = False
 
         for b in bills:
+            bid = b["bill_id"]
+            bnode = f"B:{bid}"
             need = int(b["outstanding_fen"])
-            alloc_demand = min(need, rem_demand)
-            if alloc_demand > 0 and demand:
-                rem_demand -= alloc_demand
-                conn.execute(
-                    """
-                    INSERT INTO reservations(
-                        allocation_id, household_id, account_id, run_id, branch_id,
-                        source_id, purpose, goal_id, bill_id, order_id, amount_fen,
-                        released_at, expires_at, created_at, schema_version
-                    ) VALUES (?,?,?,?,?,?,'BILL_ALLOCATION',?,?,NULL,?,NULL,?,?,?)
-                    """,
-                    (
-                        new_id("res"), acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
-                        demand["bucket_id"], b["goal_id"], b["bill_id"], alloc_demand, b["due_at"], now_utc, SCHEMA_VERSION,
-                    ),
-                )
-            need_after_demand = need - alloc_demand
+            alloc_demand = 0
             alloc_td = 0
-            for td in tds:
-                if need_after_demand <= 0:
-                    break
-                if self._is_deposit_confirmed_before_bill(td, dict(b)) == "BEFORE":
-                    avail_td = td_remaining[td["bucket_id"]]
-                    take = min(need_after_demand, avail_td)
-                    if take > 0:
-                        td_remaining[td["bucket_id"]] -= take
-                        alloc_td += take
-                        need_after_demand -= take
-                        conn.execute(
-                            """
-                            INSERT INTO reservations(
-                                allocation_id, household_id, account_id, run_id, branch_id,
-                                source_id, purpose, goal_id, bill_id, order_id, amount_fen,
-                                released_at, expires_at, created_at, schema_version
-                            ) VALUES (?,?,?,?,?,?,'BILL_ALLOCATION',?,?,NULL,?,NULL,?,?,?)
-                            """,
-                            (
-                                new_id("res"), acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
-                                td["bucket_id"], b["goal_id"], b["bill_id"], take, b["due_at"], now_utc, SCHEMA_VERSION,
-                            ),
-                        )
+            for sid, skind, _amt, _td in src_nodes:
+                flow = cap.get(bnode, {}).get(f"S:{sid}", 0)
+                if flow > 0:
+                    if skind == "DEMAND_CASH":
+                        alloc_demand += flow
+                        demand_allocated += flow
+                    else:
+                        alloc_td += flow
+                    conn.execute(
+                        """
+                        INSERT INTO reservations(
+                            allocation_id, household_id, account_id, run_id, branch_id,
+                            source_id, purpose, goal_id, bill_id, order_id, amount_fen,
+                            released_at, expires_at, created_at, schema_version
+                        ) VALUES (?,?,?,?,?,?,'BILL_ALLOCATION',?,?,NULL,?,NULL,?,?,?)
+                        """,
+                        (
+                            new_id("res"), acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                            sid, b["goal_id"], bid, flow, b["due_at"], now_utc, SCHEMA_VERSION,
+                        ),
+                    )
             gap = need - alloc_demand - alloc_td
             if gap > 0 and len(bills) > 1:
                 conflict_detected = True
             per_bill.append(
                 {
-                    "bill_id": b["bill_id"],
+                    "bill_id": bid,
                     "purpose": b["purpose"],
                     "priority": b["priority"],
                     "due_at": b["due_at"],
@@ -2532,8 +2982,8 @@ class HouseholdLedger:
 
         return {
             "demand_available_fen": demand_avail,
-            "demand_allocated_fen": demand_avail - rem_demand,
-            "demand_unallocated_fen": rem_demand,
+            "demand_allocated_fen": demand_allocated,
+            "demand_unallocated_fen": max(0, demand_avail - demand_allocated),
             "conflict_detected": conflict_detected,
             "bills": per_bill,
         }
@@ -2546,14 +2996,31 @@ class HouseholdLedger:
         amount_fen: int,
         purpose: str = "BILL_ALLOCATION",
         bill_id: Optional[str] = None,
+        idem_key: Optional[str] = None,
+        allow_partial: bool = False,
     ) -> Dict[str, Any]:
-        """Direct reservation guard verifying `sum(active reservations for source) <= available_fen` (`T015`)."""
+        """Direct reservation guard verifying `sum(active reservations for source) <= available_fen` (`T015`, `U1.08`)."""
         amt = int(amount_fen)
         if amt <= 0:
             raise LedgerError("INVALID_AMOUNT", "预留金额必须大于0", 422)
+        payload_digest = sha256_hex(
+            {
+                "account_id": account_id,
+                "source_id": source_id,
+                "amount_fen": amt,
+                "purpose": purpose,
+                "bill_id": bill_id,
+                "allow_partial": allow_partial,
+            }
+        )
         with self._write_tx() as conn:
             sess = self._authenticate_tx(conn, token)
             acct = self._authorize_account_tx(conn, sess, account_id)
+            cached = self._check_idempotency_tx(
+                conn, sess["principal"], account_id, "reserve_cash_explicit", idem_key, payload_digest
+            )
+            if cached is not None:
+                return cached
             bucket = conn.execute(
                 "SELECT * FROM cash_accounts WHERE account_id = ? AND bucket_id = ?",
                 (account_id, source_id),
@@ -2566,13 +3033,20 @@ class HouseholdLedger:
                 (account_id, source_id),
             ).fetchone()
             used = int(cur["s"])
+            free = max(0, avail - used)
+            actual_amt = amt
+            partial = False
             if used + amt > avail:
-                raise LedgerError(
-                    "RESERVATION_EXCEEDS_AVAILABLE",
-                    f"资金占用超限: 已占用 {used} + 本次 {amt} > 可用 {avail}",
-                    409,
-                    details={"source_id": source_id, "available_fen": avail, "already_reserved_fen": used, "requested_fen": amt},
-                )
+                if allow_partial and free > 0:
+                    actual_amt = free
+                    partial = True
+                else:
+                    raise LedgerError(
+                        "RESERVATION_EXCEEDS_AVAILABLE",
+                        f"资金占用超限: 已占用 {used} + 本次 {amt} > 可用 {avail}",
+                        409,
+                        details={"source_id": source_id, "available_fen": avail, "already_reserved_fen": used, "requested_fen": amt},
+                    )
             alloc_id = new_id("res")
             now_utc = to_utc_iso(acct["clock_at"])
             conn.execute(
@@ -2583,9 +3057,20 @@ class HouseholdLedger:
                     released_at, expires_at, created_at, schema_version
                 ) VALUES (?,?,?,?,?,?,?,NULL,?,NULL,?,NULL,NULL,?,?)
                 """,
-                (alloc_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"], source_id, purpose, bill_id, amt, now_utc, SCHEMA_VERSION),
+                (alloc_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"], source_id, purpose, bill_id, actual_amt, now_utc, SCHEMA_VERSION),
             )
-            return {"allocation_id": alloc_id, "source_id": source_id, "amount_fen": amt, "remaining_source_fen": avail - used - amt}
+            resp = {
+                "allocation_id": alloc_id,
+                "source_id": source_id,
+                "requested_fen": amt,
+                "amount_fen": actual_amt,
+                "partial": partial,
+                "remaining_source_fen": avail - used - actual_amt,
+            }
+            self._record_idempotency_tx(
+                conn, sess["principal"], account_id, "reserve_cash_explicit", idem_key, payload_digest, alloc_id, resp, now_utc
+            )
+            return resp
 
     def _is_deposit_confirmed_before_bill(self, td: Dict[str, Any], bill: Dict[str, Any]) -> str:
         """
@@ -2636,7 +3121,7 @@ class HouseholdLedger:
         return ids
 
     # -------------------------------------------------------------------------
-    # Cash Calendar (`GET /accounts/{id}/calendar`)
+    # Cash Calendar (`GET /accounts/{id}/calendar`, `U1.07`, `U1.09`)
     # -------------------------------------------------------------------------
 
     def get_cash_calendar(
@@ -2644,57 +3129,164 @@ class HouseholdLedger:
         token: str,
         account_id: str,
         horizon_months: int = 6,
+        window_days: Optional[int] = None,
+        from_at: Optional[str] = None,
+        to_at: Optional[str] = None,
+        tz_name: str = "Asia/Shanghai",
+        holidays: Optional[Sequence[str]] = None,
+        same_day_time_order_known: bool = True,
     ) -> Dict[str, Any]:
+        """
+        Build cash calendar with ZERO in-transit double-counting (`U1.07`) and full edge handling (`U1.09`):
+          - Starting confirmed AND starting projected BOTH equal today's settled available cash
+            (in-transit proceeds are added ONCE on their expected_at date, NEVER pre-added + re-added!)
+          - Prior overdue unpaid bills (`due_at < window_start`) explicitly included in `prior_overdue_fen`
+          - Out-of-window events (`dt > window_end`) excluded from window balances
+          - Holidays roll inflow/settlement dates forward to next business day
+          - Same-day ambiguous ordering (`same_day_time_order_known=False`) emits dual branches
+            (`pay_first_branch` vs `receive_first_branch`)
+        """
+        try:
+            from zoneinfo import ZoneInfo
+
+            tz_obj = ZoneInfo(tz_name)
+        except Exception:
+            tz_obj = SHANGHAI_TZ
+
+        holiday_set = set(holidays or [])
+
+        def _roll_holiday(dt: datetime, is_inflow: bool) -> datetime:
+            if not is_inflow or not holiday_set:
+                return dt
+            cur = dt.astimezone(tz_obj)
+            while cur.strftime("%Y-%m-%d") in holiday_set or cur.weekday() >= 5:
+                cur = cur + timedelta(days=1)
+            return cur
+
         with self._read_conn() as conn:
             sess = self._authenticate_tx(conn, token)
             acct = self._authorize_account_tx(conn, sess, account_id)
             snap = self._compute_snapshot_tx(conn, account_id)
-            running_confirmed = snap["available_cash_fen"]
-            running_projected = snap["available_cash_fen"] + snap["in_transit_receivable_fen"]
-            first_shortfall_at: Optional[str] = None
 
-            events: List[Tuple[str, str, int, bool]] = []
+            as_of_dt = parse_rfc3339(acct["clock_at"]).astimezone(tz_obj)
+            win_start = parse_rfc3339(from_at).astimezone(tz_obj) if from_at else as_of_dt
+            if to_at:
+                win_end = parse_rfc3339(to_at).astimezone(tz_obj)
+            elif window_days is not None:
+                win_end = win_start + timedelta(days=int(window_days))
+            else:
+                win_end = parse_rfc3339(add_months_iso(win_start.isoformat(), horizon_months)).astimezone(tz_obj)
+
+            # Separate prior overdue bills (< win_start) from in-window & out-of-window events!
+            prior_overdue_fen = 0
+            out_of_window_count = 0
+            raw_events: List[Tuple[datetime, str, int, bool]] = []
+
             for b in snap["buckets"]:
                 if b["kind"] == "TERM_DEPOSIT" and b["status"] == "LOCKED" and b["maturity_at"]:
-                    events.append((b["maturity_at"], f"DEPOSIT_MATURITY:{b['bucket_id']}", int(b["settled_fen"]), True))
-            for r in snap["receivables"]:
-                if r["status"] in ("PENDING", "DELAYED"):
-                    events.append((r["expected_at"], f"EXPECTED_SETTLEMENT:{r['settlement_id']}", int(r["net_fen"]), False))
-            for bl in snap["bills"]:
-                if bl["outstanding_fen"] > 0:
-                    events.append((bl["due_at"], f"BILL_DUE:{bl['bill_id']}", -int(bl["outstanding_fen"]), True))
-            events.sort(key=lambda x: (parse_rfc3339(x[0]), -x[2]))
+                    dt = _roll_holiday(parse_rfc3339(b["maturity_at"]).astimezone(tz_obj), True)
+                    if dt > win_end:
+                        out_of_window_count += 1
+                    else:
+                        raw_events.append((dt, f"DEPOSIT_MATURITY:{b['bucket_id']}", int(b["settled_fen"]), True))
 
-            timeline = []
-            for dt_iso, label, delta, is_confirmed in events:
-                if is_confirmed:
-                    running_confirmed += delta
-                    running_projected += delta
+            for r in snap["receivables"]:
+                if r["status"] in ("PENDING", "DELAYED") and (r.get("direction") or "RECEIVABLE") == "RECEIVABLE":
+                    dt = _roll_holiday(parse_rfc3339(r["expected_at"]).astimezone(tz_obj), True)
+                    if dt > win_end:
+                        out_of_window_count += 1
+                    else:
+                        raw_events.append((dt, f"EXPECTED_SETTLEMENT:{r['settlement_id']}", int(r["net_fen"]), False))
+
+            for bl in snap["bills"]:
+                if int(bl["outstanding_fen"]) <= 0:
+                    continue
+                dt = parse_rfc3339(bl["due_at"]).astimezone(tz_obj)
+                if dt < win_start or bl["charge_state"] in ("OVERDUE", "PARTLY_CURED"):
+                    prior_overdue_fen += int(bl["outstanding_fen"])
+                elif dt > win_end:
+                    out_of_window_count += 1
                 else:
-                    running_projected += delta
-                if running_confirmed < 0 and first_shortfall_at is None:
-                    first_shortfall_at = dt_iso
-                timeline.append(
-                    {
-                        "date": dt_iso,
-                        "event": label,
-                        "delta_fen": delta,
-                        "confirmed_column": is_confirmed,
-                        "confirmed_available_fen": running_confirmed,
-                        "projected_available_fen": running_projected,
+                    raw_events.append((dt, f"BILL_DUE:{bl['bill_id']}", -int(bl["outstanding_fen"]), True))
+
+            # Starting balance at as_of: BOTH confirmed & projected start at settled available cash minus prior overdue!
+            start_confirmed = snap["available_cash_fen"] - prior_overdue_fen
+            start_projected = snap["available_cash_fen"] - prior_overdue_fen
+
+            def _simulate_order(ev_list: List[Tuple[datetime, str, int, bool]]) -> Tuple[List[Dict[str, Any]], Optional[str], int]:
+                rc = start_confirmed
+                rp = start_projected
+                first_sf: Optional[str] = win_start.isoformat() if rc < 0 else None
+                min_proj = rp
+                tl: List[Dict[str, Any]] = []
+                for dt_obj, label, delta, is_conf in ev_list:
+                    if is_conf:
+                        rc += delta
+                        rp += delta
+                    else:
+                        rp += delta
+                    if rc < 0 and first_sf is None:
+                        first_sf = dt_obj.isoformat()
+                    if rp < min_proj:
+                        min_proj = rp
+                    tl.append(
+                        {
+                            "date": dt_obj.isoformat(),
+                            "business_date": dt_obj.strftime("%Y-%m-%d"),
+                            "event": label,
+                            "delta_fen": delta,
+                            "confirmed_column": is_conf,
+                            "confirmed_available_fen": rc,
+                            "projected_available_fen": rp,
+                        }
+                    )
+                return tl, first_sf, min_proj
+
+            # Normal exact chronological order (inflows before outflows at identical instant)
+            ev_receive_first = sorted(raw_events, key=lambda x: (x[0].strftime("%Y-%m-%d") if not same_day_time_order_known else x[0].isoformat(), -x[2]))
+            timeline, first_shortfall_at, min_proj = _simulate_order(ev_receive_first)
+
+            # Check if same calendar day has BOTH an inflow and an outflow when time order is unknown (`U1.09`)
+            dual_branches: Optional[Dict[str, Any]] = None
+            if not same_day_time_order_known:
+                by_day: Dict[str, List[int]] = {}
+                for dt_obj, _lbl, delta, _c in raw_events:
+                    by_day.setdefault(dt_obj.strftime("%Y-%m-%d"), []).append(delta)
+                ambiguous_days = [d for d, deltas in by_day.items() if any(x > 0 for x in deltas) and any(x < 0 for x in deltas)]
+                if ambiguous_days:
+                    ev_pay_first = sorted(raw_events, key=lambda x: (x[0].strftime("%Y-%m-%d"), x[2]))
+                    tl_pf, sf_pf, min_pf = _simulate_order(ev_pay_first)
+                    dual_branches = {
+                        "ambiguous_dates": sorted(ambiguous_days),
+                        "pay_first_branch": {
+                            "first_shortfall_at": sf_pf,
+                            "min_projected_available_fen": min_pf,
+                            "timeline": tl_pf,
+                        },
+                        "receive_first_branch": {
+                            "first_shortfall_at": first_shortfall_at,
+                            "min_projected_available_fen": min_proj,
+                            "timeline": timeline,
+                        },
                     }
-                )
+
             return {
-                "as_of": acct["clock_at"],
+                "as_of": as_of_dt.isoformat(),
+                "timezone": tz_name,
+                "window_start": win_start.isoformat(),
+                "window_end": win_end.isoformat(),
                 "starting_confirmed_available_fen": snap["available_cash_fen"],
-                "starting_projected_available_fen": snap["available_cash_fen"] + snap["in_transit_receivable_fen"],
+                "starting_projected_available_fen": snap["available_cash_fen"],
+                "prior_overdue_fen": prior_overdue_fen,
+                "out_of_window_events_count": out_of_window_count,
                 "reserve_protected_fen": snap["total_reserve_fen"],
                 "first_shortfall_at": first_shortfall_at,
+                "dual_branches": dual_branches,
                 "timeline": timeline,
             }
 
     # -------------------------------------------------------------------------
-    # Preview (Read-Only, Zero Side Effects `T010`)
+    # Preview (Read-Only, Zero Side Effects `T010`, `U2.01`)
     # -------------------------------------------------------------------------
 
     def preview_action(
@@ -2704,7 +3296,14 @@ class HouseholdLedger:
         bill_id: Optional[str] = None,
         asset_id: Optional[str] = None,
         redeem_gross_fen: Optional[int] = None,
+        action_kind: str = "SELL",
+        qty: Optional[str] = None,
+        unit_price_fen: Optional[int] = None,
+        fixed_fee_fen: Optional[int] = None,
     ) -> Dict[str, Any]:
+        act = action_kind.upper()
+        if act not in ("HOLD", "BUY", "SELL", "CANCEL"):
+            raise LedgerError("INVALID_PREVIEW_ACTION", f"非法预览动作: {action_kind}", 422)
         with self._read_conn() as conn:
             sess = self._authenticate_tx(conn, token)
             acct = self._authorize_account_tx(conn, sess, account_id)
@@ -2715,22 +3314,48 @@ class HouseholdLedger:
             elif snap["positions"]:
                 pos = snap["positions"][0]
             fee_bps = 10
-            if pos:
-                inst = conn.execute("SELECT fee_bps, min_order_fen FROM instruments WHERE instrument_id = ?", (pos["asset_id"],)).fetchone()
+            target_asset = asset_id or (pos["asset_id"] if pos else None)
+            if target_asset:
+                inst = conn.execute("SELECT fee_bps, min_order_fen, nav_fen FROM instruments WHERE instrument_id = ?", (target_asset,)).fetchone()
                 if inst:
                     fee_bps = int(inst["fee_bps"])
-            g = int(redeem_gross_fen or 0)
-            f = calc_fee_fen(g, fee_bps)
+            if act in ("HOLD", "CANCEL"):
+                g = 0
+                f = 0
+                net = 0
+                cash_delta = 0
+            elif act == "BUY":
+                up = int(unit_price_fen or (pos["unit_price_fen"] if pos else 100))
+                q_dec = Decimal(str(qty or "0"))
+                g = int(redeem_gross_fen) if redeem_gross_fen is not None else int((q_dec * Decimal(up)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+                f = int(fixed_fee_fen) if fixed_fee_fen is not None else calc_fee_fen(g, fee_bps)
+                net = g + f
+                cash_delta = -net
+            else:
+                g = int(redeem_gross_fen or 0)
+                f = int(fixed_fee_fen) if fixed_fee_fen is not None else calc_fee_fen(g, fee_bps)
+                net = max(0, g - f)
+                cash_delta = net
             return {
                 "preview_only": True,
                 "mutated": False,
+                "action_kind": act,
                 "account_version": acct["account_version"],
-                "asset_id": pos["asset_id"] if pos else None,
+                "basis": {
+                    "account_version": int(acct["account_version"]),
+                    "fact_version": int(acct["fact_version"]),
+                    "constraint_version": int(acct["constraint_version"]),
+                    "market_snapshot_id": str(acct["market_snapshot_id"]),
+                    "as_of": to_shanghai_iso(acct["clock_at"]),
+                },
+                "asset_id": target_asset,
                 "proposed_gross_fen": g,
                 "estimated_fee_fen": f,
-                "estimated_net_fen": max(0, g - f),
+                "estimated_net_fen": net,
+                "estimated_cash_delta_fen": cash_delta,
                 "current_available_cash_fen": snap["available_cash_fen"],
                 "current_net_worth_fen": snap["net_worth_fen"],
+                "snapshot_digest": snap["snapshot_digest"],
             }
 
     # -------------------------------------------------------------------------
@@ -2744,20 +3369,24 @@ class HouseholdLedger:
         bill_id: Optional[str] = None,
         payment_fact_confirmed: bool = True,
         custom_redeem_gross_fen: Optional[int] = None,
+        share_rounding_mode: str = "fen",
         request_id: Optional[str] = None,
         idem_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Generate a strict `proposal.v1` compliant proposal + `tool_receipt.v1` calculation receipts!
-        Handles H1–H6, T013, T014 (same-month ambiguity & unknown early withdrawal terms), T015, T018, T019.
+        Handles H1–H6 (both fen-precision and whole-share `U2.08`), T013, T014, T015, T018, T019.
         """
         req_id = request_id or new_id("req")
+        if share_rounding_mode not in ("fen", "whole_share"):
+            raise LedgerError("INVALID_ROUNDING_MODE", f"非法份额舍入模式: {share_rounding_mode}", 422)
         payload_digest = sha256_hex(
             {
                 "account_id": account_id,
                 "bill_id": bill_id,
                 "payment_fact_confirmed": payment_fact_confirmed,
                 "custom_redeem_gross_fen": custom_redeem_gross_fen,
+                "share_rounding_mode": share_rounding_mode,
             }
         )
         with self._write_tx() as conn:
@@ -3034,12 +3663,23 @@ class HouseholdLedger:
                     option_rows_extra.append((pos["asset_id"] if pos else None, {"projected_free_cash_after_bill_fen": projected_free_cash_after_bill_fen}))
                     status = "REVIEW_PENDING"
                 else:
-                    # Need redemption!
-                    gross_needed = solve_gross_for_net_fen(net_gap_fen, fund_avail_fen, fee_bps)
-                    fee_needed = calc_fee_fen(gross_needed, fee_bps)
-                    net_proceeds = max(0, gross_needed - fee_needed)
+                    # Need redemption! Support both continuous fen-precision and whole-share (`U2.08`!)
+                    unit_price_fen = int(pos["unit_price_fen"]) if pos else 100
+                    whole_info = solve_whole_unit_gross_for_net_fen(net_gap_fen, fund_avail_fen, unit_price_fen, fee_bps)
+                    meta["whole_share_quote"] = whole_info
+                    if share_rounding_mode == "whole_share":
+                        gross_needed = whole_info["gross_fen"]
+                        fee_needed = whole_info["fee_fen"]
+                        net_proceeds = whole_info["net_fen"]
+                        residue_fen = whole_info["residue_fen"]
+                    else:
+                        gross_needed = solve_gross_for_net_fen(net_gap_fen, fund_avail_fen, fee_bps)
+                        fee_needed = calc_fee_fen(gross_needed, fee_bps)
+                        net_proceeds = max(0, gross_needed - fee_needed)
+                        residue_fen = max(0, net_proceeds - net_gap_fen)
                     residual_gap = max(0, net_gap_fen - net_proceeds)
                     infeasible = residual_gap > 0
+                    meta["residue_fen"] = residue_fen
 
                     rcpt = self._record_tool_receipt_tx(
                         conn, acct, req_id, "cashflow_gap_calculator",
@@ -3203,6 +3843,178 @@ class HouseholdLedger:
             )
             return resp
 
+    def create_buy_proposal(
+        self,
+        token: str,
+        account_id: str,
+        asset_id: str,
+        qty: str,
+        unit_price_fen: int,
+        fixed_fee_fen: Optional[int] = None,
+        fee_bps: int = 0,
+        ticker: Optional[str] = None,
+        min_order_fen: int = 100,
+        request_id: Optional[str] = None,
+        idem_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Create a strict `proposal.v1` BUY proposal (HOLD + REBALANCE[BUY]) for `U2.03`/`U2.04`."""
+        req_id = request_id or new_id("req")
+        q_dec = Decimal(str(qty))
+        up = int(unit_price_fen)
+        if q_dec <= 0 or up <= 0:
+            raise LedgerError("INVALID_BUY_SPEC", "买入份额和单价必须大于0", 422)
+        gross_fen = int((q_dec * Decimal(up)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        fee_fen = int(fixed_fee_fen) if fixed_fee_fen is not None else calc_fee_fen(gross_fen, int(fee_bps))
+        total_cash_needed = gross_fen + fee_fen
+
+        payload_digest = sha256_hex(
+            {
+                "account_id": account_id,
+                "asset_id": asset_id,
+                "qty": dec_str(q_dec),
+                "unit_price_fen": up,
+                "fixed_fee_fen": fixed_fee_fen,
+                "fee_bps": fee_bps,
+            }
+        )
+        with self._write_tx() as conn:
+            sess = self._authenticate_tx(conn, token)
+            acct = self._authorize_account_tx(conn, sess, account_id)
+            cached = self._check_idempotency_tx(
+                conn, sess["principal"], account_id, "create_buy_proposal", idem_key, payload_digest
+            )
+            if cached is not None:
+                return cached
+
+            now_sh = to_shanghai_iso(acct["clock_at"])
+            now_utc = to_utc_iso(acct["clock_at"])
+            expires_at = add_days_iso(now_sh, 7)
+            snap = self._compute_snapshot_tx(conn, account_id)
+            # Ensure instrument registered
+            conn.execute(
+                """
+                INSERT INTO instruments(
+                    instrument_id, product_type, currency, lot_size, min_order_fen,
+                    cutoff, calendar_id, settlement_rule, settlement_lag_days,
+                    fee_bps, nav_fen, effective_from, known_at, source_id, created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(instrument_id) DO UPDATE SET nav_fen = excluded.nav_fen, fee_bps = excluded.fee_bps
+                """,
+                (
+                    asset_id, "ETF", acct["currency"], "1", int(min_order_fen),
+                    "15:00+08:00", "CN_SSE_2026", "T+1", 1,
+                    int(fee_bps), up, now_sh, now_sh, "buy_quote", now_utc, SCHEMA_VERSION,
+                ),
+            )
+
+            shortfall = max(0, total_cash_needed - snap["available_cash_fen"])
+            proposal_id = new_id("prop")
+            basis = {
+                "account_version": int(acct["account_version"]),
+                "fact_version": int(acct["fact_version"]),
+                "constraint_version": int(acct["constraint_version"]),
+                "market_snapshot_id": str(acct["market_snapshot_id"]),
+                "as_of": now_sh,
+            }
+            rcpt = self._record_tool_receipt_tx(
+                conn, acct, req_id, "buy_order_calculator",
+                {"account_id": account_id, "asset_id": asset_id, "qty": dec_str(q_dec), "unit_price_fen": up},
+                status="ok",
+                result={
+                    "gross_fen": gross_fen,
+                    "fee_fen": fee_fen,
+                    "total_cash_required_fen": total_cash_needed,
+                    "available_cash_fen": snap["available_cash_fen"],
+                    "cash_shortfall_fen": shortfall,
+                },
+                missing_fields=[],
+                source_refs=[f"account:{account_id}:v{acct['account_version']}", f"instrument:{asset_id}"],
+            )
+            opt_hold = {
+                "option_id": new_id("opt"),
+                "kind": "HOLD",
+                "gross_fen": 0,
+                "fee_fen": 0,
+                "net_proceeds_fen": 0,
+                "residual_gap_fen": 0,
+                "conditional": False,
+                "settles_at": None,
+                "explanation_cn": "保持现金现状不买入。",
+            }
+            opt_buy = {
+                "option_id": new_id("opt"),
+                "kind": "REBALANCE",
+                "gross_fen": gross_fen,
+                "fee_fen": fee_fen,
+                "net_proceeds_fen": total_cash_needed,
+                "residual_gap_fen": shortfall,
+                "conditional": False,
+                "settles_at": add_days_iso(now_sh, 1),
+                "explanation_cn": f"买入 {dec_str(q_dec)} 份 {asset_id}（单价 {up/100:.2f} 元，成交额 {gross_fen/100:.2f} 元，费用 {fee_fen/100:.2f} 元，需冻结 {total_cash_needed/100:.2f} 元）。",
+            }
+            status = "INFEASIBLE" if shortfall > 0 else "REVIEW_PENDING"
+            prop_doc = {
+                "schema_version": "proposal.v1",
+                "household_id": acct["household_id"],
+                "account_id": acct["account_id"],
+                "run_id": acct["run_id"],
+                "branch_id": acct["branch_id"],
+                "proposal_id": proposal_id,
+                "request_id": req_id,
+                "basis": basis,
+                "status": status,
+                "bill_id": None,
+                "net_gap_fen": shortfall,
+                "options": [opt_hold, opt_buy],
+                "tool_receipt_ids": [rcpt["receipt_id"]],
+                "expires_at": expires_at,
+            }
+            digest = sha256_hex(prop_doc)
+            conn.execute(
+                """
+                INSERT INTO proposals(
+                    proposal_id, parent_id, household_id, account_id, run_id, branch_id,
+                    request_id, bill_id, basis_json, status, net_gap_fen, tool_receipt_ids_json,
+                    expires_at, digest, follow_up_questions_json, meta_json, created_at, schema_version
+                ) VALUES (?,NULL,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    proposal_id, acct["household_id"], acct["account_id"], acct["run_id"], acct["branch_id"],
+                    req_id, None, canonical_json(basis), status, shortfall,
+                    canonical_json([rcpt["receipt_id"]]), expires_at, digest,
+                    "[]", canonical_json({"side": "BUY", "asset_id": asset_id}), now_utc, "proposal.v1",
+                ),
+            )
+            buy_details = {
+                "side": "BUY",
+                "qty": dec_str(q_dec),
+                "unit_price_fen": up,
+                "fixed_fee_fen": fixed_fee_fen,
+                "fee_bps": fee_bps,
+                "ticker": ticker or asset_id,
+            }
+            for opt, extra in [(opt_hold, {"side": "HOLD"}), (opt_buy, buy_details)]:
+                conn.execute(
+                    """
+                    INSERT INTO proposal_options(
+                        option_id, proposal_id, kind, gross_fen, fee_fen, net_proceeds_fen,
+                        residual_gap_fen, conditional, settles_at, explanation_cn,
+                        asset_id, details_json, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        opt["option_id"], proposal_id, opt["kind"], opt["gross_fen"], opt["fee_fen"],
+                        opt["net_proceeds_fen"], opt["residual_gap_fen"], 0,
+                        opt["settles_at"], opt["explanation_cn"], asset_id, canonical_json(extra),
+                        now_utc, SCHEMA_VERSION,
+                    ),
+                )
+            resp = {"proposal": prop_doc, "digest": digest, "receipts": [rcpt], "meta": {"side": "BUY"}}
+            self._record_idempotency_tx(
+                conn, sess["principal"], account_id, "create_buy_proposal", idem_key, payload_digest, proposal_id, resp, now_utc
+            )
+            return resp
+
     def _check_proposal_freshness_tx(
         self, conn: sqlite3.Connection, prop: sqlite3.Row, acct: sqlite3.Row
     ) -> None:
@@ -3278,29 +4090,49 @@ class HouseholdLedger:
             if not opt:
                 raise LedgerError("OPTION_NOT_FOUND", "提案选项不存在", 404)
 
-            # Independent server-side recomputation check for this option
-            fee_bps = 10
-            if opt["asset_id"]:
+            # Independent server-side recomputation check for this option (`U2.02`!)
+            opt_details = json.loads(opt["details_json"] or "{}")
+            opt_side = opt_details.get("side", "SELL")
+            fee_bps = int(opt_details.get("fee_bps", 10))
+            if opt["asset_id"] and "fee_bps" not in opt_details:
                 inst = conn.execute("SELECT fee_bps FROM instruments WHERE instrument_id = ?", (opt["asset_id"],)).fetchone()
                 if inst:
                     fee_bps = int(inst["fee_bps"])
-            recomputed_fee = calc_fee_fen(int(opt["gross_fen"]), fee_bps)
-            recomputed_net = max(0, int(opt["gross_fen"]) - recomputed_fee)
+            if opt_details.get("fixed_fee_fen") is not None:
+                recomputed_fee = int(opt_details["fixed_fee_fen"])
+            else:
+                recomputed_fee = calc_fee_fen(int(opt["gross_fen"]), fee_bps)
+            if opt_side == "BUY":
+                recomputed_net = int(opt["gross_fen"]) + recomputed_fee
+                snap_chk = self._compute_snapshot_tx(conn, acct["account_id"])
+                funds_ok = snap_chk["available_cash_fen"] >= recomputed_net
+            else:
+                recomputed_net = max(0, int(opt["gross_fen"]) - recomputed_fee)
+                funds_ok = True
             fee_match = recomputed_fee == int(opt["fee_fen"]) and recomputed_net == int(opt["net_proceeds_fen"])
-            if not fee_match and decision == "APPROVED":
-                raise LedgerError("RECOMPUTATION_MISMATCH", "服务端复算结果与选项不一致", 409)
+            if (not fee_match or not funds_ok) and decision == "APPROVED":
+                raise LedgerError("RECOMPUTATION_MISMATCH", "服务端复算或资金可行性校验未通过，拒绝放行", 409)
 
             review_id = new_id("rev")
             occ = to_shanghai_iso(acct["clock_at"])
             now_utc = to_utc_iso(acct["clock_at"])
             version_set = json.loads(prop["basis_json"])
+            # Personal mode uses independent deterministic rule service; advisor/system signs explicitly (`S09`/`U2.02`)!
+            reviewer_actor = (
+                "deterministic_rule_engine"
+                if sess["role"] == "client" and decision == "APPROVED"
+                else sess["principal"]
+            )
             checks = {
                 "option_id": option_id,
                 "kind": opt["kind"],
+                "side": opt_side,
                 "gross_fen": int(opt["gross_fen"]),
                 "recomputed_fee_fen": recomputed_fee,
                 "recomputed_net_fen": recomputed_net,
                 "fee_match": fee_match,
+                "funds_ok": funds_ok,
+                "reviewer_actor": reviewer_actor,
                 "sibling_options_approved": False,  # Strict single-option review!
             }
             conn.execute(
@@ -3314,7 +4146,7 @@ class HouseholdLedger:
                 (
                     review_id, acct["household_id"], acct["account_id"], acct["run_id"], acct["branch_id"],
                     proposal_id, option_id, canonical_json(version_set), canonical_json(checks),
-                    decision, sess["principal"], occ, now_utc, SCHEMA_VERSION,
+                    decision, reviewer_actor, occ, now_utc, SCHEMA_VERSION,
                 ),
             )
             if decision == "APPROVED" and prop["status"] in ("DRAFT", "REVIEW_PENDING"):
@@ -3613,15 +4445,15 @@ class HouseholdLedger:
         line_no: int = 1,
         expected_version: Optional[int] = None,
         override_gross_fen: Optional[int] = None,
+        side_override: Optional[str] = None,
+        quote_available: bool = True,
+        lot_strategy: str = "FIFO",
         request_id: Optional[str] = None,
         idem_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Place a simulated order from an explicitly accepted & reviewed client choice (`T008`, `T009`, `T010`, `T025`).
-        - Idempotency checked FIRST (same key+payload -> original receipt; same key+diff payload -> 409).
-        - Uses BEGIN IMMEDIATE to serialize competing concurrent orders (`T009`).
-        - Enforces min_order_fen / lot_size (`T010`).
-        - Freezes shares/cash without altering economic net worth (`money`).
+        Place a simulated BUY or SELL order from an explicitly accepted & reviewed client choice
+        (`T008`, `T009`, `T010`, `T025`, `U2.03`, `U2.04`, `U2.05`).
         """
         req_id = request_id or new_id("req")
         payload_digest = sha256_hex(
@@ -3631,6 +4463,8 @@ class HouseholdLedger:
                 "line_no": int(line_no),
                 "expected_version": expected_version,
                 "override_gross_fen": override_gross_fen,
+                "side_override": side_override,
+                "lot_strategy": lot_strategy,
             }
         )
         with self._write_tx() as conn:
@@ -3652,6 +4486,9 @@ class HouseholdLedger:
                     409,
                     details={"expected_version": expected_version, "current_version": acct["account_version"]},
                 )
+
+            if not quote_available:
+                raise LedgerError("QUOTE_UNAVAILABLE", "当前缺少有效报价，拒绝下单", 409)
 
             # 3. Validate explicit client choice + review + proposal freshness
             choice = conn.execute(
@@ -3678,22 +4515,156 @@ class HouseholdLedger:
             if opt["kind"] == "HOLD":
                 raise LedgerError("HOLD_NO_ORDER", "保持现状方案不创建委托", 409)
 
+            opt_details = json.loads(opt["details_json"] or "{}")
             asset_id = opt["asset_id"]
             if not asset_id:
                 raise LedgerError("MISSING_ASSET", "方案缺少标的产品", 422)
             gross_fen = int(override_gross_fen) if override_gross_fen is not None else int(choice["accepted_amount_fen"])
-            side = "SELL"
+            side = (side_override or opt_details.get("side") or "SELL").upper()
+            if side not in ("BUY", "SELL"):
+                raise LedgerError("INVALID_SIDE", f"非法交易方向: {side}", 422)
 
             inst = conn.execute("SELECT * FROM instruments WHERE instrument_id = ?", (asset_id,)).fetchone()
             pos = conn.execute(
                 "SELECT * FROM positions WHERE account_id = ? AND asset_id = ?",
                 (account_id, asset_id),
             ).fetchone()
-            if not pos or not inst:
-                raise LedgerError("ASSET_NOT_FOUND", "持仓或产品条款不存在", 404)
+            if not inst:
+                raise LedgerError("ASSET_NOT_FOUND", "产品条款不存在", 404)
 
             now_utc = to_utc_iso(acct["clock_at"])
             order_id = new_id("ord")
+
+            if side == "BUY":
+                up_fen = int(opt_details.get("unit_price_fen") or inst["nav_fen"])
+                fixed_fee = opt_details.get("fixed_fee_fen")
+                fee_bps = int(opt_details.get("fee_bps", inst["fee_bps"]))
+                est_fee_fen = int(fixed_fee) if fixed_fee is not None else calc_fee_fen(gross_fen, fee_bps)
+                total_freeze_fen = gross_fen + est_fee_fen
+                qty_dec = (
+                    Decimal(str(opt_details["qty"]))
+                    if override_gross_fen is None and opt_details.get("qty")
+                    else (Decimal(gross_fen) / Decimal(up_fen)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                )
+
+                # Min-lot check
+                min_fen = int(inst["min_order_fen"])
+                lot_sz = Decimal(inst["lot_size"])
+                if gross_fen < min_fen or qty_dec < lot_sz:
+                    conn.execute(
+                        """
+                        INSERT INTO orders(
+                            order_id, household_id, account_id, run_id, branch_id,
+                            choice_id, line_no, instrument_id, side, qty, gross_fen,
+                            filled_qty, filled_gross_fen, filled_fee_fen, filled_net_fen,
+                            locked_qty, locked_fen, fixed_fee_fen, committed_freeze_fen, unfilled_freeze_fen,
+                            lot_strategy, status, reject_reason, created_at, schema_version
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,'0',0,?,0,0,?,'REJECTED',?,?,?)
+                        """,
+                        (
+                            order_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                            choice_id, int(line_no), asset_id, side, dec_str(qty_dec), gross_fen,
+                            fixed_fee, lot_strategy,
+                            f"低于最小交易要求(最小金额{min_fen}分,最小份额{lot_sz})", now_utc, SCHEMA_VERSION,
+                        ),
+                    )
+                    resp = {
+                        "order_id": order_id,
+                        "status": "REJECTED",
+                        "reject_reason": f"低于最小交易要求(最小金额{min_fen}分,最小份额{lot_sz})",
+                        "gross_fen": gross_fen,
+                        "locked_fen": 0,
+                        "brokerage_connected": False,
+                    }
+                    self._record_idempotency_tx(
+                        conn, sess["principal"], account_id, "place_order", idem_key, payload_digest, order_id, resp, now_utc
+                    )
+                    return resp
+
+                # Check available cash & create cash ORDER_FREEZE reservation!
+                demand = conn.execute(
+                    "SELECT * FROM cash_accounts WHERE account_id = ? AND kind = 'DEMAND_CASH' LIMIT 1",
+                    (account_id,),
+                ).fetchone()
+                if not demand:
+                    raise LedgerError("NO_CASH_ACCOUNT", "缺少活期现金账户", 409)
+                freeze_row = conn.execute(
+                    "SELECT COALESCE(SUM(amount_fen), 0) AS s FROM reservations WHERE account_id = ? AND source_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+                    (account_id, demand["bucket_id"]),
+                ).fetchone()
+                avail_cash = max(0, int(demand["settled_fen"]) - int(demand["reserve_included_fen"]) - int(freeze_row["s"]))
+                if total_freeze_fen > avail_cash:
+                    raise LedgerError(
+                        "INSUFFICIENT_AVAILABLE_CASH",
+                        f"可用现金不足: 需冻结 {total_freeze_fen} 分 > 可用 {avail_cash} 分",
+                        409,
+                        details={"required_fen": total_freeze_fen, "available_cash_fen": avail_cash},
+                    )
+                conn.execute(
+                    """
+                    INSERT INTO reservations(
+                        allocation_id, household_id, account_id, run_id, branch_id,
+                        source_id, purpose, goal_id, bill_id, order_id, amount_fen,
+                        released_at, expires_at, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,'ORDER_FREEZE',NULL,NULL,?,?,NULL,NULL,?,?)
+                    """,
+                    (
+                        new_id("res"), acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                        demand["bucket_id"], order_id, total_freeze_fen, now_utc, SCHEMA_VERSION,
+                    ),
+                )
+                conn.execute("UPDATE choices SET execution_token_used = 1 WHERE choice_id = ?", (choice_id,))
+                conn.execute(
+                    """
+                    INSERT INTO orders(
+                        order_id, household_id, account_id, run_id, branch_id,
+                        choice_id, line_no, instrument_id, side, qty, gross_fen,
+                        filled_qty, filled_gross_fen, filled_fee_fen, filled_net_fen,
+                        locked_qty, locked_fen, fixed_fee_fen, committed_freeze_fen, unfilled_freeze_fen,
+                        lot_strategy, status, reject_reason, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,'0',?,?,0,?,?,'OPEN',NULL,?,?)
+                    """,
+                    (
+                        order_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                        choice_id, int(line_no), asset_id, side, dec_str(qty_dec), gross_fen,
+                        total_freeze_fen, fixed_fee, total_freeze_fen, lot_strategy, now_utc, SCHEMA_VERSION,
+                    ),
+                )
+                self._append_event_tx(
+                    conn, acct, req_id, "customer", "ORDER_PLACED",
+                    {
+                        "order_id": order_id,
+                        "choice_id": choice_id,
+                        "asset_id": asset_id,
+                        "side": side,
+                        "qty": dec_str(qty_dec),
+                        "gross_fen": gross_fen,
+                        "frozen_cash_fen": total_freeze_fen,
+                    },
+                    bump_account_version=True,
+                )
+                fresh = conn.execute("SELECT account_version FROM accounts WHERE account_id = ?", (account_id,)).fetchone()
+                resp = {
+                    "order_id": order_id,
+                    "choice_id": choice_id,
+                    "instrument_id": asset_id,
+                    "side": side,
+                    "qty": dec_str(qty_dec),
+                    "gross_fen": gross_fen,
+                    "estimated_fee_fen": est_fee_fen,
+                    "locked_fen": total_freeze_fen,
+                    "status": "OPEN",
+                    "account_version": fresh["account_version"],
+                    "brokerage_connected": False,
+                }
+                self._record_idempotency_tx(
+                    conn, sess["principal"], account_id, "place_order", idem_key, payload_digest, order_id, resp, now_utc
+                )
+                return resp
+
+            # SELL path
+            if not pos:
+                raise LedgerError("ASSET_NOT_FOUND", "持仓不存在", 404)
             up_fen = int(pos["unit_price_fen"])
             qty_dec = (Decimal(gross_fen) / Decimal(up_fen)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
@@ -3707,12 +4678,14 @@ class HouseholdLedger:
                         order_id, household_id, account_id, run_id, branch_id,
                         choice_id, line_no, instrument_id, side, qty, gross_fen,
                         filled_qty, filled_gross_fen, filled_fee_fen, filled_net_fen,
-                        locked_qty, locked_fen, status, reject_reason, created_at, schema_version
-                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,'0',0,'REJECTED',?,?,?)
+                        locked_qty, locked_fen, fixed_fee_fen, committed_freeze_fen, unfilled_freeze_fen,
+                        lot_strategy, status, reject_reason, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,'0',0,NULL,0,0,?,'REJECTED',?,?,?)
                     """,
                     (
                         order_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
                         choice_id, int(line_no), asset_id, side, dec_str(qty_dec), gross_fen,
+                        lot_strategy,
                         f"低于最小交易要求(最小金额{min_fen}分,最小份额{lot_sz})", now_utc, SCHEMA_VERSION,
                     ),
                 )
@@ -3729,15 +4702,15 @@ class HouseholdLedger:
                 )
                 return resp
 
-            # 5. Atomic available shares/value check (`T009` race guard!)
+            # 5. Atomic available shares/value check (`T009` race guard & `U2.05` locked-lot guard!)
             avail_mv_fen = int(pos["market_value_fen"]) - int(pos["locked_fen"])
             avail_qty = Decimal(pos["qty"]) - Decimal(pos["locked_qty"])
             if gross_fen > avail_mv_fen or qty_dec > avail_qty:
                 raise LedgerError(
                     "INSUFFICIENT_AVAILABLE_POSITION",
-                    f"可交易持仓不足: 申请 {gross_fen} 分 > 可用 {avail_mv_fen} 分",
+                    f"可交易持仓不足: 申请 {gross_fen} 分 ({dec_str(qty_dec)} 份) > 可用 {avail_mv_fen} 分 ({dec_str(avail_qty)} 份)",
                     409,
-                    details={"requested_fen": gross_fen, "available_fen": avail_mv_fen},
+                    details={"requested_fen": gross_fen, "available_fen": avail_mv_fen, "available_qty": dec_str(avail_qty)},
                 )
 
             new_locked_qty = Decimal(pos["locked_qty"]) + qty_dec
@@ -3756,13 +4729,14 @@ class HouseholdLedger:
                     order_id, household_id, account_id, run_id, branch_id,
                     choice_id, line_no, instrument_id, side, qty, gross_fen,
                     filled_qty, filled_gross_fen, filled_fee_fen, filled_net_fen,
-                    locked_qty, locked_fen, status, reject_reason, created_at, schema_version
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,?,?,'OPEN',NULL,?,?)
+                    locked_qty, locked_fen, fixed_fee_fen, committed_freeze_fen, unfilled_freeze_fen,
+                    lot_strategy, status, reject_reason, created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'0',0,0,0,?,?,NULL,0,?,?,'OPEN',NULL,?,?)
                 """,
                 (
                     order_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
                     choice_id, int(line_no), asset_id, side, dec_str(qty_dec), gross_fen,
-                    dec_str(qty_dec), gross_fen, now_utc, SCHEMA_VERSION,
+                    dec_str(qty_dec), gross_fen, gross_fen, lot_strategy, now_utc, SCHEMA_VERSION,
                 ),
             )
             self._append_event_tx(
@@ -3801,17 +4775,19 @@ class HouseholdLedger:
         account_id: str,
         order_id: str,
         fill_gross_fen: Optional[int] = None,
+        fill_qty: Optional[str] = None,
         fill_id: Optional[str] = None,
         exec_price_fen: Optional[int] = None,
+        fee_fen_override: Optional[int] = None,
         settlement_delay_days: int = 0,
         request_id: Optional[str] = None,
         inject_crash_mid_journal: bool = False,
     ) -> Dict[str, Any]:
         """
-        Post a simulated fill (`FILL_POSTED`, `T011`, `T022`, `T023`, `T026`).
-        - Idempotent by unique `fill_id` (late duplicate fill reports are safe no-ops!).
-        - Supports partial fills & late fills arriving during `CANCEL_PENDING`.
-        - Books fair-value remeasurement (if exec_price != carrying), fee expense, and in-transit receivable atomically!
+        Post a simulated BUY or SELL fill (`FILL_POSTED`, `T011`, `T022`, `T023`, `T026`, `U2.03`, `U2.04`, `U2.05`).
+        - Idempotent by unique `fill_id`.
+        - BUY: adds position + cost lot, posts PAYABLE settlement, moves cash freeze from unfilled -> committed.
+        - SELL: consumes cost lots FIFO (skipping locked shares!), records cost_basis & realized_pnl, posts RECEIVABLE.
         """
         req_id = request_id or new_id("req")
         fid = fill_id or new_id("fill")
@@ -3820,7 +4796,6 @@ class HouseholdLedger:
             sess = self._authenticate_tx(conn, token)
             acct = self._authorize_account_tx(conn, sess, account_id)
 
-            # Duplicate fill_id -> idempotent return! (`T023`)
             dup = conn.execute(
                 "SELECT * FROM fills WHERE fill_id = ? AND account_id = ?",
                 (fid, account_id),
@@ -3832,9 +4807,13 @@ class HouseholdLedger:
                     "fill_id": dup["fill_id"],
                     "order_id": dup["order_id"],
                     "settlement_id": dup["settlement_id"],
+                    "side": dup["side"],
+                    "qty": dup["qty"],
                     "gross_fen": int(dup["gross_fen"]),
                     "fee_fen": int(dup["fee_fen"]),
                     "net_fen": int(dup["net_fen"]),
+                    "cost_basis_fen": int(dup["cost_basis_fen"]),
+                    "realized_pnl_fen": int(dup["realized_pnl_fen"]),
                     "order_status": ord_row["status"],
                 }
 
@@ -3847,6 +4826,193 @@ class HouseholdLedger:
             if order["status"] in ("FILLED", "CANCELLED", "REJECTED"):
                 raise LedgerError("ORDER_TERMINAL", f"委托已处于终态 {order['status']}，不可继续成交", 409)
 
+            inst = conn.execute(
+                "SELECT * FROM instruments WHERE instrument_id = ?",
+                (order["instrument_id"],),
+            ).fetchone()
+            fee_bps = int(inst["fee_bps"]) if inst else 10
+            settle_lag = int(inst["settlement_lag_days"]) if inst else 1
+            occ = to_shanghai_iso(acct["clock_at"])
+            now_utc = to_utc_iso(acct["clock_at"])
+            expected_at = add_days_iso(occ, settle_lag + int(settlement_delay_days))
+            rec_status = "DELAYED" if int(settlement_delay_days) > 0 else "PENDING"
+            settlement_id = new_id("stl")
+
+            # ---------------- BUY FILL PATH (`U2.03`, `U2.04`) ----------------
+            if order["side"] == "BUY":
+                rem_qty = Decimal(order["qty"]) - Decimal(order["filled_qty"])
+                rem_gross = int(order["gross_fen"]) - int(order["filled_gross_fen"])
+                actual_up = int(exec_price_fen) if exec_price_fen is not None else int(inst["nav_fen"])
+                if fill_qty is not None:
+                    fq = Decimal(str(fill_qty))
+                    fg = int((fq * Decimal(actual_up)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if fill_gross_fen is None else int(fill_gross_fen)
+                elif fill_gross_fen is not None:
+                    fg = int(fill_gross_fen)
+                    fq = (Decimal(fg) / Decimal(actual_up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                else:
+                    fq = rem_qty
+                    fg = rem_gross
+                if fq <= 0 or fq > rem_qty or fg <= 0:
+                    raise LedgerError("INVALID_FILL_AMOUNT", f"买入成交量 {fq} 超出剩余未成交量 {rem_qty}", 409)
+
+                if fee_fen_override is not None:
+                    fee_fen = int(fee_fen_override)
+                elif order["fixed_fee_fen"] is not None:
+                    # Apply fixed fee once on first fill (or remaining fixed fee if split)
+                    fee_fen = max(0, int(order["fixed_fee_fen"]) - int(order["filled_fee_fen"]))
+                else:
+                    fee_fen = calc_fee_fen(fg, fee_bps)
+                cash_total_fen = fg + fee_fen
+
+                # Create or update position + add new cost lot
+                pos = conn.execute(
+                    "SELECT * FROM positions WHERE account_id = ? AND asset_id = ?",
+                    (account_id, order["instrument_id"]),
+                ).fetchone()
+                if pos:
+                    new_qty = Decimal(pos["qty"]) + fq
+                    new_mv = int(pos["market_value_fen"]) + fg
+                    new_cost = int(pos["cost_fen"]) + fg
+                    conn.execute(
+                        "UPDATE positions SET qty = ?, unit_price_fen = ?, market_value_fen = ?, cost_fen = ? WHERE position_id = ?",
+                        (dec_str(new_qty), actual_up, new_mv, new_cost, pos["position_id"]),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        INSERT INTO positions(
+                            position_id, household_id, account_id, run_id, branch_id,
+                            asset_id, qty, locked_qty, unit_price_fen, market_value_fen,
+                            locked_fen, cost_fen, actual_ticker, locked_until, created_at, schema_version
+                        ) VALUES (?,?,?,?,?,?,?,'0',?,?,0,?,?,NULL,?,?)
+                        """,
+                        (
+                            new_id("pos"), acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                            order["instrument_id"], dec_str(fq), actual_up, fg, fg, order["instrument_id"], now_utc, SCHEMA_VERSION,
+                        ),
+                    )
+                lot_id = new_id("lot")
+                conn.execute(
+                    """
+                    INSERT INTO lots(
+                        lot_id, household_id, account_id, run_id, branch_id,
+                        asset_id, qty, locked_qty, cost_fen, acquired_at, actual_ticker,
+                        locked_until, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,'0',?,?,?,NULL,?,?)
+                    """,
+                    (
+                        lot_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                        order["instrument_id"], dec_str(fq), fg, occ, order["instrument_id"], now_utc, SCHEMA_VERSION,
+                    ),
+                )
+
+                new_filled_qty = Decimal(order["filled_qty"]) + fq
+                new_filled_gross = int(order["filled_gross_fen"]) + fg
+                new_filled_fee = int(order["filled_fee_fen"]) + fee_fen
+                new_filled_net = int(order["filled_net_fen"]) + cash_total_fen
+                new_committed = int(order["committed_freeze_fen"]) + cash_total_fen
+                new_unfilled = max(0, int(order["unfilled_freeze_fen"]) - cash_total_fen)
+                if new_filled_qty >= Decimal(order["qty"]):
+                    new_status = "FILLED"
+                    # Release any excess unfilled freeze above actual committed cash (e.g. price improvement)
+                    if new_unfilled > 0:
+                        conn.execute(
+                            "UPDATE reservations SET amount_fen = MAX(0, amount_fen - ?) WHERE order_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+                            (new_unfilled, order_id),
+                        )
+                        new_unfilled = 0
+                elif order["status"] == "CANCEL_PENDING":
+                    new_status = "CANCEL_PENDING"
+                else:
+                    new_status = "PARTIALLY_FILLED"
+
+                conn.execute(
+                    """
+                    UPDATE orders
+                    SET filled_qty = ?, filled_gross_fen = ?, filled_fee_fen = ?, filled_net_fen = ?,
+                        committed_freeze_fen = ?, unfilled_freeze_fen = ?, locked_fen = ?, status = ?
+                    WHERE order_id = ?
+                    """,
+                    (
+                        dec_str(new_filled_qty), new_filled_gross, new_filled_fee, new_filled_net,
+                        new_committed, new_unfilled, new_committed + new_unfilled, new_status, order_id,
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO fills(
+                        fill_id, household_id, account_id, run_id, branch_id,
+                        order_id, settlement_id, side, asset_id, qty, exec_price_fen,
+                        gross_fen, fee_fen, net_fen, cost_basis_fen, realized_pnl_fen, lot_breakdown_json,
+                        occurred_at, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?)
+                    """,
+                    (
+                        fid, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                        order_id, settlement_id, "BUY", order["instrument_id"], dec_str(fq),
+                        actual_up, fg, fee_fen, cash_total_fen, fg,
+                        canonical_json([{"lot_id": lot_id, "qty": dec_str(fq), "cost_fen": fg}]),
+                        occ, now_utc, SCHEMA_VERSION,
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO receivables(
+                        settlement_id, household_id, account_id, run_id, branch_id,
+                        fill_id, order_id, direction, currency, net_fen, expected_at, actual_at, status, created_at, schema_version
+                    ) VALUES (?,?,?,?,?,?,?,'PAYABLE',?,?,?,NULL,?,?,?)
+                    """,
+                    (
+                        settlement_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
+                        fid, order_id, acct["currency"], cash_total_fen, expected_at, rec_status, now_utc, SCHEMA_VERSION,
+                    ),
+                )
+                evt = self._append_event_tx(
+                    conn, acct, req_id, "simulator", "FILL_POSTED",
+                    {
+                        "order_id": order_id,
+                        "fill_id": fid,
+                        "settlement_id": settlement_id,
+                        "side": "BUY",
+                        "asset_id": order["instrument_id"],
+                        "gross_fen": fg,
+                        "fee_fen": fee_fen,
+                        "net_fen": cash_total_fen,
+                    },
+                    bump_account_version=True,
+                )
+                buy_lines: List[Tuple[str, str, str, int, str]] = [
+                    (acct["currency"], "DEBIT", f"ASSET:FUND:{order['instrument_id']}", fg, fid),
+                ]
+                if fee_fen > 0:
+                    buy_lines.append((acct["currency"], "DEBIT", "EXPENSE:REDEMPTION_FEE", fee_fen, fid))
+                buy_lines.append((acct["currency"], "CREDIT", f"LIAB:TRADE_PAYABLE:{settlement_id}", cash_total_fen, fid))
+                journal_id = self._post_journal_tx(
+                    conn, acct, evt["event_id"], f"证券买入成交 {order['instrument_id']} ({fid})",
+                    buy_lines,
+                    inject_crash_mid_journal=inject_crash_mid_journal,
+                )
+                return {
+                    "idempotent_replay": False,
+                    "fill_id": fid,
+                    "order_id": order_id,
+                    "settlement_id": settlement_id,
+                    "side": "BUY",
+                    "qty": dec_str(fq),
+                    "gross_fen": fg,
+                    "fee_fen": fee_fen,
+                    "net_fen": cash_total_fen,
+                    "lot_id": lot_id,
+                    "committed_freeze_fen": new_committed,
+                    "unfilled_freeze_fen": new_unfilled,
+                    "order_status": new_status,
+                    "settlement_status": rec_status,
+                    "expected_at": expected_at,
+                    "journal_id": journal_id,
+                    "event": evt,
+                }
+
+            # ---------------- SELL FILL PATH (`T011`, `T022`, `T023`, `U2.05`) ----------------
             remaining_gross = int(order["gross_fen"]) - int(order["filled_gross_fen"])
             fg = remaining_gross if fill_gross_fen is None else int(fill_gross_fen)
             if fg <= 0 or fg > remaining_gross:
@@ -3860,48 +5026,69 @@ class HouseholdLedger:
                 "SELECT * FROM positions WHERE account_id = ? AND asset_id = ?",
                 (account_id, order["instrument_id"]),
             ).fetchone()
-            inst = conn.execute(
-                "SELECT * FROM instruments WHERE instrument_id = ?",
-                (order["instrument_id"],),
-            ).fetchone()
-            fee_bps = int(inst["fee_bps"]) if inst else 10
-            settle_lag = int(inst["settlement_lag_days"]) if inst else 1
 
             carrying_up = int(pos["unit_price_fen"])
             actual_up = int(exec_price_fen) if exec_price_fen is not None else carrying_up
-            fill_qty = (Decimal(fg) / Decimal(actual_up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-            carrying_portion_fen = int((fill_qty * Decimal(carrying_up)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if exec_price_fen is not None else fg
+            fq = (
+                Decimal(str(fill_qty))
+                if fill_qty is not None
+                else (Decimal(fg) / Decimal(actual_up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            )
+            carrying_portion_fen = int((fq * Decimal(carrying_up)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if exec_price_fen is not None else fg
             remeasure_delta = fg - carrying_portion_fen
 
-            fee_fen = calc_fee_fen(fg, fee_bps)
+            fee_fen = int(fee_fen_override) if fee_fen_override is not None else calc_fee_fen(fg, fee_bps)
             net_fen = fg - fee_fen
             if net_fen <= 0:
                 raise LedgerError("INVALID_NET_PROCEEDS", "净成交额必须大于0", 422)
 
-            settlement_id = new_id("stl")
-            occ = to_shanghai_iso(acct["clock_at"])
-            now_utc = to_utc_iso(acct["clock_at"])
-            expected_at = add_days_iso(occ, settle_lag + int(settlement_delay_days))
-            rec_status = "DELAYED" if int(settlement_delay_days) > 0 else "PENDING"
+            # FIFO cost-basis lot consumption (skipping lot-level locked shares! `U2.05`)
+            lot_rows = conn.execute(
+                "SELECT * FROM lots WHERE account_id = ? AND asset_id = ? ORDER BY acquired_at ASC, rowid ASC",
+                (account_id, order["instrument_id"]),
+            ).fetchall()
+            rem_to_consume = fq
+            total_cost_basis_fen = 0
+            lot_breakdown: List[Dict[str, Any]] = []
+            for lr in lot_rows:
+                if rem_to_consume <= 0:
+                    break
+                l_qty = Decimal(lr["qty"])
+                l_locked = Decimal(lr["locked_qty"])
+                l_avail = max(Decimal("0"), l_qty - l_locked)
+                if l_avail <= 0:
+                    continue
+                take_q = min(rem_to_consume, l_avail)
+                l_cost = int(lr["cost_fen"])
+                take_cost = int((Decimal(l_cost) * take_q / l_qty).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if l_qty > 0 else 0
+                conn.execute(
+                    "UPDATE lots SET qty = ?, cost_fen = ? WHERE lot_id = ?",
+                    (dec_str(l_qty - take_q), max(0, l_cost - take_cost), lr["lot_id"]),
+                )
+                total_cost_basis_fen += take_cost
+                rem_to_consume -= take_q
+                lot_breakdown.append({"lot_id": lr["lot_id"], "qty": dec_str(take_q), "cost_fen": take_cost})
+            realized_pnl_gross_fen = fg - total_cost_basis_fen
 
-            # Update position (reduce total qty/mv and locked qty/fen)
-            new_pos_qty = max(Decimal("0"), Decimal(pos["qty"]) - fill_qty)
-            new_pos_locked_qty = max(Decimal("0"), Decimal(pos["locked_qty"]) - fill_qty)
+            # Update position (reduce total qty/mv/cost and locked qty/fen)
+            new_pos_qty = max(Decimal("0"), Decimal(pos["qty"]) - fq)
+            new_pos_locked_qty = max(Decimal("0"), Decimal(pos["locked_qty"]) - fq)
             new_pos_mv = max(0, int(pos["market_value_fen"]) + remeasure_delta - fg)
             new_pos_locked_fen = max(0, int(pos["locked_fen"]) - min(int(pos["locked_fen"]), fg))
+            new_pos_cost = max(0, int(pos["cost_fen"]) - total_cost_basis_fen)
 
             conn.execute(
-                "UPDATE positions SET qty = ?, locked_qty = ?, market_value_fen = ?, locked_fen = ? WHERE position_id = ?",
-                (dec_str(new_pos_qty), dec_str(new_pos_locked_qty), new_pos_mv, new_pos_locked_fen, pos["position_id"]),
+                "UPDATE positions SET qty = ?, locked_qty = ?, market_value_fen = ?, locked_fen = ?, cost_fen = ? WHERE position_id = ?",
+                (dec_str(new_pos_qty), dec_str(new_pos_locked_qty), new_pos_mv, new_pos_locked_fen, new_pos_cost, pos["position_id"]),
             )
 
             # Update order
             new_filled_gross = int(order["filled_gross_fen"]) + fg
             new_filled_fee = int(order["filled_fee_fen"]) + fee_fen
             new_filled_net = int(order["filled_net_fen"]) + net_fen
-            new_filled_qty = Decimal(order["filled_qty"]) + fill_qty
+            new_filled_qty = Decimal(order["filled_qty"]) + fq
             new_ord_locked_fen = max(0, int(order["locked_fen"]) - fg)
-            new_ord_locked_qty = max(Decimal("0"), Decimal(order["locked_qty"]) - fill_qty)
+            new_ord_locked_qty = max(Decimal("0"), Decimal(order["locked_qty"]) - fq)
             if new_filled_gross >= int(order["gross_fen"]):
                 new_status = "FILLED"
                 new_ord_locked_fen = 0
@@ -3930,21 +5117,23 @@ class HouseholdLedger:
                 INSERT INTO fills(
                     fill_id, household_id, account_id, run_id, branch_id,
                     order_id, settlement_id, side, asset_id, qty, exec_price_fen,
-                    gross_fen, fee_fen, net_fen, occurred_at, created_at, schema_version
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    gross_fen, fee_fen, net_fen, cost_basis_fen, realized_pnl_fen, lot_breakdown_json,
+                    occurred_at, created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
                     fid, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
-                    order_id, settlement_id, order["side"], order["instrument_id"], dec_str(fill_qty),
-                    actual_up, fg, fee_fen, net_fen, occ, now_utc, SCHEMA_VERSION,
+                    order_id, settlement_id, order["side"], order["instrument_id"], dec_str(fq),
+                    actual_up, fg, fee_fen, net_fen, total_cost_basis_fen, realized_pnl_gross_fen,
+                    canonical_json(lot_breakdown), occ, now_utc, SCHEMA_VERSION,
                 ),
             )
             conn.execute(
                 """
                 INSERT INTO receivables(
                     settlement_id, household_id, account_id, run_id, branch_id,
-                    fill_id, order_id, currency, net_fen, expected_at, actual_at, status, created_at, schema_version
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,NULL,?,?,?)
+                    fill_id, order_id, direction, currency, net_fen, expected_at, actual_at, status, created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?,'RECEIVABLE',?,?,?,NULL,?,?,?)
                 """,
                 (
                     settlement_id, acct["household_id"], account_id, acct["run_id"], acct["branch_id"],
@@ -4003,9 +5192,15 @@ class HouseholdLedger:
                 "fill_id": fid,
                 "order_id": order_id,
                 "settlement_id": settlement_id,
+                "side": "SELL",
+                "qty": dec_str(fq),
                 "gross_fen": fg,
                 "fee_fen": fee_fen,
                 "net_fen": net_fen,
+                "cost_basis_fen": total_cost_basis_fen,
+                "realized_pnl_fen": realized_pnl_gross_fen,
+                "realized_pnl_net_of_fee_fen": realized_pnl_gross_fen - fee_fen,
+                "lot_breakdown": lot_breakdown,
                 "order_status": new_status,
                 "settlement_status": rec_status,
                 "expected_at": expected_at,
@@ -4022,10 +5217,9 @@ class HouseholdLedger:
         request_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Request cancellation on unfilled remainder (`T023`).
-        - `finalize=False`: transitions OPEN/PARTIALLY_FILLED -> CANCEL_PENDING (allows late fill arrival).
-        - `finalize=True`: transitions to CANCELLED and releases remaining locked shares/fen!
-        - NEVER cancels already filled portion!
+        Request cancellation on unfilled remainder (`T023`, `U2.04`).
+        - BUY orders release ONLY `unfilled_freeze_fen` (NEVER releasing cash committed to filled shares!).
+        - SELL orders release ONLY unfilled locked position shares/fen!
         """
         req_id = request_id or new_id("req")
         with self._write_tx() as conn:
@@ -4046,10 +5240,50 @@ class HouseholdLedger:
                     "order_id": order_id,
                     "status": "CANCEL_PENDING",
                     "filled_gross_fen": int(order["filled_gross_fen"]),
-                    "remaining_locked_fen": int(order["locked_fen"]),
+                    "remaining_locked_fen": int(order["unfilled_freeze_fen"] if order["side"] == "BUY" else order["locked_fen"]),
+                    "committed_freeze_fen": int(order["committed_freeze_fen"]),
                 }
 
-            # Finalize cancel: release remaining lock on position
+            now_utc = to_utc_iso(acct["clock_at"])
+            if order["side"] == "BUY":
+                # Release ONLY unfilled freeze; preserve committed freeze for already-filled shares! (`U2.04`)
+                unfilled_rel = int(order["unfilled_freeze_fen"])
+                committed_keep = int(order["committed_freeze_fen"])
+                if committed_keep == 0:
+                    conn.execute(
+                        "UPDATE reservations SET released_at = ? WHERE order_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+                        (now_utc, order_id),
+                    )
+                else:
+                    conn.execute(
+                        "UPDATE reservations SET amount_fen = ? WHERE order_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+                        (committed_keep, order_id),
+                    )
+                conn.execute(
+                    "UPDATE orders SET status = 'CANCELLED', unfilled_freeze_fen = 0, locked_fen = ? WHERE order_id = ?",
+                    (committed_keep, order_id),
+                )
+                self._append_event_tx(
+                    conn, acct, req_id, "customer", "ORDER_CANCELLED",
+                    {
+                        "order_id": order_id,
+                        "side": "BUY",
+                        "filled_gross_fen": int(order["filled_gross_fen"]),
+                        "cancelled_fen": unfilled_rel,
+                        "preserved_committed_freeze_fen": committed_keep,
+                    },
+                    bump_account_version=True,
+                )
+                return {
+                    "order_id": order_id,
+                    "status": "CANCELLED",
+                    "filled_qty": order["filled_qty"],
+                    "filled_gross_fen": int(order["filled_gross_fen"]),
+                    "released_locked_fen": unfilled_rel,
+                    "preserved_committed_freeze_fen": committed_keep,
+                }
+
+            # SELL finalize cancel: release remaining lock on position
             rem_locked_fen = int(order["locked_fen"])
             rem_locked_qty = Decimal(order["locked_qty"])
             pos = conn.execute(
@@ -4064,13 +5298,14 @@ class HouseholdLedger:
                     (new_pos_locked_fen, dec_str(new_pos_locked_qty), pos["position_id"]),
                 )
             conn.execute(
-                "UPDATE orders SET status = 'CANCELLED', locked_fen = 0, locked_qty = '0' WHERE order_id = ?",
+                "UPDATE orders SET status = 'CANCELLED', locked_fen = 0, locked_qty = '0', unfilled_freeze_fen = 0 WHERE order_id = ?",
                 (order_id,),
             )
             self._append_event_tx(
                 conn, acct, req_id, "customer", "ORDER_CANCELLED",
                 {
                     "order_id": order_id,
+                    "side": "SELL",
                     "filled_gross_fen": int(order["filled_gross_fen"]),
                     "cancelled_fen": rem_locked_fen,
                 },
@@ -4154,32 +5389,76 @@ class HouseholdLedger:
             (acct["account_id"],),
         ).fetchone()
         net_fen = int(rec["net_fen"])
+        direction = (rec["direction"] if "direction" in rec.keys() else None) or "RECEIVABLE"
         actual_at = to_shanghai_iso(acct["clock_at"])
+        now_utc = to_utc_iso(acct["clock_at"])
         conn.execute(
             "UPDATE receivables SET status = 'SETTLED', actual_at = ? WHERE settlement_id = ?",
             (actual_at, settlement_id),
         )
-        conn.execute(
-            "UPDATE cash_accounts SET settled_fen = settled_fen + ? WHERE bucket_id = ?",
-            (net_fen, demand["bucket_id"]),
-        )
-        evt = self._append_event_tx(
-            conn, acct, req_id, "simulator", "SETTLEMENT_POSTED",
-            {"settlement_id": settlement_id, "fill_id": rec["fill_id"], "net_fen": net_fen},
-            bump_account_version=True,
-        )
-        journal_id = self._post_journal_tx(
-            conn, acct, evt["event_id"], f"赎回到账冲销在途 ({settlement_id})",
-            [
-                (acct["currency"], "DEBIT", f"ASSET:CASH:{demand['bucket_id']}", net_fen, settlement_id),
-                (acct["currency"], "CREDIT", f"ASSET:RECEIVABLE:{settlement_id}", net_fen, settlement_id),
-            ],
-        )
+        if direction == "PAYABLE":
+            # BUY settlement: deduct cash + release corresponding committed ORDER_FREEZE (`U2.03`, `U2.04`)!
+            if int(demand["settled_fen"]) < net_fen:
+                raise LedgerError("INSUFFICIENT_CASH_FOR_SETTLEMENT", "活期余额不足以完成买入交收", 409)
+            conn.execute(
+                "UPDATE cash_accounts SET settled_fen = settled_fen - ? WHERE bucket_id = ?",
+                (net_fen, demand["bucket_id"]),
+            )
+            res_row = conn.execute(
+                "SELECT allocation_id, amount_fen FROM reservations WHERE order_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL LIMIT 1",
+                (rec["order_id"],),
+            ).fetchone()
+            if res_row:
+                new_res_amt = max(0, int(res_row["amount_fen"]) - net_fen)
+                if new_res_amt == 0:
+                    conn.execute(
+                        "UPDATE reservations SET amount_fen = 0, released_at = ? WHERE allocation_id = ?",
+                        (now_utc, res_row["allocation_id"]),
+                    )
+                else:
+                    conn.execute(
+                        "UPDATE reservations SET amount_fen = ? WHERE allocation_id = ?",
+                        (new_res_amt, res_row["allocation_id"]),
+                    )
+            conn.execute(
+                "UPDATE orders SET committed_freeze_fen = MAX(0, committed_freeze_fen - ?), locked_fen = MAX(0, locked_fen - ?) WHERE order_id = ?",
+                (net_fen, net_fen, rec["order_id"]),
+            )
+            evt = self._append_event_tx(
+                conn, acct, req_id, "simulator", "SETTLEMENT_POSTED",
+                {"settlement_id": settlement_id, "fill_id": rec["fill_id"], "net_fen": net_fen},
+                bump_account_version=True,
+            )
+            journal_id = self._post_journal_tx(
+                conn, acct, evt["event_id"], f"买入交收扣款冲销应付 ({settlement_id})",
+                [
+                    (acct["currency"], "DEBIT", f"LIAB:TRADE_PAYABLE:{settlement_id}", net_fen, settlement_id),
+                    (acct["currency"], "CREDIT", f"ASSET:CASH:{demand['bucket_id']}", net_fen, settlement_id),
+                ],
+            )
+        else:
+            conn.execute(
+                "UPDATE cash_accounts SET settled_fen = settled_fen + ? WHERE bucket_id = ?",
+                (net_fen, demand["bucket_id"]),
+            )
+            evt = self._append_event_tx(
+                conn, acct, req_id, "simulator", "SETTLEMENT_POSTED",
+                {"settlement_id": settlement_id, "fill_id": rec["fill_id"], "net_fen": net_fen},
+                bump_account_version=True,
+            )
+            journal_id = self._post_journal_tx(
+                conn, acct, evt["event_id"], f"赎回到账冲销在途 ({settlement_id})",
+                [
+                    (acct["currency"], "DEBIT", f"ASSET:CASH:{demand['bucket_id']}", net_fen, settlement_id),
+                    (acct["currency"], "CREDIT", f"ASSET:RECEIVABLE:{settlement_id}", net_fen, settlement_id),
+                ],
+            )
         self._recompute_bill_reservations_tx(conn, acct)
         return {
             "idempotent_replay": False,
             "settlement_id": settlement_id,
             "fill_id": rec["fill_id"],
+            "direction": direction,
             "net_fen": net_fen,
             "status": "SETTLED",
             "actual_at": actual_at,
@@ -4333,13 +5612,16 @@ class HouseholdLedger:
         account_id: str,
         bill_id: str,
         max_pay_fen: Optional[int] = None,
+        external_payment_id: Optional[str] = None,
         request_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         req_id = request_id or new_id("req")
         with self._write_tx() as conn:
             sess = self._authenticate_tx(conn, token)
             acct = self._authorize_account_tx(conn, sess, account_id)
-            res = self._pay_bill_tx(conn, acct, bill_id, req_id, max_pay_fen=max_pay_fen)
+            res = self._pay_bill_tx(
+                conn, acct, bill_id, req_id, max_pay_fen=max_pay_fen, external_payment_id=external_payment_id
+            )
             self._recompute_bill_reservations_tx(conn, acct)
             return res
 
@@ -4350,12 +5632,33 @@ class HouseholdLedger:
         bill_id: str,
         req_id: str,
         max_pay_fen: Optional[int] = None,
+        external_payment_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Pay a DUE/OVERDUE/PARTLY_CURED bill strictly from available settled cash (NO 95% cap!).
-        Preserves `paid_on_time_fen`, `late_paid_fen`, `original_due_shortfall_fen`, and transitions
-        state cleanly: DUE -> PAID_ON_TIME | OVERDUE -> PARTLY_CURED -> CURED.
+        Supports duplicate payment webhook dedup via `external_payment_id` (`U2.07`).
         """
+        if external_payment_id:
+            dup_pay = conn.execute(
+                "SELECT * FROM bill_payments WHERE external_payment_id = ? AND account_id = ?",
+                (external_payment_id, acct["account_id"]),
+            ).fetchone()
+            if dup_pay:
+                b_cur = conn.execute("SELECT * FROM bills WHERE bill_id = ?", (dup_pay["bill_id"],)).fetchone()
+                return {
+                    "idempotent_replay": True,
+                    "bill_id": dup_pay["bill_id"],
+                    "payment_id": dup_pay["payment_id"],
+                    "paid_fen": int(dup_pay["paid_fen"]),
+                    "late": bool(dup_pay["late"]),
+                    "charge_state": b_cur["charge_state"],
+                    "paid_on_time_fen": int(b_cur["paid_on_time_fen"]),
+                    "late_paid_fen": int(b_cur["late_paid_fen"]),
+                    "outstanding_fen": int(b_cur["outstanding_fen"]),
+                    "original_due_shortfall_fen": int(b_cur["original_due_shortfall_fen"]),
+                    "journal_id": dup_pay["journal_id"],
+                }
+
         b = conn.execute("SELECT * FROM bills WHERE bill_id = ? AND account_id = ?", (bill_id, acct["account_id"])).fetchone()
         if not b:
             raise LedgerError("BILL_NOT_FOUND", "账单不存在", 404)
@@ -4369,8 +5672,8 @@ class HouseholdLedger:
             (acct["account_id"],),
         ).fetchone()
         order_freeze_row = conn.execute(
-            "SELECT COALESCE(SUM(amount_fen), 0) AS s FROM reservations WHERE account_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
-            (acct["account_id"],),
+            "SELECT COALESCE(SUM(amount_fen), 0) AS s FROM reservations WHERE account_id = ? AND source_id = ? AND purpose = 'ORDER_FREEZE' AND released_at IS NULL",
+            (acct["account_id"], demand["bucket_id"]),
         ).fetchone()
         avail_cash = max(
             0,
@@ -4380,7 +5683,6 @@ class HouseholdLedger:
         cap = avail_cash if max_pay_fen is None else min(avail_cash, int(max_pay_fen))
         paid_fen = min(outstanding, cap)
 
-        # Is this payment late (after original due date or already OVERDUE/PARTLY_CURED)?
         is_late = (
             b["charge_state"] in ("OVERDUE", "PARTLY_CURED")
             or parse_rfc3339(acct["clock_at"]) > parse_rfc3339(b["due_at"])
@@ -4398,7 +5700,6 @@ class HouseholdLedger:
                 if orig_shortfall == 0 and new_outstanding > 0:
                     orig_shortfall = new_outstanding
         else:
-            # Was OVERDUE or PARTLY_CURED
             if new_outstanding == 0:
                 new_state = "CURED"
             elif paid_fen > 0:
@@ -4408,6 +5709,8 @@ class HouseholdLedger:
 
         payment_id = new_id("pay")
         evt = None
+        journal_id = None
+        now_utc = to_utc_iso(acct["clock_at"])
         if paid_fen > 0:
             conn.execute(
                 "UPDATE cash_accounts SET settled_fen = settled_fen - ? WHERE bucket_id = ?",
@@ -4418,15 +5721,23 @@ class HouseholdLedger:
                 {"bill_id": bill_id, "payment_id": payment_id, "paid_fen": paid_fen, "late": bool(is_late)},
                 bump_account_version=True,
             )
-            self._post_journal_tx(
+            journal_id = self._post_journal_tx(
                 conn, acct, evt["event_id"], f"支付账单 ({b['purpose']}, {'逾期补缴' if is_late else '按期支付'})",
                 [
                     (acct["currency"], "DEBIT", f"LIAB:BILL_PAYABLE:{bill_id}", paid_fen, payment_id),
                     (acct["currency"], "CREDIT", f"ASSET:CASH:{demand['bucket_id']}", paid_fen, payment_id),
                 ],
             )
+            conn.execute(
+                """
+                INSERT INTO bill_payments(
+                    payment_id, external_payment_id, account_id, bill_id, paid_fen, late,
+                    journal_id, reversed_by_journal_id, created_at, schema_version
+                ) VALUES (?,?,?,?,?,?,?,NULL,?,?)
+                """,
+                (payment_id, external_payment_id, acct["account_id"], bill_id, paid_fen, 1 if is_late else 0, journal_id, now_utc, SCHEMA_VERSION),
+            )
         elif new_state != b["charge_state"]:
-            # Transitioned DUE -> OVERDUE with 0 paid on due date
             self._append_event_tx(
                 conn, acct, req_id, "system", "BILL_MARKED_OVERDUE",
                 {"bill_id": bill_id, "original_due_shortfall_fen": orig_shortfall},
@@ -4443,6 +5754,7 @@ class HouseholdLedger:
             (new_state, new_on_time, new_late, new_outstanding, orig_shortfall, bill_id),
         )
         return {
+            "idempotent_replay": False,
             "bill_id": bill_id,
             "payment_id": payment_id if paid_fen > 0 else None,
             "paid_fen": paid_fen,
@@ -4452,8 +5764,95 @@ class HouseholdLedger:
             "late_paid_fen": new_late,
             "outstanding_fen": new_outstanding,
             "original_due_shortfall_fen": orig_shortfall,
+            "journal_id": journal_id,
             "event": evt,
         }
+
+    def reverse_bill_payment(
+        self,
+        token: str,
+        account_id: str,
+        payment_id: str,
+        reason: str = "支付退回冲正",
+        request_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Reverse a previously posted bill payment with an explicit reversing journal (`U2.07`)."""
+        req_id = request_id or new_id("req")
+        with self._write_tx() as conn:
+            sess = self._authenticate_tx(conn, token)
+            acct = self._authorize_account_tx(conn, sess, account_id)
+            bp = conn.execute(
+                "SELECT * FROM bill_payments WHERE payment_id = ? AND account_id = ?",
+                (payment_id, account_id),
+            ).fetchone()
+            if not bp:
+                raise LedgerError("PAYMENT_NOT_FOUND", "支付记录不存在", 404)
+            if bp["reversed_by_journal_id"]:
+                return {
+                    "idempotent_replay": True,
+                    "payment_id": payment_id,
+                    "reversal_journal_id": bp["reversed_by_journal_id"],
+                }
+            b = conn.execute("SELECT * FROM bills WHERE bill_id = ?", (bp["bill_id"],)).fetchone()
+            demand = conn.execute(
+                "SELECT * FROM cash_accounts WHERE account_id = ? AND kind = 'DEMAND_CASH' LIMIT 1",
+                (account_id,),
+            ).fetchone()
+            rev_fen = int(bp["paid_fen"])
+            is_late = bool(bp["late"])
+
+            conn.execute(
+                "UPDATE cash_accounts SET settled_fen = settled_fen + ? WHERE bucket_id = ?",
+                (rev_fen, demand["bucket_id"]),
+            )
+            new_out = int(b["outstanding_fen"]) + rev_fen
+            new_on_time = max(0, int(b["paid_on_time_fen"]) - (0 if is_late else rev_fen))
+            new_late = max(0, int(b["late_paid_fen"]) - (rev_fen if is_late else 0))
+            new_state = "OVERDUE" if new_late == 0 and new_out > 0 else ("PARTLY_CURED" if new_out > 0 else b["charge_state"])
+            orig_sf = max(int(b["original_due_shortfall_fen"]), new_out if not is_late else int(b["original_due_shortfall_fen"]))
+            conn.execute(
+                """
+                UPDATE bills
+                SET charge_state = ?, paid_on_time_fen = ?, late_paid_fen = ?,
+                    outstanding_fen = ?, original_due_shortfall_fen = ?
+                WHERE bill_id = ?
+                """,
+                (new_state, new_on_time, new_late, new_out, orig_sf, b["bill_id"]),
+            )
+            evt = self._append_event_tx(
+                conn, acct, req_id, "system", "PAYMENT_REVERSED",
+                {
+                    "bill_id": b["bill_id"],
+                    "payment_id": payment_id,
+                    "reversed_fen": rev_fen,
+                    "late": is_late,
+                    "reason": reason,
+                },
+                bump_account_version=True,
+            )
+            rev_jrn = self._post_journal_tx(
+                conn, acct, evt["event_id"], f"冲正账单支付 ({payment_id}): {reason}",
+                [
+                    (acct["currency"], "DEBIT", f"ASSET:CASH:{demand['bucket_id']}", rev_fen, payment_id),
+                    (acct["currency"], "CREDIT", f"LIAB:BILL_PAYABLE:{b['bill_id']}", rev_fen, payment_id),
+                ],
+                reversal_of=bp["journal_id"],
+            )
+            conn.execute(
+                "UPDATE bill_payments SET reversed_by_journal_id = ? WHERE payment_id = ?",
+                (rev_jrn, payment_id),
+            )
+            self._recompute_bill_reservations_tx(conn, acct)
+            return {
+                "idempotent_replay": False,
+                "payment_id": payment_id,
+                "bill_id": b["bill_id"],
+                "reversed_fen": rev_fen,
+                "reversal_journal_id": rev_jrn,
+                "reversal_of": bp["journal_id"],
+                "new_outstanding_fen": new_out,
+                "charge_state": new_state,
+            }
 
     # -------------------------------------------------------------------------
     # Ledger Query, Outbox Idempotent Delivery & Full Event Replay (`T026`)
@@ -4605,6 +6004,13 @@ class HouseholdLedger:
                 "SELECT * FROM domain_events WHERE account_id = ? ORDER BY seq ASC",
                 (account_id,),
             ).fetchall()
+            fills_by_id = {
+                r["fill_id"]: dict(r)
+                for r in conn.execute(
+                    "SELECT fill_id, qty, exec_price_fen FROM fills WHERE account_id = ?",
+                    (account_id,),
+                ).fetchall()
+            }
             live = self._compute_snapshot_tx(conn, account_id)
 
         # Pure in-memory replay state
@@ -4663,22 +6069,65 @@ class HouseholdLedger:
                 demand_cash += amt
             elif etype == "FILL_POSTED":
                 aid = p["asset_id"]
-                pos = positions[aid]
                 fg = int(p["gross_fen"])
-                up = int(pos["unit_price_fen"])
-                fq = (Decimal(fg) / Decimal(up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-                pos["qty"] = max(Decimal("0"), pos["qty"] - fq)
-                pos["market_value_fen"] = max(0, pos["market_value_fen"] - fg)
-                receivables[p["settlement_id"]] = {
-                    "settlement_id": p["settlement_id"],
-                    "net_fen": int(p["net_fen"]),
-                    "status": "PENDING",
-                }
+                side = p.get("side", "SELL")
+                if side == "BUY":
+                    cur_pos = positions.get(aid)
+                    f_row = fills_by_id.get(p["fill_id"])
+                    if cur_pos is None:
+                        up = int(f_row["exec_price_fen"]) if f_row else 100
+                        fq = Decimal(f_row["qty"]) if f_row else (Decimal(fg) / Decimal(up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                        positions[aid] = {"asset_id": aid, "qty": fq, "unit_price_fen": up, "market_value_fen": fg}
+                    else:
+                        up = int(f_row["exec_price_fen"]) if f_row else int(cur_pos["unit_price_fen"])
+                        fq = Decimal(f_row["qty"]) if f_row else (Decimal(fg) / Decimal(up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                        cur_pos["qty"] = cur_pos["qty"] + fq
+                        cur_pos["unit_price_fen"] = up
+                        cur_pos["market_value_fen"] += fg
+                    receivables[p["settlement_id"]] = {
+                        "settlement_id": p["settlement_id"],
+                        "net_fen": int(p["net_fen"]),
+                        "direction": "PAYABLE",
+                        "status": "PENDING",
+                    }
+                else:
+                    pos = positions[aid]
+                    up = int(pos["unit_price_fen"])
+                    f_row = fills_by_id.get(p["fill_id"])
+                    fq = Decimal(f_row["qty"]) if f_row else (Decimal(fg) / Decimal(up)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                    pos["qty"] = max(Decimal("0"), pos["qty"] - fq)
+                    pos["market_value_fen"] = max(0, pos["market_value_fen"] - fg)
+                    receivables[p["settlement_id"]] = {
+                        "settlement_id": p["settlement_id"],
+                        "net_fen": int(p["net_fen"]),
+                        "direction": "RECEIVABLE",
+                        "status": "PENDING",
+                    }
             elif etype == "SETTLEMENT_POSTED":
                 sid = p["settlement_id"]
                 net = int(p["net_fen"])
                 receivables[sid]["status"] = "SETTLED"
-                demand_cash += net
+                if receivables[sid].get("direction") == "PAYABLE":
+                    demand_cash -= net
+                else:
+                    demand_cash += net
+            elif etype == "STATEMENT_IMPORTED":
+                demand_cash += int(p.get("net_cash_delta_fen", 0))
+            elif etype == "IMPORT_RECORD_CORRECTED":
+                demand_cash += int(p.get("cash_delta_fen", 0))
+            elif etype == "PAYMENT_REVERSED":
+                bl = bills[p["bill_id"]]
+                rev = int(p["reversed_fen"])
+                is_late = bool(p.get("late", False))
+                demand_cash += rev
+                bl["outstanding_fen"] += rev
+                if is_late:
+                    bl["late_paid_fen"] = max(0, bl["late_paid_fen"] - rev)
+                else:
+                    bl["paid_on_time_fen"] = max(0, bl["paid_on_time_fen"] - rev)
+                bl["charge_state"] = "OVERDUE" if bl["late_paid_fen"] == 0 and bl["outstanding_fen"] > 0 else ("PARTLY_CURED" if bl["outstanding_fen"] > 0 else bl["charge_state"])
+                if not is_late:
+                    bl["original_due_shortfall_fen"] = max(bl["original_due_shortfall_fen"], bl["outstanding_fen"])
             elif etype == "BILL_CREATED":
                 amt = int(p["amount_fen"])
                 bills[p["bill_id"]] = {
@@ -4725,11 +6174,18 @@ class HouseholdLedger:
                     bl["charge_state"] = "CURED" if bl["outstanding_fen"] == 0 else "PARTLY_CURED"
 
         td_locked = sum(v for v in term_deposits.values() if v > 0)
-        in_transit = sum(r["net_fen"] for r in receivables.values() if r["status"] != "SETTLED")
+        in_transit = sum(
+            r["net_fen"] for r in receivables.values()
+            if r["status"] != "SETTLED" and r.get("direction", "RECEIVABLE") == "RECEIVABLE"
+        )
+        trade_payables = sum(
+            r["net_fen"] for r in receivables.values()
+            if r["status"] != "SETTLED" and r.get("direction", "RECEIVABLE") == "PAYABLE"
+        )
         fund_mv = sum(p["market_value_fen"] for p in positions.values())
         liab = sum(
             b["outstanding_fen"] for b in bills.values() if b["charge_state"] in ("DUE", "OVERDUE", "PARTLY_CURED")
-        )
+        ) + trade_payables
         net_worth = demand_cash + reserve_separate + td_locked + in_transit + fund_mv - liab
 
         replayed_bills = sorted(bills.values(), key=lambda b: (b["priority"], b["due_at"], b["bill_id"]))

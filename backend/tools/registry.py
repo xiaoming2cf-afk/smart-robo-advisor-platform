@@ -66,6 +66,18 @@ ALLOWED_TOOL_NAMES = frozenset(
         "get_stress_test_snapshot",
         "get_market_snapshot",
         "search_knowledge_base",
+        # S10 read-only household / PIT / planning tools
+        "get_payment_calendar",
+        "get_funding_capacity",
+        "project_goals",
+        "compare_household_options",
+        "preview_contribution",
+        "preview_trade_cost",
+        "estimate_redemption",
+        "check_settlement",
+        "get_rule_as_of",
+        "enumerate_authorized_actions",
+        "get_decision_diff",
     }
 )
 
@@ -1613,6 +1625,503 @@ def search_knowledge_base(
         )
 
 
+# =============================================================================
+# S10 Read-Only PIT / Household Planning / Settlement / Governance Tools (U7)
+# =============================================================================
+
+_PIT_ENGINE_CACHE: Any = None
+_KNOWN_SETTLEMENT_MARKETS = frozenset({"US", "CN", "CN_SSE", "CN_SZSE", "SSE", "SZSE", "HK", "HKEX"})
+
+
+def _get_pit_engine() -> Any:
+    """Lazy read-only loader for `训练集/02_financial_warehouse/pit_query_engine.py`."""
+    global _PIT_ENGINE_CACHE
+    if _PIT_ENGINE_CACHE is not None:
+        return _PIT_ENGINE_CACHE
+    import importlib.util
+
+    pit_path = Path(__file__).resolve().parents[2] / "训练集" / "02_financial_warehouse" / "pit_query_engine.py"
+    if not pit_path.exists():
+        raise FileNotFoundError(f"PIT query engine not found at {pit_path}")
+    spec = importlib.util.spec_from_file_location("aurelia_pit_query_engine", str(pit_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load PIT query engine spec from {pit_path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _PIT_ENGINE_CACHE = mod.PITQueryEngine(warehouse_dir=pit_path.parent)
+    return _PIT_ENGINE_CACHE
+
+
+def get_rule_as_of(
+    *,
+    as_of_date: Any,
+    symbol: Optional[str] = None,
+    category: Optional[str] = None,
+    jurisdiction: str = "CN",
+    macro_series_id: Optional[str] = None,
+    observation_date: Optional[str] = None,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    """
+    Bitemporal Point-in-Time query wrapper over `pit_query_engine.py` (U7.01).
+    Queries fee schedule as of `as_of_date`, regulatory rules as of `as_of_date`,
+    or macro vintage as of `as_of_date` with strict zero-future-leakage guarantee.
+    """
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    iso_as_of = normalize_date_str(as_of_date)
+    if not iso_as_of:
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="get_rule_as_of",
+            arguments={"as_of_date": as_of_date, "symbol": symbol, "category": category},
+            status="missing", missingFields=["as_of_date"],
+            displaySummaryCn="缺少有效的 PIT 查询日期 as_of_date。",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="pit", **meta,
+        )
+    try:
+        eng = _get_pit_engine()
+        if macro_series_id and observation_date:
+            res = eng.get_macro_as_of(macro_series_id, observation_date, iso_as_of)
+            if not res or res.get("status") in ("not_available", "missing") or res.get("value") is None:
+                return ToolReceipt(
+                    callId=cid, requestId=request_id, toolName="get_rule_as_of",
+                    arguments={"as_of_date": iso_as_of, "macro_series_id": macro_series_id, "observation_date": observation_date},
+                    status="missing", missingFields=["macro_vintage"],
+                    evidenceId=f"PIT-MACRO-{macro_series_id}-{iso_as_of.replace('-', '')}",
+                    displaySummaryCn=f"{iso_as_of} 时尚未发布 {macro_series_id} ({observation_date}) 数据。",
+                    durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="macro", **meta,
+                )
+            return ToolReceipt(
+                callId=cid, requestId=request_id, toolName="get_rule_as_of",
+                arguments={"as_of_date": iso_as_of, "macro_series_id": macro_series_id, "observation_date": observation_date},
+                status="ok", evidenceId=f"PIT-MACRO-{macro_series_id}-{iso_as_of.replace('-', '')}",
+                data=dict(res),
+                displaySummaryCn=f"截至 {iso_as_of}，{macro_series_id} ({observation_date}) 当时已知值为 {res.get('value')}。",
+                durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="macro", **meta,
+            )
+        if symbol:
+            fee = eng.get_fee_as_of(symbol, iso_as_of)
+            if not fee:
+                return ToolReceipt(
+                    callId=cid, requestId=request_id, toolName="get_rule_as_of",
+                    arguments={"as_of_date": iso_as_of, "symbol": symbol},
+                    status="missing", missingFields=["fee_schedule"],
+                    evidenceId=f"PIT-FEE-{symbol}-{iso_as_of.replace('-', '')}",
+                    displaySummaryCn=f"未查到 {symbol} 在 {iso_as_of} 的生效费率记录。",
+                    durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="bps", **meta,
+                )
+            return ToolReceipt(
+                callId=cid, requestId=request_id, toolName="get_rule_as_of",
+                arguments={"as_of_date": iso_as_of, "symbol": symbol},
+                status="ok", evidenceId=f"PIT-FEE-{symbol}-{iso_as_of.replace('-', '')}",
+                data=dict(fee),
+                displaySummaryCn=f"截至 {iso_as_of}，{symbol} 生效综合费率 {fee.get('total_expense_ratio_bps')} bps（生效日 {fee.get('effective_from')}）。",
+                durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="bps", **meta,
+            )
+        rules = eng.get_rules_as_of(category=category, jurisdiction=jurisdiction, as_of_date=iso_as_of)
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="get_rule_as_of",
+            arguments={"as_of_date": iso_as_of, "category": category, "jurisdiction": jurisdiction},
+            status="ok", evidenceId=f"PIT-RULE-{jurisdiction}-{iso_as_of.replace('-', '')}",
+            data={"as_of_date": iso_as_of, "jurisdiction": jurisdiction, "rules": rules, "count": len(rules)},
+            displaySummaryCn=f"截至 {iso_as_of}，共命中 {len(rules)} 条生效监管/业务规则。",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="rule", **meta,
+        )
+    except Exception as exc:
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="get_rule_as_of",
+            arguments={"as_of_date": iso_as_of, "symbol": symbol, "category": category},
+            status="error", error=f"PIT query failed: {exc}",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="pit", **meta,
+        )
+
+
+def check_settlement(
+    *,
+    market: Any,
+    trade_date: Any,
+    security_type: str = "ETF",
+    action: str = "sell",
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    """
+    PIT holiday & cross-market settlement checker over `pit_query_engine.py` (U7.01).
+    NEVER applies a blanket T+1 promise to unknown markets — returns `unsupported` when market rules are unknown!
+    """
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    mkt = str(market or "").strip().upper()
+    iso_date = normalize_date_str(trade_date)
+    if not mkt or not iso_date:
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="check_settlement",
+            arguments={"market": market, "trade_date": trade_date, "security_type": security_type, "action": action},
+            status="missing", missingFields=[f for f, v in (("market", mkt), ("trade_date", iso_date)) if not v],
+            displaySummaryCn="缺少市场代码或有效交易日期。",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="date", **meta,
+        )
+    if mkt not in _KNOWN_SETTLEMENT_MARKETS:
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="check_settlement",
+            arguments={"market": mkt, "trade_date": iso_date, "security_type": security_type, "action": action},
+            status="unsupported",
+            missingFields=["market_settlement_rule"],
+            evidenceId=f"SETTLE-UNSUP-{mkt}",
+            displaySummaryCn=f"市场 {mkt} 缺少已核验清算交收规则，严禁套用默认 T+1 或承诺具体到账日。",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="date", **meta,
+        )
+    try:
+        eng = _get_pit_engine()
+        sched = eng.get_settlement_schedule(mkt, security_type, iso_date, action=action)
+        cal_info = eng.get_market_calendar_info(mkt, iso_date)
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="check_settlement",
+            arguments={"market": mkt, "trade_date": iso_date, "security_type": security_type, "action": action},
+            status="ok", evidenceId=f"SETTLE-{mkt}-{iso_date.replace('-', '')}",
+            data={**dict(sched), "trade_date_calendar": dict(cal_info)},
+            displaySummaryCn=f"{mkt} {security_type} 在 {iso_date} {action}：清算交收日 {sched.get('settlement_date')}，可取日 {sched.get('withdrawable_date')}。",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="date", **meta,
+        )
+    except Exception as exc:
+        return ToolReceipt(
+            callId=cid, requestId=request_id, toolName="check_settlement",
+            arguments={"market": mkt, "trade_date": iso_date, "security_type": security_type, "action": action},
+            status="error", error=f"check_settlement failed: {exc}",
+            durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="date", **meta,
+        )
+
+
+def get_payment_calendar(
+    *,
+    bills: Optional[List[Dict[str, Any]]] = None,
+    available_cash_fen: int = 0,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    items = sorted(list(bills or []), key=lambda b: str(b.get("due_at") or b.get("due_month") or ""))
+    running = int(available_cash_fen)
+    schedule = []
+    first_shortfall_date = None
+    for b in items:
+        amt = int(b.get("amount_fen") or 0)
+        running -= amt
+        due = str(b.get("due_at") or f"M+{b.get('due_month', '?')}")
+        if running < 0 and first_shortfall_date is None:
+            first_shortfall_date = due
+        schedule.append({"bill_id": b.get("bill_id"), "due": due, "amount_fen": amt, "balance_after_fen": running})
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="get_payment_calendar",
+        arguments={"bill_count": len(items), "available_cash_fen": int(available_cash_fen)},
+        status="ok", evidenceId=f"CAL-PAY-{cid[-6:]}",
+        data={"schedule": schedule, "first_shortfall_date": first_shortfall_date, "ending_balance_fen": running},
+        displaySummaryCn=f"付款日历共 {len(items)} 笔，首次资金不足日：{first_shortfall_date or '无'}。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def get_funding_capacity(
+    *,
+    available_cash_fen: int = 0,
+    matured_deposits_fen: int = 0,
+    redeemable_assets_net_fen: int = 0,
+    reserve_required_fen: int = 0,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    liquid = int(available_cash_fen) + int(matured_deposits_fen)
+    max_total = max(0, liquid + int(redeemable_assets_net_fen) - int(reserve_required_fen))
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="get_funding_capacity",
+        arguments={"available_cash_fen": available_cash_fen, "matured_deposits_fen": matured_deposits_fen, "redeemable_assets_net_fen": redeemable_assets_net_fen, "reserve_required_fen": reserve_required_fen},
+        status="ok", evidenceId=f"CAP-FUND-{cid[-6:]}",
+        data={"liquid_fen": liquid, "max_funding_capacity_fen": max_total, "reserve_required_fen": int(reserve_required_fen)},
+        displaySummaryCn=f"扣除应急金后最大筹资能力 {fen_to_wan_str(max_total)} 万元。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def project_goals(
+    *,
+    current_fen: int,
+    monthly_contribution_fen: int,
+    months: int,
+    target_fen: int,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    projected = int(current_fen) + int(monthly_contribution_fen) * int(months)
+    gap = max(0, int(target_fen) - projected)
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="project_goals",
+        arguments={"current_fen": current_fen, "monthly_contribution_fen": monthly_contribution_fen, "months": months, "target_fen": target_fen},
+        status="ok", evidenceId=f"GOAL-PROJ-{cid[-6:]}",
+        data={"projected_fen": projected, "target_fen": int(target_fen), "gap_fen": gap, "funded": gap == 0},
+        displaySummaryCn=f"按月定投 {fen_to_yuan_str(monthly_contribution_fen)} 元推演 {months} 个月，预计累积 {fen_to_wan_str(projected)} 万元（缺口 {fen_to_wan_str(gap)} 万元）。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def compare_household_options(
+    *,
+    options: List[Dict[str, Any]],
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    ranked = sorted(
+        list(options or []),
+        key=lambda o: (int(o.get("residual_gap_fen", 0)), int(o.get("fee_fen", 0))),
+    )
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="compare_household_options",
+        arguments={"option_count": len(ranked)},
+        status="ok", evidenceId=f"OPT-CMP-{cid[-6:]}",
+        data={"ranked_options": ranked, "recommended_option_id": ranked[0].get("option_id") if ranked else None},
+        displaySummaryCn=f"已比较 {len(ranked)} 项家庭方案，最低缺口/成本方案：{ranked[0].get('option_id') if ranked else '无'}。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def preview_contribution(
+    *,
+    amount_fen: int,
+    fee_bps: int = 0,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    fee = int((Decimal(int(amount_fen)) * Decimal(int(fee_bps)) / Decimal("10000")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    net = max(0, int(amount_fen) - fee)
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="preview_contribution",
+        arguments={"amount_fen": amount_fen, "fee_bps": fee_bps},
+        status="ok", evidenceId=f"PREV-SIP-{cid[-6:]}",
+        data={"mutated": False, "gross_fen": int(amount_fen), "fee_fen": fee, "net_invested_fen": net},
+        displaySummaryCn=f"定投试算（未写账）：投入 {fen_to_yuan_str(amount_fen)} 元，费 {fen_to_yuan_str(fee)} 元，净投入 {fen_to_yuan_str(net)} 元。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def preview_trade_cost(
+    *,
+    notional_fen: int,
+    fee_bps: int = 10,
+    slippage_bps: int = 2,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    total_bps = int(fee_bps) + int(slippage_bps)
+    cost = int((Decimal(int(notional_fen)) * Decimal(total_bps) / Decimal("10000")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="preview_trade_cost",
+        arguments={"notional_fen": notional_fen, "fee_bps": fee_bps, "slippage_bps": slippage_bps},
+        status="ok", evidenceId=f"PREV-COST-{cid[-6:]}",
+        data={"mutated": False, "notional_fen": int(notional_fen), "total_bps": total_bps, "estimated_cost_fen": cost},
+        displaySummaryCn=f"交易成本试算（未写账）：名义金额 {fen_to_yuan_str(notional_fen)} 元，综合 {total_bps} bps，预估成本 {fen_to_yuan_str(cost)} 元。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def estimate_redemption(
+    *,
+    target_net_fen: int,
+    fee_bps: int = 10,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    denom = Decimal("1") - (Decimal(int(fee_bps)) / Decimal("10000"))
+    gross = int((Decimal(int(target_net_fen)) / denom).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    fee = gross - int(target_net_fen)
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="estimate_redemption",
+        arguments={"target_net_fen": target_net_fen, "fee_bps": fee_bps},
+        status="ok", evidenceId=f"EST-RED-{cid[-6:]}",
+        data={"mutated": False, "target_net_fen": int(target_net_fen), "gross_fen": gross, "fee_fen": fee, "fee_bps": int(fee_bps)},
+        displaySummaryCn=f"赎回试算（未写账）：目标净额 {fen_to_yuan_str(target_net_fen)} 元需赎回毛额 {fen_to_yuan_str(gross)} 元（费 {fen_to_yuan_str(fee)} 元）。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="fen", **meta,
+    )
+
+
+def enumerate_authorized_actions(
+    *,
+    role: str = "client",
+    approval_status: str = "pending",
+    has_joint_signer: bool = False,
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    """Enumerate who can sign, skip, or catch-up under current role & approval status (U7.05)."""
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    r = str(role or "client").strip().lower()
+    st = str(approval_status or "pending").strip().lower()
+
+    can_sign = r in ("client", "owner", "joint_owner") and st == "approved"
+    can_skip_sip = r in ("client", "owner", "joint_owner")
+    can_catch_up_sip = r in ("client", "owner", "joint_owner")
+    can_advisor_sign_for_client = False  # Strictly forbidden!
+
+    allowed: List[str] = ["view_snapshot", "request_review"]
+    if can_skip_sip:
+        allowed.append("skip_next_contribution")
+    if can_catch_up_sip:
+        allowed.append("schedule_catch_up_contribution")
+    if can_sign:
+        allowed.append("sign_and_confirm_choice")
+    if r == "advisor":
+        allowed.extend(["prepare_proposal", "open_handoff", "resolve_handoff_notes"])
+
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="enumerate_authorized_actions",
+        arguments={"role": r, "approval_status": st, "has_joint_signer": has_joint_signer},
+        status="ok", evidenceId=f"AUTH-ACT-{cid[-6:]}",
+        data={
+            "role": r,
+            "approval_status": st,
+            "can_sign": can_sign,
+            "can_skip_sip": can_skip_sip,
+            "can_catch_up_sip": can_catch_up_sip,
+            "can_advisor_sign_for_client": can_advisor_sign_for_client,
+            "requires_co_signature": bool(has_joint_signer),
+            "allowed_actions": allowed,
+        },
+        displaySummaryCn=f"角色 {r} 在状态 {st} 下可执行：{', '.join(allowed)}（顾问永不可代客签字）。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="policy", **meta,
+    )
+
+
+def get_decision_diff(
+    *,
+    old_proposal: Dict[str, Any],
+    new_proposal: Dict[str, Any],
+    request_id: str,
+    call_id: Optional[str] = None,
+    request_context: Optional[Dict[str, Any]] = None,
+) -> ToolReceipt:
+    t0 = time.perf_counter()
+    cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
+    meta = _ctx_meta(request_context)
+    diffs: Dict[str, Dict[str, Any]] = {}
+    keys = sorted(set((old_proposal or {}).keys()) | set((new_proposal or {}).keys()))
+    for k in keys:
+        ov = (old_proposal or {}).get(k)
+        nv = (new_proposal or {}).get(k)
+        if ov != nv:
+            diffs[k] = {"before": ov, "after": nv}
+    return ToolReceipt(
+        callId=cid, requestId=request_id, toolName="get_decision_diff",
+        arguments={"changed_fields": list(diffs.keys())},
+        status="ok", evidenceId=f"DIFF-DEC-{cid[-6:]}",
+        data={"diff": diffs, "changed_count": len(diffs)},
+        displaySummaryCn=f"方案对比共发现 {len(diffs)} 项变更字段：{', '.join(diffs.keys()) or '无'}。",
+        durationMs=round((time.perf_counter() - t0) * 1000.0, 2), unit="diff", **meta,
+    )
+
+
+# =============================================================================
+# U7.09 — Lifecycle Claim-to-Receipt State Binding Validator
+# =============================================================================
+
+_ALLOWED_CLAIM_STATE_MAPPING: Dict[str, Tuple[str, ...]] = {
+    "已覆盖": ("COVERED", "RESERVED", "SUFFICIENT"),
+    "已发起": ("PENDING", "OPEN", "SUBMITTED", "PARTIALLY_FILLED"),
+    "已确认到账": ("SETTLED", "CREDITED"),
+    "已支付": ("PAID_ON_TIME", "CURED", "PAID"),
+}
+
+
+def bind_claim_to_receipt_state(
+    *,
+    claim_state: str,
+    receipt: Any,
+    field_path: str,
+    expected_unit: str = "fen",
+) -> Dict[str, Any]:
+    """
+    Validate that a user-facing lifecycle claim (`已覆盖` / `已发起` / `已确认到账` / `已支付`)
+    is strictly bound to an exact `receipt_id + field_path + unit` and matches the underlying
+    status — preventing `"已发起"` from ever being misreported as `"已确认到账"` or `"已支付"`!
+    """
+    rec: Dict[str, Any] = (
+        receipt.to_v1_dict()
+        if isinstance(receipt, ToolReceipt)
+        else (dict(receipt) if isinstance(receipt, dict) else {})
+    )
+    reasons: List[str] = []
+    if claim_state not in _ALLOWED_CLAIM_STATE_MAPPING:
+        reasons.append(f"unknown_claim_state:{claim_state}")
+
+    receipt_id = str(rec.get("receipt_id") or rec.get("callId") or "")
+    if not receipt_id:
+        reasons.append("missing_receipt_id")
+
+    rec_unit = str(rec.get("unit") or "")
+    if expected_unit and rec_unit != expected_unit:
+        reasons.append(f"unit_mismatch: receipt={rec_unit!r} != expected={expected_unit!r}")
+
+    # Traverse dotted field_path inside result/data
+    cur: Any = rec.get("result") if "result" in rec else rec.get("data")
+    for part in str(field_path or "").split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            cur = None
+            break
+
+    if cur is None:
+        reasons.append(f"field_path_missing:{field_path}")
+    elif claim_state in _ALLOWED_CLAIM_STATE_MAPPING:
+        allowed_vals = _ALLOWED_CLAIM_STATE_MAPPING[claim_state]
+        if str(cur).upper() not in allowed_vals:
+            reasons.append(
+                f"lifecycle_state_mismatch: claim={claim_state!r} requires one of {allowed_vals}, got {cur!r}"
+            )
+
+    return {
+        "valid": len(reasons) == 0,
+        "claim_state": claim_state,
+        "receipt_id": receipt_id,
+        "field_path": field_path,
+        "unit": rec_unit,
+        "observed_value": cur,
+        "reasons": reasons,
+    }
+
+
 class ToolRegistry:
     """Whitelist-only tool dispatcher with request-ID binding and training-alias adapter."""
 
@@ -1628,6 +2137,17 @@ class ToolRegistry:
             "get_stress_test_snapshot": get_stress_test_snapshot,
             "get_market_snapshot": get_market_snapshot,
             "search_knowledge_base": search_knowledge_base,
+            "get_payment_calendar": get_payment_calendar,
+            "get_funding_capacity": get_funding_capacity,
+            "project_goals": project_goals,
+            "compare_household_options": compare_household_options,
+            "preview_contribution": preview_contribution,
+            "preview_trade_cost": preview_trade_cost,
+            "estimate_redemption": estimate_redemption,
+            "check_settlement": check_settlement,
+            "get_rule_as_of": get_rule_as_of,
+            "enumerate_authorized_actions": enumerate_authorized_actions,
+            "get_decision_diff": get_decision_diff,
         }
 
     def list_allowed_tools(self) -> List[str]:
@@ -1645,6 +2165,7 @@ class ToolRegistry:
         t0 = time.perf_counter()
         cid = call_id or f"tc-{uuid.uuid4().hex[:10]}"
         meta = _ctx_meta(request_context)
+        ctx = request_context or {}
 
         if arguments is not None and not isinstance(arguments, dict):
             return ToolReceipt(
@@ -1669,6 +2190,40 @@ class ToolRegistry:
                 arguments=mapped_args,
                 status="error",
                 error=f"Tool '{tool_name}' is not in the allowed read-only whitelist.",
+                durationMs=round((time.perf_counter() - t0) * 1000.0, 2),
+                **meta,
+            )
+
+        # Server-injected principal/scope guard (U7.08): model args CANNOT override household/account scope!
+        auth_hh = ctx.get("authorized_household_id") or ctx.get("authorizedHouseholdId")
+        auth_acc = ctx.get("authorized_account_id") or ctx.get("authorizedAccountId")
+        arg_hh = mapped_args.get("household_id") or mapped_args.get("target_household_id")
+        arg_acc = mapped_args.get("account_id") or mapped_args.get("account_ref")
+        if auth_hh and arg_hh and str(arg_hh) != str(auth_hh):
+            return ToolReceipt(
+                callId=cid,
+                requestId=request_id,
+                toolName=canonical_name,
+                arguments=mapped_args,
+                status="error",
+                error=(
+                    f"cross_household_scope_violation: requested household_id={arg_hh!r} "
+                    f"!= server-authorized household_id={auth_hh!r}"
+                ),
+                durationMs=round((time.perf_counter() - t0) * 1000.0, 2),
+                **meta,
+            )
+        if auth_acc and arg_acc and str(arg_acc) != str(auth_acc):
+            return ToolReceipt(
+                callId=cid,
+                requestId=request_id,
+                toolName=canonical_name,
+                arguments=mapped_args,
+                status="error",
+                error=(
+                    f"cross_account_scope_violation: requested account_id={arg_acc!r} "
+                    f"!= server-authorized account_id={auth_acc!r}"
+                ),
                 durationMs=round((time.perf_counter() - t0) * 1000.0, 2),
                 **meta,
             )

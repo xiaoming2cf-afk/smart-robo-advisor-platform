@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { CurrencyCode, PageId } from '@/types/wealth';
-import type { PortalRole } from '@/services/ledgerApi';
+import type { AccountScope, PortalRole } from '@/services/ledgerApi';
 import { USD_CNY_RATE } from '@/data/assets';
 
 export type NavPageId = PageId;
@@ -23,8 +23,13 @@ export const PORTAL_ROLE_LABELS: Record<PortalRole, { labelCn: string; shortCn: 
   researcher: { labelCn: '研究与全览', shortCn: '研究者' },
 };
 
+export const ACCOUNT_SCOPE_LABELS: Record<AccountScope, { labelCn: string; shortCn: string }> = {
+  personal: { labelCn: '个人账户', shortCn: '个人' },
+  authorized_family: { labelCn: '已授权家庭', shortCn: '家庭' },
+};
+
 export const ROLE_VISIBLE_PAGES: Record<PortalRole, readonly NavPageId[]> = {
-  client: ['cockpit', 'risk-dna', 'portfolio-lab', 'copilot'],
+  client: ['cockpit', 'assets', 'rebalance', 'portfolio-lab', 'risk-dna', 'copilot'],
   advisor: ['cockpit', 'portfolio-lab', 'rebalance', 'assets', 'agent-council', 'copilot'],
   researcher: [
     'cockpit',
@@ -38,6 +43,12 @@ export const ROLE_VISIBLE_PAGES: Record<PortalRole, readonly NavPageId[]> = {
     'quant-ml',
     'model-ops',
   ],
+};
+
+export const MOBILE_DOCK_IDS_BY_ROLE: Record<PortalRole, readonly NavPageId[]> = {
+  client: ['cockpit', 'assets', 'portfolio-lab', 'risk-dna', 'copilot'],
+  advisor: ['cockpit', 'rebalance', 'assets', 'agent-council', 'copilot'],
+  researcher: ['cockpit', 'portfolio-lab', 'agent-council', 'simulation', 'rebalance'],
 };
 
 export interface NavItemConfig {
@@ -192,6 +203,69 @@ export const MOBILE_DOCK_IDS: readonly NavPageId[] = [
   'simulation',
   'rebalance',
 ] as const;
+
+export interface RoleNavGroup {
+  id: string;
+  labelCn: string;
+  labelEn: string;
+  items: NavItemConfig[];
+}
+
+export function getNavGroupsForRole(role: PortalRole): RoleNavGroup[] {
+  if (role === 'client') {
+    const pick = (id: NavPageId, overrideLabel?: string, overrideShort?: string): NavItemConfig => {
+      const base = NAV_ITEM_MAP[id];
+      return {
+        ...base,
+        labelCn: overrideLabel ?? base.labelCn,
+        shortLabelCn: overrideShort ?? base.shortLabelCn,
+      };
+    };
+    return [
+      {
+        id: 'client-today',
+        labelCn: '今天',
+        labelEn: 'TODAY',
+        items: [pick('cockpit', '今天 · 资产总览', '今天')],
+      },
+      {
+        id: 'client-cashflow',
+        labelCn: '收支',
+        labelEn: 'CASHFLOW',
+        items: [
+          pick('assets', '收支 · 账户与流水', '收支'),
+          pick('rebalance', '收支 · 调仓与提款', '调整'),
+        ],
+      },
+      {
+        id: 'client-invest',
+        labelCn: '投资',
+        labelEn: 'INVEST',
+        items: [pick('portfolio-lab', '投资 · 组合分析', '投资')],
+      },
+      {
+        id: 'client-goals',
+        labelCn: '目标',
+        labelEn: 'GOALS',
+        items: [pick('risk-dna', '目标 · 风险与规划', '目标')],
+      },
+      {
+        id: 'client-service',
+        labelCn: '服务',
+        labelEn: 'SERVICE',
+        items: [pick('copilot', '服务 · 投顾对话', '服务')],
+      },
+    ];
+  }
+
+  const allowed = ROLE_VISIBLE_PAGES[role];
+  return NAV_GROUPS.map((g) => ({
+    id: g.id,
+    labelCn: g.labelCn,
+    labelEn: g.labelEn,
+    items: g.items.filter((it) => allowed.includes(it.id)),
+  })).filter((g) => g.items.length > 0);
+}
 
 export function convertCurrency(amountCny: number, currency: CurrencyCode): number {
   return currency === 'USD' ? amountCny / USD_CNY_RATE : amountCny;

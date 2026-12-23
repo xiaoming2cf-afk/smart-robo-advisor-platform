@@ -31,7 +31,7 @@ import {
 } from '@/data/assets';
 import { computeRiskContributions } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
-import { formatFenToYuan } from '@/services/ledgerApi';
+import { formatFenToYuan, type DemoStartingPointId, type LedgerBillItem } from '@/services/ledgerApi';
 import type { AssetId, PersonaId, StrategyEngine } from '@/types/wealth';
 import {
   GlassCard,
@@ -195,6 +195,14 @@ export const CockpitPage: React.FC = () => {
   const monteCarloResult = useWealthStore((s) => s.monteCarloResult);
   const driftThreshold = useWealthStore((s) => s.driftThreshold);
   const harvestedTaxTotal = useWealthStore((s) => s.harvestedTaxTotal);
+  const backendConnected = useWealthStore((s) => s.backendConnected);
+  const accountScope = useWealthStore((s) => s.accountScope);
+  const activeDemoSeed = useWealthStore((s) => s.activeDemoSeed);
+  const applyDemoStartingPoint = useWealthStore((s) => s.applyDemoStartingPoint);
+  const autoSavingsPlan = useWealthStore((s) => s.autoSavingsPlan);
+  const pauseAutoSavingsPlan = useWealthStore((s) => s.pauseAutoSavingsPlan);
+  const skipNextAutoSavings = useWealthStore((s) => s.skipNextAutoSavings);
+  const resumeAutoSavingsPlan = useWealthStore((s) => s.resumeAutoSavingsPlan);
   const accountSnapshot = useWealthStore((s) => s.accountSnapshot);
   const createHousehold = useWealthStore((s) => s.createHousehold);
   const selectBillForAction = useWealthStore((s) => s.selectBillForAction);
@@ -842,35 +850,43 @@ export const CockpitPage: React.FC = () => {
     }
   };
 
-  const upcomingBills = useMemo(() => {
-    if (accountSnapshot?.bills && accountSnapshot.bills.length > 0) {
-      return accountSnapshot.bills;
+  // U0.07: Strictly honest real bill list — NEVER inject fake demo bills when real list is empty!
+  const realBills: LedgerBillItem[] = useMemo(() => {
+    if (!accountSnapshot || !Array.isArray(accountSnapshot.bills)) {
+      return [];
     }
-    return [
-      {
-        bill_id: 'demo-tuition',
-        purpose: '子女学费刚性支出',
-        amount_fen: 18000000,
-        remaining_fen: 18000000,
-        gap_fen: 7000000,
-        due_at: '2026-07-01',
-        priority: 1,
-        hard: true,
-        source: '家庭默认模板（待后端同步）',
-      },
-      {
-        bill_id: 'demo-mortgage',
-        purpose: '月度房贷刚性还款',
-        amount_fen: 2200000,
-        remaining_fen: 2200000,
-        gap_fen: 0,
-        due_at: '2026-05-01',
-        priority: 1,
-        hard: true,
-        source: '家庭默认模板（待后端同步）',
-      },
-    ];
+    return accountSnapshot.bills;
   }, [accountSnapshot]);
+
+  const nextConfirmedBill = realBills[0] ?? null;
+  const todayHeadlineCn = useMemo(() => {
+    if (!backendConnected && !accountSnapshot) {
+      return '当前处于离线状态（仅查看缓存时点），正式账单核算与资金变更需连接后端账本后执行。';
+    }
+    if (!nextConfirmedBill) {
+      return `当前范围（${accountScope === 'personal' ? '个人账户' : '已授权家庭'}）暂无刚性账单；您可以先录入一笔工资/支出或保持现状。`;
+    }
+    const amtText = formatFenToYuan(nextConfirmedBill.amount_fen);
+    const dueText =
+      nextConfirmedBill.due_at ??
+      (nextConfirmedBill.due_month ? `第 ${nextConfirmedBill.due_month} 个月` : '到期日待确认');
+    if (nextConfirmedBill.gap_fen === null || nextConfirmedBill.gap_fen === undefined) {
+      return `下一笔确认支出「${nextConfirmedBill.purpose}」金额 ${amtText}（${dueText}），当前资金缺口待核算，建议先核对可用现金与到账日。`;
+    }
+    if (nextConfirmedBill.gap_fen > 0) {
+      return `「${nextConfirmedBill.purpose}」(${dueText}) 需付 ${amtText}，当前剩余缺口 ${formatFenToYuan(nextConfirmedBill.gap_fen)}；建议先暂停本期定投，查看可提前到账资金。`;
+    }
+    return `「${nextConfirmedBill.purpose}」(${dueText}) 金额 ${amtText} 资金已覆盖；可按计划执行或保持现状。`;
+  }, [backendConnected, accountSnapshot, nextConfirmedBill, accountScope]);
+
+  const DEMO_SEEDS: ReadonlyArray<{ id: DemoStartingPointId; labelCn: string }> = [
+    { id: 'zero_start', labelCn: '新用户零起点 (无家庭/无模型)' },
+    { id: 'su_yan', labelCn: '苏晏 (自选+托管)' },
+    { id: 'lin_zhixing', labelCn: '林知行 (双薪育儿)' },
+    { id: 'chen_qiming', labelCn: '陈启明 (企业主担保)' },
+    { id: 'zhou_wanqing', labelCn: '周婉清 (临近退休)' },
+    { id: 'blank_missing', labelCn: '空白/信息缺失' },
+  ];
 
   return (
     <motion.div
@@ -879,23 +895,142 @@ export const CockpitPage: React.FC = () => {
       animate="show"
       className="space-y-5 xl:space-y-6 min-w-0"
     >
-      {/* T027: Clickable Upcoming Rigid Bills & Household Fact Summary Strip */}
-      <motion.section variants={STAGGER_ITEM} className="min-w-0">
+      {/* U8: 今日行动一句话结论 + 自动计划快控（先停一下）+ 6 个可重置隔离演示起点 */}
+      <motion.section variants={STAGGER_ITEM} className="min-w-0 space-y-3">
+        <GlassCard variant="gold-accent" padding="md" className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="micro-label text-[var(--gold-primary)]">
+                  TODAY&apos;S ACTION · 今日行动一句话结论
+                </span>
+                <StatusBadge tone="sapphire" size="xs">
+                  {accountScope === 'personal' ? '个人账户独立可用' : '已授权家庭范围'}
+                </StatusBadge>
+                <StatusBadge tone={autoSavingsPlan.paused ? 'amber' : 'emerald'} size="xs" dot>
+                  {autoSavingsPlan.paused
+                    ? '自动计划已暂停（不补扣）'
+                    : autoSavingsPlan.skippedNext
+                      ? '已跳过下一期定投'
+                      : `自动计划运行中 · 下次 ${autoSavingsPlan.nextRunDate}`}
+                </StatusBadge>
+              </div>
+              <p
+                data-testid="today-action-headline"
+                className="text-xs sm:text-[13.5px] font-medium text-[var(--text-primary)] leading-relaxed"
+              >
+                {todayHeadlineCn}
+              </p>
+              <div className="text-[11px] text-[var(--text-tertiary)] flex flex-wrap gap-x-3 gap-y-1">
+                <span>
+                  点击「先停一下」将取消：下期未扣款计划（{formatCurrency(autoSavingsPlan.monthlyAmountCny, { currency })}）
+                </span>
+                <span>
+                  仍在途不受影响：{formatCurrency(autoSavingsPlan.inFlightAmountCny, { currency })}
+                </span>
+                <span>是否补扣：{autoSavingsPlan.catchUpAllowed ? '允许补扣' : '不自动补扣'}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+              {!autoSavingsPlan.paused ? (
+                <>
+                  <GoldButton
+                    variant="secondary"
+                    size="xs"
+                    data-testid="btn-pause-plan"
+                    onClick={() => {
+                      pauseAutoSavingsPlan();
+                      toast.info('已执行「先停一下」：下期未扣款计划已暂停，不会自动补扣，在途资金不受影响');
+                    }}
+                  >
+                    先停一下
+                  </GoldButton>
+                  <GoldButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => {
+                      skipNextAutoSavings();
+                      toast.info('已跳过下一期自动计划（不补扣）');
+                    }}
+                  >
+                    跳过下期
+                  </GoldButton>
+                </>
+              ) : (
+                <GoldButton
+                  variant="primary"
+                  size="xs"
+                  onClick={() => {
+                    resumeAutoSavingsPlan();
+                    toast.success('已恢复自动计划');
+                  }}
+                >
+                  恢复计划
+                </GoldButton>
+              )}
+              <GoldButton
+                variant="ghost"
+                size="xs"
+                onClick={() => setActivePage('rebalance')}
+              >
+                查看现金日历与方案
+              </GoldButton>
+            </div>
+          </div>
+
+          {/* 6 Resettable Isolated Demo Starting Points */}
+          <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10.5px] text-[var(--text-tertiary)] mr-1">
+              可重置隔离起点：
+            </span>
+            {DEMO_SEEDS.map((seed) => {
+              const active = activeDemoSeed === seed.id;
+              return (
+                <button
+                  key={seed.id}
+                  type="button"
+                  data-testid={`demo-seed-${seed.id}`}
+                  onClick={() => {
+                    applyDemoStartingPoint(seed.id);
+                    toast.info(`已重置隔离起点：${seed.labelCn}`);
+                  }}
+                  className={cn(
+                    'rounded-lg px-2 py-1 text-[10.5px] font-medium border transition-colors',
+                    active
+                      ? 'bg-[var(--gold-wash)] border-[var(--border-gold-strong)] text-[var(--gold-primary)]'
+                      : 'bg-[var(--bg-surface-2)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-gold)]'
+                  )}
+                >
+                  {seed.labelCn}
+                </button>
+              );
+            })}
+          </div>
+        </GlassCard>
+
+        {/* T027 / U0.07: Strictly Honest Upcoming Rigid Bills Strip */}
         <GlassCard variant="default" padding="md" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="micro-label text-[var(--gold-primary)]">
-                HOUSEHOLD CASH CALENDAR &amp; RIGID BILLS · 账本时点 {clockAt.slice(0, 10)}
+                CASH CALENDAR &amp; RIGID BILLS · 账本时点 {clockAt.slice(0, 10)}
               </div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                即将到期刚性账单与资金缺口（点击直达对应账单与筹资调整）
+                即将到期刚性账单与资金缺口（按后端账本真实状态展示）
               </h2>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <StatusBadge tone={accountSnapshot ? 'emerald' : 'gold'} size="xs" dot>
+              <StatusBadge
+                tone={accountSnapshot ? 'emerald' : backendConnected ? 'gold' : 'crimson'}
+                size="xs"
+                dot
+              >
                 {accountSnapshot
                   ? `账户 ${accountSnapshot.account_id} · v${accountSnapshot.account_version}`
-                  : '本地预览模板'}
+                  : backendConnected
+                    ? '待同步账本快照'
+                    : '离线（仅查看缓存时点）'}
               </StatusBadge>
               <GoldButton
                 variant="secondary"
@@ -908,47 +1043,79 @@ export const CockpitPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {upcomingBills.slice(0, 3).map((bill) => {
-              const gapFen = bill.gap_fen ?? 0;
-              return (
-                <button
-                  key={bill.bill_id}
-                  type="button"
-                  data-testid={`cockpit-bill-${bill.bill_id}`}
-                  onClick={() => {
-                    selectBillForAction(
-                      bill.bill_id.startsWith('demo-') ? null : bill.bill_id,
-                      'rebalance'
-                    );
-                    toast.info(`已定位账单「${bill.purpose}」`, {
-                      description: `金额 ${formatFenToYuan(bill.amount_fen)} · 到期 ${bill.due_at ?? '待确认'} · 剩余缺口 ${formatFenToYuan(gapFen)}`,
-                    });
-                  }}
-                  className="text-left rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-gold)] bg-[var(--bg-surface-2)]/85 p-3 transition-colors space-y-1.5 min-w-0"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                      {bill.purpose}
-                    </span>
-                    <StatusBadge tone={gapFen > 0 ? 'crimson' : 'emerald'} size="xs" className="num-tabular shrink-0">
-                      {gapFen > 0 ? `缺口 ${formatFenToYuan(gapFen, true)}` : '资金已覆'}
-                    </StatusBadge>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] num-tabular text-[var(--text-secondary)]">
-                    <span>金额：{formatFenToYuan(bill.amount_fen)}</span>
-                    <span>到期：{bill.due_at ?? (bill.due_month ? `第${bill.due_month}个月` : '待补充')}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
-                    <span className="truncate">来源：{bill.source ?? '客户已确认事实'}</span>
-                    <span className="text-[var(--gold-primary)] shrink-0 inline-flex items-center gap-0.5">
-                      直达处理 <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {!backendConnected && !accountSnapshot ? (
+            <div
+              data-testid="bills-offline-state"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]/70 p-3 text-xs text-[var(--text-secondary)]"
+            >
+              离线（仅查看缓存时点）— 当前未连接后端账本，不虚构示范账单或零缺口。
+            </div>
+          ) : realBills.length === 0 ? (
+            <div
+              data-testid="bills-empty-state"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]/70 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]"
+            >
+              <span>暂无刚性账单（个人账户无需创建家庭即可独立录入收支与目标）。</span>
+              <GoldButton variant="ghost" size="xs" onClick={() => setActivePage('risk-dna')}>
+                去录入目标或支出
+              </GoldButton>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              {realBills.slice(0, 3).map((bill) => {
+                const isUncomputed =
+                  bill.gap_fen === null ||
+                  bill.gap_fen === undefined ||
+                  bill.coverage_status === 'pending';
+                const gapBadgeText = isUncomputed
+                  ? '待核算'
+                  : bill.gap_fen! > 0
+                    ? `缺口 ${formatFenToYuan(bill.gap_fen!, true)}`
+                    : '资金已覆盖';
+                const gapTone = isUncomputed
+                  ? 'amber'
+                  : bill.gap_fen! > 0
+                    ? 'crimson'
+                    : 'emerald';
+
+                return (
+                  <button
+                    key={bill.bill_id}
+                    type="button"
+                    data-testid={`cockpit-bill-${bill.bill_id}`}
+                    onClick={() => {
+                      selectBillForAction(bill.bill_id, 'rebalance');
+                      toast.info(`已定位账单「${bill.purpose}」`, {
+                        description: `金额 ${formatFenToYuan(bill.amount_fen)} · 到期 ${bill.due_at ?? '待确认'} · 状态 ${gapBadgeText}`,
+                      });
+                    }}
+                    className="text-left rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-gold)] bg-[var(--bg-surface-2)]/85 p-3 transition-colors space-y-1.5 min-w-0"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                        {bill.purpose}
+                      </span>
+                      <StatusBadge tone={gapTone} size="xs" className="num-tabular shrink-0">
+                        {gapBadgeText}
+                      </StatusBadge>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] num-tabular text-[var(--text-secondary)]">
+                      <span>金额：{formatFenToYuan(bill.amount_fen)}</span>
+                      <span>
+                        到期：{bill.due_at ?? (bill.due_month ? `第${bill.due_month}个月` : '待补充')}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+                      <span className="truncate">来源：{bill.source ?? '客户已确认事实'}</span>
+                      <span className="text-[var(--gold-primary)] shrink-0 inline-flex items-center gap-0.5">
+                        直达处理 <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </GlassCard>
       </motion.section>
       {/* =====================================================================

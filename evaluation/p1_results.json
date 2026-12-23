@@ -14,13 +14,13 @@
   {
     "id": "T008",
     "status": "PASS",
-    "observed": "8 concurrent identical retries produced 1 order (ord_268b063ab0b0) & single lock (7007007 fen); command lookup returned original receipt; modified payload under same key returned 409 IDEMPOTENCY_CONFLICT.",
+    "observed": "8 concurrent identical retries produced 1 order (ord_3e8bc4d8a5c9) & single lock (7007007 fen); command lookup returned original receipt; modified payload under same key returned 409 IDEMPOTENCY_CONFLICT.",
     "evidence": "backend/tests/test_p1_ledger.py::test_T008_idempotency_sequential_concurrent_timeout_and_409"
   },
   {
     "id": "T009",
     "status": "PASS",
-    "observed": "Two concurrent 6000000-fen redemptions against 10000000-fen fund: 1 succeeded (ord_b657da4bb456), 1 rejected (409:VERSION_CONFLICT), locked_fen=6000000 <= 10000000, zero oversell.",
+    "observed": "Two concurrent 6000000-fen redemptions against 10000000-fen fund: 1 succeeded (ord_2a68da517d3d), 1 rejected (409:VERSION_CONFLICT), locked_fen=6000000 <= 10000000, zero oversell.",
     "evidence": "backend/tests/test_p1_ledger.py::test_T009_concurrent_competing_orders_race_guard"
   },
   {

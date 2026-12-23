@@ -1,0 +1,728 @@
+{
+  "stages": [
+    "U3",
+    "U4"
+  ],
+  "records": {
+    "U3.01": {
+      "id": "U3.01",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "3450->450, 3060->skip, 4800->max 1200, disconnect->Held",
+      "observed": {
+        "3450": 45000,
+        "3060": "SKIPPED_BELOW_THRESHOLD",
+        "4800": 120000,
+        "disconnect": "HELD"
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_01_surplus_sweep",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:34.915238+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U3.02": {
+      "id": "U3.02",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "primary 300, overflow 150, dup 0, tz rollover resets monthly cap",
+      "observed": {
+        "june": {
+          "status": "ALLOCATED",
+          "month_key": "2026-06",
+          "primary_goal_id": "goal_primary",
+          "overflow_goal_id": "goal_overflow",
+          "primary_fen": 30000,
+          "overflow_fen": 15000,
+          "total_fen": 45000,
+          "remaining_cap_fen": 0
+        },
+        "dup": {
+          "status": "DUPLICATE_IGNORED",
+          "month_key": "2026-06",
+          "primary_fen": 0,
+          "overflow_fen": 0,
+          "remaining_cap_fen": 0
+        },
+        "july_tz": {
+          "status": "ALLOCATED",
+          "month_key": "2026-07",
+          "primary_goal_id": "goal_primary",
+          "overflow_goal_id": "goal_overflow",
+          "primary_fen": 45000,
+          "overflow_fen": 0,
+          "total_fen": 45000,
+          "remaining_cap_fen": 5000
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_02_monthly_cap_overflow_and_tz_rollover",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.039407+00:00",
+      "duration_ms": 29.49,
+      "error": null,
+      "next_action": null
+    },
+    "U3.03": {
+      "id": "U3.03",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "2000 split 1700/200/100 conserved, dedup ignored, project income separate rule",
+      "observed": {
+        "salary": {
+          "living": 170000,
+          "invest": 20000,
+          "buffer": 10000
+        },
+        "dup": "DUPLICATE_IGNORED",
+        "project": "ROUTED_NON_SALARY_RULE"
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_03_paycheck_split_dedup_and_non_salary",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.113269+00:00",
+      "duration_ms": 0.03,
+      "error": null,
+      "next_action": null
+    },
+    "U3.04": {
+      "id": "U3.04",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "4.60 + 0.75 triggers 5.35; unsettled/dup/whole/refund/multiplier handled",
+      "observed": {
+        "main": {
+          "status": "ROUNDUP_TRIGGERED",
+          "added_fen": 75,
+          "pending_after_fen": 0,
+          "triggered_transfer_fen": 535,
+          "card_account_id": "card-credit-99",
+          "funding_account_id": "bank-checking-01"
+        },
+        "unsettled": "UNSETTLED_HELD",
+        "dup": "DUPLICATE_IGNORED",
+        "whole": "WHOLE_AMOUNT_NO_ROUNDUP",
+        "mult_added": 150,
+        "refund": -150
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_04_round_up_edge_cases",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.198994+00:00",
+      "duration_ms": 0.04,
+      "error": null,
+      "next_action": null
+    },
+    "U3.05": {
+      "id": "U3.05",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "pre-submit cancelled; in-flight not falsely recalled",
+      "observed": {
+        "pre": {
+          "status": "CANCELLED_PRE_SUBMIT",
+          "occurrence_state": "CANCELLED",
+          "recalled_in_flight": false
+        },
+        "in_flight": {
+          "status": "ALREADY_SUBMITTED_AWAITING_RECEIPT",
+          "occurrence_state": "IN_FLIGHT",
+          "recalled_in_flight": false,
+          "plan_pause_kind": "USER_ACTIVE"
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_05_06_07_plan_fsm_pauses_and_auth",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.554921+00:00",
+      "duration_ms": 0.03,
+      "error": null,
+      "next_action": null
+    },
+    "U3.06": {
+      "id": "U3.06",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "system pause resumes without backfill; user pause stays paused",
+      "observed": {
+        "sys": {
+          "resumed": true,
+          "pause_kind": null,
+          "past_missed_backfilled": false,
+          "backfill_authorized": false,
+          "next_occurrence_id": "occ-2",
+          "next_scheduled_date": "2026-08-01"
+        },
+        "usr": {
+          "resumed": false,
+          "pause_kind": "USER_ACTIVE",
+          "past_missed_backfilled": false,
+          "reason": "USER_ACTIVE_PAUSE_STAYS_PAUSED"
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_05_06_07_plan_fsm_pauses_and_auth",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.554921+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U3.07": {
+      "id": "U3.07",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "reminder != auth; revoke blocks background debit",
+      "observed": {
+        "rem_off": {
+          "reminder_enabled": false,
+          "autopay_authorized": true,
+          "next_scheduled_date": "2026-07-01",
+          "backfill_authorized": false
+        },
+        "blocked": {
+          "occurrence_id": "occ-blk",
+          "state": "BLOCKED_NO_AUTH",
+          "submitted": false
+        },
+        "recon": {
+          "reminder_enabled": false,
+          "autopay_authorized": true,
+          "next_scheduled_date": "2026-07-01",
+          "backfill_authorized": false
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_05_06_07_plan_fsm_pauses_and_auth",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.554921+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U3.08": {
+      "id": "U3.08",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "480 scenarios x 6 policies: shortfalls [0,66,42,28,14,0], mean [0,20000,10000,8250,7250,7270.83], #13/#42/#241/#243/#249 match",
+      "observed": {
+        "new_shortfalls": [
+          0,
+          66,
+          42,
+          28,
+          14,
+          0
+        ],
+        "mean_invested": [
+          0.0,
+          20000.0,
+          10000.0,
+          8250.0,
+          7250.0,
+          7270.83
+        ],
+        "baseline_safe": 188,
+        "matched": {
+          "fixed_amount_cny": 8250,
+          "fixed_new_shortfalls": 34,
+          "matched_early_new_shortfalls": 62
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_08_payday_480_and_5_specified_cases",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.706990+00:00",
+      "duration_ms": 174.19,
+      "error": null,
+      "next_action": null
+    },
+    "U3.09": {
+      "id": "U3.09",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "NSF before buy revokes credit; after buy records debt + options",
+      "observed": {
+        "pre": {
+          "status": "PROVISIONAL_CREDIT_REVOKED",
+          "already_bought": false,
+          "reversed_fen": 200000,
+          "chargeback_fee_fen": 1500,
+          "resulting_cash_fen": 48500,
+          "debt_fen": 0,
+          "remediation_options": [],
+          "receipt_id": "NSF-PRE-200000-1500"
+        },
+        "post": {
+          "status": "NSF_DEBT_RECORDED",
+          "already_bought": true,
+          "reversed_fen": 200000,
+          "chargeback_fee_fen": 1500,
+          "cash_applied_fen": 20000,
+          "debt_fen": 181500,
+          "holdings_value_fen": 195000,
+          "remediation_options": [
+            {
+              "option": "EXTERNAL_TOP_UP",
+              "amount_fen": 181500
+            },
+            {
+              "option": "PARTIAL_LIQUIDATION",
+              "amount_fen": 181500
+            },
+            {
+              "option": "DEFER_TO_NEXT_PAYDAY",
+              "debt_fen": 181500
+            }
+          ],
+          "receipt_id": "NSF-POST-200000-1500"
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_09_nsf_chargeback",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.961358+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U3.10": {
+      "id": "U3.10",
+      "phase": "U3",
+      "status": "PASS",
+      "expected": "fixed 30d preserved; rolling rule protects day-1 rent & shows reduced invest/time cost",
+      "observed": {
+        "fixed_30d_benchmark": {
+          "preserved_unchanged": true,
+          "invest_fen": 200000,
+          "day1_cash_after_invest_fen": 50000,
+          "next_month_rent_gap_fen": 130000
+        },
+        "rolling_cross_month_rule": {
+          "invest_fen": 70000,
+          "day1_cash_after_invest_fen": 180000,
+          "reserved_next_month_rent_fen": 180000,
+          "next_month_rent_gap_fen": 0,
+          "next_month_day5_payday_fen": 600000,
+          "reduced_invest_fen": 130000,
+          "time_cost_days": 7
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u3_10_cross_month_rolling",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:35.983688+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U4.01": {
+      "id": "U4.01",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "willingness/capacity/budget separated; rigid cash ring-fenced first",
+      "observed": {
+        "stable": {
+          "willingness_max_drawdown": 0.2,
+          "capacity_max_drawdown": 0.25,
+          "risk_budget_max_drawdown": 0.2,
+          "ringfenced_rigid_cash_fen": 0,
+          "risk_eligible_assets_fen": 100000000,
+          "binding_constraint": "willingness",
+          "override_applied": false,
+          "independent_override_reason": null
+        },
+        "obligated": {
+          "willingness_max_drawdown": 0.2,
+          "capacity_max_drawdown": 0.05,
+          "risk_budget_max_drawdown": 0.05,
+          "ringfenced_rigid_cash_fen": 30000000,
+          "risk_eligible_assets_fen": 70000000,
+          "binding_constraint": "capacity",
+          "override_applied": false,
+          "independent_override_reason": null
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_01_risk_willingness_capacity_budget",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:36.002844+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U4.02": {
+      "id": "U4.02",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "home vs retirement distinct; 3,000 CNY small goal not inflated",
+      "observed": {
+        "home": 0.1,
+        "ret": 0.35,
+        "small": 300000
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_02_goal_structures_preserve_small_goal",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:36.038623+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U4.03": {
+      "id": "U4.03",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "all 5 restricted products excluded from trades; held restricted assets kept in risk",
+      "observed": {
+        "eligible": 1,
+        "ineligible": 5,
+        "restricted_risk_fen": 1600000
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_03_pit_product_eligibility",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:36.057216+00:00",
+      "duration_ms": 1.76,
+      "error": null,
+      "next_action": null
+    },
+    "U4.04": {
+      "id": "U4.04",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "6 strategies compared; infeasible conflict explicitly marked without silent relaxation",
+      "observed": {
+        "strategies": [
+          "static_6040",
+          "risk_parity",
+          "bl",
+          "hrp",
+          "cvar",
+          "bond_ladder"
+        ],
+        "conflict": {
+          "status": "INFEASIBLE",
+          "cvar_feasible": false,
+          "failure_reason": "Requested constraints infeasible (min achievable CVaR_95=0.0220 vs cap=0.0010)",
+          "silently_relaxed": false
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_04_multi_strategy_and_conflict",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:36.080223+00:00",
+      "duration_ms": 1761.79,
+      "error": null,
+      "next_action": null
+    },
+    "U4.05": {
+      "id": "U4.05",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "60/40 on 70/30 + 20 -> buy 2 & 18, 0 sells; edit target with 0 flow -> 0 trades",
+      "observed": {
+        "res": {
+          "total_after_fen": 120,
+          "target_values_fen": {
+            "EQ": 72,
+            "BOND": 48
+          },
+          "trades_fen": {
+            "EQ": 2,
+            "BOND": 18
+          },
+          "sells_fen": 0,
+          "total_bought_fen": 20,
+          "executed": false
+        },
+        "no_flow": {
+          "trades_fen": {
+            "EQ": 0,
+            "BOND": 0
+          },
+          "sells_fen": 0,
+          "target_values_fen": {},
+          "executed": false,
+          "reason": "NO_INFLOW_ZERO_FAKE_TRADES"
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_05_inflow_only_rebalance",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.071451+00:00",
+      "duration_ms": 0.04,
+      "error": null,
+      "next_action": null
+    },
+    "U4.06": {
+      "id": "U4.06",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "deduplicated ETF+stock lookthrough, employer warning, locked untouched, old proposal invalidated",
+      "observed": {
+        "total_portfolio_fen": 450000,
+        "lookthrough_exposure_fen": {
+          "ACME": 140000,
+          "MSFT": 50000,
+          "AAPL": 40000,
+          "NVDA": 30000
+        },
+        "unknown_constituent_fen": 190000,
+        "employer_ticker": "ACME",
+        "employer_exposure_fen": 140000,
+        "employer_exposure_pct": 0.311111,
+        "employer_concentration_warning": true,
+        "restricted_hits": [
+          "ACME"
+        ],
+        "managed_actions_excluded_locked": [
+          "ACME"
+        ],
+        "prior_proposal_version": 1,
+        "prior_proposal_invalidated": true
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_06_lookthrough_and_restricted_list",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.133219+00:00",
+      "duration_ms": 0.04,
+      "error": null,
+      "next_action": null
+    },
+    "U4.07": {
+      "id": "U4.07",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "TLH off when inapplicable; conditional when external trades unknown; loss != tax benefit",
+      "observed": {
+        "cn": false,
+        "ira": false,
+        "cond": {
+          "enabled": true,
+          "status": "CONDITIONAL_UNKNOWN_EXTERNAL_TRADES",
+          "realized_loss_fen": 100000,
+          "estimated_tax_benefit_fen": 20000,
+          "booked_as_cash": false,
+          "wash_sale_external_verified": false
+        }
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_07_conditional_tlh",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.176376+00:00",
+      "duration_ms": 0.04,
+      "error": null,
+      "next_action": null
+    },
+    "U4.08": {
+      "id": "U4.08",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "2500/m or 30m or +12000; 80% labeled coverage ratio not probability",
+      "observed": {
+        "target_gap_fen": 6000000,
+        "horizon_months": 24,
+        "current_monthly_fen": 200000,
+        "required_monthly_fen": 250000,
+        "total_months_at_current_pace": 30,
+        "lump_sum_catchup_fen": 1200000,
+        "coverage_ratio": 0.8,
+        "coverage_ratio_label": "income_expense_coverage_ratio",
+        "is_success_probability": false
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_08_goal_solver_and_coverage_ratio",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.394154+00:00",
+      "duration_ms": 0.03,
+      "error": null,
+      "next_action": null
+    },
+    "U4.09": {
+      "id": "U4.09",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "skip 2000 -> -2000 terminal diff, forecast preserved, no double deduction",
+      "observed": {
+        "original_forecast_terminal_fen": 4800000,
+        "actual_path_terminal_fen": 4600000,
+        "terminal_diff_fen": -200000,
+        "original_forecast_preserved": true,
+        "future_plan_double_deducted": false,
+        "feasible_catchup_options": [
+          {
+            "option": "LUMP_SUM_NOW",
+            "amount_fen": 200000
+          },
+          {
+            "option": "INCREASE_REMAINING_MONTHS",
+            "extra_per_month_fen": 8696,
+            "months": 23
+          },
+          {
+            "option": "EXTEND_HORIZON",
+            "extra_months": 1
+          }
+        ]
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_09_skipped_contribution_impact",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.436706+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    },
+    "U4.10": {
+      "id": "U4.10",
+      "phase": "U4",
+      "status": "PASS",
+      "expected": "inflow not return, split conserved, net/TWR/MWR reconciled",
+      "observed": {
+        "beg_value_fen": 1000000,
+        "net_inflow_fen": 500000,
+        "drip_dividend_fen": 10000,
+        "fee_fen": 2000,
+        "end_value_fen": 1508000,
+        "investment_pnl_fen": 8000,
+        "inflow_counted_as_return": false,
+        "pre_split_value_fen": 100000,
+        "post_split_value_fen": 100000,
+        "split_value_conserved": true,
+        "twr_return": 0.0053333333,
+        "mwr_return": 0.0064,
+        "net_return": 0.0053333333
+      },
+      "evidence": "backend/tests/test_u3_u4_wealth.py::test_u4_10_performance_reconciliation",
+      "command": "python -m pytest backend/tests/test_u3_u4_wealth.py -v",
+      "commit": "87541a1",
+      "dirty_diff_digest": null,
+      "run_id": "u3-u4-local-20261223",
+      "seed": 202612,
+      "data_version": "synthetic-u3-u4-v1",
+      "rule_version": "u3-u4-rules-v1",
+      "model_digest": null,
+      "started_at": "2026-12-23T15:00:38.456780+00:00",
+      "duration_ms": 0.02,
+      "error": null,
+      "next_action": null
+    }
+  }
+}
