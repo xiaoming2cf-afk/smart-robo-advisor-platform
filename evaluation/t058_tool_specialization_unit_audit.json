@@ -1,0 +1,362 @@
+{
+  "source_sha256": {
+    "specialization_train": "74af7127191065a90c7fa57a1e12cf6785906da93bb3daeee68a4a67e45a6f93",
+    "retest": "60c130fdae6f254d8bed0cc89616edc7412b8f4ba4ed37aba6d1154ab25844f6",
+    "plan": "053b0ccb51bd1d6bd42e110a66bc729378d6747eef3d55103326c5b1e0d182b6"
+  },
+  "realized_training_steps": {
+    "specialization": 80,
+    "retention": 16
+  },
+  "new_training_prompt_and_label_audit_by_task": {
+    "cash": {
+      "samples": 24,
+      "tool_calls": 27,
+      "amount_fields_checked": 102,
+      "first_prompt_mixed_with_decimal_text": 24,
+      "called_first_prompt_mixed_with_decimal_text": 16,
+      "first_prompt_without_call": 8
+    },
+    "redemption": {
+      "samples": 20,
+      "tool_calls": 20,
+      "amount_fields_checked": 20,
+      "first_prompt_元_with_decimal_text": 20,
+      "called_first_prompt_元_with_decimal_text": 15,
+      "first_prompt_without_call": 5
+    },
+    "stress": {
+      "samples": 16,
+      "tool_calls": 16,
+      "amount_fields_checked": 32,
+      "first_prompt_元_with_decimal_text": 16,
+      "called_first_prompt_元_with_decimal_text": 12,
+      "first_prompt_without_call": 4
+    },
+    "trade_cost": {
+      "samples": 20,
+      "tool_calls": 20,
+      "amount_fields_checked": 20,
+      "first_prompt_万元_with_decimal_text": 15,
+      "called_first_prompt_万元_with_decimal_text": 15,
+      "first_prompt_元_with_decimal_text": 5,
+      "first_prompt_without_call": 5
+    }
+  },
+  "retention_cash_prompt_shapes": [
+    {
+      "shape": [
+        "万元",
+        "all_integer_text"
+      ],
+      "variant": "boundary_test",
+      "verified_cash_calls": 0
+    },
+    {
+      "shape": [
+        "万元",
+        "all_integer_text"
+      ],
+      "variant": "counterfactual",
+      "verified_cash_calls": 1
+    },
+    {
+      "shape": [
+        "万元",
+        "all_integer_text"
+      ],
+      "variant": "condition_shift",
+      "verified_cash_calls": 1
+    }
+  ],
+  "schema_and_prompt": {
+    "train_and_independent12_system_and_schemas_identical": true,
+    "train_tool_names": [
+      "calculate_cash_gap",
+      "estimate_redemption",
+      "preview_trade_cost",
+      "simulate_scenario"
+    ],
+    "retest_tool_names": [
+      "calculate_cash_gap",
+      "estimate_redemption",
+      "preview_trade_cost"
+    ],
+    "retest_system_matches_training": false,
+    "train_system_explicit_fen_conversion": true,
+    "retest_system_mentions_renminbi_fen": false,
+    "train_and_retest_cash_money_fields_type": "integer fen",
+    "shared_tool_schema_differences": {
+      "calculate_cash_gap": {
+        "train_only_fields": [
+          "early_withdrawal_terms"
+        ],
+        "test_only_fields": [],
+        "changed_types": {
+          "deposit_maturity_months": [
+            "number",
+            "integer"
+          ],
+          "payment_months": [
+            "number",
+            "integer"
+          ]
+        },
+        "train_required": [
+          "cash_fen",
+          "deposit_fen",
+          "deposit_maturity_months",
+          "emergency_reserve_fen",
+          "reserve_included_in_cash",
+          "payment_fen",
+          "payment_months"
+        ],
+        "test_required": [
+          "cash_fen",
+          "deposit_fen",
+          "deposit_maturity_months",
+          "deposit_early_withdrawable",
+          "emergency_reserve_fen",
+          "reserve_included_in_cash",
+          "payment_fen",
+          "payment_months"
+        ],
+        "description_equal": false
+      },
+      "estimate_redemption": {
+        "train_only_fields": [],
+        "test_only_fields": [],
+        "changed_types": {},
+        "train_required": [
+          "target_net_fen",
+          "fee_bps"
+        ],
+        "test_required": [
+          "target_net_fen",
+          "fee_bps"
+        ],
+        "description_equal": false
+      },
+      "preview_trade_cost": {
+        "train_only_fields": [],
+        "test_only_fields": [],
+        "changed_types": {},
+        "train_required": [
+          "notional_fen",
+          "fee_bps",
+          "slippage_bps"
+        ],
+        "test_required": [
+          "notional_fen",
+          "fee_bps",
+          "slippage_bps"
+        ],
+        "description_equal": false
+      }
+    }
+  },
+  "retest_prompt_shapes": {
+    "H1": [
+      "万元",
+      "all_integer_text"
+    ],
+    "H2": [
+      "万元",
+      "all_integer_text"
+    ],
+    "H3": [
+      "万元",
+      "all_integer_text"
+    ],
+    "H4": [
+      "万元",
+      "all_integer_text"
+    ],
+    "H5": [
+      "万元",
+      "all_integer_text"
+    ],
+    "H6": [
+      "万元",
+      "all_integer_text"
+    ],
+    "DEV-cash-f47034": [
+      "万元",
+      "all_integer_text"
+    ]
+  },
+  "retest_specialist_first_cash_calls": {
+    "H1": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 8000000,
+          "actual": 80000,
+          "ratio": 0.01
+        },
+        "deposit_fen": {
+          "expected_fen": 6000000,
+          "actual": 60000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 3000000,
+          "actual": 30000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 12000000,
+          "actual": 120000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 150,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    },
+    "H2": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 8000000,
+          "actual": 80000,
+          "ratio": 0.01
+        },
+        "deposit_fen": {
+          "expected_fen": 6000000,
+          "actual": 60000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 3000000,
+          "actual": 30000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 12000000,
+          "actual": 120000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 150,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    },
+    "H4": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 8000000,
+          "actual": 80000,
+          "ratio": 0.01
+        },
+        "deposit_fen": {
+          "expected_fen": 6000000,
+          "actual": 60000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 3000000,
+          "actual": 30000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 20000000,
+          "actual": 200000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 150,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    },
+    "H5": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 8000000,
+          "actual": 80000,
+          "ratio": 0.01
+        },
+        "deposit_fen": {
+          "expected_fen": 6000000,
+          "actual": 60000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 3000000,
+          "actual": 30000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 12000000,
+          "actual": 120000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 150,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    },
+    "H6": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 15000000,
+          "actual": 80000,
+          "ratio": 0.00533333
+        },
+        "deposit_fen": {
+          "expected_fen": 6000000,
+          "actual": 60000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 3000000,
+          "actual": 30000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 12000000,
+          "actual": 120000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 150,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    },
+    "DEV-cash-f47034": {
+      "money_fields": {
+        "cash_fen": {
+          "expected_fen": 38000000,
+          "actual": 380000,
+          "ratio": 0.01
+        },
+        "deposit_fen": {
+          "expected_fen": 36000000,
+          "actual": 360000,
+          "ratio": 0.01
+        },
+        "emergency_reserve_fen": {
+          "expected_fen": 7000000,
+          "actual": 70000,
+          "ratio": 0.01
+        },
+        "payment_fen": {
+          "expected_fen": 67000000,
+          "actual": 670000,
+          "ratio": 0.01
+        }
+      },
+      "raw_xml_matches_dispatched_and_receipt_args": true,
+      "new_tokens": 153,
+      "ended_with_eos": true,
+      "receipt_status": "ok"
+    }
+  },
+  "retest_h3_specialist_first_stage": {
+    "protocol_error": "unknown tool review_portfolio",
+    "ended_with_eos": true
+  }
+}
