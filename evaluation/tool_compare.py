@@ -59,7 +59,10 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--old',type=Path,required=True); ap.add_argument('--new',type=Path,required=True)
     ap.add_argument('--out',type=Path,required=True); ap.add_argument('--bridge-python',required=True)
+    ap.add_argument('--old-label',default='step60'); ap.add_argument('--new-label',default='step120')
     ap.add_argument('--prepare',action='store_true'); a=ap.parse_args()
+    if a.old_label == a.new_label or not all(re.fullmatch(r'[A-Za-z0-9_]+', v) for v in (a.old_label,a.new_label)):
+        ap.error('labels must be distinct and use only letters, digits and underscores')
     spec=importlib.util.spec_from_file_location('sft',ROOT/'training'/'real_gpu_sft.py')
     src=importlib.util.module_from_spec(spec); spec.loader.exec_module(src)
     ids=['H1','H2','H3','H4','H5','H6','DEV-cash-f47034']
@@ -74,7 +77,7 @@ def main():
             'base_manifest_sha256':digest(BASE/'manifest.sha256'),
             'registry_sha256':digest(ROOT/'backend'/'tools'/'registry.py'),
             'runner_sha256':digest(Path(__file__)),
-            'adapters':{name:{'path':str(p),'sha256':digest(p/'adapter_model.safetensors')} for name,p in [('step60',a.old),('step120',a.new)]},
+            'adapters':{name:{'path':str(p),'sha256':digest(p/'adapter_model.safetensors')} for name,p in [(a.old_label,a.old),(a.new_label,a.new)]},
             'cases':list(cases.values()),'results':{}}
     write(a.out,report)
     if a.prepare:
@@ -87,14 +90,14 @@ def main():
     if tok.pad_token_id is None: tok.pad_token=tok.eos_token
     quant=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type='nf4',bnb_4bit_use_double_quant=True,bnb_4bit_compute_dtype=torch.bfloat16)
     m=Qwen3_5ForConditionalGeneration.from_pretrained(str(BASE),quantization_config=quant,device_map={'':0},dtype=torch.bfloat16,attn_implementation='sdpa',use_kernels=False,trust_remote_code=False)
-    m=PeftModel.from_pretrained(m,str(a.old),adapter_name='step60',is_trainable=False)
-    m.load_adapter(str(a.new),adapter_name='step120',is_trainable=False)
+    m=PeftModel.from_pretrained(m,str(a.old),adapter_name=a.old_label,is_trainable=False)
+    m.load_adapter(str(a.new),adapter_name=a.new_label,is_trainable=False)
     m.eval();m.config.use_cache=True
     if hasattr(m.config,'text_config'):m.config.text_config.use_cache=True
     report['status']='running';write(a.out,report)
     for cid in ids:
       report['results'][cid]={}
-      for arm in ('step60','step120'):
+      for arm in (a.old_label,a.new_label):
         m.set_adapter(arm); c=cases[cid]
         messages=[{'role':'system','content':c['system_prompt']},{'role':'user','content':c['user_prompt']}]
         trace=[]; final=None
