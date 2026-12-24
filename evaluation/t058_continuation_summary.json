@@ -1,0 +1,283 @@
+{
+  "run_status": "completed",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "base_manifest_sha256": "2e39a468cd6255a1ec35a5eba4590daa7670840990f85ec9ae8de3a1c27d56a1",
+  "verified_base_manifest_files": 14,
+  "source_adapter_sha256": "c644c191aacdd5047c828f542372d2d5b1c649bfe9b1f7fce124e2f50fbb21f8",
+  "source_step": 60,
+  "final_step": 120,
+  "new_optimizer_steps": 60,
+  "optimizer": "PagedAdamW8bit",
+  "optimizer_lr_policy": "constant at source optimizer's terminal learning rate",
+  "optimizer_lr": 1.0070793324198253e-05,
+  "initial_cuda_rng": "reseeded; the original T058 checkpoint had no RNG state",
+  "quantization": "NF4 4-bit double-quant (compute_dtype=bfloat16)",
+  "lora": {
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "trainable_params": 10616832
+  },
+  "training_tokens": 63195,
+  "supervised_tokens": 9695,
+  "peak_gpu_mib": 5576.7,
+  "optimizer_seconds_sum": 534.3,
+  "parameter_delta_from_step_60": {
+    "changed_tensors": 256,
+    "l2_delta": 0.4651518,
+    "all_final_tensors_finite": true
+  },
+  "nonfinite_losses_or_grad_norms": 0,
+  "data": {
+    "original_train_sha256": "77bf3b1907171d3edbc88413784c741c53214722fa55aff2558a0a6a03967525",
+    "repaired_train_sha256": "3ce131e537f5be92c8db1db6f06633ebc1b46dc4a101c07783cef8b708dc63c9",
+    "plan_sha256": "4f438c3e46de53cbfaacf3bf99893ba1989525a2b4611731a97ea43e15eaceaf",
+    "historical_sample_fingerprints_matched": 60,
+    "repaired_samples_by_task": {
+      "cash": 19,
+      "documents": 8,
+      "portfolio": 10,
+      "markets": 11,
+      "stress": 2,
+      "tools": 10
+    },
+    "repaired_samples_by_variant": {
+      "condition_shift": 11,
+      "primary": 17,
+      "boundary_test": 18,
+      "counterfactual": 14
+    },
+    "independently_recalculated_samples": 60,
+    "original_rank_first_last": [
+      61,
+      122
+    ],
+    "skipped_duplicate_original_ranks": [
+      78,
+      107
+    ],
+    "original_rows_with_known_issues": {
+      "prior_training_1_through_60": 28,
+      "unrepaired_candidate_61_through_120": 24,
+      "original_heldout": 11
+    },
+    "remediation_actions": {
+      "replace_legacy_tool_declaration_with_canonical_registry_schema": 29,
+      "upgrade_schema_sft_turn_v3": 60,
+      "align_tool_schema_to_registered_contracts": 31,
+      "fix_bitemporal_etf_fee_receipt": 4,
+      "fix_bitemporal_etf_fee_answer": 4,
+      "canonicalize_get_account_snapshot_params_and_receipt": 10
+    },
+    "distinct_normalized_training_prompts": 60,
+    "normalized_training_prompt_overlaps": {
+      "original_t058_heldout": 0,
+      "repaired_v2_heldout": 0,
+      "original_visible_dev": 0,
+      "repaired_visible_dev": 0
+    }
+  },
+  "evaluation": {
+    "internal_holdout_families": 18,
+    "variants_by_edition": {
+      "original_t058": {
+        "normal": 18
+      },
+      "repaired_v2": {
+        "primary": 18
+      }
+    },
+    "cases_all_primary_variants": true,
+    "metric": "assistant-only cross-entropy weighted by supervised tokens",
+    "heldout_is_synthetic": true,
+    "blind_test_read": false,
+    "metrics_by_step": {
+      "60": {
+        "original_t058": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3829,
+          "mean_loss": 0.09108,
+          "perplexity": 1.0954,
+          "per_task_loss": {
+            "cash": 0.0295,
+            "documents": 0.035,
+            "markets": 0.2071,
+            "portfolio": 0.0465,
+            "stress": 0.1896,
+            "tools": 0.231
+          },
+          "elapsed_sec": 45.77
+        },
+        "repaired_v2": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3828,
+          "mean_loss": 0.10611,
+          "perplexity": 1.1119,
+          "per_task_loss": {
+            "cash": 0.0479,
+            "documents": 0.0401,
+            "markets": 0.2018,
+            "portfolio": 0.0616,
+            "stress": 0.2107,
+            "tools": 0.274
+          },
+          "elapsed_sec": 46.85
+        }
+      },
+      "84": {
+        "original_t058": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3829,
+          "mean_loss": 0.06942,
+          "perplexity": 1.0719,
+          "per_task_loss": {
+            "cash": 0.0119,
+            "documents": 0.0158,
+            "markets": 0.1859,
+            "portfolio": 0.024,
+            "stress": 0.16,
+            "tools": 0.2319
+          },
+          "elapsed_sec": 47.08
+        },
+        "repaired_v2": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3828,
+          "mean_loss": 0.07501,
+          "perplexity": 1.0779,
+          "per_task_loss": {
+            "cash": 0.0129,
+            "documents": 0.0145,
+            "markets": 0.1745,
+            "portfolio": 0.0285,
+            "stress": 0.1788,
+            "tools": 0.2511
+          },
+          "elapsed_sec": 49.2
+        }
+      },
+      "120": {
+        "original_t058": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3829,
+          "mean_loss": 0.05974,
+          "perplexity": 1.0616,
+          "per_task_loss": {
+            "cash": 0.0084,
+            "documents": 0.0164,
+            "markets": 0.0874,
+            "portfolio": 0.013,
+            "stress": 0.1643,
+            "tools": 0.226
+          },
+          "elapsed_sec": 48.23
+        },
+        "repaired_v2": {
+          "eval_samples": 18,
+          "total_supervised_tokens": 3828,
+          "mean_loss": 0.06115,
+          "perplexity": 1.0631,
+          "per_task_loss": {
+            "cash": 0.0007,
+            "documents": 0.0123,
+            "markets": 0.0557,
+            "portfolio": 0.0168,
+            "stress": 0.184,
+            "tools": 0.226
+          },
+          "elapsed_sec": 50.15
+        }
+      }
+    },
+    "metric_changes_from_step_60": {
+      "84": {
+        "original_t058": {
+          "loss_change": -0.02166,
+          "per_task_loss_change": {
+            "cash": -0.0176,
+            "documents": -0.0192,
+            "markets": -0.0212,
+            "portfolio": -0.0225,
+            "stress": -0.0296,
+            "tools": 0.0009
+          }
+        },
+        "repaired_v2": {
+          "loss_change": -0.0311,
+          "per_task_loss_change": {
+            "cash": -0.035,
+            "documents": -0.0256,
+            "markets": -0.0273,
+            "portfolio": -0.0331,
+            "stress": -0.0319,
+            "tools": -0.0229
+          }
+        }
+      },
+      "120": {
+        "original_t058": {
+          "loss_change": -0.03134,
+          "per_task_loss_change": {
+            "cash": -0.0211,
+            "documents": -0.0186,
+            "markets": -0.1197,
+            "portfolio": -0.0335,
+            "stress": -0.0253,
+            "tools": -0.005
+          }
+        },
+        "repaired_v2": {
+          "loss_change": -0.04496,
+          "per_task_loss_change": {
+            "cash": -0.0472,
+            "documents": -0.0278,
+            "markets": -0.1461,
+            "portfolio": -0.0448,
+            "stress": -0.0267,
+            "tools": -0.048
+          }
+        }
+      }
+    },
+    "minimum_repaired_loss_step": 120
+  },
+  "checkpoints": {
+    "72": {
+      "adapter_sha256": "cce60a320dc82112fdf2fe3805fdb0c665f59b4bfba79e07304b42271103aa0b",
+      "manifest_sha256": "5ed0590100dfafe80be3ad31a553d9ad95868948cf353df2a1ebc52572af3f19",
+      "verified_files": 6,
+      "optimizer_tensors_at_expected_step": 256,
+      "cpu_and_cuda_rng_states_readable": true
+    },
+    "84": {
+      "adapter_sha256": "440f0c127015b9eb68cefe269c85df0fcffce3984539549af20b8c44d0caa20e",
+      "manifest_sha256": "83aaad33cf79e4f26a74b53f5fcbc2b2e4167dc6421a87858752e2a60a647d79",
+      "verified_files": 6,
+      "optimizer_tensors_at_expected_step": 256,
+      "cpu_and_cuda_rng_states_readable": true
+    },
+    "96": {
+      "adapter_sha256": "80574f2927170ea9d85e44f603108cbf4ea2ceb94f266487489bb20e33f311fc",
+      "manifest_sha256": "737e67cde17f60e7fe6ef48de3161280e8632eed639c29ed41815d243a7d4240",
+      "verified_files": 6,
+      "optimizer_tensors_at_expected_step": 256,
+      "cpu_and_cuda_rng_states_readable": true
+    },
+    "108": {
+      "adapter_sha256": "6e4501f90e963f2cf85f5c23a179aee97bc7fa4edea70458c701cd4ac7434658",
+      "manifest_sha256": "87495b424668cc3f21a62abb9ce3f5646e4dca47dba0714deb9891933d82802c",
+      "verified_files": 6,
+      "optimizer_tensors_at_expected_step": 256,
+      "cpu_and_cuda_rng_states_readable": true
+    },
+    "120": {
+      "adapter_sha256": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+      "manifest_sha256": "b67c456a870767f1575d2d67641f4068eb9e7276dfb39572ed9d3c1b8e1cb85a",
+      "verified_files": 6,
+      "optimizer_tensors_at_expected_step": 256,
+      "cpu_and_cuda_rng_states_readable": true
+    }
+  },
+  "gpu_released_at": "2026-12-23T23:39:30.7227981-06:00"
+}
