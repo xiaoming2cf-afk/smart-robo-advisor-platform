@@ -15,8 +15,10 @@ function Write-Status($Record) {
     Move-Item -LiteralPath $Temp -Destination $Status -Force
 }
 function Confirm-Idle {
-    $usage=(& nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits | Select-Object -First 1) -split ',\s*'
-    if ($LASTEXITCODE -ne 0 -or $usage.Count -ne 2) {return $false}
+    $gpuLines=& nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits
+    $gpuExit=$LASTEXITCODE
+    $usage=($gpuLines | Select-Object -First 1) -split ',\s*'
+    if ($gpuExit -ne 0 -or $usage.Count -ne 2) {return $false}
     $apps=@(& nvidia-smi --query-compute-apps=pid --format=csv,noheader | Where-Object {$_ -match '^\s*\d+\s*$'})
     return ($LASTEXITCODE -eq 0 -and [int]$usage[0]-lt 512 -and [int]$usage[1]-le 5 -and $apps.Count -eq 0)
 }
@@ -27,6 +29,7 @@ try {
     while (-not (Test-Path -LiteralPath $Gate)) {Start-Sleep -Seconds 20}
     $handoff=Get-Content -Raw -Encoding utf8 -LiteralPath $Gate | ConvertFrom-Json
     if (-not $handoff.released -or -not $handoff.terra_speed_completed) {throw 'Terra GPU handoff is not verified.'}
+    $r['stage']='waiting_for_idle_gpu';Write-Status $r
     while (-not (Confirm-Idle)) {Start-Sleep -Seconds 15}
     $script=Join-Path $Repo 'evaluation\compare_agent_strict_holdout.py'
     $out=Join-Path $Run 'comparison.json';$stdout=Join-Path $Run 'evaluation.stdout.log';$stderr=Join-Path $Run 'evaluation.stderr.log'
