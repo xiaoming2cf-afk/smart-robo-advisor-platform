@@ -1,0 +1,449 @@
+{
+  "status": "completed",
+  "source_step": 120,
+  "final_step": 216,
+  "actual_optimizer_updates": 96,
+  "profile": "cash-and-fees",
+  "utc": "2026-12-24T08:48:11.197672+00:00",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "source_adapter_sha256": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+  "plan_sha256": "053b0ccb51bd1d6bd42e110a66bc729378d6747eef3d55103326c5b1e0d182b6",
+  "terra_comparison_sha256": "c1be2e7284c707b0e617025b93fc26c10fe4ed3b65e4df31f7eb344719a40fdc",
+  "specialization_data": {
+    "seed": 20261225,
+    "synthetic": true,
+    "files": {
+      "train": {
+        "records": 1200,
+        "families": 400,
+        "tool_calls_replayed": 1225,
+        "tasks": {
+          "cash": 300,
+          "redemption": 300,
+          "trade_cost": 300,
+          "stress": 300
+        },
+        "variants": {
+          "chain": 50,
+          "clarification": 350,
+          "revision": 350,
+          "direct": 350,
+          "no_payment": 50,
+          "cancel_previous": 50
+        },
+        "sha256": "74af7127191065a90c7fa57a1e12cf6785906da93bb3daeee68a4a67e45a6f93"
+      },
+      "dev": {
+        "records": 36,
+        "families": 36,
+        "tool_calls_replayed": 37,
+        "tasks": {
+          "cash": 9,
+          "redemption": 9,
+          "trade_cost": 9,
+          "stress": 9
+        },
+        "variants": {
+          "chain": 2,
+          "direct": 10,
+          "no_payment": 1,
+          "clarification": 11,
+          "cancel_previous": 2,
+          "revision": 10
+        },
+        "sha256": "56b4323806898b2a86d73783235959654c94f918ed1ea1e979c1738f86fe35e1"
+      }
+    },
+    "development_design": "separate business settings, prompt structures, publication expressions, and randomized families"
+  },
+  "dataset_separation": {
+    "intersections": {
+      "normalized": [
+        0,
+        0,
+        0
+      ],
+      "number_masked": [
+        0,
+        0,
+        0
+      ]
+    },
+    "comparison_order": [
+      "train-vs-new-holdout",
+      "train-vs-reference-seven",
+      "holdout-vs-reference-seven"
+    ],
+    "train_cash_samples_with_explicit_posted_cash": 300,
+    "prompt_turns_with_wan_amounts": 500,
+    "fee_percentage_prompt_turns": 268,
+    "blind_test_read": false,
+    "training_vs_new_holdout_family_ids_intersection": 0,
+    "specialization_training_selected_family_ids_unique": true
+  },
+  "examples_per_optimizer_step": 1,
+  "actual_training_examples_by_track": {
+    "specialization": 80,
+    "retention": 16
+  },
+  "distinct_training_examples": 96,
+  "distinct_training_families": 96,
+  "source_corpus_review": "retention uses repaired v2 rows outside the earlier T058 sample IDs and internal evaluation families",
+  "reviewed_case_counts": {
+    "legacy_families": 18,
+    "new_teacher_forced_families": 24,
+    "new_closed_loop_families": 12,
+    "new_closed_loop_user_turns": 16
+  },
+  "behavior_evaluator_sha256": "21ef454014ba70556491ab9ad597c308a5a5c18f7c65724d0d9b970d9dd1655a",
+  "realized_training_mix": {
+    "specialization redemption revision": 5,
+    "specialization redemption direct": 10,
+    "specialization cash no_payment": 4,
+    "specialization cash chain": 4,
+    "specialization cash revision": 4,
+    "retention portfolio condition_shift": 3,
+    "retention cash condition_shift": 1,
+    "specialization trade_cost direct": 10,
+    "specialization stress direct": 8,
+    "specialization trade_cost revision": 5,
+    "specialization stress revision": 4,
+    "specialization trade_cost clarification": 5,
+    "specialization cash cancel_previous": 4,
+    "specialization redemption clarification": 5,
+    "retention markets boundary_test": 1,
+    "retention documents boundary_test": 3,
+    "specialization cash direct": 4,
+    "specialization stress clarification": 4,
+    "specialization cash clarification": 4,
+    "retention cash counterfactual": 1,
+    "retention tools condition_shift": 1,
+    "retention stress boundary_test": 2,
+    "retention markets primary": 2,
+    "retention tools counterfactual": 1,
+    "retention cash boundary_test": 1
+  },
+  "training_sequence_tokens": 150958,
+  "training_supervised_tokens": 15868,
+  "optimizer_seconds_sum": 2443.56,
+  "peak_gpu_allocated_mib": 8137.3,
+  "adapter_tensors_changed": 256,
+  "adapter_tensors_total": 256,
+  "adapter_weights_finite": true,
+  "early_stop": null,
+  "teacher_forced_loss": {
+    "120": {
+      "specialization": {
+        "eval_samples": 24,
+        "total_supervised_tokens": 3932,
+        "mean_loss": 0.50786,
+        "perplexity": 1.6617,
+        "per_task_loss": {
+          "cash": 0.4737,
+          "redemption": 0.7633,
+          "stress": 0.3987,
+          "trade_cost": 0.5678
+        },
+        "elapsed_sec": 97.57
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.06115,
+        "perplexity": 1.0631,
+        "per_task_loss": {
+          "cash": 0.0007,
+          "documents": 0.0123,
+          "markets": 0.0557,
+          "portfolio": 0.0168,
+          "stress": 0.184,
+          "tools": 0.226
+        },
+        "elapsed_sec": 49.75
+      }
+    },
+    "168": {
+      "specialization": {
+        "eval_samples": 24,
+        "total_supervised_tokens": 3932,
+        "mean_loss": 0.21099,
+        "perplexity": 1.2349,
+        "per_task_loss": {
+          "cash": 0.2148,
+          "redemption": 0.3243,
+          "stress": 0.1741,
+          "trade_cost": 0.1719
+        },
+        "elapsed_sec": 154.28
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.07277,
+        "perplexity": 1.0755,
+        "per_task_loss": {
+          "cash": 0.0033,
+          "documents": 0.032,
+          "markets": 0.0395,
+          "portfolio": 0.0155,
+          "stress": 0.2245,
+          "tools": 0.2302
+        },
+        "elapsed_sec": 71.03
+      }
+    },
+    "216": {
+      "specialization": {
+        "eval_samples": 24,
+        "total_supervised_tokens": 3932,
+        "mean_loss": 0.14667,
+        "perplexity": 1.158,
+        "per_task_loss": {
+          "cash": 0.1407,
+          "redemption": 0.2485,
+          "stress": 0.0999,
+          "trade_cost": 0.1601
+        },
+        "elapsed_sec": 151.68
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.09177,
+        "perplexity": 1.0961,
+        "per_task_loss": {
+          "cash": 0.007,
+          "documents": 0.0706,
+          "markets": 0.0118,
+          "portfolio": 0.0265,
+          "stress": 0.2689,
+          "tools": 0.2319
+        },
+        "elapsed_sec": 56.89
+      }
+    }
+  },
+  "independent_closed_loop": {
+    "step120": {
+      "families": 12,
+      "families_passed": 2,
+      "turns_passed": 3,
+      "by_task": {
+        "cash": {
+          "families": 3,
+          "families_passed": 0
+        },
+        "redemption": {
+          "families": 3,
+          "families_passed": 1
+        },
+        "trade_cost": {
+          "families": 3,
+          "families_passed": 1
+        },
+        "stress": {
+          "families": 3,
+          "families_passed": 0
+        }
+      },
+      "correct_turns_by_check": {
+        "route_correct": 12,
+        "clarification_terms_present": 12,
+        "ended_with_eos": 14,
+        "full_pass": 3,
+        "arguments_exact": 5,
+        "receipt_verified": 5,
+        "amounts_mentioned": 7
+      }
+    },
+    "specialized": {
+      "families": 12,
+      "families_passed": 9,
+      "turns_passed": 12,
+      "by_task": {
+        "cash": {
+          "families": 3,
+          "families_passed": 0
+        },
+        "redemption": {
+          "families": 3,
+          "families_passed": 3
+        },
+        "trade_cost": {
+          "families": 3,
+          "families_passed": 3
+        },
+        "stress": {
+          "families": 3,
+          "families_passed": 3
+        }
+      },
+      "correct_turns_by_check": {
+        "route_correct": 14,
+        "clarification_terms_present": 15,
+        "ended_with_eos": 15,
+        "full_pass": 12,
+        "arguments_exact": 12,
+        "receipt_verified": 12,
+        "amounts_mentioned": 13
+      }
+    }
+  },
+  "closed_loop_definition": "exact ordered calls, exact arguments after documented defaults, matched receipt values, signed amount coverage or required decision terms, and completed answer",
+  "checkpoints": {
+    "144": {
+      "sha256": "dfeb5575178bbdad2b15063338542703bd65045807c03eee9e3de057d9a18361",
+      "manifest_sha256": "b1366850f9d821d7ae511f8d75f38205b64dd03a4e2854efd3272c63c668677c",
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_state_verified": true
+    },
+    "168": {
+      "sha256": "5652babeb89dfdafbfef8f2eda07636a6a624cb51fd0753039886fbf83490d3e",
+      "manifest_sha256": "9901b1bef9b6814cf0ac64ba4f43bd171dedd751497d0a96d225b34663fd863a",
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_state_verified": true
+    },
+    "192": {
+      "sha256": "3af26a5c6efbb8052fd35e633c026b2928e9cc0f47614c065bd4dd905b6e26c1",
+      "manifest_sha256": "a535b7a3d1390730ef9e66532701be40f7d785993689f0bba24695381af42820",
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_state_verified": true
+    },
+    "216": {
+      "sha256": "be8594e5809247118a0bd0a563e46979d4495ea0c932b490bee9989a9f3e3002",
+      "manifest_sha256": "ba093e41bfdade82467f7c53f2fab3c91fce6011762dd2aba8f00d64827737d4",
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_state_verified": true
+    }
+  },
+  "closed_loop_auto_check_scope": {
+    "passes_require_all_family_turns": true,
+    "natural_language": "checks signed reference amount coverage, required decision or clarification phrases, and EOS",
+    "additional_claims": "automatic amount/phrase coverage does not exhaustively judge every extra factual claim; manual review added below",
+    "task_family_denominators": {
+      "cash": 3,
+      "redemption": 3,
+      "trade_cost": 3,
+      "stress": 3
+    }
+  },
+  "closed_loop_detail_counts": {
+    "step120": {
+      "families": 12,
+      "families_passed": 2,
+      "turns": 16,
+      "route_correct": 12,
+      "clarification_terms_present": 12,
+      "ended_with_eos": 14,
+      "expected_call_turns": 12,
+      "exact_call_route_on_expected_turns": 11,
+      "exact_args_on_expected_turns": 4,
+      "turns_with_parser_or_call_limit_error": 2,
+      "turns_with_truncated_call": 0,
+      "unnecessary_call_turns": 3,
+      "backend_receipts_ok": 16,
+      "backend_receipts_total": 16,
+      "full_pass": 3,
+      "arguments_exact": 5,
+      "receipt_verified": 5,
+      "amounts_mentioned": 7
+    },
+    "specialized": {
+      "families": 12,
+      "families_passed": 9,
+      "turns": 16,
+      "route_correct": 14,
+      "clarification_terms_present": 15,
+      "ended_with_eos": 15,
+      "expected_call_turns": 12,
+      "exact_call_route_on_expected_turns": 11,
+      "exact_args_on_expected_turns": 9,
+      "turns_with_parser_or_call_limit_error": 1,
+      "turns_with_truncated_call": 1,
+      "unnecessary_call_turns": 1,
+      "backend_receipts_ok": 13,
+      "backend_receipts_total": 13,
+      "full_pass": 12,
+      "arguments_exact": 12,
+      "receipt_verified": 12,
+      "amounts_mentioned": 13
+    }
+  },
+  "closed_loop_manual_review": {
+    "step120": {
+      "families_passed": 2,
+      "family_denominator": 12,
+      "turns_passed": 3,
+      "turn_denominator": 16,
+      "per_task_families_passed": {
+        "cash": 0,
+        "redemption": 1,
+        "trade_cost": 1,
+        "stress": 0
+      }
+    },
+    "specialized": {
+      "families_passed": 7,
+      "family_denominator": 12,
+      "turns_passed": 10,
+      "turn_denominator": 16,
+      "per_task_families_passed": {
+        "cash": 0,
+        "redemption": 3,
+        "trade_cost": 2,
+        "stress": 2
+      }
+    },
+    "manual_failures_among_automated_passes": [
+      {
+        "case": "tool-sft-dev-0006-clarification",
+        "task": "trade_cost",
+        "turn": 1,
+        "error": "The answer erroneously offered the supplied 6 bp slippage as a third possible fee beside 56 and 59 bp."
+      },
+      {
+        "case": "tool-sft-dev-0011-revision",
+        "task": "stress",
+        "turn": 1,
+        "error": "The answer said nine months of reserves despite the given three months; the monetary result matched."
+      }
+    ],
+    "specialized_automatic_failure_families": [
+      {
+        "case": "tool-sft-dev-0000-chain",
+        "task": "cash",
+        "error": "Summed cash is four fen too low; both cash-gap and downstream redemption net target are four fen too high."
+      },
+      {
+        "case": "tool-sft-dev-0004-no_payment",
+        "task": "cash",
+        "error": "Invoked cash-gap with invented zero payment although only asset inventory was requested."
+      },
+      {
+        "case": "tool-sft-dev-0008-cancel_previous",
+        "task": "cash",
+        "error": "First-turn cash total is 1000 fen too low; second-turn cash-gap XML reaches the 192-token budget before closing, so the correction cannot execute."
+      }
+    ],
+    "manual_protocol": "Reviewed every otherwise-passing final answer for semantic assignment and additional factual errors; a family fails if any user turn contains an error."
+  },
+  "gpu_handoff": {
+    "training_exit_code": 0,
+    "evaluation_exit_code": 0,
+    "previous_handoff_error": "The trainer and evaluator exited, but GPU usage did not return to idle.",
+    "confirmed_idle_memory_mib": 8,
+    "confirmed_idle_utilization": 0,
+    "finished_at": "2026-12-24T02:46:01.9076254-06:00"
+  },
+  "reproducibility_files_sha256": {
+    "training/build_tool_specialization.py": "9e2e38b2e9b98d3d208b6ba2c098e4da9cdb64cd562f6653521beff5466281cb",
+    "training/train_tool_specialization.py": "94021fd39353f7d9af15d5a13af42f130f9a674e8fb1a5599fa72b0dc3b491a5",
+    "evaluation/compare_tool_specialization.py": "21ef454014ba70556491ab9ad597c308a5a5c18f7c65724d0d9b970d9dd1655a",
+    "training/run_tool_specialization.ps1": "6ad76135d6f73024982e371af5088c06243be60e6d21d7c13a2ba6b6c367ce6f",
+    "training/release_tool_specialization_gpu.ps1": "38a3eb5181d5dda59c8fadd227903ba37ca772d58e631802cb0e04d67092262b"
+  }
+}
