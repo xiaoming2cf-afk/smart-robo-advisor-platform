@@ -31,7 +31,7 @@ from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 
 import httpx
 
-from ..advisory_checks import condition_issues
+from ..advisory_checks import condition_issues, risk_capacity_issues
 from ..tools.registry import (
     ToolReceipt,
     execute_tool_call,
@@ -216,7 +216,10 @@ def _is_single_cash_question(query: str, receipt: ToolReceipt, history: Optional
         if len(found) != 1:
             return None
         match = found[0]
-        return to_fen(match.group(1), {"万元": "wan", "元": "yuan", "分": "fen"}[match.group(2)])
+        try:
+            return to_fen(match.group(1), {"万元": "wan", "元": "yuan", "分": "fen"}[match.group(2)])
+        except (ArithmeticError, ValueError, TypeError):
+            return None
     cash = amount(number + r"(?:的)?(?:现金|活期)", r"(?:现金|活期)(?:为|有|余额为)?" + number)
     deposit = amount(number + r"(?:的)?定存", r"定存(?:为|有|余额为)?" + number)
     reserve = amount(number + r"(?:的)?应急(?:备用)?金", r"应急(?:备用)?金(?:为|有)?" + number)
@@ -224,6 +227,8 @@ def _is_single_cash_question(query: str, receipt: ToolReceipt, history: Optional
     maturity = re.findall(r"(\d+)个月后到期", text)
     due = re.findall(r"(\d+)个月后(?:要付|需付|支付|付款)|(?:付款|支付)(?:时间|日期)?(?:是|为)?第?(\d+)个月", text)
     if any(v is None for v in (cash, deposit, reserve, payment)) or len(maturity) != 1 or len(due) != 1:
+        return False
+    if len(maturity[0]) > 6 or len(due[0][0] or due[0][1]) > 6:
         return False
     if len(re.findall(number, text)) != 4:
         return False
@@ -267,7 +272,9 @@ def _verify_response_against_receipts(
         user_query, text, [(r.toolName, r.arguments) for r in receipts if r.status == "ok"]
     )
     issues.extend(conditions)
-    if conditions and not receipts:
+    if risk_capacity_issues(text):
+        verified_blocks.append("请先核对可用投资期限、近期资金需求和应急备用金，再结合收入稳定性及风险偏好综合评估风险承受能力。")
+    if any("手续费率" in item for item in conditions) and not receipts:
         verified_blocks.append("请确认适用的手续费率。滑点将作为单独的交易成本计入。")
     known_evidence = {r.evidenceId for r in receipts if r.evidenceId}
     mentioned_ids = set(re.findall(r"\[((?:SRC|CALC|SIM|REV|ACCT|PIT|PREV|EST|SETTLE)-[A-Za-z0-9_.^-]+)\]", text))
