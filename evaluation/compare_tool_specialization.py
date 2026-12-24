@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
@@ -21,6 +22,7 @@ CALL = re.compile(r"<tool_call>\s*<function=([A-Za-z_][A-Za-z0-9_]*)>\s*(.*?)\s*
 PARAM = re.compile(r"<parameter=([A-Za-z_][A-Za-z0-9_]*)>\s*(.*?)\s*</parameter>", re.S)
 CURRENCY = re.compile(r"(?<![\d.])([+−-]?\d[\d,，]*(?:\.\d+)?)\s*(万元|元|分)")
 QUESTION = re.compile(r"[？?]|请|能否|可否|须先|先确认|需要|还需|尚需")
+LOSS_WORDING = re.compile(r"(?:亏损|损失|下跌|减少|下降|负值)(?:金额)?(?:为|约|了|共)?\s*$")
 
 
 def parse_call(text, tools):
@@ -53,15 +55,29 @@ def parse_call(text, tools):
 
 def final_amounts(text):
     units = {"万元": 1_000_000, "元": 100, "分": 1}
-    return {Decimal(value.replace(",", "").replace("，", "").replace("−", "-")) * units[unit]
-            for value, unit in CURRENCY.findall(text or "")}
+    text = unicodedata.normalize("NFKC", text or "")
+    amounts = set()
+    for match in CURRENCY.finditer(text):
+        value, unit = match.groups()
+        amount = Decimal(value.replace(",", "").replace("−", "-")) * units[unit]
+        amounts.add(amount)
+        if amount > 0 and LOSS_WORDING.search(text[max(0, match.start() - 12):match.start()]):
+            amounts.add(-amount)
+    return amounts
+
+
+def normalized_arguments(call):
+    arguments = dict(call["arguments"])
+    if call["name"] == "calculate_cash_gap":
+        arguments.setdefault("deposit_early_withdrawable", False)
+    return arguments
 
 
 def grade(turn, trace, final, eos):
     calls = [item for item in trace if "receipt" in item]
     expected = turn["calls"]
     route = [item["name"] for item in calls] == [item["name"] for item in expected]
-    arguments = route and all(a["arguments"] == b["arguments"] for a, b in zip(calls, expected, strict=True))
+    arguments = route and all(normalized_arguments(a) == normalized_arguments(b) for a, b in zip(calls, expected, strict=True))
     outputs = route and all(a["receipt"]["status"] == "ok" and all(a["receipt"]["data"].get(key) == value for key, value in b["result"].items())
                             for a, b in zip(calls, expected, strict=True))
     mentioned = final_amounts(final)
@@ -165,7 +181,7 @@ def main():
     report = {"status": "running", "device": "CUDA NF4/BF16", "decoding": "greedy with native Qwen XML and real registry callbacks",
               "max_new_tokens_per_stage": args.budget, "heldout_sha256": sft.sha256_file(args.dev),
               "greedy_batch_size": args.batch_size,
-              "automatic_pass_definition": "exact ordered calls, exact arguments, matched receipt values, amount coverage or requested clarification, and completed answer",
+              "automatic_pass_definition": "exact ordered calls, exact arguments after documented defaults, matched receipt values, signed amount coverage or required decision terms, and completed answer",
               "baseline_sha256": sft.sha256_file(args.baseline / "adapter_model.safetensors"),
               "specialized_sha256": sft.sha256_file(args.specialized / "adapter_model.safetensors"),
               "cases": [{"sampleId": row["sampleId"], "task": row["task"], "variant": row["variant"]} for row in cases], "results": {}}
