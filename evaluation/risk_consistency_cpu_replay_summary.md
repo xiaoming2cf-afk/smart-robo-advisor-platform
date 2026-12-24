@@ -9,3 +9,9 @@
 专项 CPU 测试 **11/11 通过**，包括受限现金及利差直出、额外问题及历史上下文反例、实际回执审计、明确否定风险误判、负利差与正确百分点陈述、错误日期、金额重复、非整分和异常长月数字符串。带负号百分点的判断句不走直接直出，由原模型流程处理；负利差的单项数值查询按回执展示。金额无法精确折算为整数分或格式异常时不触发直出，不因直出判定抛出异常。
 
 复现脚本：`evaluation/replay_risk_consistency.py`；回放输入为本地性能结果，SHA-256 `d4ccfcf7192e1c0e980bdb644aa6ae4b62037292452aae52cf96544e5a6961eb`。脱敏回放结果 SHA-256：`e2eccc443fabf137dd36d095b3871890448a45ba8a1e4c67d6c33a29bce17c74`。运行记录不包含在 Git 摘要中。
+
+## 后端 CPU 回归补充
+
+在风险校验代码 `27d2bc6` 上，按以下范围执行后端回归：`test_funding_preview.py`、`test_local_tool_loop.py`、`test_local_runtime_and_6cases.py`、`test_api.py` 的 chat 用例、`test_model_receipt_compaction.py` 与 `test_risk_consistency_replay.py`。结果为 **75 passed，2 deselected**；两项排除的是实际 Ollama 摘要检查与真实模型六例及多轮测试。chat 用例采用规则模式，工具循环使用模拟响应；不可用分支只测试未监听地址的失败处理。
+
+另以进程内 FastAPI 验收程序 `evaluation/structured_funding_acceptance.py` 复跑结构化资金分支，**26/26 通过**；G1/G2 既有结果 CPU 回放再次 **4/4 符合预期**。这些验收与 pytest 项目有重叠，不能加总为独立样本数。本轮未调用真实 Ollama 或 GPU，未重新验证真实模型延迟、浏览器前端或外部数据源，也未改写原测速记录。
