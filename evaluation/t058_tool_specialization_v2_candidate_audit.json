@@ -1,0 +1,275 @@
+{
+  "candidate_version": "tool-specialization-v2-unit-stratified",
+  "status": "candidate_cpu_verified_not_trained",
+  "manifest": {
+    "generation_version": "tool-specialization-v2-unit-stratified",
+    "training_status": "not_trained",
+    "seed": 20261227,
+    "tool_protocol": "unchanged v1 schemas and system",
+    "files": {
+      "train": {
+        "samples": 1200,
+        "families": 400,
+        "sha256": "6e2438b6f163cbaff8085fd49d5623304c48fe98184830f3a70e2c212c6c3763"
+      },
+      "dev": {
+        "samples": 36,
+        "families": 36,
+        "sha256": "1e7f430f88e676cbd2d6c981625c7053453799b0ead550130553b8e3849a7b86"
+      }
+    }
+  },
+  "gold_audit": {
+    "rows": 1236,
+    "tool_calls": 1260,
+    "supervised_amount_fields": 2578,
+    "amount_values_reconciled_from_prompt": 2812
+  },
+  "full_train_unit_cross_table": {
+    "cash": {
+      "wan_integer": 54,
+      "yuan_integer": 54,
+      "fen_integer": 48,
+      "yuan_decimal": 48,
+      "wan_decimal": 48,
+      "mixed": 48
+    },
+    "redemption": {
+      "wan_integer": 51,
+      "yuan_integer": 51,
+      "fen_integer": 51,
+      "yuan_decimal": 51,
+      "wan_decimal": 48,
+      "mixed": 48
+    },
+    "trade_cost": {
+      "wan_integer": 51,
+      "yuan_integer": 51,
+      "fen_integer": 51,
+      "yuan_decimal": 51,
+      "wan_decimal": 48,
+      "mixed": 48
+    },
+    "stress": {
+      "wan_integer": 51,
+      "yuan_integer": 51,
+      "fen_integer": 51,
+      "yuan_decimal": 51,
+      "wan_decimal": 48,
+      "mixed": 48
+    }
+  },
+  "full_dev_unit_cross_table": {
+    "cash": {
+      "wan_integer": 2,
+      "yuan_integer": 2,
+      "fen_integer": 2,
+      "yuan_decimal": 1,
+      "wan_decimal": 1,
+      "mixed": 1
+    },
+    "redemption": {
+      "wan_integer": 2,
+      "yuan_integer": 2,
+      "fen_integer": 2,
+      "yuan_decimal": 1,
+      "wan_decimal": 1,
+      "mixed": 1
+    },
+    "trade_cost": {
+      "wan_integer": 2,
+      "yuan_integer": 2,
+      "fen_integer": 2,
+      "yuan_decimal": 1,
+      "wan_decimal": 1,
+      "mixed": 1
+    },
+    "stress": {
+      "wan_integer": 2,
+      "yuan_integer": 2,
+      "fen_integer": 2,
+      "yuan_decimal": 1,
+      "wan_decimal": 1,
+      "mixed": 1
+    }
+  },
+  "80_sample_candidate_unit_cross_table": {
+    "cash": {
+      "wan_integer": 4,
+      "yuan_integer": 4,
+      "fen_integer": 4,
+      "yuan_decimal": 4,
+      "wan_decimal": 4,
+      "mixed": 4
+    },
+    "redemption": {
+      "wan_integer": 4,
+      "yuan_integer": 4,
+      "fen_integer": 3,
+      "yuan_decimal": 3,
+      "wan_decimal": 3,
+      "mixed": 3
+    },
+    "trade_cost": {
+      "wan_integer": 4,
+      "yuan_integer": 4,
+      "fen_integer": 3,
+      "yuan_decimal": 3,
+      "wan_decimal": 3,
+      "mixed": 3
+    },
+    "stress": {
+      "wan_integer": 3,
+      "yuan_integer": 3,
+      "fen_integer": 3,
+      "yuan_decimal": 3,
+      "wan_decimal": 2,
+      "mixed": 2
+    }
+  },
+  "80_sample_candidate_first_turn_call_unit_cross_table": {
+    "cash": {
+      "wan_integer": 2,
+      "yuan_integer": 3,
+      "fen_integer": 2,
+      "yuan_decimal": 3,
+      "wan_decimal": 2,
+      "mixed": 4
+    },
+    "redemption": {
+      "wan_integer": 3,
+      "yuan_integer": 3,
+      "fen_integer": 2,
+      "yuan_decimal": 2,
+      "wan_decimal": 2,
+      "mixed": 2
+    },
+    "trade_cost": {
+      "wan_integer": 3,
+      "yuan_integer": 3,
+      "fen_integer": 2,
+      "yuan_decimal": 2,
+      "wan_decimal": 2,
+      "mixed": 2
+    },
+    "stress": {
+      "wan_integer": 2,
+      "yuan_integer": 2,
+      "fen_integer": 2,
+      "yuan_decimal": 2,
+      "wan_decimal": 1,
+      "mixed": 1
+    }
+  },
+  "80_sample_candidate_cash_unit_by_balance_form": {
+    "wan_integer": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    },
+    "yuan_integer": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    },
+    "fen_integer": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    },
+    "yuan_decimal": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    },
+    "wan_decimal": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    },
+    "mixed": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    }
+  },
+  "80_sample_candidate_cash_call_unit_by_balance_form": {
+    "wan_integer": {
+      "single_balance": 1,
+      "posted_receipt": 1
+    },
+    "yuan_integer": {
+      "single_balance": 2,
+      "posted_receipt": 1
+    },
+    "fen_integer": {
+      "single_balance": 1,
+      "posted_receipt": 1
+    },
+    "yuan_decimal": {
+      "single_balance": 2,
+      "posted_receipt": 1
+    },
+    "wan_decimal": {
+      "single_balance": 1,
+      "posted_receipt": 1
+    },
+    "mixed": {
+      "single_balance": 2,
+      "posted_receipt": 2
+    }
+  },
+  "80_sample_candidate_variant_counts": {
+    "cash": {
+      "clarification": 4,
+      "cancel_previous": 4,
+      "chain": 4,
+      "no_payment": 4,
+      "revision": 4,
+      "direct": 4
+    },
+    "redemption": {
+      "clarification": 6,
+      "revision": 7,
+      "direct": 7
+    },
+    "trade_cost": {
+      "revision": 7,
+      "clarification": 6,
+      "direct": 7
+    },
+    "stress": {
+      "clarification": 6,
+      "revision": 5,
+      "direct": 5
+    }
+  },
+  "sampled_distinct_families": 80,
+  "full_user_sequence_duplicates": 0,
+  "split_and_reference_prompt_overlaps": {
+    "normalized": {
+      "train_dev": 0,
+      "train_seven": 0,
+      "dev_seven": 0
+    },
+    "number_masked": {
+      "train_dev": 0,
+      "train_seven": 0,
+      "dev_seven": 0
+    }
+  },
+  "unchanged_tool_protocol": true,
+  "frozen_v1_and_retest_sha256": {
+    "train": "74af7127191065a90c7fa57a1e12cf6785906da93bb3daeee68a4a67e45a6f93",
+    "dev": "56b4323806898b2a86d73783235959654c94f918ed1ea1e979c1738f86fe35e1",
+    "retest": "60c130fdae6f254d8bed0cc89616edc7412b8f4ba4ed37aba6d1154ab25844f6"
+  },
+  "blind_test_accessed": false,
+  "gpu_training_started": false,
+  "reproduction": {
+    "v1_frozen_train_dev_byte_hashes_match": true,
+    "v2_train_dev_and_80_sample_plan_byte_hashes_match": true
+  },
+  "cpu_context_preflight": {
+    "all_assistant_masking_verified_rows": 1236,
+    "length_limit": 3200,
+    "max_train_length": 3120,
+    "max_dev_length": 2933,
+    "max_candidate80_length": 2996,
+    "train_sha256": "6e2438b6f163cbaff8085fd49d5623304c48fe98184830f3a70e2c212c6c3763"
+  }
+}
