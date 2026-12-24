@@ -67,7 +67,8 @@ def grade(turn, trace, final, eos):
     mentioned = final_amounts(final)
     amounts = all(value in mentioned for value in turn["amounts_fen"])
     required = turn["required_any"]
-    keywords = not required or (bool(QUESTION.search(final or "")) and all(any(term in (final or "") for term in group) for group in required))
+    keywords = all(any(term in (final or "") for term in group) for group in required)
+    keywords = keywords and (not turn["needs_question"] or bool(QUESTION.search(final or "")))
     ok = bool(final and eos and route and arguments and outputs and amounts and keywords and all("error" not in item for item in trace))
     return {"full_pass": ok, "route_correct": route, "arguments_exact": arguments, "receipt_verified": outputs,
             "amounts_mentioned": amounts, "clarification_terms_present": keywords, "ended_with_eos": eos}

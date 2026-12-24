@@ -21,11 +21,12 @@ from continue_t058 import (
 SOURCE_STEP = 120
 SOURCE = sft.DEFAULT_ADAPTER_DIR.parent / "qwen35_4b_v2_sft_continue_s120" / "step-000120"
 SOURCE_SHA = "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00"
+SOURCE_MANIFEST_SHA = "b67c456a870767f1575d2d67641f4068eb9e7276dfb39572ed9d3c1b8e1cb85a"
 STARTER_RUN = SOURCE.parents[3] / "运行记录" / "t058-v2-continue-s120"
 MILESTONES = (144, 168, 192, 216)
 EVAL_STEPS = (120, 168, 216)
 SEED = 20261226
-MAX_LENGTH = 3584
+MAX_LENGTH = 3200
 CASH, REDEMPTION, TRADE, STRESS = "cash", "redemption", "trade_cost", "stress"
 PROFILES = {
     "balanced": {CASH: 5, REDEMPTION: 5, TRADE: 5, STRESS: 5},
@@ -61,6 +62,10 @@ def curriculum(train, profile, manifest):
     historical, legacy_eval = ordered_v2(sft.load_dataset_jsonl(ORIGINAL_TRAIN))
     repaired = {row["original_sample_id"]: row for row in sft.load_dataset_jsonl(REPAIRED_TRAIN)}
     history = read_json(STARTER_RUN / "sample_plan.json")
+    old_original_sha = sft.sha256_file(ORIGINAL_TRAIN)
+    old_repaired_sha = sft.sha256_file(REPAIRED_TRAIN)
+    if history["original_sha256"] != old_original_sha or history["repaired_sha256"] != old_repaired_sha:
+        raise RuntimeError("Previous corpus checksums differ from the validated continuation")
     excludes = {row["sampleId"] for row in historical[:60]}
     excludes.update(row["original_sample_id"] for row in history["training_rows"])
     def repaired_view(row):
@@ -80,6 +85,8 @@ def curriculum(train, profile, manifest):
         batch = []
         for task in order:
             variants = ("direct", "clarification", "revision", "chain" if (task, "chain") in allowed else "direct")
+            if (task, "no_payment") in allowed:
+                variants += ("no_payment", "cancel_previous")
             variant = variants[usage[task] % len(variants)]
             usage[task] += 1
             candidates = allowed[task, variant]
@@ -101,8 +108,8 @@ def curriculum(train, profile, manifest):
     entries = [{"step": SOURCE_STEP + i, "sampleId": row["sampleId"], "familyId": row["familyId"],
                 "task": row["task"], "variant": row["variant"], "track": track}
                for i, (track, row) in enumerate(selected, 1)]
-    plan = {"source_step": SOURCE_STEP, "source_adapter_sha256": SOURCE_SHA, "corpora": manifest["files"],
-            "original_train_sha256": sft.sha256_file(ORIGINAL_TRAIN), "repaired_train_sha256": sft.sha256_file(REPAIRED_TRAIN),
+    plan = {"source_step": SOURCE_STEP, "source_adapter_sha256": SOURCE_SHA, "source_manifest_sha256": SOURCE_MANIFEST_SHA,
+            "corpora": manifest["files"], "original_train_sha256": old_original_sha, "repaired_train_sha256": old_repaired_sha,
             "profile": profile, "seed": SEED, "entries": entries, "legacy_holdout": [row["sampleId"] for row in legacy_items]}
     return plan, [row for _, row in selected], legacy_items
 
@@ -177,8 +184,9 @@ def train(args, plan, plan_sha, rows, sets):
     if not SOURCE_STEP <= start < args.target_step or "rng.pt" not in source_names:
         raise RuntimeError(f"Invalid resume checkpoint for requested target: {args.resume_from}")
     if start == SOURCE_STEP:
-        if sft.sha256_file(args.resume_from / "adapter_model.safetensors") != SOURCE_SHA:
-            raise RuntimeError("The requested step-120 source adapter does not match the audited adapter")
+        if (sft.sha256_file(args.resume_from / "adapter_manifest.sha256") != SOURCE_MANIFEST_SHA
+                or sft.sha256_file(args.resume_from / "adapter_model.safetensors") != SOURCE_SHA):
+            raise RuntimeError("The requested step-120 source does not match the audited checkpoint")
     elif state.get("plan_sha256") != plan_sha:
         raise RuntimeError("Checkpoint plan is different from this run plan")
 

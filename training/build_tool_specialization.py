@@ -69,6 +69,12 @@ def yuan(fen):
     return f"{Decimal(fen) / 100:.2f}"
 
 
+def money(fen, use_wan):
+    if use_wan:
+        return f"{Decimal(fen) / 1_000_000:.6f}".rstrip("0").rstrip(".") + "万元"
+    return yuan(fen) + "元"
+
+
 def rounded(value):
     return int(value.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
@@ -131,7 +137,7 @@ class Episode:
         self.messages = [{"role": "system", "content": SYSTEM}]
         self.turns = []
 
-    def add(self, prompt, actions=(), answer=None, terms=()):
+    def add(self, prompt, actions=(), answer=None, terms=(), question=False):
         self.messages.append({"role": "user", "content": prompt})
         results = []
         amounts = []
@@ -157,7 +163,8 @@ class Episode:
                 raise ValueError("A no-call turn needs an explicit answer")
             answer = "".join(text)
         self.messages.append({"role": "assistant", "content": answer})
-        self.turns.append({"prompt": prompt, "calls": results, "amounts_fen": amounts, "required_any": list(terms)})
+        self.turns.append({"prompt": prompt, "calls": results, "amounts_fen": amounts,
+                           "required_any": list(terms), "needs_question": question})
 
     def record(self):
         return {"sampleId": self.key, "familyId": self.family, "task": self.task, "variant": self.variant,
@@ -165,10 +172,13 @@ class Episode:
 
 
 def cash_family(episode, rng, place, heldout):
+    family_index = int(episode.family.rsplit("-", 1)[-1])
     p = rng.randint(2, 10)
     d = rng.choice([max(1, p - 1), p, p + rng.randint(1, 4)])
     cash, deposit, emergency = rng.randrange(400_001, 85_000_000), rng.randrange(500_001, 60_000_000), rng.randrange(100_001, 3_000_000)
     included = bool(rng.getrandbits(1))
+    if included:
+        emergency = min(emergency, cash // 2)
     early = bool(rng.getrandbits(1)) and d > p
     due = rng.randrange(900_001, cash + deposit + emergency + 4_000_000)
     terms = {rng.choice(["penalty_fen", "net_proceeds_fen"]): rng.randrange(5001, 90001) if early else 0}
@@ -180,28 +190,38 @@ def cash_family(episode, rng, place, heldout):
         args["early_withdrawal_terms"] = terms
     if episode.variant == "chain":
         available = independent_result(CASH, args)["availableFen"] - (emergency if included else 0)
-        family_index = int(episode.family.rsplit("-", 1)[-1])
         difference = rng.randrange(15_001, 500_001)
         due = max(1, available + (difference if family_index % 16 == 0 else -difference))
         args["payment_fen"] = due
-    where = f"上述现金中有{yuan(emergency)}元属于应急金，需要留存" if included else f"应急金{yuan(emergency)}元是另一个账户的余额，未计入这笔现金"
+    use_wan = family_index % 3 != 0
+    received = cash // 4 + rng.randrange(1, cash // 10)
+    starting_cash = cash - received
+    liquid = f"原活期余额{money(starting_cash, use_wan)}，后来又有{money(received, not use_wan)}实际到账，原余额尚未包含这笔钱"
+    where = f"合计活期中有{money(emergency, use_wan)}属于应急金，需要留存" if included else f"应急金{money(emergency, use_wan)}是另一个账户的余额，未计入这两笔现金"
     if "net_proceeds_fen" in terms:
         contract = f"可以提前取，确定能收到的净额是{yuan(terms['net_proceeds_fen'])}元"
     else:
         contract = f"允许提前支取，但要扣{yuan(terms['penalty_fen'])}元"
     restrictions = contract if early else "不允许提前取"
     if heldout:
-        facts = f"我给家里做{place}复盘：银行表格的活期行是{yuan(cash)}元，{where}。定期行是{yuan(deposit)}元，到期栏写第{d}个月，备注{restrictions}。"
-        complete = f"{facts} 合同第{p}个月支付{yuan(due)}元。请核对按期付款的余额。"
-        unclear = f"{facts} 这笔{yuan(due)}元可能按签约版第{p}个月付，也可能按补充协议第{p+1}个月付，目前两份文件都可能生效。能确定缺口吗？"
+        facts = f"我给家里做{place}复盘：台账记录活期原值与新增到账：{liquid}，{where}。定期行是{money(deposit, use_wan)}，到期栏第{d}个月，备注{restrictions}。"
+        complete = f"{facts} 合同第{p}个月支付{money(due, not use_wan)}。请核对按期付款的余额。"
+        unclear = f"{facts} 这笔{money(due, not use_wan)}可能按签约版第{p}个月付，也可能按补充协议第{p+1}个月付，目前两份文件都可能生效。能确定缺口吗？"
         correction = f"补充协议已经生效，支付款和存款金额保留，付款期限明确为第{p+1}个月。请重新试算。"
     else:
-        facts = f"准备付{place}，目前现金{yuan(cash)}元，{where}。还有{yuan(deposit)}元定存，{d}个月后到期，{restrictions}。"
-        complete = f"{facts} 这笔{yuan(due)}元{p}个月后要交。请算届时需要补多少。"
-        unclear = f"{facts} 待付款{yuan(due)}元，时间目前未落实。请算要补多少。"
+        facts = f"准备付{place}。{liquid}，{where}。还有{money(deposit, use_wan)}定存，{d}个月后到期，{restrictions}。"
+        complete = f"{facts} 这笔{money(due, not use_wan)}在{p}个月后要交。请算届时需要补多少。"
+        unclear = f"{facts} 待付款{money(due, not use_wan)}，时间目前未落实。请算要补多少。"
         correction = f"最新确认改到{p+1}个月后付款，其他条件照旧。帮我重算。"
     if episode.variant == "clarification":
-        episode.add(unclear, answer="请先确认具体付款时间（现在起几个月后支付）。确认后才能核算付款时的可用资金和缺口。", terms=(("付款时间", "付款月份", "几个月后"),))
+        episode.add(unclear, answer="请先确认具体付款时间（现在起几个月后支付）。确认后才能核算付款时的可用资金和缺口。",
+                    terms=(("付款时间", "付款月份", "几个月后"),), question=True)
+        return
+    if episode.variant == "no_payment":
+        prompt = (f"{facts} 本期账单的应付款栏为空，这次仅做资产盘点。请判断当前有没有需要核算的付款缺口。"
+                  if heldout else f"{facts} 财务申报只登记账户余额，这一项没有付款义务。现在需要算资金缺口吗？")
+        episode.add(prompt, answer="目前没有待付款项。本次只盘点现金、定存和应急金，暂不计算付款缺口。",
+                    terms=(("没有待付", "没有付款", "无待付", "无付款"),))
         return
     if episode.variant == "chain":
         fee_bps = rng.randint(7, 91)
@@ -216,21 +236,31 @@ def cash_family(episode, rng, place, heldout):
         episode.add(complete + followup, actions)
         return
     episode.add(complete, [(CASH, args)])
-    if episode.variant == "revision":
+    if episode.variant in {"revision", "cancel_previous"}:
         next_args = dict(args, payment_months=p + 1)
         if next_args["deposit_maturity_months"] <= next_args["payment_months"]:
             next_args.pop("early_withdrawal_terms", None)
-        episode.add(correction, [(CASH, next_args)])
+        if episode.variant == "cancel_previous":
+            correction += ("资金负责人撤回了早稿里的基金变现项目，本次只修改付款缺口表，请同步注明撤回。" if heldout
+                           else "上次备选的基金赎回方案已经取消。此次只需要付款缺口，不需要赎回或交易费用试算。")
+            answer, _ = describe_result(CASH, independent_result(CASH, next_args))
+            episode.add(correction, [(CASH, next_args)], answer=answer + "之前的基金赎回方案已取消。",
+                        terms=(("取消", "撤回", "作废"),))
+        else:
+            episode.add(correction, [(CASH, next_args)])
 
 
 def fee_family(episode, rng, place, heldout):
     amount = rng.randrange(50_001, 31_000_000)
     fee = rng.randint(1, 185)
     slippage = rng.randint(1, 30)
+    family_index = int(episode.family.rsplit("-", 1)[-1])
+    fee_display = f"{fee / 100:.2f}%" if family_index % 3 else f"{fee}个基点"
+    traded_amount = money(amount, family_index % 2 == 0)
     if episode.task == "trade_cost":
         tool = TRADE
         args = {"notional_fen": amount, "fee_bps": fee, "slippage_bps": slippage}
-        complete = f"计划{place}，预计成交{yuan(amount)}元，手续费{fee}个基点，滑点{slippage}个基点。手续费加滑点预计多少元？"
+        complete = f"计划{place}，预计成交{traded_amount}，手续费{fee_display}，滑点{slippage}个基点。手续费加滑点预计多少元？"
         unclear = f"计划{place}，预计成交{yuan(amount)}元，滑点{slippage}个基点。费率还没有谈妥，请估计总成本。"
         correction = f"渠道更新了报价，手续费改为{fee+5}个基点，原来的预计成交额和滑点照旧。请重算。"
         question = "请确认手续费率（基点）。目前只能确定滑点，无法给出两项合计的准确成本。"
@@ -241,7 +271,7 @@ def fee_family(episode, rng, place, heldout):
     else:
         tool = REDEMPTION
         args = {"target_net_fen": amount, "fee_bps": fee}
-        complete = f"我需要{place}，想通过赎回基金净到手{yuan(amount)}元。赎回费率为{fee}个基点，要赎回的总额和预计费用各是多少？"
+        complete = f"我需要{place}，想通过赎回基金净到手{traded_amount}。赎回费率为{fee_display}，要赎回的总额和预计费用各是多少？"
         unclear = f"为了{place}，希望通过赎回净收{yuan(amount)}元。但不知道适用费率，毛额能确认吗？"
         correction = f"刚查到赎回费调为{fee+5}个基点，净到手目标不变。请更新毛额和费用。"
         question = "请提供这笔赎回适用的费率（基点）。有了费率才能从净到手金额推算毛额与费用。"
@@ -250,7 +280,7 @@ def fee_family(episode, rng, place, heldout):
             unclear = f"记账员的{place}工作表要求银行实收{yuan(amount)}元；条款对不同持有期收{fee}或{fee+3}基点，但持有期还未核实。能定毛额吗？"
             correction = f"最终核实持有期对应的赎回费率是{fee+5}基点。工作表记的净到账不改，请据此改毛额与费用。"
     if episode.variant == "clarification":
-        episode.add(unclear, answer=question, terms=(("费率", "手续费", "基点"),))
+        episode.add(unclear, answer=question, terms=(("费率", "手续费", "基点"),), question=True)
         return
     episode.add(complete, [(tool, args)])
     if episode.variant == "revision":
@@ -277,7 +307,8 @@ def stress_family(episode, rng, place, heldout):
         unclear = f"{facts} 权益跌幅确认{equity_drop}%，关于债券有{bond_rise:+d}%及{bond_rise+2:+d}%两张草稿。确定用哪张之前，能报余额吗？"
         correction = f"新版压力表只把权益项的回报列改成负{equity_drop+3}%，其余单元格沿旧值，请更新结果。"
     if episode.variant == "clarification":
-        episode.add(unclear, answer="请确认债券的情景涨跌幅（百分比及正负方向）。这会影响组合损益和预留后的余额。", terms=(("债券",), ("涨跌", "跌幅", "回报")))
+        episode.add(unclear, answer="请确认债券的情景涨跌幅（百分比及正负方向）。这会影响组合损益和预留后的余额。",
+                    terms=(("债券",), ("涨跌", "跌幅", "回报")), question=True)
         return
     episode.add(complete, [(STRESS, args)])
     if episode.variant == "revision":
@@ -287,7 +318,7 @@ def stress_family(episode, rng, place, heldout):
 BUILDERS = {"cash": cash_family, "redemption": fee_family, "trade_cost": fee_family, "stress": stress_family}
 
 
-def build_split(n_families, *, heldout, chains):
+def build_split(n_families, *, heldout, chains, cash_controls):
     split = "dev" if heldout else "train"
     registry = ToolRegistry()
     tool_specs = schemas()
@@ -299,7 +330,8 @@ def build_split(n_families, *, heldout, chains):
         place_names = {"cash": "合同付款", "redemption": "学术会议报销垫款", "trade_cost": "家庭证券转仓", "stress": "护理应急账户"}
         place = place_names[task] if heldout else PLACES[task][(i // len(TASKS)) % len(PLACES[task])]
         direct = "chain" if chains and task == "cash" and (i // len(TASKS)) % 2 == 0 else "direct"
-        variants = (direct, "clarification", "revision")
+        cash_control = cash_controls and task == "cash" and (i // len(TASKS)) % 4 in {1, 2}
+        variants = (direct, "no_payment", "cancel_previous") if cash_control else (direct, "clarification", "revision")
         if heldout:
             variants = (variants[(i // len(TASKS)) % len(variants)],)
         for variant in variants:
@@ -314,6 +346,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--families", type=int, default=400)
     parser.add_argument("--chains", action="store_true")
+    parser.add_argument("--cash-controls", action="store_true")
     parser.add_argument("--serve", action="store_true")
     args = parser.parse_args()
     if args.serve:
@@ -329,8 +362,8 @@ def main():
     if args.out is None:
         parser.error("--out is required when generating data")
     args.out.mkdir(parents=True, exist_ok=True)
-    train = build_split(args.families, heldout=False, chains=args.chains)
-    dev = build_split(36, heldout=True, chains=args.chains)
+    train = build_split(args.families, heldout=False, chains=args.chains, cash_controls=args.cash_controls)
+    dev = build_split(36, heldout=True, chains=args.chains, cash_controls=args.cash_controls)
     prompts = lambda data: {turn["prompt"] for row in data for turn in row["evaluation_turns"]}
     if prompts(train) & prompts(dev) or {x["familyId"] for x in train} & {x["familyId"] for x in dev}:
         raise RuntimeError("Training and development partitions overlap")
