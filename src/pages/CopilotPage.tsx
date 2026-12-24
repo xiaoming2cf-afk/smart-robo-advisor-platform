@@ -25,6 +25,8 @@ import { cn, LUXURY_EASE } from '@/lib/cn';
 import { ASSET_MAP, PERSONA_MAP } from '@/data/assets';
 import { computeRiskContributions } from '@/quant';
 import { useWealthStore } from '@/store/useWealthStore';
+import { FundingPreviewButton } from '@/components/copilot/FundingPreviewButton';
+import { openCandidateReview } from '@/components/copilot/reviewCandidate';
 import type {
   CopilotActionCard,
   CopilotActionType,
@@ -417,7 +419,7 @@ const AssistantAdvisoryCard: React.FC<MessageCardProps> = ({
             <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="micro-label text-[var(--gold-primary)]">
-                  EXECUTABLE ADVISORY ACTIONS · 一键落盘执行
+                  方案与后续操作
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-2.5">
@@ -617,6 +619,7 @@ export const CopilotPage: React.FC = () => {
   };
 
   const handleExecuteAction = async (action: CopilotActionCard) => {
+    if (openCandidateReview(action)) return;
     const isPortfolioMutation =
       action.type === 'APPLY_BL_OPTIMAL' ||
       action.type === 'APPLY_RISK_PARITY' ||
@@ -664,7 +667,7 @@ export const CopilotPage: React.FC = () => {
         editorial
         eyebrow="LOCAL QWEN3.5-4B ADVISORY WORKSPACE"
         title="投顾对话 · 本地模型与确定性工具协同"
-        subtitle={`绑定实时持仓上下文与确定性金融工具回执 · 展示真实执行路径（本地模型 / 本地校验修正 / 暂不可用）`}
+        subtitle="咨询组合风险与配置，或按付款时间和到账状态试算资金缺口。"
         badge={
           (() => {
             const lastAssistant = [...copilotMessages]
@@ -681,6 +684,7 @@ export const CopilotPage: React.FC = () => {
         }
         action={
           <>
+            <FundingPreviewButton />
             <GoldButton
               variant="ghost"
               size="sm"

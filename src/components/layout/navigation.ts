@@ -151,7 +151,7 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         labelCn: '投顾对话',
         shortLabelCn: '投顾对话',
         labelEn: 'AI Wealth Copilot',
-        descriptionCn: '绑定实时持仓的可解释虚拟 CIO 与一键执行建议卡',
+        descriptionCn: '查看持仓分析、资金试算和候选方案',
         icon: Sparkles,
         group: 'agents-sim',
       },

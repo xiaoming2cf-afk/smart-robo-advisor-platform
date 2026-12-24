@@ -20,6 +20,8 @@ import { toast } from 'sonner';
 import { cn, LUXURY_EASE } from '@/lib/cn';
 import { PERSONA_MAP } from '@/data/assets';
 import { useWealthStore } from '@/store/useWealthStore';
+import { FundingPreviewButton } from './FundingPreviewButton';
+import { openCandidateReview } from './reviewCandidate';
 import type {
   CopilotActionCard,
   CopilotActionType,
@@ -178,6 +180,7 @@ export const CopilotDrawer: React.FC = () => {
   };
 
   const handleActionClick = (act: CopilotActionCard) => {
+    if (openCandidateReview(act)) return;
     executeCopilotAction(act);
     toast.success(`已执行 AI 策略指令：${act.labelCn}`);
   };
@@ -485,6 +488,7 @@ export const CopilotDrawer: React.FC = () => {
             {/* Quick Prompt Chips & Input Composer */}
             <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/95 space-y-2.5 shrink-0">
               <div className="flex flex-wrap gap-1.5">
+                <FundingPreviewButton />
                 {DRAWER_QUICK_PROMPTS.map((qp) => (
                   <button
                     key={qp.label}

@@ -9,7 +9,7 @@ Tests:
    - Executes all 6 fixed regression cases (`A1, A2, A3, B1, B2, B3`) + B3 Multi-Turn Follow-up
      ("第 3 个月付款" -> "第 5 个月付款").
    - Saves complete unedited raw outputs, tool calls, tool receipts, final answers, latency, and verdicts
-     to `E:\\曜金智投资料\\运行记录\\run-20261222-2248-qwen35\\逐题结果.jsonl`.
+     to a fresh local run directory (override with AURELIA_CHAT_EVAL_DIR).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import re
 import subprocess
 import time
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -44,7 +45,10 @@ from backend.tools.registry import (
 )
 
 OLLAMA_MODELS_DIR = r"D:\自己的ai\models\text\ollama"
-RUN_RECORD_DIR = Path(r"E:\曜金智投资料\运行记录\run-20261222-2248-qwen35")
+RUN_RECORD_DIR = Path(
+    os.environ.get("AURELIA_CHAT_EVAL_DIR")
+    or Path(r"E:\曜金智投资料\运行记录") / datetime.now().strftime("chat-%Y%m%d-%H%M%S-%f")
+)
 RESULTS_JSONL_PATH = RUN_RECORD_DIR / "逐题结果.jsonl"
 SOL_MODEL_DIR = RUN_RECORD_DIR / "sol_model"
 
@@ -432,6 +436,8 @@ def test_ollama_qwen35_digest_matches_expected(ollama_server_url: str):
 
 def test_real_ollama_6_cases_and_b3_multiturn(ollama_server_url: str):
     client = TestClient(app)
+    if RESULTS_JSONL_PATH.exists() or (SOL_MODEL_DIR / "runtime_summary.json").exists():
+        pytest.fail("已有同名评测结果，请指定新的 AURELIA_CHAT_EVAL_DIR")
     RUN_RECORD_DIR.mkdir(parents=True, exist_ok=True)
     SOL_MODEL_DIR.mkdir(parents=True, exist_ok=True)
 

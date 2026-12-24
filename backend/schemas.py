@@ -5,8 +5,8 @@ Strictly aligned with `docs/投顾流程与市场模拟.md` Section 4.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated, Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class BLAssetLeg(BaseModel):
@@ -78,10 +78,59 @@ class ChatHistoryMessage(BaseModel):
     content: str = Field(max_length=4000)
 
 
+# Amounts on the form are RMB. The API and the tool registry use integer fen.
+_MAX_JS_INT = 2**53 - 1
+Fen = Annotated[int, Field(ge=0, le=_MAX_JS_INT)]
+MonthOffset = Annotated[int, Field(ge=0, le=1200)]
+
+
+class FundingPlan(BaseModel):
+    """A complete replacement snapshot for a read-only funding preview."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    cashFen: Fen
+    reserveFen: Fen
+    reserveIncluded: bool = True
+    paymentFen: Fen
+    paymentMonths: MonthOffset | None = None
+    depositFen: Fen = 0
+    depositMonths: MonthOffset | None = None
+    fundFen: Fen | None = None
+    feeBps: int | None = Field(default=None, ge=0, lt=10000)
+    previousPlan: Literal["none", "proposed", "pending", "credited"] = "none"
+    creditedFen: Fen | None = None
+    creditIncluded: bool | None = None
+
+    @model_validator(mode="after")
+    def check_snapshot(self) -> "FundingPlan":
+        if bool(self.paymentFen) != (self.paymentMonths is not None):
+            raise ValueError("有付款时请填写付款月份，无近期付款时留空")
+        if self.paymentFen and self.depositFen and self.depositMonths is None:
+            raise ValueError("请填写定存到期月份")
+        if self.depositMonths is not None and not self.depositFen:
+            raise ValueError("没有定存时不填到期月份")
+        if self.previousPlan == "credited":
+            if not self.creditedFen or self.creditIncluded is None:
+                raise ValueError("请确认到账净额以及活期余额是否已包含这笔款项")
+        elif self.creditedFen is not None or self.creditIncluded is not None:
+            raise ValueError("只有已到账的款项才能计入余额")
+        if self.feeBps is not None and not self.fundFen:
+            raise ValueError("请先填写可赎回市值")
+        if max(self.cash_total + self.depositFen, self.paymentFen + self.reserveFen) > _MAX_JS_INT:
+            raise ValueError("合计金额超出精确表示范围")
+        return self
+
+    @property
+    def cash_total(self) -> int:
+        return self.cashFen + (self.creditedFen if self.creditIncluded is False and self.creditedFen else 0)
+
+
 class AgentChatRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
     query: Optional[str] = Field(default=None, max_length=2000)
+    fundingPlan: Optional[FundingPlan] = None
     message: Optional[str] = Field(default=None, max_length=2000)
     messages: Optional[List[ChatHistoryMessage]] = None
     history: Optional[List[ChatHistoryMessage]] = None

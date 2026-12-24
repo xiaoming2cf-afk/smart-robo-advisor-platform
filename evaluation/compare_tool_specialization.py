@@ -14,7 +14,9 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "training"))
+from backend.advisory_checks import condition_issues
 import real_gpu_sft as sft
 from continue_t058 import atomic_json, verify_manifest
 
@@ -86,7 +88,11 @@ def grade(turn, trace, final, eos):
     keywords = all(any(term in (final or "") for term in group) for group in required)
     keywords = keywords and (not turn["needs_question"] or bool(QUESTION.search(final or "")))
     ok = bool(final and eos and route and arguments and outputs and amounts and keywords and all("error" not in item for item in trace))
-    return {"full_pass": ok, "route_correct": route, "arguments_exact": arguments, "receipt_verified": outputs,
+    conditions = condition_issues(turn["prompt"], final or "", [
+        (c["name"], c["arguments"]) for c in calls if c["receipt"].get("status") == "ok"
+    ])
+    return {"full_pass": ok and not conditions, "protocol_pass": ok, "condition_issues": conditions,
+            "route_correct": route, "arguments_exact": arguments, "receipt_verified": outputs,
             "amounts_mentioned": amounts, "clarification_terms_present": keywords, "ended_with_eos": eos}
 
 
@@ -181,7 +187,7 @@ def main():
     report = {"status": "running", "device": "CUDA NF4/BF16", "decoding": "greedy with native Qwen XML and real registry callbacks",
               "max_new_tokens_per_stage": args.budget, "heldout_sha256": sft.sha256_file(args.dev),
               "greedy_batch_size": args.batch_size,
-              "automatic_pass_definition": "exact ordered calls, exact arguments after documented defaults, matched receipt values, signed amount coverage or required decision terms, and completed answer",
+              "automatic_pass_definition": "v2: exact calls, arguments, receipt values, amount or decision terms, EOS, and consistency of explicit reserve-month and fee claims",
               "baseline_sha256": sft.sha256_file(args.baseline / "adapter_model.safetensors"),
               "specialized_sha256": sft.sha256_file(args.specialized / "adapter_model.safetensors"),
               "cases": [{"sampleId": row["sampleId"], "task": row["task"], "variant": row["variant"]} for row in cases], "results": {}}

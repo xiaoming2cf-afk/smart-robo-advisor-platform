@@ -27,14 +27,20 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 
 import httpx
 
+from ..advisory_checks import condition_issues
 from ..tools.registry import (
     ToolReceipt,
     execute_tool_call,
     get_ollama_tool_schemas,
+    fen_to_wan_str, fen_to_yuan_str,
+)
+from .local_tool_control import (
+    has_tool_markup, monetary_claim_issues, normalize_call, parse_arguments, payment_issue,
+    receipt_money_labels, receipt_status_issues, unfinished_response, unsupported_claims,
 )
 
 DEFAULT_OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
@@ -149,20 +155,12 @@ async def check_ollama_health(
 
 def _strip_think_tags(text: str) -> str:
     cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    cleaned = re.sub(r"<think>.*$", "", cleaned, flags=re.DOTALL).strip()
     return cleaned
 
 
 def _parse_tool_arguments(raw_args: Any) -> Dict[str, Any]:
-    if isinstance(raw_args, dict):
-        return raw_args
-    if isinstance(raw_args, str):
-        try:
-            parsed = json.loads(raw_args)
-            if isinstance(parsed, dict):
-                return parsed
-        except Exception:
-            pass
-    return {}
+    return parse_arguments(raw_args)
 
 
 def _verify_response_against_receipts(
@@ -170,6 +168,7 @@ def _verify_response_against_receipts(
     user_query: str,
     model_text: str,
     receipts: List[ToolReceipt],
+    previous_user_text: str = "",
 ) -> Tuple[bool, List[str], str]:
     """
     Programmatic verification gate:
@@ -182,6 +181,26 @@ def _verify_response_against_receipts(
 
     if not text:
         issues.append("模型返回内容为空。")
+    if has_tool_markup(text):
+        issues.append("模型仍输出工具调用，尚未给出最终结论。")
+    issues.extend(unsupported_claims(user_query, text, previous_user_text))
+    issues.extend(monetary_claim_issues(text, receipts))
+    issues.extend(receipt_status_issues(text, receipts))
+    conditions = condition_issues(
+        user_query, text, [(r.toolName, r.arguments) for r in receipts if r.status == "ok"]
+    )
+    issues.extend(conditions)
+    if conditions and not receipts:
+        verified_blocks.append("请确认适用的手续费率。滑点将作为单独的交易成本计入。")
+    known_evidence = {r.evidenceId for r in receipts if r.evidenceId}
+    mentioned_ids = set(re.findall(r"\[((?:SRC|CALC|SIM|REV|ACCT|PIT|PREV|EST|SETTLE)-[A-Za-z0-9_.^-]+)\]", text))
+    if mentioned_ids - known_evidence:
+        issues.append("回答引用了本次请求未返回的证据标识。")
+    if not receipts and re.search(r"(?:根据|依据|按照)(?:本次|此次|已获取的)?工具(?:真实)?(?:回执|返回|核算结果)", text):
+        issues.append("本次没有真实工具回执，回答却声称使用了工具结果。")
+    payment_problem = payment_issue(user_query)
+    if not receipts and payment_problem and re.search(r"(?:资金缺口|缺口|还差)\s*(?:为|是|约)?\s*\d", text):
+        issues.append(payment_problem)
 
     for r in receipts:
         if r.toolName == "query_treasury_spread":
@@ -267,9 +286,11 @@ def _verify_response_against_receipts(
                 if "twoYearPct" in missing_fields:
                     missing_cn.append("美国2年期国债收益率（`twoYearPct`）")
                 missing_str = "、".join(missing_cn) or "关键收益率数据"
+                known = "，".join(f"{name} = {r.data.get(key)}%" if r.data.get(key) is not None else f"{name} = 缺失"
+                                 for name, key in (("2年期国债收益率", "twoYearPct"), ("10年期国债收益率", "tenYearPct")))
                 verified_blocks.append(
                     f"无法判定。当前缺少 {date_s} 的 {missing_str}，数据不足，因此无法计算10年减2年国债利差，也无法判断原说法对错。\n\n"
-                    f"- **已知数据**：2年期国债收益率 = `{r.data.get('twoYearPct')}`%，10年期国债收益率 = 缺失（不按 0 处理）。\n"
+                    f"- **已知数据**：{known}。\n"
                     f"- **证据标识**：`[{ev}]`。"
                 )
 
@@ -282,26 +303,33 @@ def _verify_response_against_receipts(
                 include_dep = bool(r.data.get("includeDeposit"))
                 ev = r.evidenceId or ""
 
-                # Verify exact gap amount appears in model text
-                if not re.search(rf"(?<!\d){re.escape(gap_wan)}\s*万", text):
-                    issues.append(f"回答未准确给出核对后的资金缺口（应为 {gap_wan} 万元）。")
+                gap = r.data.get("gapFen")
+                surplus = r.data.get("surplusFen", 0)
+                amount_label = "资金缺口" if gap else "结余"
+                amount_wan = gap_wan if gap else fen_to_wan_str(surplus)
+                amount_yuan = fen_to_yuan_str(gap or surplus)
+                if not re.search(rf"(?<![\d.])(?:{re.escape(amount_wan)}\s*万|{re.escape(amount_yuan)}\s*元)", text):
+                    issues.append(f"回答未准确给出核对后的{amount_label}（应为 {amount_wan} 万元）。")
 
                 # Verify formula consistency: check no conflicting subtraction formula like 15-14=1 when it should be 15-8=7
                 if formula_wan not in text.replace(" ", ""):
                     issues.append(f"回答未展示程序核对后的标准公式（{formula_wan}）。")
 
-                if not include_dep and any(k in text for k in ("计入定存", "加上6万", "可用资金为14万", "可用资金14万")):
-                    issues.append("定存尚未到期且不能提前支取，但模型错误将其计入了可用资金。")
-
-                dep_reason = (
-                    "因定存到期时间（4个月）早于或等于付款时间，定存计入届时可用资金"
-                    if include_dep
-                    else "因定存到期时间（4个月）晚于付款时间且不能提前支取，定存不计入届时可用资金"
-                )
+                payment_months = r.arguments.get("payment_months")
+                maturity = r.arguments.get("deposit_maturity_months")
+                if not r.arguments.get("deposit_fen"):
+                    dep_reason = "无定期存款"
+                elif r.data.get("earlyWithdrawalApplied"):
+                    dep_reason = f"定存按已确认提前支取条款计入净额 {fen_to_wan_str(r.data['depositCountedFen'])} 万元"
+                elif include_dep:
+                    dep_reason = f"定存到期月数 {maturity}，付款月数 {payment_months}，按期计入可用资金"
+                else:
+                    dep_reason = f"定存到期月数 {maturity}，付款月数 {payment_months}，付款时未到期，未计入可用资金"
+                conclusion = f"还差 **{gap_wan} 万元**" if gap else f"无资金缺口，结余 **{amount_wan} 万元**"
                 verified_blocks.append(
-                    f"结论：还差 **{gap_wan} 万元**（核对公式：`{formula_wan}`，单位：万元）。\n\n"
+                    f"结论：{conclusion}（核对公式：`{formula_wan}`，单位：万元）。\n\n"
                     f"- **关键约束变化**：{dep_reason}。\n"
-                    f"- **金额明细**：届时可用资金 `{avail_wan} 万元`，需覆盖付款与保留应急金合计 `{req_wan} 万元`，资金缺口 = `{formula_wan}` = **`{gap_wan} 万元`**。\n"
+                    f"- **金额明细**：届时可用资金 `{avail_wan} 万元`，需覆盖合计 `{req_wan} 万元`，{amount_label} = `{formula_wan}`（万元）。\n"
                     f"- **证据标识**：`[{ev}]`。"
                 )
 
@@ -310,10 +338,23 @@ def _verify_response_against_receipts(
                 has_ask = any(k in text for k in ("付款时间", "几个月后", "什么时候付", "何时付", "支付日期", "付款日期"))
                 if "paymentDate" in missing_fields and not has_ask:
                     issues.append("缺少付款时间，但模型未追问具体付款时间。")
-                verified_blocks.append(
-                    "目前无法计算准确资金缺口，仅需补充一项关键条件：**具体在几个月后付款（付款时间）**。\n\n"
-                    "- **原因说明**：您有一笔 4 个月后到期且不可提前支取的 6 万元定期存款，付款时间在 4 个月之前或之后会直接决定该笔定存能否计入可用资金。"
-                )
+                if not any(word in text for word in ("缺少", "无法", "确认", "补充", "请提供")):
+                    issues.append("资金条件缺失，回答未说明需补充的条件。")
+                verified_blocks.append(r.displaySummaryCn or f"无法核算资金缺口，请补充：{'、'.join(missing_fields)}。")
+
+        if r.status != "ok" and r.status != "missing":
+            issues.append(f"工具 {r.toolName} 返回 {r.status}，不能据此给出已核算结论。")
+        if r.toolName not in {"query_treasury_spread", "calculate_cash_gap"} or r.status not in {"ok", "missing"}:
+            detail = r.displaySummaryCn or r.error or (f"缺少：{'、'.join(r.missingFields)}" if r.missingFields else "无可核对的结果")
+            if r.status == "ok":
+                amounts = receipt_money_labels(r)
+                if r.toolName == "simulate_scenario" and "reserve_months" in r.arguments:
+                    detail += f"预留期为 {r.arguments['reserve_months']} 个月。"
+                if amounts:
+                    detail += "；" + "、".join(f"{label} {fen_to_yuan_str(value)} 元" for label, value in amounts)
+            verified_blocks.append(f"- {r.toolName}（{r.status}）：{detail}。" + (f" 证据标识：`[{r.evidenceId}]`。" if r.evidenceId else ""))
+            if r.status == "missing" and not any(word in text for word in ("缺少", "无法", "确认", "补充", "未查到")):
+                issues.append(f"工具 {r.toolName} 返回数据缺失，回答未指出需补充条件。")
 
     passed = len(issues) == 0
     verified_text = "\n\n".join(verified_blocks) if verified_blocks else ""
@@ -331,6 +372,8 @@ async def run_local_model_chat(
     read_timeout: float = 120.0,
     max_tool_rounds: int = 4,
     cancel_event: Optional[asyncio.Event] = None,
+    allowed_tool_names: Optional[Sequence[str]] = None,
+    max_tool_calls: int = 12,
 ) -> LocalRuntimeResult:
     """
     Execute a real multi-turn tool-calling chat against local Ollama `qwen3.5:4b`.
@@ -341,6 +384,11 @@ async def run_local_model_chat(
     url = _extract_ollama_base_url(base_url)
     model = _extract_ollama_model(model_name)
     tools = get_ollama_tool_schemas()
+    if allowed_tool_names is not None:
+        tools = [tool for tool in tools if tool["function"]["name"] in allowed_tool_names]
+    if max_tool_rounds <= 0 or max_tool_calls <= 0:
+        tools = []
+    advertised = {tool["function"]["name"]: tool for tool in tools}
 
     messages: List[Dict[str, Any]] = [{"role": "system", "content": RUNTIME_SYSTEM_PROMPT}]
     if history:
@@ -350,6 +398,7 @@ async def run_local_model_chat(
             if role in ("user", "assistant") and content:
                 messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": user_message})
+    previous_user_text = "\n".join(msg["content"] for msg in messages[:-1] if msg["role"] == "user")
 
     tool_calls_log: List[Dict[str, Any]] = []
     receipts: List[ToolReceipt] = []
@@ -357,6 +406,9 @@ async def run_local_model_chat(
     ollama_latency_ms = 0.0
     tool_latency_ms = 0.0
     final_raw_text = ""
+    protocol_issues: List[str] = []
+    completed_calls: Dict[str, ToolReceipt] = {}
+    model_responded = False
 
     async def _call_ollama(msgs: List[Dict[str, Any]], use_tools: bool = True) -> Dict[str, Any]:
         nonlocal ollama_latency_ms
@@ -374,136 +426,171 @@ async def run_local_model_chat(
                 "num_predict": 512,
             },
         }
-        if use_tools:
+        if use_tools and tools:
             body["tools"] = tools
 
         t0 = time.perf_counter()
-        async with httpx.AsyncClient(
-            trust_env=False,
-            timeout=_build_timeout(connect_timeout, read_timeout),
-        ) as client:
-            resp = await client.post(f"{url}/api/chat", json=body)
-            if resp.status_code == 400 and "think" in resp.text.lower():
-                # Graceful compatibility if an Ollama build doesn't recognize top-level `think`
-                body.pop("think", None)
-                resp = await client.post(f"{url}/api/chat", json=body)
-            resp.raise_for_status()
-            data = resp.json()
-        ollama_latency_ms += (time.perf_counter() - t0) * 1000.0
-        return data
+        # One overall budget, including follow-ups. The UI stops waiting at 130s.
+        async def post(client):
+            remaining = read_timeout - (time.perf_counter() - t_total_start)
+            if remaining <= 0:
+                raise asyncio.TimeoutError("本次推理等待时间已用完")
+            if cancel_event and cancel_event.is_set():
+                raise asyncio.CancelledError()
+            return await asyncio.wait_for(client.post(f"{url}/api/chat", json=body), timeout=remaining)
+
+        try:
+            async with httpx.AsyncClient(
+                trust_env=False, timeout=_build_timeout(connect_timeout, read_timeout),
+            ) as client:
+                resp = await post(client)
+                if resp.status_code == 400 and "think" in resp.text.lower():
+                    body.pop("think", None)
+                    resp = await post(client)
+                # A cold model runner can fail once during startup. Never replay a tool or a later turn.
+                if not model_responded and resp.status_code in (500, 502, 503, 504):
+                    resp = await post(client)
+                resp.raise_for_status()
+                return resp.json()
+        finally:
+            ollama_latency_ms += (time.perf_counter() - t0) * 1000.0
+
+    async def _finalize():
+        messages.append({"role": "user", "content": "请现在直接给出最终结论，仅依据已确认条件及真实工具回执，不再发起工具调用。"
+                         + ("本轮核对问题：" + "；".join(protocol_issues) if protocol_issues else "")})
+        data = await _call_ollama(messages, use_tools=False)
+        message = data.get("message") or {}
+        content = str(message.get("content") or "")
+        raw_outputs.append(content)
+        if message.get("tool_calls"):
+            raw_outputs.append(json.dumps(message["tool_calls"], ensure_ascii=False))
+        if unfinished_response(data) or message.get("tool_calls") or has_tool_markup(_strip_think_tags(content)):
+            protocol_issues.append("终结回答不完整或仍发起了工具调用。")
+            return ""
+        return _strip_think_tags(content)
+
+    def _cancelled_result():
+        total_ms = round((time.perf_counter() - t_total_start) * 1000.0, 2)
+        return LocalRuntimeResult(
+            requestId=request_id, executionMode="model_unavailable",
+            executionBadgeCn=EXECUTION_MODE_BADGE_CN["model_unavailable"], modelName=model, modelAvailable=False,
+            summaryCn="本次本地模型推理已被取消。", contentCn="本次本地模型推理请求已被取消，未生成新的投顾结论。",
+            rawModelOutput="\n".join(raw_outputs), toolCalls=tool_calls_log, toolReceipts=[r.to_dict() for r in receipts],
+            latencyMs=total_ms, ollamaLatencyMs=round(ollama_latency_ms, 2), toolLatencyMs=round(tool_latency_ms, 2),
+            error="cancelled",
+        )
 
     try:
-        for _round in range(max_tool_rounds):
+        for _round in range(max(1, max_tool_rounds)):
             data = await _call_ollama(messages, use_tools=True)
+            model_responded = True
             msg = data.get("message") or {}
             content_raw = str(msg.get("content") or "")
             raw_outputs.append(content_raw)
             tool_calls = msg.get("tool_calls") or []
+            if tool_calls:
+                raw_outputs.append(json.dumps(tool_calls, ensure_ascii=False))
+            if unfinished_response(data):
+                protocol_issues.append("模型输出截断，整批未完成调用未执行。")
+                break
+            if has_tool_markup(_strip_think_tags(content_raw)):
+                protocol_issues.append("模型返回未由 Ollama 完整解析的工具文本，本批未执行。")
+                break
 
             if tool_calls:
+                prepared = []
+                try:
+                    if not isinstance(tool_calls, list) or not max_tool_rounds:
+                        raise ValueError("当前请求禁止工具调用或调用批次格式无效")
+                    for tc in tool_calls:
+                        prepared.append(normalize_call(tc, advertised, user_message, request_context or {}))
+                    novel = {key for _, _, key in prepared if key not in completed_calls}
+                    if len(completed_calls) + len(novel) > max_tool_calls:
+                        raise ValueError("超过本次请求的工具调用预算")
+                except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                    protocol_issues.append(str(exc))
+                    break
                 messages.append(
                     {
                         "role": "assistant",
                         "content": content_raw,
-                        "tool_calls": tool_calls,
+                        "tool_calls": [{"function": {"name": name, "arguments": arguments}} for name, arguments, _ in prepared],
                     }
                 )
-                for tc in tool_calls:
-                    fn = tc.get("function") or {}
-                    t_name = str(fn.get("name") or "")
-                    t_args = _parse_tool_arguments(fn.get("arguments"))
-                    call_id = f"tc-{uuid.uuid4().hex[:10]}"
-                    receipt = execute_tool_call(
-                        t_name,
-                        t_args,
-                        request_id=request_id,
-                        call_id=call_id,
-                        request_context=request_context,
-                    )
-                    tool_latency_ms += receipt.durationMs
-                    receipts.append(receipt)
-                    tool_calls_log.append(
-                        {
-                            "callId": receipt.callId,
-                            "toolName": t_name,
-                            "arguments": t_args,
-                            "status": receipt.status,
-                            "durationMs": receipt.durationMs,
-                        }
-                    )
+                stop_tools = False
+                for t_name, t_args, fingerprint in prepared:
+                    if cancel_event and cancel_event.is_set():
+                        raise asyncio.CancelledError("Request cancelled before tool execution")
+                    if fingerprint in completed_calls:
+                        receipt = completed_calls[fingerprint]
+                        protocol_issues.append(f"重复工具调用 {t_name} 已复用本次真实回执。")
+                    else:
+                        receipt = execute_tool_call(t_name, t_args, request_id=request_id,
+                                                    call_id=f"tc-{uuid.uuid4().hex[:10]}", request_context=request_context)
+                        completed_calls[fingerprint] = receipt
+                        tool_latency_ms += receipt.durationMs
+                        receipts.append(receipt)
+                        tool_calls_log.append({"callId": receipt.callId, "toolName": t_name, "arguments": t_args,
+                                               "status": receipt.status, "durationMs": receipt.durationMs})
+                    if receipt.status != "ok":
+                        stop_tools = True
                     messages.append(
                         {
                             "role": "tool",
+                            "tool_name": t_name,
                             "content": json.dumps(receipt.to_dict(), ensure_ascii=False),
                         }
                     )
+                if not novel:
+                    # Every call is a replay. Render the original verified receipts
+                    # directly instead of generating another answer that is discarded.
+                    break
+                if stop_tools:
+                    final_raw_text = await _finalize()
+                    break
                 continue
 
             final_raw_text = _strip_think_tags(content_raw)
             break
         else:
-            # Exceeded tool rounds; request final answer without further tool calls
-            data = await _call_ollama(messages, use_tools=False)
-            content_raw = str((data.get("message") or {}).get("content") or "")
-            raw_outputs.append(content_raw)
-            final_raw_text = _strip_think_tags(content_raw)
+            final_raw_text = await _finalize()
 
     except asyncio.CancelledError:
-        total_ms = round((time.perf_counter() - t_total_start) * 1000.0, 2)
-        return LocalRuntimeResult(
-            requestId=request_id,
-            executionMode="model_unavailable",
-            executionBadgeCn=EXECUTION_MODE_BADGE_CN["model_unavailable"],
-            modelName=model,
-            modelAvailable=False,
-            summaryCn="本次本地模型推理已被取消。",
-            contentCn="本次本地模型推理请求已被取消，未生成新的投顾结论。",
-            rawModelOutput="\n".join(raw_outputs),
-            toolCalls=tool_calls_log,
-            toolReceipts=[r.to_dict() for r in receipts],
-            latencyMs=total_ms,
-            ollamaLatencyMs=round(ollama_latency_ms, 2),
-            toolLatencyMs=round(tool_latency_ms, 2),
-            error="cancelled",
-        )
+        return _cancelled_result()
     except Exception as exc:
-        total_ms = round((time.perf_counter() - t_total_start) * 1000.0, 2)
-        return LocalRuntimeResult(
-            requestId=request_id,
-            executionMode="model_unavailable",
-            executionBadgeCn=EXECUTION_MODE_BADGE_CN["model_unavailable"],
-            modelName=model,
-            modelAvailable=False,
-            summaryCn=f"本地模型 {model} 当前不可用（未启用任何外部模型或伪装规则回复）。",
-            contentCn=(
-                f"### 本地模型暂不可用\n\n"
-                f"当前无法连接本地 Ollama 推理服务（`{url}`，目标模型 `{model}`），"
-                f"系统已诚实拦截，**不会**使用外部云端模型或前端静态规则伪装成模型回答。\n\n"
-                f"- **错误详情**：`{type(exc).__name__}: {exc}`\n"
-                f"- **排查建议**：请确认本地 Ollama 服务已启动且已加载 `qwen3.5:4b` 后重试。"
-            ),
-            rawModelOutput="\n".join(raw_outputs),
-            toolCalls=tool_calls_log,
-            toolReceipts=[r.to_dict() for r in receipts],
-            latencyMs=total_ms,
-            ollamaLatencyMs=round(ollama_latency_ms, 2),
-            toolLatencyMs=round(tool_latency_ms, 2),
-            error=f"{type(exc).__name__}: {exc}",
-        )
+        if model_responded:
+            protocol_issues.append(f"后续推理未完成（{type(exc).__name__}）。")
+        else:
+            # Initial model connection failed; keep the existing availability contract.
+            return LocalRuntimeResult(
+                requestId=request_id, executionMode="model_unavailable", executionBadgeCn=EXECUTION_MODE_BADGE_CN["model_unavailable"],
+                modelName=model, modelAvailable=False, summaryCn=f"本地模型 {model} 当前不可用。",
+                contentCn=f"当前无法连接本地 Ollama 推理服务（`{url}`，目标模型 `{model}`）。\n\n错误详情：`{type(exc).__name__}: {exc}`",
+                rawModelOutput="\n".join(raw_outputs), toolCalls=tool_calls_log, toolReceipts=[r.to_dict() for r in receipts],
+                latencyMs=round((time.perf_counter() - t_total_start) * 1000, 2), ollamaLatencyMs=round(ollama_latency_ms, 2),
+                toolLatencyMs=round(tool_latency_ms, 2), error=f"{type(exc).__name__}: {exc}")
+        final_raw_text = ""
 
     # Programmatic post-check verification gate against tool receipts
     passed, issues, verified_block = _verify_response_against_receipts(
         user_query=user_message,
         model_text=final_raw_text,
         receipts=receipts,
+        previous_user_text=previous_user_text,
     )
+    if not receipts and set(advertised) == {"calculate_cash_gap"}:
+        if payment_issue(user_message) or re.search(
+            r"(?:缺口|结余|还差|盈余)\s*(?:为|约|是|[:：])?\s*[¥￥]?\s*\d|无资金缺口|资金充足",
+            final_raw_text,
+        ):
+            protocol_issues.append("缺少本次现金缺口回执。")
 
     execution_mode: ExecutionMode = "local_model"
     final_display_text = final_raw_text
 
     if not passed:
         # Retry once with explicit programmatic feedback if we have receipts and model is alive
-        if receipts:
+        if receipts and not protocol_issues:
             correction_prompt = (
                 "程序核对发现你的上一条回答与工具真实返回存在以下不一致：\n"
                 + "\n".join(f"- {iss}" for iss in issues)
@@ -513,30 +600,45 @@ async def run_local_model_chat(
             messages.append({"role": "assistant", "content": final_raw_text})
             messages.append({"role": "user", "content": correction_prompt})
             try:
-                retry_data = await _call_ollama(messages, use_tools=False)
-                retry_raw = str((retry_data.get("message") or {}).get("content") or "")
-                raw_outputs.append(retry_raw)
-                retry_clean = _strip_think_tags(retry_raw)
+                retry_clean = await _finalize()
                 retry_passed, retry_issues, _ = _verify_response_against_receipts(
                     user_query=user_message,
                     model_text=retry_clean,
                     receipts=receipts,
+                    previous_user_text=previous_user_text,
                 )
                 if retry_passed:
                     final_raw_text = retry_clean
                     final_display_text = retry_clean
-                    issues = []
-                    passed = True
+                    execution_mode = "validator_intercepted"
                 else:
                     issues = retry_issues
                     execution_mode = "validator_intercepted"
-                    final_display_text = verified_block or retry_clean
+                    final_display_text = verified_block or "本次未获得可核对的结论，请补充条件后重试。"
+            except asyncio.CancelledError:
+                return _cancelled_result()
             except Exception:
                 execution_mode = "validator_intercepted"
-                final_display_text = verified_block or final_raw_text
+                final_display_text = verified_block or "本次未获得可核对的结论，请补充条件后重试。"
         else:
             execution_mode = "validator_intercepted"
-            final_display_text = verified_block or "本地模型输出未通过校验，请重试或补充具体条件。"
+            final_display_text = verified_block or payment_issue(user_message) or "本地模型输出未通过校验，请重试或补充具体条件。"
+    if protocol_issues:
+        issues = list(dict.fromkeys(protocol_issues + issues))
+        execution_mode = "validator_intercepted"
+        # A blocked request may have no trustworthy calculation. Do not display invented answers.
+        if not receipts:
+            if issue := payment_issue(user_message):
+                final_display_text = issue
+            elif set(advertised) == {"calculate_cash_gap"}:
+                final_display_text = "本次未取得有效的现金核算回执。请打开「资金试算」，确认付款时间、应急金及到账状态后重新计算。"
+            else:
+                final_display_text = "本次未完成有效工具核算。" + "；".join(protocol_issues)
+        elif verified_block:
+            final_display_text = verified_block + "\n\n本轮工具核对事项：" + "；".join(protocol_issues)
+    if (execution_mode == "local_model" and verified_block and any(
+            r.toolName not in {"query_treasury_spread", "calculate_cash_gap"} for r in receipts)):
+        final_display_text += "\n\n**工具核对结果**\n" + verified_block
 
     # Collect returned evidence IDs
     evidence_ids: List[str] = []
@@ -545,8 +647,9 @@ async def run_local_model_chat(
             evidence_ids.append(r.evidenceId)
 
     # Ensure returned evidence IDs are visible in display text when tool receipts exist
-    if evidence_ids and not any(ev in final_display_text for ev in evidence_ids):
-        ev_tags = " ".join(f"`[{ev}]`" for ev in evidence_ids)
+    missing_evidence = [ev for ev in evidence_ids if ev not in final_display_text]
+    if missing_evidence:
+        ev_tags = " ".join(f"`[{ev}]`" for ev in missing_evidence)
         final_display_text = f"{final_display_text}\n\n- **证据标识**：{ev_tags}"
 
     first_sentence = final_display_text.splitlines()[0].strip() if final_display_text else ""

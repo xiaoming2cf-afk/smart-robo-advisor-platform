@@ -13,11 +13,14 @@ T029 Guarantees:
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from ..schemas import FundingPlan
 from ..tools.registry import ToolReceipt, execute_tool_call
+from .funding import preview_funding
 from .llm_client import ResolvedLLMConfig
 from .local_runtime import run_local_model_chat
 
@@ -72,6 +75,21 @@ def _extract_history(payload: Dict[str, Any]) -> List[Dict[str, str]]:
             if role in ("user", "assistant") and content:
                 out.append({"role": role, "content": content})
     return out
+
+
+def _focused_tools(message: str, history: List[Dict[str, str]]) -> Optional[List[str]]:
+    """Narrow clear single-purpose queries only. Mixed questions retain the full registry."""
+    if re.search(r"持仓|组合|配置|压力测试|调仓|赎回|基金|市场|账户|税费|行情|资料|知识库", message):
+        return None
+    spread = bool(re.search(r"美债|美国.*国债|国债.*利差", message) and re.search(r"利差|基点|收益率差", message))
+    cash = bool(re.search(r"付款|支付|要付|现金|定存|应急金", message) and
+                re.search(r"缺口|还差|够不够|差多少|是否足够", message))
+    if not cash and re.fullmatch(r"(?:改为|改到|改成)?第?\s*\d+\s*个?月(?:后)?(?:要)?(?:付款|支付)[。！]?", message):
+        cash = any(m["role"] == "user" and re.search(r"定存|应急金|资金缺口", m["content"])
+                   for m in history[-6:])
+    if cash == spread:
+        return None
+    return ["calculate_cash_gap" if cash else "query_treasury_spread"]
 
 
 def _build_grounded_candidate_actions(
@@ -129,16 +147,17 @@ def _build_grounded_candidate_actions(
             )
         )
     elif any(k in q for k in ("压力", "危机", "2008", "2022", "滞胀", "回撤", "跌", "风险", "stress")) and (port_r or stress_r):
-        rp_vol = pdata.get("riskParityVolPct", 6.5)
-        actions.append(
-            _mk_action(
-                "APPLY_RISK_PARITY",
-                "生成全天候风险平价（ERC）候选提案",
-                f"基于压力回执测算，风险平价方案年化波动率约 {rp_vol}%，需经风控复核与客户确认。",
-                f"波动 {rp_vol}%",
-                ev_stress or ev_port,
+        rp_vol = pdata.get("riskParityVolPct")
+        if rp_vol is not None and ev_port:
+            actions.append(
+                _mk_action(
+                    "APPLY_RISK_PARITY",
+                    "复核风险平价候选方案",
+                    f"组合测算显示风险平价方案年化波动率约 {rp_vol}%，可在组合实验室比较。",
+                    f"波动 {rp_vol}%",
+                    ev_port,
+                )
             )
-        )
         actions.append(
             _mk_action(
                 "NAVIGATE_SIMULATION",
@@ -316,6 +335,10 @@ async def run_advisory_chat(
     - Otherwise calls local Ollama `qwen3.5:4b`: emits grounded candidate actions ONLY when backed by
       verified `ok` receipts, and NEVER fabricates actions or fills when `model_unavailable`.
     """
+    if payload.get("fundingPlan") is not None:
+        # A complete form replaces earlier drafts, including stale model guesses.
+        return preview_funding(FundingPlan.model_validate(payload["fundingPlan"]))
+
     _ = llm_config  # Explicitly unused: zero external LLM dependency
     message = str(
         payload.get("query")
@@ -349,10 +372,22 @@ async def run_advisory_chat(
     if explicit_no_llm:
         return _run_deterministic_grounded_chat(message, request_context)
 
+    focused = _focused_tools(message, history)
+    if focused == ["calculate_cash_gap"]:
+        # Bind an unambiguous payment offset, never a deposit maturity or an older message.
+        payment_dates = re.findall(
+            r"(?:第\s*)?(\d+(?:\.\d+)?)\s*个?月(?:后)?\s*(?:需|要|必须)?(?:付|支付|交款)", message
+        )
+        if len(payment_dates) == 1 and not re.search(r"或|可能|取消|不再|原本|原定", message):
+            request_context["tool_argument_constraints"] = {
+                "calculate_cash_gap": {"payment_months": float(payment_dates[0])}
+            }
     runtime_res = await run_local_model_chat(
         user_message=message,
         history=history,
         request_context=request_context,
+        allowed_tool_names=focused,
+        max_tool_rounds=1 if focused else 4,
         base_url=payload.get("ollamaBaseUrl"),
         model_name=payload.get("ollamaModel"),
     )
@@ -374,7 +409,9 @@ async def run_advisory_chat(
     # Emit candidate actions ONLY when model ran and produced complete verified receipts
     actions = (
         _build_grounded_candidate_actions(message, runtime_res.toolReceipts)
-        if runtime_res.modelAvailable and runtime_res.executionMode != "model_unavailable"
+        if runtime_res.modelAvailable and runtime_res.executionMode == "local_model"
+        and not runtime_res.validatorIssues and not runtime_res.error
+        and all(r.get("status") == "ok" for r in runtime_res.toolReceipts)
         else []
     )
 

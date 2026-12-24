@@ -1650,6 +1650,8 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
   },
 
   executeCopilotAction: (action) => {
+    // A chat candidate is a link to review, never an execution command.
+    if (action.executed || action.candidateOnly || action.requiresReviewAndChoice) return;
     const state = get();
     let confirmationNote = '';
 
@@ -1735,8 +1737,11 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     }));
   },
 
-  clearCopilotHistory: () =>
+  clearCopilotHistory: () => {
+    activeChatReqSeq++;
     set((state) => ({
+      copilotLoading: false,
       copilotMessages: [createInitialCopilotWelcomeMessage(buildCopilotContext(state))],
-    })),
+    }));
+  },
 }));

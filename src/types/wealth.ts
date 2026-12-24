@@ -502,6 +502,9 @@ export interface CopilotActionCard {
   impactBadgeCn: string;
   payload?: Record<string, unknown>;
   executed?: boolean;
+  candidateOnly?: boolean;
+  requiresReviewAndChoice?: boolean;
+  evidenceId?: string | null;
 }
 
 export interface CopilotMetricBadge {
