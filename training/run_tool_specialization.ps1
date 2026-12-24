@@ -82,27 +82,7 @@ try {
         '--dev', ('"{0}"' -f (Join-Path $Data 'specialization_dev.jsonl')), '--bridge-python', ('"{0}"' -f $BridgePython),
         '--out', ('"{0}"' -f $EvaluationOutput))
     Invoke-GpuStage 'evaluation' $Arguments $Record
-    $GpuFree = $false
-    for ($Try = 0; $Try -lt 20; $Try++) {
-        $GpuUsage = (& nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits | Select-Object -First 1) -split ', '
-        if ($LASTEXITCODE -eq 0 -and $GpuUsage.Count -eq 2 -and [int]$GpuUsage[0] -lt 512 -and [int]$GpuUsage[1] -le 5) {
-            $GpuFree = $true
-            break
-        }
-        Start-Sleep -Seconds 2
-    }
-    if (-not $GpuFree) {
-        throw 'The trainer and evaluator exited, but GPU usage did not return to idle.'
-    }
-    $Record['stage'] = 'gpu_released'
-    $Record['finished_at'] = (Get-Date).ToString('o')
-    $Record['behavior_result'] = $EvaluationOutput
-    Save-Status $Record
-    $RetestRelease = Join-Path $Root '运行记录\terra_retest_gpu_released.json'
-    $RetestTemporary = "$RetestRelease.$PID.tmp"
-    $Retest = @{ released = $true; new_adapter = $NewAdapter; global_step = $Result.last_step; sha256 = $Result.final_checkpoint.adapter_safetensors_sha256 }
-    [IO.File]::WriteAllText($RetestTemporary, ($Retest | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-    Move-Item -LiteralPath $RetestTemporary -Destination $RetestRelease
+    & (Join-Path $PSScriptRoot 'release_tool_specialization_gpu.ps1')
 } catch {
     $Record['stage'] = 'failed'
     $Record['error'] = $_.ToString()
