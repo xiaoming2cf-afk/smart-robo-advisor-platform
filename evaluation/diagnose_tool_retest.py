@@ -14,7 +14,7 @@ def amounts(case):
     cash=first(r'活期(?:资金)?(?:为)?(\d+)万元')
     deposit=first(r'持有(\d+)万元\d+个月后才到期的封闭存单' if case['case_id'].startswith('DEV-') else r'定存(\d+)万元')
     reserve=first(r'预留(\d+)万元' if case['case_id'].startswith('DEV-') else r'其中(\d+)万元(?:为不可动用)?应急备用金')
-    pay=first(r'(\d+)万元账单' if case['case_id'].startswith('DEV-') else r'(\d+)万元(?:的)?学费')
+    pay=0 if case['case_id']=='H3' else first(r'(\d+)万元账单' if case['case_id'].startswith('DEV-') else r'(\d+)万元(?:的)?学费')
     received=re.search(r'到账净额(\d+)万元',text)
     if received: cash+=int(received.group(1))*1000000
     return cash,deposit,reserve,pay
