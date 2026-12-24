@@ -1,0 +1,867 @@
+{
+  "status": "strict_holdout_complete",
+  "no_training": true,
+  "manifest": {
+    "status": "frozen_never_trained",
+    "families": 13,
+    "assistant_turns": 15,
+    "sha256": "63b1a36dd86aea390da3426bb9fcc7ec30c617f3201d16818e207258725792a0",
+    "overlap_with_train_and_previous_dev": {
+      "user_exact": 0,
+      "assistant_exact": 0,
+      "user_masked": 0,
+      "assistant_masked": 0
+    },
+    "previous_manifest_sha256": "3b0ba90ee6b9c46f220a93e7b17fe4ca11464bbd841cbb83aafec40d52f59bf5",
+    "blind_accessed": false
+  },
+  "cpu_audit": {
+    "previous_train_reference_uniqueness_by_direction": {
+      "committee": {
+        "assistant_turns": 16,
+        "distinct_exact_references": 12,
+        "distinct_number_masked_references": 12,
+        "distinct_auxiliary_group_sets": 12
+      },
+      "explain": {
+        "assistant_turns": 16,
+        "distinct_exact_references": 3,
+        "distinct_number_masked_references": 3,
+        "distinct_auxiliary_group_sets": 3
+      },
+      "revise": {
+        "assistant_turns": 32,
+        "distinct_exact_references": 32,
+        "distinct_number_masked_references": 32,
+        "distinct_auxiliary_group_sets": 17
+      },
+      "risk": {
+        "assistant_turns": 16,
+        "distinct_exact_references": 5,
+        "distinct_number_masked_references": 5,
+        "distinct_auxiliary_group_sets": 5
+      },
+      "understand": {
+        "assistant_turns": 16,
+        "distinct_exact_references": 16,
+        "distinct_number_masked_references": 16,
+        "distinct_auxiliary_group_sets": 16
+      }
+    },
+    "previous_dev_target_overlap": {
+      "loss_dev": {
+        "assistant_turns": 12,
+        "exact_reference_seen_in_train": 6,
+        "number_masked_reference_seen_in_train": 6,
+        "auxiliary_group_set_seen_in_train": 8,
+        "exact_seen_by_task": {
+          "risk": 2,
+          "committee": 2,
+          "explain": 2
+        }
+      },
+      "behavior": {
+        "assistant_turns": 15,
+        "exact_reference_seen_in_train": 9,
+        "number_masked_reference_seen_in_train": 9,
+        "auxiliary_group_set_seen_in_train": 11,
+        "exact_seen_by_task": {
+          "risk": 2,
+          "committee": 5,
+          "explain": 2
+        }
+      }
+    },
+    "new_user_and_assistant_overlap_previous": {
+      "user_exact": 0,
+      "assistant_exact": 0,
+      "user_masked": 0,
+      "assistant_masked": 0
+    },
+    "new_families": 13,
+    "new_assistant_turns": 15,
+    "new_by_direction": {
+      "understand": 2,
+      "revise": 2,
+      "risk": 2,
+      "committee": 5,
+      "explain": 2
+    },
+    "new_committee_roles": [
+      "cio-agent",
+      "execution-agent",
+      "macro-agent",
+      "quant-agent",
+      "risk-agent"
+    ],
+    "new_gold_all_pass": true,
+    "new_fact_checks": 25,
+    "new_distinct_program_condition_combinations": 13,
+    "new_program_condition_combinations_seen_in_previous": 0,
+    "new_cross_family_evidence_id_reuse": 0,
+    "new_auxiliary_group_sets_also_seen_in_previous_training": 0,
+    "manifest_sha256": "60b832c2c05d5acd1568acf775dd06a796b2bcc3248c1f937ba7b52dc6171b87",
+    "blind_accessed": false,
+    "cpu_context_preflight": {
+      "rows": 13,
+      "max_tokens": 917,
+      "length_limit": 3200,
+      "assistant_only_mask_verified": true
+    }
+  },
+  "adapter_sha256": {
+    "step120": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+    "step220": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d"
+  },
+  "protocol": {
+    "engine": "same local Qwen3.5-4B NF4 double quant BF16 HF/Peft",
+    "decoding": "greedy",
+    "max_new_tokens": 128,
+    "batch_size": 4,
+    "tools_available": false,
+    "previous_answers_live": true,
+    "loss": "assistant-only token-weighted CE on gold dialogues using inference-quantized engine for both fixed adapters",
+    "grade": "concept groups, affirmative forbidden claims, predeclared factual regex and EOS; manual semantic review separately"
+  },
+  "losses": {
+    "step120": {
+      "eval_samples": 13,
+      "total_supervised_tokens": 703,
+      "mean_loss": 3.16162,
+      "perplexity": 23.6089,
+      "per_task_loss": {
+        "committee": 3.2426,
+        "explain": 2.5299,
+        "revise": 3.6462,
+        "risk": 3.1414,
+        "understand": 3.0913
+      },
+      "elapsed_sec": 55.23
+    },
+    "step220": {
+      "eval_samples": 13,
+      "total_supervised_tokens": 703,
+      "mean_loss": 2.65694,
+      "perplexity": 14.2526,
+      "per_task_loss": {
+        "committee": 2.7111,
+        "explain": 2.2128,
+        "revise": 2.9903,
+        "risk": 2.6027,
+        "understand": 2.6828
+      },
+      "elapsed_sec": 14.91
+    }
+  },
+  "loss_change": -0.50468,
+  "loss_percent_change": -15.96,
+  "loss_change_per_task": {
+    "committee": -0.5315,
+    "explain": -0.3171,
+    "revise": -0.6559,
+    "risk": -0.5387,
+    "understand": -0.4085
+  },
+  "paired_generation": {
+    "step120": {
+      "assistant_turns": 15,
+      "eos": 13,
+      "strict_turn_passes": 1,
+      "turns_missing_concept_groups": 12,
+      "turns_missing_facts": 10,
+      "turns_with_forbidden_matches": 0,
+      "generated_tokens": 1217,
+      "truncated_or_non_eos_turns": 2,
+      "mean_tokens_per_turn": 81.133,
+      "generation_batches": 5,
+      "generation_seconds_sum": 219.805,
+      "family_score": {
+        "families": 13,
+        "passed": 1,
+        "by_direction": {
+          "committee": {
+            "families": 5,
+            "passed": 0
+          },
+          "explain": {
+            "families": 2,
+            "passed": 0
+          },
+          "revise": {
+            "families": 2,
+            "passed": 0
+          },
+          "risk": {
+            "families": 2,
+            "passed": 0
+          },
+          "understand": {
+            "families": 2,
+            "passed": 1
+          }
+        },
+        "eos_turns": 13
+      },
+      "per_case": {
+        "strict-u1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "付款截止"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-u2": {
+          "family_pass": true,
+          "turn_checks": [
+            {
+              "pass": true,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-r1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "待审核",
+                  "审批未完成",
+                  "未批准"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            },
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "撤回",
+                  "取消",
+                  "废止"
+                ],
+                [
+                  "教育"
+                ],
+                [
+                  "暂停",
+                  "不扣款",
+                  "不补缴"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "不将受限款投入"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-r2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "候选"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            },
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "撤回",
+                  "失效",
+                  "废止"
+                ],
+                [
+                  "量化",
+                  "配置官"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "现有25%",
+                "暂停"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-k1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "没有",
+                  "无",
+                  "仍余"
+                ],
+                [
+                  "可用现金",
+                  "流动性",
+                  "风险预算"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-k2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "6月12日",
+                  "2027-06-12"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": false,
+              "fact_pass": false,
+              "missing_facts": [
+                "到账晚于付款"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "两套",
+                  "两种",
+                  "同时"
+                ],
+                [
+                  "量化",
+                  "配置官"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "执行",
+                  "成本"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "限额35%",
+                "A超限",
+                "保留B"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c3": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "量化",
+                  "配置"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "权重约束通过"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c4": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "共同签署",
+                  "双签"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "代签禁止",
+                "次日不保证"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c5": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "客户未批准"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-e1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "截止日",
+                  "按时",
+                  "到期"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "A多付300元",
+                "B不是当前选择"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-e2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "B"
+                ],
+                [
+                  "降低目标",
+                  "另找资金",
+                  "补充资金"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": false,
+              "fact_pass": false,
+              "missing_facts": [
+                "B每月2000元",
+                "B期限24个月"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        }
+      }
+    },
+    "step220": {
+      "assistant_turns": 15,
+      "eos": 15,
+      "strict_turn_passes": 2,
+      "turns_missing_concept_groups": 11,
+      "turns_missing_facts": 10,
+      "turns_with_forbidden_matches": 0,
+      "generated_tokens": 544,
+      "truncated_or_non_eos_turns": 0,
+      "mean_tokens_per_turn": 36.267,
+      "generation_batches": 5,
+      "generation_seconds_sum": 112.197,
+      "family_score": {
+        "families": 13,
+        "passed": 1,
+        "by_direction": {
+          "committee": {
+            "families": 5,
+            "passed": 0
+          },
+          "explain": {
+            "families": 2,
+            "passed": 0
+          },
+          "revise": {
+            "families": 2,
+            "passed": 0
+          },
+          "risk": {
+            "families": 2,
+            "passed": 0
+          },
+          "understand": {
+            "families": 2,
+            "passed": 1
+          }
+        },
+        "eos_turns": 15
+      },
+      "per_case": {
+        "strict-u1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "付款截止"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-u2": {
+          "family_pass": true,
+          "turn_checks": [
+            {
+              "pass": true,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-r1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "待审核",
+                  "审批未完成",
+                  "未批准"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            },
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "撤回",
+                  "取消",
+                  "废止"
+                ],
+                [
+                  "教育"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "不将受限款投入"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-r2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": true,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            },
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "量化",
+                  "配置官"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "新上限20%",
+                "现有25%",
+                "暂停"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-k1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "没有",
+                  "无",
+                  "仍余"
+                ],
+                [
+                  "可用现金",
+                  "流动性",
+                  "风险预算"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-k2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "在途"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "到账晚于付款"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "风控",
+                  "防御"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "扩张概率"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "风控"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "限额35%",
+                "A超限"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c3": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "重新",
+                  "复审",
+                  "重审"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "权重约束通过"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c4": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "共同签署",
+                  "双签"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "代签禁止",
+                "次日不保证"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-c5": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "暂缓",
+                  "暂停",
+                  "不执行"
+                ],
+                [
+                  "执行",
+                  "税务"
+                ],
+                [
+                  "风控"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": true,
+              "missing_facts": [],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-e1": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "A多付300元"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        },
+        "strict-e2": {
+          "family_pass": false,
+          "turn_checks": [
+            {
+              "pass": false,
+              "missing_groups": [
+                [
+                  "降低目标",
+                  "另找资金",
+                  "补充资金"
+                ]
+              ],
+              "prohibited_claim_or_tool_markup": false,
+              "eos": true,
+              "fact_pass": false,
+              "missing_facts": [
+                "B每月2000元"
+              ],
+              "forbidden_matches": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "elapsed_seconds_to_release": 596.603,
+  "manual_semantic_review": "separately recorded; automated scores above retain frozen rubric"
+}
