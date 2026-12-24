@@ -1,0 +1,94 @@
+{
+  "previous_train_reference_uniqueness_by_direction": {
+    "committee": {
+      "assistant_turns": 16,
+      "distinct_exact_references": 12,
+      "distinct_number_masked_references": 12,
+      "distinct_auxiliary_group_sets": 12
+    },
+    "explain": {
+      "assistant_turns": 16,
+      "distinct_exact_references": 3,
+      "distinct_number_masked_references": 3,
+      "distinct_auxiliary_group_sets": 3
+    },
+    "revise": {
+      "assistant_turns": 32,
+      "distinct_exact_references": 32,
+      "distinct_number_masked_references": 32,
+      "distinct_auxiliary_group_sets": 17
+    },
+    "risk": {
+      "assistant_turns": 16,
+      "distinct_exact_references": 5,
+      "distinct_number_masked_references": 5,
+      "distinct_auxiliary_group_sets": 5
+    },
+    "understand": {
+      "assistant_turns": 16,
+      "distinct_exact_references": 16,
+      "distinct_number_masked_references": 16,
+      "distinct_auxiliary_group_sets": 16
+    }
+  },
+  "previous_dev_target_overlap": {
+    "loss_dev": {
+      "assistant_turns": 12,
+      "exact_reference_seen_in_train": 6,
+      "number_masked_reference_seen_in_train": 6,
+      "auxiliary_group_set_seen_in_train": 8,
+      "exact_seen_by_task": {
+        "risk": 2,
+        "committee": 2,
+        "explain": 2
+      }
+    },
+    "behavior": {
+      "assistant_turns": 15,
+      "exact_reference_seen_in_train": 9,
+      "number_masked_reference_seen_in_train": 9,
+      "auxiliary_group_set_seen_in_train": 11,
+      "exact_seen_by_task": {
+        "risk": 2,
+        "committee": 5,
+        "explain": 2
+      }
+    }
+  },
+  "new_user_and_assistant_overlap_previous": {
+    "user_exact": 0,
+    "assistant_exact": 0,
+    "user_masked": 0,
+    "assistant_masked": 0
+  },
+  "new_families": 13,
+  "new_assistant_turns": 15,
+  "new_by_direction": {
+    "understand": 2,
+    "revise": 2,
+    "risk": 2,
+    "committee": 5,
+    "explain": 2
+  },
+  "new_committee_roles": [
+    "cio-agent",
+    "execution-agent",
+    "macro-agent",
+    "quant-agent",
+    "risk-agent"
+  ],
+  "new_gold_all_pass": true,
+  "new_fact_checks": 25,
+  "new_distinct_program_condition_combinations": 13,
+  "new_program_condition_combinations_seen_in_previous": 0,
+  "new_cross_family_evidence_id_reuse": 0,
+  "new_auxiliary_group_sets_also_seen_in_previous_training": 0,
+  "manifest_sha256": "60b832c2c05d5acd1568acf775dd06a796b2bcc3248c1f937ba7b52dc6171b87",
+  "blind_accessed": false,
+  "cpu_context_preflight": {
+    "rows": 13,
+    "max_tokens": 917,
+    "length_limit": 3200,
+    "assistant_only_mask_verified": true
+  }
+}
