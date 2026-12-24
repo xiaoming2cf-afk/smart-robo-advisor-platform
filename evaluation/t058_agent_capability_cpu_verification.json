@@ -1,0 +1,140 @@
+{
+  "status": "verified",
+  "steps": 100,
+  "tracks": {
+    "specialization": 80,
+    "retention": 20
+  },
+  "sequence_tokens": 41558,
+  "supervised_tokens": 6667,
+  "optimizer_seconds_sum": 1162.902,
+  "checkpoints": {
+    "145": {
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_readable": true,
+      "adapter_sha256": "50c6f607fd3c071c5dee737205ac4715f7f28d1de600ceaa5c5ac5220c132331"
+    },
+    "170": {
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_readable": true,
+      "adapter_sha256": "9d4319fcbc9662bb8b552a2d71b876e33f126ea70f3e2962eedc2c6d00dae691"
+    },
+    "195": {
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_readable": true,
+      "adapter_sha256": "c99f18dfa7cc05c814625723c9dcf8948ca5937da7ea674c117c052435c29448"
+    },
+    "220": {
+      "verified_files": 6,
+      "optimizer_tensors": 256,
+      "rng_readable": true,
+      "adapter_sha256": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d"
+    }
+  },
+  "behavior_auto_by_direction": {
+    "step120": {
+      "understand": {
+        "families": 2,
+        "passed": 1
+      },
+      "revise": {
+        "families": 2,
+        "passed": 0
+      },
+      "risk": {
+        "families": 2,
+        "passed": 0
+      },
+      "committee": {
+        "families": 5,
+        "passed": 1
+      },
+      "explain": {
+        "families": 2,
+        "passed": 0
+      }
+    },
+    "capability": {
+      "understand": {
+        "families": 2,
+        "passed": 1
+      },
+      "revise": {
+        "families": 2,
+        "passed": 0
+      },
+      "risk": {
+        "families": 2,
+        "passed": 0
+      },
+      "committee": {
+        "families": 5,
+        "passed": 1
+      },
+      "explain": {
+        "families": 2,
+        "passed": 0
+      }
+    }
+  },
+  "behavior_auto_summary": {
+    "step120": {
+      "families": 13,
+      "passed": 2,
+      "by_direction": {
+        "revise": {
+          "families": 2,
+          "passed": 0
+        },
+        "explain": {
+          "families": 2,
+          "passed": 0
+        },
+        "understand": {
+          "families": 2,
+          "passed": 1
+        },
+        "risk": {
+          "families": 2,
+          "passed": 0
+        },
+        "committee": {
+          "families": 5,
+          "passed": 1
+        }
+      }
+    },
+    "capability": {
+      "families": 13,
+      "passed": 2,
+      "by_direction": {
+        "revise": {
+          "families": 2,
+          "passed": 0
+        },
+        "explain": {
+          "families": 2,
+          "passed": 0
+        },
+        "understand": {
+          "families": 2,
+          "passed": 1
+        },
+        "risk": {
+          "families": 2,
+          "passed": 0
+        },
+        "committee": {
+          "families": 5,
+          "passed": 1
+        }
+      }
+    }
+  },
+  "baseline_sha256": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+  "candidate_sha256": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d",
+  "blind_accessed": false
+}

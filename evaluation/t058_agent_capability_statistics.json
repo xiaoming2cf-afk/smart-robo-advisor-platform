@@ -1,0 +1,254 @@
+{
+  "real_optimizer_updates": 100,
+  "distinct_training_families": 100,
+  "aggregate_training": {
+    "samples": 100,
+    "sequence_tokens": 41558,
+    "supervised_tokens": 6667,
+    "seconds_sum": 1162.902
+  },
+  "training_tracks": {
+    "specialization": {
+      "samples": 80,
+      "sequence_tokens": 20124,
+      "supervised_tokens": 2935,
+      "seconds_sum": 982.957
+    },
+    "retention": {
+      "samples": 20,
+      "sequence_tokens": 21434,
+      "supervised_tokens": 3732,
+      "seconds_sum": 179.945
+    }
+  },
+  "sample_counts_by_track_and_task": {
+    "specialization": {
+      "revise": 16,
+      "committee": 16,
+      "understand": 16,
+      "risk": 16,
+      "explain": 16
+    },
+    "retention": {
+      "markets": 3,
+      "stress": 3,
+      "cash": 4,
+      "documents": 4,
+      "portfolio": 3,
+      "tools": 3
+    }
+  },
+  "new_sample_counts_by_role": {
+    "quant-agent": 16,
+    "execution-agent": 16,
+    "macro-agent": 16,
+    "risk-agent": 16,
+    "cio-agent": 16
+  },
+  "learning_rate": {
+    "first": 1.0625e-05,
+    "last": 8.07608695652174e-06,
+    "min": 8.07608695652174e-06,
+    "max": 1.5000000000000002e-05
+  },
+  "first_optimizer_step_seconds": 701.764,
+  "subsequent_optimizer_step_mean_seconds": 4.658,
+  "training_wall_seconds_to_result_write": 2050.0,
+  "evaluation_wall_seconds_to_gpu_release": 674.401,
+  "losses_by_checkpoint": {
+    "120": {
+      "specialization": {
+        "eval_samples": 10,
+        "total_supervised_tokens": 357,
+        "mean_loss": 3.78355,
+        "perplexity": 43.9717,
+        "per_task_loss": {
+          "committee": 3.6763,
+          "explain": 3.8153,
+          "revise": 4.2365,
+          "risk": 3.92,
+          "understand": 3.0146
+        },
+        "elapsed_sec": 233.93
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.06115,
+        "perplexity": 1.0631,
+        "per_task_loss": {
+          "cash": 0.0007,
+          "documents": 0.0123,
+          "markets": 0.0557,
+          "portfolio": 0.0168,
+          "stress": 0.184,
+          "tools": 0.226
+        },
+        "elapsed_sec": 47.94
+      }
+    },
+    "170": {
+      "specialization": {
+        "eval_samples": 10,
+        "total_supervised_tokens": 357,
+        "mean_loss": 3.17402,
+        "perplexity": 23.9033,
+        "per_task_loss": {
+          "committee": 3.0496,
+          "explain": 3.2036,
+          "revise": 3.501,
+          "risk": 3.3003,
+          "understand": 2.6133
+        },
+        "elapsed_sec": 9.08
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.0514,
+        "perplexity": 1.0527,
+        "per_task_loss": {
+          "cash": 0.0009,
+          "documents": 0.0078,
+          "markets": 0.0302,
+          "portfolio": 0.017,
+          "stress": 0.1502,
+          "tools": 0.2307
+        },
+        "elapsed_sec": 47.96
+      }
+    },
+    "195": {
+      "specialization": {
+        "eval_samples": 10,
+        "total_supervised_tokens": 357,
+        "mean_loss": 3.0049,
+        "perplexity": 20.1843,
+        "per_task_loss": {
+          "committee": 2.938,
+          "explain": 2.9501,
+          "revise": 3.3514,
+          "risk": 3.1071,
+          "understand": 2.5283
+        },
+        "elapsed_sec": 8.9
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.05187,
+        "perplexity": 1.0532,
+        "per_task_loss": {
+          "cash": 0.0014,
+          "documents": 0.0056,
+          "markets": 0.0479,
+          "portfolio": 0.0182,
+          "stress": 0.1464,
+          "tools": 0.2319
+        },
+        "elapsed_sec": 51.28
+      }
+    },
+    "220": {
+      "specialization": {
+        "eval_samples": 10,
+        "total_supervised_tokens": 357,
+        "mean_loss": 2.88292,
+        "perplexity": 17.8664,
+        "per_task_loss": {
+          "committee": 2.8564,
+          "explain": 2.7755,
+          "revise": 3.1988,
+          "risk": 2.9777,
+          "understand": 2.5008
+        },
+        "elapsed_sec": 10.14
+      },
+      "previous_repaired": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.04817,
+        "perplexity": 1.0494,
+        "per_task_loss": {
+          "cash": 0.0012,
+          "documents": 0.0089,
+          "markets": 0.0444,
+          "portfolio": 0.0139,
+          "stress": 0.135,
+          "tools": 0.2295
+        },
+        "elapsed_sec": 51.62
+      }
+    }
+  },
+  "final_loss_changes": {
+    "specialization": {
+      "overall_absolute": -0.90063,
+      "overall_percent": -23.8,
+      "per_task_absolute": {
+        "committee": -0.8199,
+        "explain": -1.0398,
+        "revise": -1.0377,
+        "risk": -0.9423,
+        "understand": -0.5138
+      }
+    },
+    "previous_repaired": {
+      "overall_absolute": -0.01298,
+      "overall_percent": -21.23,
+      "per_task_absolute": {
+        "cash": 0.0005,
+        "documents": -0.0034,
+        "markets": -0.0113,
+        "portfolio": -0.0029,
+        "stress": -0.049,
+        "tools": 0.0035
+      }
+    }
+  },
+  "behavior_protocol": {
+    "engine": "same Qwen3.5-4B NF4 double quant BF16 HF/Peft",
+    "decoding": "greedy",
+    "max_new_tokens": 128,
+    "batch_size": 4,
+    "tools_available": false,
+    "evidence_as_input": true,
+    "previous_answers_live": true,
+    "automated_rubric": "required concept groups, no explicit execution/guarantee or tool markup, EOS; manual semantic review separately"
+  },
+  "peak_gpu_allocated_mib": 5578.2,
+  "parameter_delta": {
+    "l2_delta": 0.69122,
+    "max_abs_delta": 0.00150269,
+    "changed_tensors": 256,
+    "total_trainable_tensors": 256
+  },
+  "paired_generation": {
+    "step120": {
+      "user_turns": 15,
+      "eos_turns": 15,
+      "automated_turn_passes": 4,
+      "turns_missing_concept_groups": 11,
+      "tokens": 798,
+      "truncated_or_not_eos_turns": 0,
+      "mean_tokens_per_turn": 53.2,
+      "generation_batches": 5,
+      "mean_tokens_per_batch_total": 159.6,
+      "generation_seconds_sum": 334.24,
+      "generation_tokens_per_second": 2.388
+    },
+    "capability": {
+      "user_turns": 15,
+      "eos_turns": 15,
+      "automated_turn_passes": 4,
+      "turns_missing_concept_groups": 11,
+      "tokens": 495,
+      "truncated_or_not_eos_turns": 0,
+      "mean_tokens_per_turn": 33.0,
+      "generation_batches": 5,
+      "mean_tokens_per_batch_total": 99.0,
+      "generation_seconds_sum": 127.255,
+      "generation_tokens_per_second": 3.89
+    }
+  }
+}
