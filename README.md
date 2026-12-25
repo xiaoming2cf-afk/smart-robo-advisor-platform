@@ -1,5 +1,7 @@
 # Aurelia Wealth · 曜金智投
 
+新版从[两组续训对照与界面验收](docs/两组续训对照与界面验收.md)开始。完成生产构建后运行 `py -3.13 -B scripts/preview_advisor.py`，可在[本机页面](http://127.0.0.1:4173/)查看资产总览和二级工作区。两条新分支的实测记录收录于「模型与数据」。
+
 > **Swiss Private Wealth Discipline × Institutional Quantitative AI × Enterprise Qwen3.5-4B Platform**  
 > 私人银行级 **10 工作区企业版 AI 智能投顾平台** —— 融合 **Qwen3.5-4B（BF16 DoRA / NF4 QLoRA + Fin-R1 GRPO + XGrammar）** 本地化模型工场、**LangGraph StateGraph** 编排引擎、**BGE-M3 + FAISS + BM25** 混合知识库、**DuckDB + Parquet** 数据血缘仓、**SQLite WAL** 长期记忆与 **Feedback-to-DPO** 闭环、**PyMuPDF + OCR 会计恒等式校验**、**CVXPY Hard-CVaR / HRP / Causal HMM / LightGBM / DCC-GARCH** 计量预测回测引擎，以及 **Three.js WebGL2** 三维交互渲染。
 
@@ -36,7 +38,7 @@
 
 ---
 
-## 精选渲染展示 · Visual Showcase
+## 上一版界面存档 · Visual Archive
 
 > 以下 **16 张高分辨率截图** 均由 [`scripts/visual.py`](scripts/visual.py) 在 **硬件 WebGL2（`device_scale_factor=2`）+ 真实 FastAPI 后端（`PyEngine Live`）** 环境中渲染，并逐帧完成自动化断言与人工视觉 craft 审计。
 
