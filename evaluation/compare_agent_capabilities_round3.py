@@ -155,7 +155,7 @@ def plan(args):
     )
 
 
-def load_models(paths, keys):
+def load_models(paths, keys, *, stream_weights=False):
     import torch
     from peft import PeftModel
     from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3_5ForConditionalGeneration
@@ -176,8 +176,22 @@ def load_models(paths, keys):
         bnb_4bit_use_double_quant=True,
         bnb_4bit_compute_dtype=torch.bfloat16,
     )
+    base_path = str(sft.DEFAULT_BASE_MODEL_DIR)
+    options = {}
+    if stream_weights:
+        import os
+        from round3_weight_reader import qwen_weight_slices
+
+        os.environ["HF_DEACTIVATE_ASYNC_LOAD"] = "1"
+        options = {
+            "config": Qwen3_5ForConditionalGeneration.config_class.from_pretrained(
+                base_path, local_files_only=True
+            ),
+            "state_dict": qwen_weight_slices(sft.DEFAULT_BASE_MODEL_DIR),
+        }
     model = Qwen3_5ForConditionalGeneration.from_pretrained(
-        str(sft.DEFAULT_BASE_MODEL_DIR),
+        None if stream_weights else base_path,
+        **options,
         quantization_config=quant,
         device_map={"": 0},
         dtype=torch.bfloat16,

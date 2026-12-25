@@ -14,6 +14,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import compare_agent_capabilities_round3 as study
 import compare_agent_capabilities_round2 as round2
 import review_round3 as review
+from round3_weight_reader import qwen_weight_slices
+
+
+class TestStreamingReader(unittest.TestCase):
+    def test_shard_index_without_mapping_or_allocating_tensors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard = root / "test.safetensors"
+            index = root / "model.safetensors.index.json"
+            index.write_text(json.dumps({"weight_map": {"x": shard.name, "y": shard.name}}), encoding="utf8")
+            header = json.dumps(
+                {
+                    "y": {"shape": [2, 2], "dtype": "BF16", "data_offsets": [4, 12]},
+                    "x": {"shape": [1], "dtype": "F32", "data_offsets": [0, 4]},
+                }
+            ).encode("utf8")
+            prefix = len(header).to_bytes(8, "little") + header
+            shard.write_bytes(prefix + bytes(12))
+            state = qwen_weight_slices(root)
+            self.assertEqual((state["y"].offset, state["y"].size), (len(prefix) + 4, 8))
+            shard.write_bytes(prefix + bytes(11))
+            with self.assertRaisesRegex(ValueError, "unexpected size"):
+                qwen_weight_slices(root)
 
 
 class TestGeneration(unittest.TestCase):

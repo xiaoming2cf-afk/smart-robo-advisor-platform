@@ -84,6 +84,14 @@ def training(previous, run):
     require(
         all(t["generation_prefix_matches"] for item in no_tools for t in item["turns"]), "prefix mismatch"
     )
+    losses = {}
+    for name, root in [("old_encoding", control), ("corrected", patched)]:
+        losses[name] = {}
+        for step in (120, 220):
+            entry = read(root / f"loss-step-{step:06d}.json")
+            metric = entry["metrics"]["previous_repaired"]
+            require(entry["step"] == step and metric["eval_samples"] == 18, "legacy set mismatch")
+            losses[name][str(step)] = metric["mean_loss"]
     return {
         "plan_sha256": plan_sha,
         "source_sha256": restored[0]["source_adapter_sha256"],
@@ -98,6 +106,7 @@ def training(previous, run):
         "training_seconds": after["program_elapsed_seconds"],
         "peak_gpu_mib": after["peak_gpu_allocated_mib"],
         "parameters": after["parameter_delta_from_process_start"],
+        "legacy_loss_diagnostic_only": losses,
     }
 
 
@@ -110,8 +119,17 @@ def review(run, study):
     require(scored["review_sha256"] == sha(folder / "reviews.json"), "review changed")
     for key, filename in (("mapping", "mapping.json"), ("package", "package.json")):
         require(manifest[key + "_sha256"] == sha(folder / filename), f"{key} changed")
-    answers = read(run / (study + ".json"))
-    require(manifest["answers_sha256"] == sha(run / (study + ".json")), "answers changed")
+    answer_file = run / (study + ".json")
+    compact = study == "fresh" and (run / "fresh-compact.json").exists()
+    if compact:
+        answer_file = run / "fresh-compact.json"
+    answers = read(answer_file)
+    require(manifest["answers_sha256"] == sha(answer_file), "answers changed")
+    if compact:
+        require(answers["protocol"]["control_answers_sha256"] == sha(run / "fresh.json"), "wrong controls")
+        require(answers["protocol"]["supplement_plan_sha256"] == sha(run / "compact-plan.json"), "plan drift")
+        for sid, variants in read(run / "fresh.json")["results"].items():
+            require(all(answers["results"][sid][k] == v for k, v in variants.items()), "control changed")
     require(
         answers["status"] == "complete" and answers["cases_sha256"] == manifest["cases_sha256"],
         "case mismatch",
@@ -140,6 +158,9 @@ def review(run, study):
         contrasts = [
             (key + "_original", "corrected_original") for key in ("source120", "from120plus100", "base")
         ]
+        if compact:
+            contrasts.extend((k + "_original", k + "_compact") for k in ("base", "corrected"))
+            contrasts.append(("base_compact", "corrected_compact"))
     changes = {}
     for a, b in contrasts:
         paired = {}
@@ -149,6 +170,13 @@ def review(run, study):
             "improved": [key for key, row in paired.items() if not row[a] and row[b]],
             "regressed": [key for key, row in paired.items() if row[a] and not row[b]],
             "same": sum(row[a] == row[b] for row in paired.values()),
+            "identical_dialogues": sum(
+                all(
+                    (t["raw"], t["eos"]) == (u["raw"], u["eos"])
+                    for t, u in zip(row[a]["turns"], row[b]["turns"], strict=True)
+                )
+                for row in answers["results"].values()
+            ),
         }
     return {
         "cases_sha256": manifest["cases_sha256"],
@@ -159,6 +187,11 @@ def review(run, study):
         "generation": answers["summary"],
         "scores": scored["summary"],
         "paired": changes,
+        **(
+            {"streaming_replay_matched_turns": answers["streaming_replay_matched_turns"]}
+            if "streaming_replay_matched_turns" in answers
+            else {}
+        ),
         **({"gold_history_validation": answers["gold_history_validation"]} if study == "encoding" else {}),
     }
 
@@ -179,11 +212,33 @@ def main():
         data["overlap"]["fresh_sha256"] == data["studies"]["fresh"]["cases_sha256"], "wrong audited cases"
     )
     for study in ("encoding", "fresh"):
+        arms = data["studies"][study]["protocol"]["arms"]
+        for label in {v["clause"] for v in arms.values()}:
+            require(
+                len({v["system_sha256"] for v in arms.values() if v["clause"] == label}) == 1,
+                "system not held fixed",
+            )
+        for key, arm in arms.items():
+            if key.endswith("_compact"):
+                require(
+                    arm["adapter_sha256"]
+                    == arms[key.removesuffix("_compact") + "_original"]["adapter_sha256"],
+                    "supplement changed weights",
+                )
+        require(arms["base_original"]["adapter_sha256"] is None, "base control used adapter")
         require(
             data["studies"][study]["protocol"]["arms"]["corrected_original"]["adapter_sha256"]
             == data["training"]["corrected_checkpoint_sha256"],
             "incorrect weights",
         )
+    require(
+        data["studies"]["encoding"]["cases_sha256"] == data["studies"]["prompts"]["cases_sha256"],
+        "different original development cases",
+    )
+    require(
+        data["studies"]["fresh"]["cases_sha256"] != data["studies"]["encoding"]["cases_sha256"],
+        "repeat of previous cases",
+    )
     with args.output.open("x", encoding="utf8", newline="\n") as stream:
         json.dump(data, stream, ensure_ascii=False, indent=2)
         stream.write("\n")

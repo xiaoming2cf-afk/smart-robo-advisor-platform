@@ -1,0 +1,60 @@
+{
+  "scope": "CPU replay of raw text, without tools. Counts are triggers, not model passes or a recall estimate.",
+  "rule_sha256": "bafad328d3dee8c88aaca5b011a02be8dd9768224df6d066ff5825ce42ede424",
+  "studies": {
+    "prompts": {
+      "turns_per_arm": 20,
+      "flagged": {
+        "source120_original": [],
+        "from220plus100_original": [],
+        "source120_receipt": [],
+        "from220plus100_receipt": [],
+        "source120_coverage": [],
+        "from220plus100_coverage": []
+      },
+      "answers_sha256": "3b35e6e7d42b300611e420bf2d9623133c80fc3f953869c2c4bcac7109d08252"
+    },
+    "encoding": {
+      "turns_per_arm": 20,
+      "flagged": {
+        "source120_original": [],
+        "from120plus100_original": [
+          {
+            "case": "r2-c01",
+            "turn": 1
+          }
+        ],
+        "corrected_original": [
+          {
+            "case": "r2-c01",
+            "turn": 1
+          }
+        ],
+        "base_original": []
+      },
+      "answers_sha256": "836a038e925a495a68e896769a8294b8b91a03ae54a72b8c6a879765cfc44d68"
+    },
+    "fresh": {
+      "turns_per_arm": 14,
+      "flagged": {
+        "source120_original": [
+          {
+            "case": "r3-fresh-04",
+            "turn": 1
+          }
+        ],
+        "from120plus100_original": [],
+        "corrected_original": [
+          {
+            "case": "r3-fresh-04",
+            "turn": 2
+          }
+        ],
+        "base_original": [],
+        "base_compact": [],
+        "corrected_compact": []
+      },
+      "answers_sha256": "6418537d53f53bfabc403c7c4e0444a2035e13d402351710f2284aec272408ac"
+    }
+  }
+}

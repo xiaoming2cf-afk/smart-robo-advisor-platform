@@ -2,7 +2,9 @@ param(
     [string]$Run='E:\曜金智投资料\agent_capabilities_round3_20261225',
     [string]$Previous='E:\曜金智投资料\agent_capabilities_round2_20261224',
     [string]$Python='E:\曜金智投资料\环境\gpu_train\Scripts\python.exe',
-    [int]$ExistingPromptPid=0
+    [int]$ExistingPromptPid=0,
+    [switch]$IncludeCompact,
+    [switch]$StreamSupplementWeights
 )
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -86,6 +88,15 @@ try {
     }
     Start-StudyProcess 'validation' @('-B','-u',$Compare,'--previous',$Previous,'--run',$Run,'--study','validation') $true
     if (!(Test-CompletedStudy 'encoding') -or !(Test-CompletedStudy 'fresh')) { throw 'Generation incomplete' }
+    if ($IncludeCompact) {
+        if (!(Test-Path -LiteralPath (Join-Path $Run 'compact-plan.json'))) {
+            throw 'Freeze the separate compact prompt plan before running the supplement'
+        }
+        $extra = @('-B','-u','evaluation/compare_round3_compact.py','--previous',$Previous,'--run',$Run)
+        if ($StreamSupplementWeights) { $extra += '--stream-weights' }
+        Start-StudyProcess 'compact' $extra $true
+        if (!(Test-CompletedStudy 'fresh-compact')) {throw 'Supplement incomplete'}
+    }
     Write-StageEvent 'queue' 'complete' @{semantic_review='separate'}
 } catch {
     Write-StageEvent 'queue' 'failed' $_.Exception.Message

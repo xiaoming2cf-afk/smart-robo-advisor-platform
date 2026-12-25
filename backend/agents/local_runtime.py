@@ -39,7 +39,7 @@ from ..tools.registry import (
     fen_to_wan_str, fen_to_yuan_str, normalize_date_str,
 )
 from .local_tool_control import (
-    CANCEL_NOT_CONFIRMED, cancel_guidance, cash_question_facts, confirmed_cash_context,
+    CANCEL_NOT_CONFIRMED, DISPATCH_NOT_CONFIRMED, cancel_guidance, cash_question_facts, confirmed_cash_context,
     has_tool_markup, monetary_claim_issues, normalize_call, parse_arguments, payment_issue,
     receipt_money_labels, receipt_status_issues, unfinished_response, unsupported_claims,
 )
@@ -245,6 +245,8 @@ def _verify_response_against_receipts(
     issues.extend(unsupported_claims(user_query, text, previous_user_text))
     if CANCEL_NOT_CONFIRMED in issues:
         verified_blocks.append(cancel_guidance(user_query, previous_user_text))
+    if DISPATCH_NOT_CONFIRMED in issues:
+        verified_blocks.append("本次对话只做查询和分析，未提交指令、划款或通知其他人。请按操作逐项核对回执。")
     issues.extend(monetary_claim_issues(text, receipts))
     issues.extend(receipt_status_issues(text, receipts))
     conditions = condition_issues(

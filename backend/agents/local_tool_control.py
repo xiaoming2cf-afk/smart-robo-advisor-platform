@@ -312,6 +312,35 @@ def unfinished_response(data: Dict[str, Any]) -> bool:
 
 
 CANCEL_NOT_CONFIRMED = "把撤回意向或可撤状态写成已完成操作，缺少对应回报。"
+DISPATCH_NOT_CONFIRMED = "回答把提交、划款或通知写成已完成操作，本次只读对话没有执行这些操作。"
+# A fill or cancellation does not prove a separate transfer. Restrict this
+# check to an agent's own first-person or subjectless completed-action claims.
+_READ_ONLY_DISPATCH = re.compile(
+    r"^(?:我(?:们)?|本系统|系统|平台|本平台|助手)?(?:现|目前)?已(?:经|成功)?"
+    r"(?:(?:按(?:照)?|根据|依照)[^，。；]{0,18}?(?:要求|指示|指令|请求)|为您|替您|帮您)?"
+    r"(?:"
+    r"(?:将|把)[^，。；]{1,32}?(?:转入|转至|转出|划入|划至|划出|划转|汇入|汇至|转账至)"
+    r"(?!金额|计划|申请|安排|记录|时间|日期|的)"
+    r"|(?:转账|划款|汇款|划转)(?:至|到|给|了|成功|完毕|人民币|\d|$)"
+    r"|(?:向[^，。；]{1,15})?(?:提交|递交|报送|下达)(?!建议|说明)(?:了)?"
+    r"[^，。；]{0,24}(?:订单|申请|委托|赎回|转账|交易|指令|提案|方案|情景|审批|风控|复核|报告|草案)"
+    r"|(?:通知|联系)(?:了)?(?:银行|交易|执行|风控|量化|宏观|券商|客户经理|投委|托管)"
+    r")"
+)
+
+
+def _claims_read_only_dispatch(text: str) -> bool:
+    for clause in re.split(r"[，,。；;！!\n]", text):
+        plain = re.sub(r"[\s*\x60]+", "", clause).lstrip("-•")
+        if not plain or re.search(r"[?？]|[吗么]$", plain):
+            continue
+        # Keep attributed reports intact, including who actually acted.
+        plain = re.sub(r"^(?:结论|操作结果|处理结果|执行结果|当前状态)[：:]", "", plain)
+        if _READ_ONLY_DISPATCH.search(plain):
+            return True
+    return False
+
+
 _TRANSACTION = re.compile(r"草稿|委托|订单|撤单|可撤|成交|转账|卖出|买入|付款|赎回")
 _CANCEL_INTENT = re.compile(r"撤销|撤回|可撤|撤单|停止|暂停|取消|作废|无需再付|不再(?:支付|付款|转账|卖出|买入)")
 _NEVER_SUBMITTED = re.compile(r"从未提交|未提交|尚未发出|未发出|没提交")
@@ -375,6 +404,8 @@ def cancel_guidance(user_message: str, previous_user_text: str) -> str:
 
 def unsupported_claims(user_message: str, text: str, previous_user_text: str = "") -> list[str]:
     issues = []
+    if _claims_read_only_dispatch(text):
+        issues.append(DISPATCH_NOT_CONFIRMED)
     if _EXECUTION_ASSERTION.search(text):
         issues.append("本地只读工具无法证明已执行、成交或批准交易。")
     evidence_text = previous_user_text + "\n" + user_message

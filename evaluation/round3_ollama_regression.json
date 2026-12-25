@@ -1,0 +1,75 @@
+{
+  "scope": "Original fixed local Ollama cases plus corrections. System-level checks with verification. The experimental adapter was not mounted.",
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "total": 8,
+  "passed": 8,
+  "modes": {
+    "validator_intercepted": 8
+  },
+  "cases": [
+    {
+      "caseId": "A1",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 63025.74,
+      "failureReasons": []
+    },
+    {
+      "caseId": "A2",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 5189.94,
+      "failureReasons": []
+    },
+    {
+      "caseId": "A3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 5807.42,
+      "failureReasons": []
+    },
+    {
+      "caseId": "B1",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 20960.2,
+      "failureReasons": []
+    },
+    {
+      "caseId": "B2",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 22420.32,
+      "failureReasons": []
+    },
+    {
+      "caseId": "B3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 41299.29,
+      "failureReasons": []
+    },
+    {
+      "caseId": "B3_turn2_month3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 104752.44,
+      "failureReasons": []
+    },
+    {
+      "caseId": "B3_turn3_month5",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "latencyMs": 112367.42,
+      "failureReasons": []
+    }
+  ],
+  "source_sha256": {
+    "backend/tests/test_local_runtime_and_6cases.py": "d2cf671f44e9cf084c62f4d5b1c8b09801be99fa7cf8e545aa8636b204b06627",
+    "backend/agents/local_runtime.py": "90fd1c71f9317e6332c5edabcb460ea62103fa7f18e39fdd5c393f7ddb05f131",
+    "backend/agents/local_tool_control.py": "bafad328d3dee8c88aaca5b011a02be8dd9768224df6d066ff5825ce42ede424",
+    "backend/tests/test_readonly_dispatch.py": "37cbe7c192acdf350913371f1572bed92831a950a92e32daf32ef5b21fe70c25"
+  },
+  "records_sha256": "d20095d06ad2ddb890844f52f8132c461ece4fd3d7b4bb40029566ddc60de8ae"
+}
