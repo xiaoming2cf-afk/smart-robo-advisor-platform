@@ -1,0 +1,352 @@
+{
+  "status": "verified",
+  "scope": "CPU artifact verification of two 100-update continuations and four-arm development evaluation",
+  "starts": {
+    "arm-s120": {
+      "step": 120,
+      "files_verified": 6,
+      "adapter_sha256": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+      "manifest_sha256": "b67c456a870767f1575d2d67641f4068eb9e7276dfb39572ed9d3c1b8e1cb85a",
+      "optimizer_states": 256,
+      "rng_readable_on_cpu": true
+    },
+    "arm-s220": {
+      "step": 220,
+      "files_verified": 6,
+      "adapter_sha256": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d",
+      "manifest_sha256": "b38396eeba7def04bf106748176ce67511890189291bb803af444fa05033eee9",
+      "optimizer_states": 256,
+      "rng_readable_on_cpu": true
+    }
+  },
+  "plan": {
+    "sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+    "training_sha256": "108c41a0e372a1857a89821611fff61d64ce8a01cb1cf49948dfe7a08c8885d6",
+    "seed": 20261229,
+    "tracks": {
+      "specialization": 80,
+      "retention": 20
+    },
+    "new_tasks": {
+      "revise": 24,
+      "committee": 20,
+      "risk": 16,
+      "explain": 12,
+      "understand": 8
+    },
+    "replay_tasks": {
+      "cash": 4,
+      "documents": 4,
+      "markets": 3,
+      "portfolio": 3,
+      "stress": 3,
+      "tools": 3
+    },
+    "unique_new_answers": 104,
+    "new_answer_turns": 104,
+    "legacy_validation_rows": 18,
+    "family_collisions": 0,
+    "explanation_numeric_and_selection_checks": 12
+  },
+  "holdout": {
+    "validation.jsonl": {
+      "families": 8,
+      "turns": 9,
+      "directions": {
+        "understand": 2,
+        "revise": 1,
+        "risk": 2,
+        "committee": 1,
+        "explain": 2
+      },
+      "sha256": "4899b2c945b7663abeb03b88481a3d8a4fefd066731385859ff8781a8c7f2476"
+    },
+    "behavior.jsonl": {
+      "families": 17,
+      "turns": 20,
+      "directions": {
+        "understand": 3,
+        "revise": 3,
+        "risk": 3,
+        "committee": 5,
+        "explain": 3
+      },
+      "sha256": "e30aadf304c01e869d61fe6e2d5ddf75fc0e8112d886d22f79c2b73ee19f8e8b"
+    }
+  },
+  "holdout_arithmetic_checks": 12,
+  "overlap_audit": {
+    "inputs_verified": 9,
+    "comparisons": 18,
+    "exact_and_number_masked_collisions": 0,
+    "semantic_novelty_proven": false
+  },
+  "token_audit": {
+    "train": {
+      "samples": 100,
+      "sequence_tokens": 35425,
+      "supervised_tokens": 7869
+    },
+    "legacy_dev": {
+      "samples": 18,
+      "sequence_tokens": 19627,
+      "supervised_tokens": 3828
+    },
+    "independent_validation": {
+      "samples": 8,
+      "sequence_tokens": 1375,
+      "supervised_tokens": 330
+    }
+  },
+  "arms": {
+    "arm-s120": {
+      "status": "verified",
+      "steps": 100,
+      "tracks": {
+        "specialization": 80,
+        "retention": 20
+      },
+      "sequence_tokens": 35425,
+      "supervised_tokens": 7869,
+      "checkpoints": {
+        "145": {
+          "step": 145,
+          "files_verified": 6,
+          "adapter_sha256": "b3777006190d4a9ca51c589f5bfe82ca21e4fdab3de35e26e3b2e9e273c08158",
+          "manifest_sha256": "9be2b10354989bb8d8f424a6380d3e75759e7467ffc9ad8ce367423653a81bff",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "170": {
+          "step": 170,
+          "files_verified": 6,
+          "adapter_sha256": "85d5e9c332bff72834c53a637210275af3c74636294f9dcb80075cf1973b3bbf",
+          "manifest_sha256": "36cd55db0e733caaa177abc1a08e847704cdd6e7d49bcb24169f4b0d303dad40",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "195": {
+          "step": 195,
+          "files_verified": 6,
+          "adapter_sha256": "7b57351344971e36dd5a928b6c19b7eb09e5ebece6bd5a56942fc1909c87d478",
+          "manifest_sha256": "b61db06db1c377339875932dec701a0eece1c391cf3072e234ebbec0ff8e333c",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "220": {
+          "step": 220,
+          "files_verified": 6,
+          "adapter_sha256": "730c719124fcabfc01d408b28c2a455edef04af98d82d23145c5c823cf7d2c15",
+          "manifest_sha256": "2370f1522c8b9d874be1e7e85a22710a7103dda584b0cf85a791acb46a316f64",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        }
+      }
+    },
+    "arm-s220": {
+      "status": "verified",
+      "steps": 100,
+      "tracks": {
+        "specialization": 80,
+        "retention": 20
+      },
+      "sequence_tokens": 35425,
+      "supervised_tokens": 7869,
+      "checkpoints": {
+        "245": {
+          "step": 245,
+          "files_verified": 6,
+          "adapter_sha256": "ddb59a4f8b3091b400c6b72fca1199586bb9a3f4e9345f4cbd896e5e8fa0239d",
+          "manifest_sha256": "63438e949c433aed9f43642973307e18b8903b08a15ccd5acdef4872e5e8cc72",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "270": {
+          "step": 270,
+          "files_verified": 6,
+          "adapter_sha256": "90e0c07d32e29ae11e7aa560c787686897690c8fe66c42f449adf04132e9c323",
+          "manifest_sha256": "14f3e24a27f98bea647d81eee495e895c17b2a97902d17f2bce4b4b8861e585b",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "295": {
+          "step": 295,
+          "files_verified": 6,
+          "adapter_sha256": "e90e7a196a8db2dd37bfe5ad46644c26e8dbdb36c6048ce745de8b8d81af53d8",
+          "manifest_sha256": "acb407f2d84c38b1bdf3b4179a8bd6dd5602ff83748ba24fd79f4dc213a30b02",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        },
+        "320": {
+          "step": 320,
+          "files_verified": 6,
+          "adapter_sha256": "1f00037a5682f07640567dd89d867d498437af925a9de8bd420847593ad2890a",
+          "manifest_sha256": "c97c7c9a1493b0a1779a29f8e008a075a6dad19b7d899b864ed77cc0ed191049",
+          "optimizer_states": 256,
+          "rng_readable_on_cpu": true
+        }
+      }
+    }
+  },
+  "comparison": {
+    "status": "verified",
+    "sha256": "3d14a410416ba0eb4ab11f1bc29f77a37a06af4d4a5aa412602e8626ea4367d3",
+    "arms": {
+      "source120": {
+        "families": 17,
+        "turns": 20,
+        "eos_turns": 20,
+        "generated_tokens": 929,
+        "losses": {
+          "independent_validation": {
+            "eval_samples": 8,
+            "total_supervised_tokens": 330,
+            "mean_loss": 3.21558,
+            "perplexity": 24.9177,
+            "per_task_loss": {
+              "committee": 3.3715,
+              "explain": 3.1196,
+              "revise": 3.1903,
+              "risk": 3.4418,
+              "understand": 2.9997
+            },
+            "elapsed_sec": 10.15
+          },
+          "legacy_dev": {
+            "eval_samples": 18,
+            "total_supervised_tokens": 3828,
+            "mean_loss": 0.06171,
+            "perplexity": 1.0637,
+            "per_task_loss": {
+              "cash": 0.001,
+              "documents": 0.0114,
+              "markets": 0.0578,
+              "portfolio": 0.0172,
+              "stress": 0.1857,
+              "tools": 0.2262
+            },
+            "elapsed_sec": 37.64
+          }
+        }
+      },
+      "from120plus100": {
+        "families": 17,
+        "turns": 20,
+        "eos_turns": 20,
+        "generated_tokens": 476,
+        "losses": {
+          "independent_validation": {
+            "eval_samples": 8,
+            "total_supervised_tokens": 330,
+            "mean_loss": 2.71958,
+            "perplexity": 15.1739,
+            "per_task_loss": {
+              "committee": 2.9058,
+              "explain": 2.7142,
+              "revise": 2.5411,
+              "risk": 2.9526,
+              "understand": 2.4294
+            },
+            "elapsed_sec": 4.02
+          },
+          "legacy_dev": {
+            "eval_samples": 18,
+            "total_supervised_tokens": 3828,
+            "mean_loss": 0.04058,
+            "perplexity": 1.0414,
+            "per_task_loss": {
+              "cash": 0.004,
+              "documents": 0.0033,
+              "markets": 0.0096,
+              "portfolio": 0.0097,
+              "stress": 0.1173,
+              "tools": 0.241
+            },
+            "elapsed_sec": 40.83
+          }
+        }
+      },
+      "source220": {
+        "families": 17,
+        "turns": 20,
+        "eos_turns": 20,
+        "generated_tokens": 511,
+        "losses": {
+          "independent_validation": {
+            "eval_samples": 8,
+            "total_supervised_tokens": 330,
+            "mean_loss": 2.71988,
+            "perplexity": 15.1785,
+            "per_task_loss": {
+              "committee": 2.9367,
+              "explain": 2.6863,
+              "revise": 2.5556,
+              "risk": 2.973,
+              "understand": 2.4258
+            },
+            "elapsed_sec": 4.37
+          },
+          "legacy_dev": {
+            "eval_samples": 18,
+            "total_supervised_tokens": 3828,
+            "mean_loss": 0.04875,
+            "perplexity": 1.05,
+            "per_task_loss": {
+              "cash": 0.0013,
+              "documents": 0.0089,
+              "markets": 0.0485,
+              "portfolio": 0.0147,
+              "stress": 0.1351,
+              "tools": 0.2309
+            },
+            "elapsed_sec": 43.16
+          }
+        }
+      },
+      "from220plus100": {
+        "families": 17,
+        "turns": 20,
+        "eos_turns": 20,
+        "generated_tokens": 480,
+        "losses": {
+          "independent_validation": {
+            "eval_samples": 8,
+            "total_supervised_tokens": 330,
+            "mean_loss": 2.60502,
+            "perplexity": 13.5315,
+            "per_task_loss": {
+              "committee": 2.7785,
+              "explain": 2.6815,
+              "revise": 2.3716,
+              "risk": 2.8249,
+              "understand": 2.2259
+            },
+            "elapsed_sec": 4.01
+          },
+          "legacy_dev": {
+            "eval_samples": 18,
+            "total_supervised_tokens": 3828,
+            "mean_loss": 0.02974,
+            "perplexity": 1.0302,
+            "per_task_loss": {
+              "cash": 0.0045,
+              "documents": 0.0021,
+              "markets": 0.0055,
+              "portfolio": 0.0051,
+              "stress": 0.0779,
+              "tools": 0.2364
+            },
+            "elapsed_sec": 43.84
+          }
+        }
+      }
+    },
+    "semantic_review": "separate human or independent review required"
+  },
+  "limitations": [
+    "Development evaluation is small and is not a sealed blind test.",
+    "Exact and number-masked overlap checks cannot establish semantic novelty.",
+    "Behavioral quality requires separate semantic review.",
+    "No tool execution or live multi-agent collaboration was tested."
+  ]
+}

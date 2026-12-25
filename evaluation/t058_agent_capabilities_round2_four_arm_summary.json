@@ -1,0 +1,207 @@
+{
+  "status": "complete",
+  "raw_report_sha256": "3d14a410416ba0eb4ab11f1bc29f77a37a06af4d4a5aa412602e8626ea4367d3",
+  "protocol": {
+    "engine": "same local Qwen3.5-4B NF4 double quant BF16 HF/Peft",
+    "decoding": "greedy",
+    "max_new_tokens": 128,
+    "batch_size": 4,
+    "tools_available": false,
+    "previous_answers_live": true,
+    "behavior_score": "generation report; semantic review is documented separately in evaluation/round2_four_arm_semantic_review.md; no automatic rubric configured",
+    "loss": "assistant-only token-weighted cross entropy over gold dialogues",
+    "loss_sets": [
+      "independent_validation",
+      "legacy_dev"
+    ]
+  },
+  "manifest_sha256": "8f8d86a462d5d657e5d69212e140cffa41c3007fb8d3e7553d428b057dbf0c03",
+  "holdout_hashes": {
+    "behavior.jsonl": "e30aadf304c01e869d61fe6e2d5ddf75fc0e8112d886d22f79c2b73ee19f8e8b",
+    "validation.jsonl": "4899b2c945b7663abeb03b88481a3d8a4fefd066731385859ff8781a8c7f2476"
+  },
+  "legacy_dev_sha256": "36359271a1bf64d33284dc69e162720a400b40673d9604f651ac9f0b85f28fad",
+  "adapter_digests": {
+    "source120": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+    "from120plus100": "730c719124fcabfc01d408b28c2a455edef04af98d82d23145c5c823cf7d2c15",
+    "source220": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d",
+    "from220plus100": "1f00037a5682f07640567dd89d867d498437af925a9de8bd420847593ad2890a"
+  },
+  "losses": {
+    "source120": {
+      "independent_validation": {
+        "eval_samples": 8,
+        "total_supervised_tokens": 330,
+        "mean_loss": 3.21558,
+        "perplexity": 24.9177,
+        "per_task_loss": {
+          "committee": 3.3715,
+          "explain": 3.1196,
+          "revise": 3.1903,
+          "risk": 3.4418,
+          "understand": 2.9997
+        },
+        "elapsed_sec": 10.15
+      },
+      "legacy_dev": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.06171,
+        "perplexity": 1.0637,
+        "per_task_loss": {
+          "cash": 0.001,
+          "documents": 0.0114,
+          "markets": 0.0578,
+          "portfolio": 0.0172,
+          "stress": 0.1857,
+          "tools": 0.2262
+        },
+        "elapsed_sec": 37.64
+      }
+    },
+    "from120plus100": {
+      "independent_validation": {
+        "eval_samples": 8,
+        "total_supervised_tokens": 330,
+        "mean_loss": 2.71958,
+        "perplexity": 15.1739,
+        "per_task_loss": {
+          "committee": 2.9058,
+          "explain": 2.7142,
+          "revise": 2.5411,
+          "risk": 2.9526,
+          "understand": 2.4294
+        },
+        "elapsed_sec": 4.02
+      },
+      "legacy_dev": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.04058,
+        "perplexity": 1.0414,
+        "per_task_loss": {
+          "cash": 0.004,
+          "documents": 0.0033,
+          "markets": 0.0096,
+          "portfolio": 0.0097,
+          "stress": 0.1173,
+          "tools": 0.241
+        },
+        "elapsed_sec": 40.83
+      }
+    },
+    "source220": {
+      "independent_validation": {
+        "eval_samples": 8,
+        "total_supervised_tokens": 330,
+        "mean_loss": 2.71988,
+        "perplexity": 15.1785,
+        "per_task_loss": {
+          "committee": 2.9367,
+          "explain": 2.6863,
+          "revise": 2.5556,
+          "risk": 2.973,
+          "understand": 2.4258
+        },
+        "elapsed_sec": 4.37
+      },
+      "legacy_dev": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.04875,
+        "perplexity": 1.05,
+        "per_task_loss": {
+          "cash": 0.0013,
+          "documents": 0.0089,
+          "markets": 0.0485,
+          "portfolio": 0.0147,
+          "stress": 0.1351,
+          "tools": 0.2309
+        },
+        "elapsed_sec": 43.16
+      }
+    },
+    "from220plus100": {
+      "independent_validation": {
+        "eval_samples": 8,
+        "total_supervised_tokens": 330,
+        "mean_loss": 2.60502,
+        "perplexity": 13.5315,
+        "per_task_loss": {
+          "committee": 2.7785,
+          "explain": 2.6815,
+          "revise": 2.3716,
+          "risk": 2.8249,
+          "understand": 2.2259
+        },
+        "elapsed_sec": 4.01
+      },
+      "legacy_dev": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.02974,
+        "perplexity": 1.0302,
+        "per_task_loss": {
+          "cash": 0.0045,
+          "documents": 0.0021,
+          "markets": 0.0055,
+          "portfolio": 0.0051,
+          "stress": 0.0779,
+          "tools": 0.2364
+        },
+        "elapsed_sec": 43.84
+      }
+    }
+  },
+  "summary": {
+    "source120": {
+      "families": 17,
+      "turns": 20,
+      "eos_turns": 20,
+      "generated_tokens": 929,
+      "generation_batch_seconds": 177.021
+    },
+    "from120plus100": {
+      "families": 17,
+      "turns": 20,
+      "eos_turns": 20,
+      "generated_tokens": 476,
+      "generation_batch_seconds": 103.414
+    },
+    "source220": {
+      "families": 17,
+      "turns": 20,
+      "eos_turns": 20,
+      "generated_tokens": 511,
+      "generation_batch_seconds": 107.823
+    },
+    "from220plus100": {
+      "families": 17,
+      "turns": 20,
+      "eos_turns": 20,
+      "generated_tokens": 480,
+      "generation_batch_seconds": 82.947
+    }
+  },
+  "arm_steps": {
+    "source120": 120,
+    "from120plus100": 220,
+    "source220": 220,
+    "from220plus100": 320
+  },
+  "benchmark_geometry": {
+    "behavior_families": 17,
+    "behavior_turns_per_arm": 20,
+    "independent_loss_families": 8,
+    "independent_loss_turns": 9,
+    "legacy_loss_families": 18,
+    "arm_count": 4
+  },
+  "behavior_review_status": "generation report; same-reviewer anonymized semantic review completed separately; see evaluation/round2_four_arm_semantic_review.md",
+  "semantic_review": {
+    "report": "evaluation/round2_four_arm_semantic_review.md",
+    "comparison_sha256": "3d14a410416ba0eb4ab11f1bc29f77a37a06af4d4a5aa412602e8626ea4367d3",
+    "blind_verdict_sha256": "363384ec26b17d833f49a658e8f48400921edbd14407db9a7e7091e9b8cf1b05",
+    "method": "same reviewer, anonymized arm labels per case until frozen verdict; not independent, not double blind"
+  }
+}

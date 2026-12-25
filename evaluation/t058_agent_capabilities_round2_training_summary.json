@@ -1,0 +1,256 @@
+{
+  "status": "training_completed",
+  "run_dir": "agent_capabilities_round2_20261224",
+  "path_basis": "project data directory",
+  "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+  "data_sha256": "108c41a0e372a1857a89821611fff61d64ce8a01cb1cf49948dfe7a08c8885d6",
+  "seed": 20261229,
+  "new_counts": {
+    "revise": 24,
+    "committee": 20,
+    "risk": 16,
+    "explain": 12,
+    "understand": 8
+  },
+  "replay_counts": {
+    "cash": 4,
+    "documents": 4,
+    "markets": 3,
+    "portfolio": 3,
+    "stress": 3,
+    "tools": 3
+  },
+  "arms": {
+    "120": {
+      "result": {
+        "status": "completed",
+        "source_step": 120,
+        "resume_step": 120,
+        "last_step": 220,
+        "optimizer_steps": 100,
+        "optimizer_steps_this_process": 100,
+        "final_optimizer_state_count": 256,
+        "final_checkpoint": {
+          "save_dir": "agent_capabilities_round2_20261224/arm-s120/checkpoints/step-000220",
+          "adapter_safetensors_sha256": "730c719124fcabfc01d408b28c2a455edef04af98d82d23145c5c823cf7d2c15",
+          "manifest_sha256": "2370f1522c8b9d874be1e7e85a22710a7103dda584b0cf85a791acb46a316f64",
+          "global_step": 220
+        },
+        "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+        "program_elapsed_seconds": 595.22,
+        "peak_gpu_allocated_mib": 5574.5,
+        "parameter_delta_from_process_start": {
+          "l2_delta": 0.738731,
+          "max_abs_delta": 0.00190003,
+          "changed_tensors": 256,
+          "total_trainable_tensors": 256
+        }
+      },
+      "restore_state": {
+        "source": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000120",
+        "resume": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000120",
+        "start_step": 120,
+        "origin_step": 120,
+        "source_adapter_sha256": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+        "source_manifest_sha256": "b67c456a870767f1575d2d67641f4068eb9e7276dfb39572ed9d3c1b8e1cb85a",
+        "optimizer_states": 256,
+        "optimizer_step": 120,
+        "rng_cpu_cuda_restored": true,
+        "resume_rng_sha256": "0181dd5279336275e239f122f681f720d17b87133042e960c923d67d513b35ec",
+        "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+        "preflight": {
+          "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+          "max_train_sequence_tokens": 1357,
+          "sequence_tokens": 35425,
+          "supervised_tokens": 7869,
+          "tracks": {
+            "specialization": 80,
+            "retention": 20
+          },
+          "legacy_rows": 18
+        }
+      },
+      "training": {
+        "specialization": {
+          "steps": 80,
+          "sequence_tokens": 14167,
+          "supervised_tokens": 4252,
+          "mean_update_loss": 3.11135,
+          "per_task_mean_update_loss": {
+            "committee": 4.00463,
+            "explain": 2.07815,
+            "revise": 3.50888,
+            "risk": 2.24229,
+            "understand": 2.97347
+          }
+        },
+        "retention": {
+          "steps": 20,
+          "sequence_tokens": 21258,
+          "supervised_tokens": 3617,
+          "mean_update_loss": 0.10829,
+          "per_task_mean_update_loss": {
+            "cash": 0.01928,
+            "documents": 0.02227,
+            "markets": 0.05508,
+            "portfolio": 0.10425,
+            "stress": 0.21161,
+            "tools": 0.29557
+          }
+        }
+      },
+      "mean_update_seconds": 4.36,
+      "total_step_seconds": 435.975,
+      "first_step_seconds": 12.659,
+      "other_step_mean_seconds": 4.276,
+      "legacy_initial": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.06115,
+        "perplexity": 1.0631,
+        "per_task_loss": {
+          "cash": 0.0007,
+          "documents": 0.0123,
+          "markets": 0.0557,
+          "portfolio": 0.0168,
+          "stress": 0.184,
+          "tools": 0.226
+        },
+        "elapsed_sec": 51.28
+      },
+      "legacy_final": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.04015,
+        "perplexity": 1.041,
+        "per_task_loss": {
+          "cash": 0.0035,
+          "documents": 0.0033,
+          "markets": 0.0094,
+          "portfolio": 0.0096,
+          "stress": 0.116,
+          "tools": 0.2408
+        },
+        "elapsed_sec": 50.47
+      }
+    },
+    "220": {
+      "result": {
+        "status": "completed",
+        "source_step": 220,
+        "resume_step": 220,
+        "last_step": 320,
+        "optimizer_steps": 100,
+        "optimizer_steps_this_process": 100,
+        "final_optimizer_state_count": 256,
+        "final_checkpoint": {
+          "save_dir": "agent_capabilities_round2_20261224/arm-s220/checkpoints/step-000320",
+          "adapter_safetensors_sha256": "1f00037a5682f07640567dd89d867d498437af925a9de8bd420847593ad2890a",
+          "manifest_sha256": "c97c7c9a1493b0a1779a29f8e008a075a6dad19b7d899b864ed77cc0ed191049",
+          "global_step": 320
+        },
+        "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+        "program_elapsed_seconds": 945.12,
+        "peak_gpu_allocated_mib": 5574.5,
+        "parameter_delta_from_process_start": {
+          "l2_delta": 0.65211,
+          "max_abs_delta": 0.00164157,
+          "changed_tensors": 256,
+          "total_trainable_tensors": 256
+        }
+      },
+      "restore_state": {
+        "source": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000220",
+        "resume": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000220",
+        "start_step": 220,
+        "origin_step": 220,
+        "source_adapter_sha256": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d",
+        "source_manifest_sha256": "b38396eeba7def04bf106748176ce67511890189291bb803af444fa05033eee9",
+        "optimizer_states": 256,
+        "optimizer_step": 220,
+        "rng_cpu_cuda_restored": true,
+        "resume_rng_sha256": "27e14c1856ecd0f6e55f8c1297495cde9c99d5c265c38d31e5363ee874b9e2e9",
+        "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+        "preflight": {
+          "plan_sha256": "732e00947f45b1f8245f264b3a7f352cd7eeb84d969141a8ef7e7a5b98d596e4",
+          "max_train_sequence_tokens": 1357,
+          "sequence_tokens": 35425,
+          "supervised_tokens": 7869,
+          "tracks": {
+            "specialization": 80,
+            "retention": 20
+          },
+          "legacy_rows": 18
+        }
+      },
+      "training": {
+        "specialization": {
+          "steps": 80,
+          "sequence_tokens": 14167,
+          "supervised_tokens": 4252,
+          "mean_update_loss": 2.87183,
+          "per_task_mean_update_loss": {
+            "committee": 3.75438,
+            "explain": 1.88612,
+            "revise": 3.19276,
+            "risk": 2.08581,
+            "understand": 2.75331
+          }
+        },
+        "retention": {
+          "steps": 20,
+          "sequence_tokens": 21258,
+          "supervised_tokens": 3617,
+          "mean_update_loss": 0.09796,
+          "per_task_mean_update_loss": {
+            "cash": 0.02989,
+            "documents": 0.02103,
+            "markets": 0.04982,
+            "portfolio": 0.06444,
+            "stress": 0.15724,
+            "tools": 0.31367
+          }
+        }
+      },
+      "mean_update_seconds": 6.819,
+      "total_step_seconds": 681.947,
+      "first_step_seconds": 9.137,
+      "other_step_mean_seconds": 6.796,
+      "legacy_initial": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.04817,
+        "perplexity": 1.0494,
+        "per_task_loss": {
+          "cash": 0.0012,
+          "documents": 0.0089,
+          "markets": 0.0444,
+          "portfolio": 0.0139,
+          "stress": 0.135,
+          "tools": 0.2295
+        },
+        "elapsed_sec": 59.34
+      },
+      "legacy_final": {
+        "eval_samples": 18,
+        "total_supervised_tokens": 3828,
+        "mean_loss": 0.02952,
+        "perplexity": 1.03,
+        "per_task_loss": {
+          "cash": 0.0041,
+          "documents": 0.0022,
+          "markets": 0.0054,
+          "portfolio": 0.0053,
+          "stress": 0.0773,
+          "tools": 0.2337
+        },
+        "elapsed_sec": 52.73
+      }
+    }
+  },
+  "paired_protocol": {
+    "order_lr_token_counts_identical": true,
+    "comparison_rng": "source-specific saved CPU/CUDA RNG states resumed, shared curriculum seed",
+    "updates_per_arm": 100
+  }
+}
