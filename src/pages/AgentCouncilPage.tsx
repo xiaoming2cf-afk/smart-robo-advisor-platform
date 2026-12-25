@@ -753,7 +753,7 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
         </div>
 
         {/* 5 Autonomous Agent Glass Seat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="council-seats" role="group" aria-label="按投委角色筛选发言">
           {COUNCIL_AGENTS.map((agent, idx) => {
             const Icon = agent.icon;
             const latestStep = latestStepByAgent[agent.id];
@@ -781,6 +781,8 @@ const AgentTopologyCanvas: React.FC<TopologyCanvasProps> = ({
               <motion.button
                 key={agent.id}
                 type="button"
+                aria-pressed={isSelected}
+                data-thinking={isThinking}
                 onClick={() =>
                   onSelectAgent(selectedAgentFilter === agent.id ? 'all' : agent.id)
                 }
@@ -1251,9 +1253,8 @@ export const AgentCouncilPage: React.FC = () => {
       {/* Page Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="AURELIA MULTI-AGENT INVESTMENT COMMITTEE"
-        title="五智能体投研指挥室"
-        subtitle={`瑞士私行制衡机制 · 当前受托客户：${persona.nameCn}（${riskDnaResult.tierCode} ${riskDnaResult.tierNameCn} · ${formatMoney(totalCapital, currency, true)}）`}
+        title="投研讨论"
+        subtitle={`${persona.nameCn} · 五位投委成员围绕同一个议题，依次提出配置、复核约束并形成建议。`}
         badge={
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge
@@ -1263,28 +1264,27 @@ export const AgentCouncilPage: React.FC = () => {
               pulse={isPythonLive}
             >
               {isPythonLive
-                ? 'Python FastAPI + SciPy 多智能体引擎'
-                : 'Local Quant 多智能体内核'}
+                ? '后端计算'
+                : '本地试算'}
             </StatusBadge>
             <StatusBadge tone={byokActive ? 'sapphire' : 'neutral'} size="sm">
               {byokActive
                 ? `BYOK LLM: ${byok.provider.toUpperCase()}`
                 : councilMode === 'llm-enhanced'
                   ? 'LLM 深度润色已启用'
-                  : 'Tool-First 确定性零幻觉'}
+                  : '工具核算'}
             </StatusBadge>
           </div>
         }
       />
 
       {/* Top Command Strip */}
-      <GlassCard variant="gold-accent" padding="md" className="relative z-20">
-        <div className="space-y-4">
-          {/* Row 1: Macro Scenario Preset Selector + Controls */}
+      <GlassCard variant="default" padding="none" className="council-controls relative z-20">
+        <div className="flex flex-col gap-5">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-            <div className="space-y-1.5 min-w-0">
-              <div className="micro-label text-[var(--gold-primary)]">
-                MACRO SCENARIO PRESETS · 宏观议题预设
+            <div className="flex flex-col gap-2 min-w-0">
+              <div className="text-sm text-muted-foreground">
+                选择讨论情景
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {MACRO_PRESETS.map((preset) => {
@@ -1505,7 +1505,7 @@ export const AgentCouncilPage: React.FC = () => {
                     void handleConveneCommittee();
                   }
                 }}
-                placeholder="输入定制投研议题，例如：当前科技仓位偏高且担心滞胀，请审议调仓与避险方案..."
+                placeholder="输入议题，例如科技仓位偏高时如何应对滞胀？"
                 className="w-full h-11 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-default)] focus:border-[var(--border-gold-strong)] pl-10 pr-4 text-xs sm:text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors"
               />
             </div>
@@ -1528,7 +1528,7 @@ export const AgentCouncilPage: React.FC = () => {
                 onClick={() => void handleConveneCommittee()}
                 className="shrink-0"
               >
-                召集团队投委会实时推演
+                召集投委会
               </GoldButton>
             )}
           </div>
@@ -1550,13 +1550,13 @@ export const AgentCouncilPage: React.FC = () => {
       />
 
       {/* Main War Room Split Grid: 7 cols Debate Timeline | 5 cols CIO Consensus Memo & Ticket */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="council-split grid grid-cols-1 xl:grid-cols-12 items-start">
         {/* LEFT 7 COLS: Streaming Debate Timeline & Tool Call Inspector */}
         <div className="xl:col-span-7 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                实时多空辩论与量化工具调用时间线
+                讨论记录与工具回执
               </h3>
               <StatusBadge tone="neutral" size="xs" className="num-tabular">
                 {visibleSteps.length} / {steps.length} 条记录

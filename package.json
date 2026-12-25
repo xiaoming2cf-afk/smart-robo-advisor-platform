@@ -13,17 +13,20 @@
   "dependencies": {
     "@number-flow/react": "latest",
     "@tanstack/react-table": "latest",
+    "class-variance-authority": "^0.7.1",
     "clsx": "latest",
     "cmdk": "latest",
     "echarts": "latest",
     "lightweight-charts": "latest",
     "lucide-react": "latest",
     "motion": "latest",
+    "radix-ui": "^1.9.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sonner": "latest",
     "tailwind-merge": "latest",
     "three": "latest",
+    "tw-animate-css": "^1.5.0",
     "zustand": "latest"
   },
   "devDependencies": {

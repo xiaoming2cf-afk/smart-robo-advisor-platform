@@ -1,3 +1,9 @@
+import { SectionIndex } from '@/components/layout/WorkspaceSections';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -7,6 +13,7 @@ import {
   ArrowRight,
   Box,
   CheckCircle2,
+  ChevronDown,
   Columns2,
   Compass,
   Grid3X3,
@@ -177,7 +184,8 @@ export const PortfolioLabPage: React.FC = () => {
     return 'maxSharpe';
   });
   const [customFrontierPoint, setCustomFrontierPoint] = useState<FrontierPoint | null>(null);
-  const [frontierDisplayMode, setFrontierDisplayMode] = useState<FrontierDisplayMode>('split');
+  const [frontierDisplayMode, setFrontierDisplayMode] = useState<FrontierDisplayMode>('2d');
+  const [activeViewIndex, setActiveViewIndex] = useState<number | null>(0);
   const [riskChartCompare6040, setRiskChartCompare6040] = useState(false);
 
   // Clear sampled frontier point when client persona changes
@@ -1090,9 +1098,8 @@ export const PortfolioLabPage: React.FC = () => {
       {/* Editorial Header + 1-Click Adopt Target CTA */}
       <SectionHeader
         editorial
-        eyebrow="QUANTITATIVE PORTFOLIO STUDIO"
-        title="组合实验室与有效前沿"
-        subtitle={`Markowitz 均值-方差 · Black-Litterman 贝叶斯观点 · 全天候风险平价实时求解引擎 · 受托账户：${persona.nameCn}`}
+        title="投资组合"
+        subtitle={`${persona.nameCn} · 比较不同策略的收益、波动与持仓权重`}
         badge={
           <StatusBadge tone="gold" size="sm" dot>
             {effectiveTier.code} {effectiveTier.nameCn} · Risk DNA {effectiveRiskScore}
@@ -1114,20 +1121,24 @@ export const PortfolioLabPage: React.FC = () => {
               leftIcon={<CheckCircle2 className="h-4 w-4" />}
               onClick={handleAdoptStrategy}
             >
-              采纳该策略为目标配置
+              采纳目标配置
             </GoldButton>
           </>
         }
       />
 
-      {/* Strategy Mode Switcher & Risk DNA Target Calibration Bar */}
-      <GlassCard variant="elevated" padding="sm" className="space-y-4">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <SectionIndex links={[
+        { id:'allocation-strategy', label:'策略选择' }, { id:'efficient-frontier', label:'有效前沿' },
+        { id:'macro-views', label:'宏观观点' }, { id:'risk-map', label:'风险相关性' },
+        { id:'weight-matrix', label:'权重明细' },
+      ]} />
+      <GlassCard id="allocation-strategy" variant="elevated" padding="none" className="strategy-controls">
+        <div className="strategy-options">
           {/* 4-Strategy Segmented Switcher */}
           <div
             role="tablist"
             aria-label="量化配置策略引擎切换"
-            className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)]"
+            className="engine-chooser"
           >
             {STRATEGY_TABS.map((tab) => {
               const isActive = !customFrontierPoint && selectedStrategy === tab.key;
@@ -1152,7 +1163,7 @@ export const PortfolioLabPage: React.FC = () => {
                       className="absolute inset-0 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-gold)] shadow-[0_4px_14px_-6px_var(--gold-glow)]"
                     />
                   )}
-                  <span className="relative z-10 truncate">{tab.labelCn}</span>
+                <span className="relative z-10 truncate" title={tab.labelCn}>{tab.shortCn}</span>
                 </button>
               );
             })}
@@ -1203,7 +1214,7 @@ export const PortfolioLabPage: React.FC = () => {
         </div>
 
         {/* Active Strategy Context Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] text-xs">
+        <div className="strategy-description">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <StatusBadge tone={customFrontierPoint ? 'amber' : 'gold'} size="xs" dot>
               {customFrontierPoint ? '前沿点采样预览' : '当前检视策略'}
@@ -1243,8 +1254,8 @@ export const PortfolioLabPage: React.FC = () => {
         </div>
       </GlassCard>
 
-      {/* Live 5-KPI Comparison Strip: Current vs Selected Strategy */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className={cn('frontier-editor', frontierDisplayMode === 'split' && 'wide-chart')}>
+      <div className="reading-metrics strategy-metrics">
         <KpiMetric
           eyebrow="EXPECTED RETURN"
           label="预期年化收益"
@@ -1339,26 +1350,19 @@ export const PortfolioLabPage: React.FC = () => {
         />
       </div>
 
-      {/* Dual-Engine Interactive Efficient Frontier Showcase (2D ECharts + 3D WebGL2) */}
-      <GlassCard variant="gold-accent" padding="md" className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <GlassCard id="efficient-frontier" padding="none" className="frontier-view">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold-primary)]" />
-              <span className="micro-label text-[var(--gold-primary)]">
-                DUAL-ENGINE FRONTIER VISUALIZATION
-              </span>
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                Markowitz 有效前沿与 3D 夏普效率地形
+                收益与风险前沿
               </h3>
               <StatusBadge tone="neutral" size="xs">
                 200 可行样本 · 38 阶前沿
               </StatusBadge>
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              点击 2D 前沿曲线任意点可即时采样权重，点击 3D 发光策略坐标柱可无缝切换量化引擎。
+              选择曲线上的点查看对应权重，切换到三维视图比较夏普比率。
             </p>
           </div>
 
@@ -1370,9 +1374,9 @@ export const PortfolioLabPage: React.FC = () => {
           >
             {(
               [
-                { id: '2d', label: '2D 精确前沿', icon: Compass },
+                { id: '2d', label: '2D 曲线', icon: Compass },
                 { id: '3d', label: '3D 曲面', icon: Box },
-                { id: 'split', label: '双擎并排', icon: Columns2 },
+                { id: 'split', label: '并排对照', icon: Columns2 },
               ] as const
             ).map((opt) => {
               const Icon = opt.icon;
@@ -1411,23 +1415,15 @@ export const PortfolioLabPage: React.FC = () => {
           )}
         >
           {(frontierDisplayMode === '2d' || frontierDisplayMode === 'split') && (
-            <div className="min-w-0 rounded-2xl bg-[var(--bg-inset)]/65 border border-[var(--border-subtle)] p-3 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="micro-label text-[var(--gold-primary)]">
-                    2D PRECISION FRONTIER
-                  </span>
-                  <span className="text-[11px] text-[var(--text-tertiary)]">
-                    Apache ECharts · 点击曲线探索帕累托最优
-                  </span>
-                </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex flex-wrap items-center gap-2.5 text-[10px] text-[var(--text-secondary)]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-[var(--risk-crimson)]" />
                     当前持仓
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[var(--gold-primary)]" />
+                    <span className="size-2 rounded-full" style={{ background: tokens.goldPrimary }} />
                     Max Sharpe
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -1477,9 +1473,8 @@ export const PortfolioLabPage: React.FC = () => {
           </span>
         </div>
       </GlassCard>
-
-      {/* Black-Litterman Interactive Macro Views Studio (6 Global Macro Views) */}
-      <GlassCard variant="default" padding="lg" className="space-y-5">
+      </div>
+      <GlassCard id="macro-views" variant="default" padding="none" className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
@@ -1491,7 +1486,7 @@ export const PortfolioLabPage: React.FC = () => {
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                Black-Litterman 全球宏观观点实时推演
+                宏观观点与配置变化
               </h3>
               <StatusBadge tone="sapphire" size="xs" dot>
                 已启用 {blResult.activeViewCount} / {blViews.length} 项观点
@@ -1502,7 +1497,7 @@ export const PortfolioLabPage: React.FC = () => {
               </StatusBadge>
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
-              拖动 6 大核心市场预期超额收益（-8% ~ +8%）与观点置信度（10% ~ 95%），实时解算 He-Litterman 贝叶斯后验期望收益与最优配置倾斜。
+              选择一个观点，调整预期收益和置信度，查看 Black-Litterman 权重变化。
             </p>
           </div>
 
@@ -1513,7 +1508,11 @@ export const PortfolioLabPage: React.FC = () => {
               leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
               onClick={handleResetBlViews}
             >
-              重置宏观观点
+              重置观点
+            </GoldButton>
+            <GoldButton variant="secondary" size="xs"
+              onClick={() => setActiveViewIndex(activeViewIndex === null ? 0 : null)}>
+              {activeViewIndex === null ? '逐项调整' : '展开全部'}
             </GoldButton>
             <GoldButton
               variant="primary"
@@ -1543,9 +1542,45 @@ export const PortfolioLabPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 6 Tactile Macro View Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {blViews.map((view) => {
+        <div className={activeViewIndex === null ? 'macro-compare' : 'macro-editor'}>
+          {activeViewIndex !== null && (
+            <div className="macro-picker">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" aria-label="切换宏观观点" className="w-full justify-between">
+                    <span className="truncate">{blViews[activeViewIndex]?.nameCn ?? '选择宏观观点'}</span>
+                    <ChevronDown data-icon="inline-end" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-[var(--radix-dropdown-menu-trigger-width)]">
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>切换宏观观点</DropdownMenuLabel>
+                    <DropdownMenuRadioGroup value={String(activeViewIndex)} onValueChange={v => setActiveViewIndex(Number(v))}>
+                      {blViews.map((item, index) => (
+                        <DropdownMenuRadioItem key={item.id} value={String(index)}>
+                          {item.nameCn}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+          {activeViewIndex !== null && (
+            <div className="macro-index" role="group" aria-label="选择宏观观点">
+              {blViews.map((item, i) => (
+                <button type="button" key={item.id} onClick={() => setActiveViewIndex(i)}
+                  aria-controls="macro-params" aria-pressed={activeViewIndex === i}>
+                  <span data-enabled={item.enabled} />
+                  <span>{item.nameCn}</span>
+                  <strong>{item.enabled ? formatPercent(item.expectedDelta, {showSign:true}) : '未启用'}</strong>
+                </button>
+              ))}
+            </div>
+          )}
+          {blViews.map((view, index) => {
+            if (activeViewIndex !== null && activeViewIndex !== index) return null;
             const primaryAssetId = view.longAssets[0]?.assetId ?? 'US_TECH';
             const primaryAsset = ASSET_MAP[primaryAssetId];
             const eqRet = blResult.equilibriumReturns[primaryAssetId] ?? primaryAsset.expectedReturn;
@@ -1554,15 +1589,8 @@ export const PortfolioLabPage: React.FC = () => {
             const accentColor = getAssetColor(primaryAssetId, theme);
 
             return (
-              <div
-                key={view.id}
-                className={cn(
-                  'rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between gap-3.5',
-                  view.enabled
-                    ? 'bg-[var(--bg-surface-2)]/90 border-[var(--border-gold)] shadow-[0_8px_24px_-14px_var(--gold-glow)]'
-                    : 'bg-[var(--bg-inset)]/65 border-[var(--border-subtle)] opacity-75 hover:opacity-100'
-                )}
-              >
+              <div key={view.id} id={activeViewIndex === null ? undefined : 'macro-params'}
+                className="macro-adjustment" data-enabled={view.enabled}>
                 {/* View Header + Enable Switch */}
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -1624,7 +1652,7 @@ export const PortfolioLabPage: React.FC = () => {
                     </button>
                   </div>
 
-                  <p className="text-[11px] leading-relaxed text-[var(--text-tertiary)] line-clamp-2">
+                  <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                     {view.descriptionCn}
                   </p>
                 </div>
@@ -1709,7 +1737,7 @@ export const PortfolioLabPage: React.FC = () => {
       </GlassCard>
 
       {/* Deep Institutional Diagnostics (2-Column: 10×10 Correlation Heatmap + Capital vs Risk Contribution) */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div id="risk-map" className="quant-split grid grid-cols-1 xl:grid-cols-2">
         {/* Left: 10×10 Asset Correlation Matrix Heatmap */}
         <GlassCard variant="default" padding="md" className="flex flex-col justify-between gap-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1839,7 +1867,7 @@ export const PortfolioLabPage: React.FC = () => {
       </div>
 
       {/* Institutional 10-Asset Weight & Posterior Comparison Matrix */}
-      <GlassCard variant="default" padding="md" className="space-y-4">
+      <GlassCard id="weight-matrix" variant="default" padding="none" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-[var(--gold-primary)]" />

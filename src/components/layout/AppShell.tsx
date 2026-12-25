@@ -62,24 +62,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
   return (
     <div className="min-h-dvh w-full max-w-[100vw] flex bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-clip">
       {/* Desktop Sticky Sidebar */}
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-      />
+      <Sidebar collapsed={sidebarCollapsed} />
 
       {/* Main Content Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar
           onOpenMobileMenu={() => setMobileDrawerOpen(true)}
           backendHealth={backendHealth}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         />
 
-        <main className="flex-1 w-full max-w-[1620px] mx-auto px-2.5 sm:px-6 xl:px-8 py-4 sm:py-6 pb-24 lg:pb-10 min-w-0">
+        <main className="workspace flex-1 w-full max-w-[1620px] mx-auto min-w-0" data-workspace={activePage}>
           {children}
         </main>
 
         {/* Fiduciary Compliance Footer */}
-        <footer className="hidden lg:block w-full max-w-[1620px] mx-auto px-6 xl:px-8 pb-6 pt-2">
+        <footer className="workspace-footer hidden lg:block w-full max-w-[1620px] mx-auto pb-6 pt-2">
           <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-tertiary)]">
             <span>
               Aurelia Wealth · 曜金智投 — 基于资本市场长期假设 (CMAs) 与机构量化模型测算，历史模拟表现不代表未来收益保证。
@@ -286,7 +285,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
       {/* Mobile Floating Glass Bottom Dock (< lg, 390px safe) */}
       <nav
         aria-label="移动端底部快捷导航"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/92 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        className="mobile-dock lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/92 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5 h-16 px-1">
           {mobileDockIds.map((id) => {

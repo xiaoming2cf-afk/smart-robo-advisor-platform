@@ -332,7 +332,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     }
 
     setUseFallback2D(false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = themeRef.current === 'dark' ? 1.18 : 1.06;
 
@@ -891,7 +891,9 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     const midVec = new THREE.Vector3();
     const ptOnCurve = new THREE.Vector3();
 
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
     const stepFrame = (dt: number) => {
+      if (quiet.matches) dt = 0;
       elapsed += dt;
       frameCount++;
       applyThemeMaterials(themeRef.current);
@@ -904,15 +906,15 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       camera.lookAt(0, -0.06, 0);
 
       // Core rotation
-      innerCoreMesh.rotation.y += 0.0028;
-      innerCoreMesh.rotation.x += 0.0012;
-      outerCageMesh.rotation.y -= 0.0016;
-      outerCageMesh.rotation.z += 0.0009;
-      dustField.rotation.y += 0.0006;
+      innerCoreMesh.rotation.y += dt * 0.168;
+      innerCoreMesh.rotation.x += dt * 0.072;
+      outerCageMesh.rotation.y -= dt * 0.096;
+      outerCageMesh.rotation.z += dt * 0.054;
+      dustField.rotation.y += dt * 0.036;
 
       // Orbital rings gentle precession
       orbitalRings.forEach((ring, idx) => {
-        ring.rotation.y += ringConfigs[idx].speed;
+        ring.rotation.y += ringConfigs[idx].speed * dt * 60;
       });
 
       // Update asset nodes dynamically from live portfolio weights
@@ -1102,9 +1104,12 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     // Synchronous initial paint for deterministic first-frame Playwright capture
     stepFrame(0.016);
 
+    let onScreen = true;
+    const inView = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; });
+    inView.observe(canvas);
     const tick = (now: number) => {
       animId = requestAnimationFrame(tick);
-      if (hidden) return;
+      if (hidden || !onScreen || now - lastTs < 30) return;
       const dt = Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
       stepFrame(dt);
@@ -1113,6 +1118,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
 
     return () => {
       cancelAnimationFrame(animId);
+      inView.disconnect();
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       canvas.removeEventListener('pointermove', handlePointerMove);
@@ -1134,8 +1140,9 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     if (!useFallback2D || !canvasRef.current) return;
     let raf = 0;
     let phase = 0;
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
     const loop = () => {
-      phase += 0.012;
+      if (!quiet.matches) phase += 0.012;
       if (canvasRef.current) {
         renderFallback2D(
           canvasRef.current,

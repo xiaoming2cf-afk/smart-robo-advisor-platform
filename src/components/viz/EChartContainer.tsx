@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import * as echarts from 'echarts';
 import type { ECElementEvent, ECharts, EChartsOption } from 'echarts';
 import {
@@ -46,6 +48,17 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
   onChartReady,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const stage = useRef<HTMLDivElement | null>(null);
+  const [isFull, setIsFull] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!document.fullscreenEnabled) return;
+    setCanExpand(true);
+    const update = () => setIsFull(!!stage.current && document.fullscreenElement === stage.current);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
   const chartRef = useRef<ECharts | null>(null);
   const rafRef = useRef<number | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -92,6 +105,7 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
     return {
       ...base,
       ...rawOption,
+      ...(reduced ? { animation: false } : {}),
       textStyle: {
         ...base.textStyle,
         ...(rawOption.textStyle ?? {}),
@@ -113,7 +127,7 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
       if (rect.width < 8 || rect.height < 8) return;
 
       if (!chartRef.current || chartRef.current.isDisposed()) {
-        const dpr = Math.min(window.devicePixelRatio || 2, 2);
+        const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
         const instance = echarts.init(el, undefined, {
           renderer: 'canvas',
           devicePixelRatio: dpr,
@@ -168,7 +182,7 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
         chartRef.current.resize({
           width: Math.floor(width),
           height: Math.floor(h),
-          animation: { duration: 160, easing: 'cubicOut' },
+          animation: { duration: 0 },
         });
       }
     });
@@ -207,12 +221,13 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
         setIsReady(true);
       }
     });
-  }, [option, theme, notMerge]);
+  }, [option, theme, notMerge, reduced]);
 
   const resolvedHeight =
     typeof height === 'number' ? `${height}px` : height;
 
   return (
+    <div className="visual-stage" ref={stage}>
     <div
       ref={containerRef}
       role="img"
@@ -226,6 +241,18 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
         ...style,
       }}
     />
+    {canExpand && (typeof height !== 'number' || height >= 200) && (
+      <button type="button" className="expand-visual"
+        aria-label={isFull ? '退出图表全屏' : '全屏查看图表'}
+        title={isFull ? '退出全屏' : '放大图表'}
+        onClick={() => {
+          const change = isFull ? document.exitFullscreen() : stage.current?.requestFullscreen();
+          change?.catch(() => setCanExpand(false));
+        }}>
+        {isFull ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+      </button>
+    )}
+    </div>
   );
 };
 

@@ -228,7 +228,8 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
 
   const [webglReady, setWebglReady] = useState(false);
   const [useFallback2D, setUseFallback2D] = useState(false);
-  const [autoDrift, setAutoDrift] = useState(true);
+  const [autoDrift, setAutoDrift] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [activeBeaconId, setActiveBeaconId] = useState<BeaconKind | null>(null);
   const [projectedBeacons, setProjectedBeacons] = useState<ProjectedBeacon[]>([]);
 
@@ -341,7 +342,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
 
     setUseFallback2D(false);
     const isDark = theme === 'dark';
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = isDark ? 1.15 : 1.04;
 
@@ -526,9 +527,9 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
       new THREE.MeshStandardMaterial({
         vertexColors: true,
         transparent: true,
-        opacity: isDark ? 0.76 : 0.72,
-        roughness: 0.38,
-        metalness: 0.24,
+        opacity: isDark ? 0.92 : 0.9,
+        roughness: 0.29,
+        metalness: 0.14,
         side: THREE.DoubleSide,
       })
     );
@@ -903,17 +904,22 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
 
     renderStep(0.016);
 
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen = true;
+    const inView = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; });
+    inView.observe(container);
     const tick = (now: number) => {
       animId = requestAnimationFrame(tick);
-      if (hidden) return;
+      if (hidden || !onScreen || now - lastTs < (isDragging ? 12 : 30)) return;
       const dt = Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
-      renderStep(dt);
+      renderStep(quiet.matches && !autoDriftRef.current ? 0 : dt);
     };
     animId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(animId);
+      inView.disconnect();
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       canvas.removeEventListener('pointerdown', onPointerDown);

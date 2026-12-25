@@ -1,3 +1,4 @@
+import { SectionIndex } from '@/components/layout/WorkspaceSections';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -24,6 +25,7 @@ import {
   adoptPortfolioApi,
   computePortfolioDigestHex,
   runQuantMlApi,
+  buildLocalQuantMlOverview,
 } from '@/services/enterpriseApi';
 import { useWealthStore } from '@/store/useWealthStore';
 import type { MarketRegime } from '@/types/agentsSim';
@@ -134,7 +136,11 @@ export const QuantMlLabPage: React.FC = () => {
 
   const [selectedTier, setSelectedTier] = useState<RiskTierCode>(initialTier);
   const [cvarCeilingPct, setCvarCeilingPct] = useState<number>(initialCvar);
-  const [data, setData] = useState<QuantMlOverviewResponse | null>(null);
+  const [data, setData] = useState<QuantMlOverviewResponse>(() => buildLocalQuantMlOverview({
+    risk_tier: initialTier,
+    max_cvar: -initialCvar / 100,
+    persona_id: activePersonaId,
+  }));
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAdopting, setIsAdopting] = useState<boolean>(false);
   const [volViewMode, setVolViewMode] = useState<'vol' | 'dcc'>('vol');
@@ -209,7 +215,7 @@ export const QuantMlLabPage: React.FC = () => {
   }, [selectedTier, cvarCeilingPct, activePersonaId, fetchQuantMl]);
 
   const canAdoptMeta = Boolean(
-    data &&
+    !isLoading && data.source === 'python-backend' &&
       data.allocation.allHardConstraintsPassed &&
       data.allocation.strategies.regime_meta.hardConstraintsPassed
   );
@@ -1258,9 +1264,8 @@ export const QuantMlLabPage: React.FC = () => {
       {/* Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="QUANTITATIVE ML · CONVEX OPTIMIZATION · WALK-FORWARD"
-        title="量化预测、凸优化与滚动回测台"
-        subtitle={`Bayesian+LightGBM 行为风险 · 因果高斯 HMM · Purged CV 收益预测 · GARCH+HAR-RV+DCC · CVXPY 硬 CVaR 约束 · 受托账户：${persona.nameCn}`}
+        title="量化回测"
+        subtitle={`${persona.nameCn} · 对照市场状态、风险预测和策略表现，查看约束是否满足。`}
         badge={
           <StatusBadge
             tone={data?.source === 'python-backend' ? 'emerald' : 'gold'}
@@ -1269,10 +1274,10 @@ export const QuantMlLabPage: React.FC = () => {
             pulse={data?.source === 'python-backend'}
           >
             {data?.source === 'python-backend'
-              ? `Python Quant ML Live · ${data.computeTimeMs}ms`
+              ? `后端测算 · ${data.computeTimeMs}ms`
               : isLoading
-                ? '正在同步量化求解器...'
-                : 'Local Quant Snapshot'}
+                ? '本地预览 · 正在同步'
+                : '本地试算'}
           </StatusBadge>
         }
         action={
@@ -1284,7 +1289,7 @@ export const QuantMlLabPage: React.FC = () => {
               leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
               onClick={handleRecomputeCvxpy}
             >
-              重算 CVXPY 硬约束优化
+              重新优化
             </GoldButton>
             <GoldButton
               variant="primary"
@@ -1294,16 +1299,19 @@ export const QuantMlLabPage: React.FC = () => {
               leftIcon={<CheckCircle2 className="h-4 w-4" />}
               onClick={() => void handleAdoptMetaWeights()}
             >
-              采纳为目标配置方案（非实盘交易）
+              采纳模拟目标配置
             </GoldButton>
           </>
         }
       />
 
-      {/* Live Stack Versions & Solver Control Bar */}
-      <GlassCard variant="elevated" padding="md" className="space-y-4">
-        {/* Stack Telemetry Pills */}
+      <SectionIndex links={[
+        {id:'quant-input', label:'风险参数'}, {id:'quant-forecast', label:'市场与预测'},
+        {id:'quant-vol',label:'波动与行为'}, ...(data ? [{id:'quant-models',label:'策略比较'}] : []),
+      ]} />
+      <GlassCard id="quant-input" variant="default" padding="none" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
+          <details className="solver-details"><summary>求解器与模型版本</summary>
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge tone="gold" size="xs" icon={<Cpu className="h-3 w-3" />} className="num-tabular">
               CVXPY {data?.stackVersions.cvxpy ?? '1.10.0'} {data?.stackVersions.solver ?? 'CLARABEL'}
@@ -1320,7 +1328,7 @@ export const QuantMlLabPage: React.FC = () => {
             <StatusBadge tone="neutral" size="xs">
               DCC-GARCH + Ledoit-Wolf PSD
             </StatusBadge>
-          </div>
+          </div></details>
 
           {metaAllocation && (
             <StatusBadge
@@ -1329,13 +1337,13 @@ export const QuantMlLabPage: React.FC = () => {
               dot
               className="num-tabular"
             >
-              实测 CVaR {(metaAllocation.cvar95 * 100).toFixed(2)}% ≤ 上限 −{cvarCeilingPct.toFixed(1)}%
+              {data.source === 'python-backend' ? '测算' : '预览'} CVaR {(metaAllocation.cvar95 * 100).toFixed(2)}% · 设定值 −{cvarCeilingPct.toFixed(1)}%
             </StatusBadge>
           )}
         </div>
 
         {/* Risk Tier Selector + Hard 95% CVaR Ceiling Slider */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3 border-t border-[var(--border-subtle)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-1.5">
             <div className="micro-label">RISK TIER · 风险等级约束</div>
             <div
@@ -1408,14 +1416,14 @@ export const QuantMlLabPage: React.FC = () => {
       </GlassCard>
 
       {/* 4-KPI Institutional Quant Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div className="reading-metrics">
         <KpiMetric
           eyebrow="WALK-FORWARD SHARPE"
           label="元配置器样本外夏普"
           value={Number((metaWfStats?.sharpe ?? 1.45).toFixed(2))}
           format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
           delta={`${sharpeDeltaVsBench >= 0 ? '+' : ''}${sharpeDeltaVsBench.toFixed(2)} vs 60/40`}
-          deltaLabel="156 周实盘滚动"
+          deltaLabel="滚动回测"
           deltaTone="positive"
           tooltip={{ term: 'sharpe' }}
           icon={<Target className="h-4 w-4" />}
@@ -1426,7 +1434,7 @@ export const QuantMlLabPage: React.FC = () => {
           label="防过拟合检验 DSR"
           value={Number((metaWfStats?.deflatedSharpeRatio ?? 0.965).toFixed(3))}
           format={{ minimumFractionDigits: 3, maximumFractionDigits: 3 }}
-          delta="多重检验显著"
+          delta="校正后夏普"
           deltaLabel="Bailey-López de Prado"
           deltaTone="positive"
           icon={<Sparkles className="h-4 w-4" />}
@@ -1450,16 +1458,16 @@ export const QuantMlLabPage: React.FC = () => {
           value={Math.round((data?.allocation.constraintSatisfactionRate ?? 1) * 100)}
           suffix="%"
           format={{ maximumFractionDigits: 0 }}
-          delta="100% PASS"
+          delta={data.allocation.allHardConstraintsPassed ? '通过' : '待调整'}
           deltaLabel="边界 + 权重和 + CVaR"
-          deltaTone="positive"
+          deltaTone={data.allocation.allHardConstraintsPassed ? 'positive' : 'negative'}
           tooltip={{ term: 'cvar' }}
           icon={<ShieldCheck className="h-4 w-4" />}
         />
       </div>
 
       {/* 2-Col Forecasting Grid: Causal Gaussian HMM + Purged CV Return Forecast */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div id="quant-forecast" className="quant-split grid grid-cols-1 xl:grid-cols-2">
         {/* Left: Causal Gaussian HMM + Markov Regime Timeline */}
         <GlassCard variant="default" padding="md" className="flex flex-col justify-between gap-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1471,10 +1479,10 @@ export const QuantMlLabPage: React.FC = () => {
                 </span>
               </div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                因果高斯 HMM 市场体制识别与转移矩阵
+                市场状态与转移概率
               </h3>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                仅使用前向过滤概率 P(sₜ | Fₜ) 与滞后防抖，杜绝全样本平滑未来函数泄漏。
+                以当期及此前的数据估计下一阶段的市场状态。
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -1648,7 +1656,7 @@ export const QuantMlLabPage: React.FC = () => {
       </div>
 
       {/* 2-Col Risk & Volatility Grid: GARCH/HAR-RV/DCC + Bayesian/LightGBM Behavioral Risk Profiler */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div id="quant-vol" className="quant-split grid grid-cols-1 xl:grid-cols-2">
         {/* Left: GARCH(1,1) + HAR-RV Volatility & DCC-GARCH Dynamic Correlation */}
         <GlassCard variant="default" padding="md" className="flex flex-col justify-between gap-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1936,7 +1944,7 @@ export const QuantMlLabPage: React.FC = () => {
 
       {/* Strategy Comparison: CVXPY Hard-CVaR vs HRP vs Regime Meta-Allocator */}
       {data && (
-        <GlassCard variant="gold-accent" padding="lg" className="space-y-5">
+        <GlassCard id="quant-models" variant="gold-accent" padding="none" className="space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1">

@@ -80,6 +80,7 @@ import type {
 function applyThemeToDocument(theme: ThemeMode): void {
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('aurelia-appearance', theme); } catch { /* Storage may be disabled. */ }
   }
 }
 
@@ -416,7 +417,9 @@ function buildPersonaState(personaId: PersonaId) {
 }
 
 const initialPersonaState = buildPersonaState('affluent-growth');
-applyThemeToDocument('dark');
+const initialTheme: ThemeMode =
+  typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+applyThemeToDocument(initialTheme);
 
 type PersonaSlice = ReturnType<typeof buildPersonaState>;
 const personaStateCache: Partial<Record<PersonaId, PersonaSlice>> = {
@@ -464,7 +467,7 @@ function extractPersonaSlice(state: WealthStoreState): PersonaSlice {
 }
 
 export const useWealthStore = create<WealthStoreState>((set, get) => ({
-  theme: 'dark',
+  theme: initialTheme,
   currency: 'CNY',
   activePage: 'cockpit',
   copilotOpen: false,
@@ -1556,7 +1559,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
 
     // Build real multi-turn conversation history (excluding welcome card without user prompt)
     const history = state.copilotMessages
-      .filter((m) => m.role === 'user' || (m.role === 'assistant' && !m.id.startsWith('welcome-')))
+      .filter((m) => m.role === 'user' || (m.role === 'assistant' && !/^(?:cio-)?welcome-/.test(m.id)))
       .slice(-12)
       .map((m) => ({
         role: m.role,

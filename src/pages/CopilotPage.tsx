@@ -550,7 +550,8 @@ export const CopilotPage: React.FC = () => {
   const persona = PERSONA_MAP[activePersonaId];
 
   useEffect(() => {
-    feedEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const feed = feedEndRef.current?.parentElement;
+    if (feed) feed.scrollTo({ top: feed.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
   }, [copilotMessages.length, pendingPrompt]);
 
   // T030: Clear unsent draft & pending bubble immediately when switching household/persona
@@ -665,9 +666,8 @@ export const CopilotPage: React.FC = () => {
       {/* Page Header */}
       <SectionHeader
         editorial
-        eyebrow="LOCAL QWEN3.5-4B ADVISORY WORKSPACE"
-        title="投顾对话 · 本地模型与确定性工具协同"
-        subtitle="咨询组合风险与配置，或按付款时间和到账状态试算资金缺口。"
+        title="投顾对话"
+        subtitle="讨论持仓、风险和目标，或用资金试算核对一笔付款。"
         badge={
           (() => {
             const lastAssistant = [...copilotMessages]
@@ -703,38 +703,28 @@ export const CopilotPage: React.FC = () => {
               rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
               onClick={() => setActivePage('agent-council')}
             >
-              启动 5-Agent 投研室
+              投研讨论
             </GoldButton>
           </>
         }
       />
 
       {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="advisor-grid">
         {/* LEFT / MAIN CONVERSATIONAL ADVISORY STREAM */}
-        <div className="xl:col-span-8 min-w-0 flex flex-col">
+        <div className="min-w-0 flex flex-col">
           <GlassCard
             variant="elevated"
             padding="none"
-            className="flex flex-col overflow-hidden min-h-[640px] lg:min-h-[700px]"
+            className="advisory-stream"
           >
-            {/* Stream Header */}
-            <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/70 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="h-2 w-2 rounded-full bg-[var(--alpha-emerald)] shrink-0" />
-                <span className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] truncate">
-                  私人银行投研对话流 · {persona.nameCn}（{riskDnaResult.tierCode}）
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-[var(--text-tertiary)]">
-                <span className="num-tabular">{copilotMessages.length} 条记录</span>
-                <span>·</span>
-                <span>{ENGINE_LABEL_MAP[activeEngine]}</span>
-              </div>
+            <div className="conversation-byline">
+              <span>{persona.nameCn} · {riskDnaResult.tierCode}</span>
+              <span>{ENGINE_LABEL_MAP[activeEngine]}</span>
             </div>
 
             {/* Messages Feed */}
-            <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-5 space-y-5 max-h-[680px]">
+            <div className="conversation-feed">
               {copilotMessages.map((msg) =>
                 msg.role === 'user' ? (
                   <motion.div
@@ -756,6 +746,21 @@ export const CopilotPage: React.FC = () => {
                       <User className="h-4 w-4" />
                     </div>
                   </motion.div>
+                ) : /^(?:cio-)?welcome-/.test(msg.id) ? (
+                  <div className="conversation-start" key={msg.id}>
+                    {copilotMessages.length === 1 && (
+                      <>
+                        <Sparkles aria-hidden="true" />
+                        <h3>{persona.nameCn}，今天想了解什么？</h3>
+                        <p>可以从当前持仓出发，也可以告诉我最近有哪些变化。</p>
+                      </>
+                    )}
+                    <details>
+                      <summary>查看当前组合简报</summary>
+                      <AssistantAdvisoryCard message={msg} onExecuteAction={handleExecuteAction}
+                        onOpenAgentCouncil={() => setActivePage('agent-council')} />
+                    </details>
+                  </div>
                 ) : (
                   <AssistantAdvisoryCard
                     key={msg.id}
@@ -766,20 +771,8 @@ export const CopilotPage: React.FC = () => {
                 ),
               )}
 
-              {/* Optimistic User Bubble + Live Typing Indicator */}
               {pendingPrompt && (
                 <>
-                  <div className="flex items-start justify-end gap-3">
-                    <div className="max-w-[86%] sm:max-w-[78%] rounded-2xl rounded-tr-md bg-[var(--gold-wash)] border border-[var(--border-gold)] px-4 py-3">
-                      <p className="text-[13.5px] leading-relaxed text-[var(--text-primary)]">
-                        {pendingPrompt}
-                      </p>
-                    </div>
-                    <div className="mt-1 h-8 w-8 shrink-0 rounded-xl bg-[var(--bg-surface-3)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)]">
-                      <User className="h-4 w-4" />
-                    </div>
-                  </div>
-
                   <div
                     className="flex items-start gap-3"
                     aria-live="polite"
@@ -795,7 +788,7 @@ export const CopilotPage: React.FC = () => {
                         <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold-primary)] animate-bounce [animation-delay:240ms]" />
                       </div>
                       <span className="text-xs text-[var(--text-secondary)]">
-                        Aurelia CIO 正在穿透协方差矩阵 Σ 与实时持仓归因...
+                      正在核对持仓与工具结果…
                       </span>
                     </div>
                   </div>
@@ -805,16 +798,9 @@ export const CopilotPage: React.FC = () => {
               <div ref={feedEndRef} />
             </div>
 
-            {/* Quick-Prompt Chips & Composer */}
-            <div className="p-4 sm:p-5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-1)]/85 space-y-3.5">
-              {/* Tailored Quick-Prompt Chips */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="micro-label text-[var(--gold-primary)]">
-                    LIVE PORTFOLIO QUICK PROMPTS · 点击即时穿透分析
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
+            <div className="chat-compose">
+              <div className="starter-prompts">
+                <div className="flex flex-wrap gap-2">
                   {TAILORED_QUICK_PROMPTS.map((chip) => (
                     <button
                       key={chip.id}
@@ -823,10 +809,7 @@ export const CopilotPage: React.FC = () => {
                       onClick={() => submitPrompt(chip.prompt)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface-2)] hover:border-[var(--border-gold)] hover:bg-[var(--gold-wash)]/55 px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all disabled:opacity-50"
                     >
-                      <span className="text-[10px] font-semibold text-[var(--gold-primary)]">
-                        {chip.tag}
-                      </span>
-                      <span className="truncate">{chip.label}</span>
+                      <span className="truncate">{chip.tag}</span>
                     </button>
                   ))}
                 </div>
@@ -846,7 +829,7 @@ export const CopilotPage: React.FC = () => {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleComposerKeyDown}
-                    placeholder="向虚拟 CIO 提问：如“诊断当前持仓风险与漂移”、“对比我的组合与风险平价”、“测算 TLH 可节税空间”..."
+                    placeholder="描述你的问题，例如这次回撤会影响我的购房计划吗？"
                     aria-label="输入 AI 投顾咨询问题"
                     className="w-full resize-none rounded-xl bg-[var(--bg-inset)] border border-[var(--border-default)] focus:border-[var(--border-gold-strong)] px-3.5 py-2.5 text-xs sm:text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none leading-relaxed"
                   />
@@ -864,31 +847,21 @@ export const CopilotPage: React.FC = () => {
               </form>
               <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
                 <span>Enter 快速发送 · Shift+Enter 换行</span>
-                <span>所有回复均锚定当前实时账户量化状态</span>
+                <span>本地投顾助手</span>
               </div>
             </div>
           </GlassCard>
         </div>
 
         {/* RIGHT CONTEXT TELEMETRY RAIL */}
-        <div className="xl:col-span-4 min-w-0 space-y-5">
+        <div className="advisor-context">
           {/* Live Context Telemetry Card */}
           <GlassCard variant="gold-accent" padding="md" className="space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="micro-label text-[var(--gold-primary)]">
-                  LIVE CONTEXT TELEMETRY
+                  <h3 className="text-lg font-semibold">当前账户</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">本次对话参考的组合信息</p>
                 </div>
-                <h3 className="mt-1 text-[15px] font-semibold text-[var(--text-primary)]">
-                  AI 投顾实时感知上下文
-                </h3>
-                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                  以下实时量化数据正作为 CIO 推理的唯一事实底座
-                </p>
-              </div>
-              <StatusBadge tone="emerald" size="xs" dot pulse>
-                Synced
-              </StatusBadge>
             </div>
 
             {/* Active Persona Identity */}
@@ -912,7 +885,7 @@ export const CopilotPage: React.FC = () => {
             </div>
 
             {/* 6 Core Grounding Numbers */}
-            <div className="grid grid-cols-2 gap-2.5">
+              <div className="advisory-figures">
               <div className="rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] p-3">
                 <div className="text-[10px] text-[var(--text-tertiary)]">
                   受托总资产 (AUM)

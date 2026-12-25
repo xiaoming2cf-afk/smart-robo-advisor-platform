@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import NumberFlow from '@number-flow/react';
+import { WealthOverview } from '@/components/overview/WealthOverview';
 import { motion } from 'motion/react';
 import type { EChartsOption } from 'echarts';
 import {
@@ -23,7 +23,6 @@ import { cn, LUXURY_EASE } from '@/lib/cn';
 import {
   ASSETS,
   ASSET_MAP,
-  CLIENT_PERSONAS,
   HISTORICAL_NAV_SERIES,
   PERSONA_MAP,
   TRADITIONAL_ACTIVE_TER,
@@ -160,41 +159,10 @@ const STAGGER_ITEM = {
   },
 };
 
-function getExecutiveGreeting(personaId: PersonaId, nameCn: string): {
-  salutation: string;
-  note: string;
-} {
-  switch (personaId) {
-    case 'hnw-private':
-      return {
-        salutation: `尊享私人银行席位 · ${nameCn}先生`,
-        note: '跨周期全球家族财富配置与跨境税务 Alpha 实时监测中',
-      };
-    case 'retirement-preservation':
-      return {
-        salutation: `稳健永续受托账户 · ${nameCn}女士`,
-        note: '低波防御压舱石与抗通胀退休现金流护航系统运行正常',
-      };
-    case 'nextgen-global':
-      return {
-        salutation: `全球核心-卫星账户 · ${nameCn}`,
-        note: '长久期复利引擎与全天候纪律再平衡模块已同步至最新市场状态',
-      };
-    case 'affluent-growth':
-    default:
-      return {
-        salutation: `私人财富指挥台 · ${nameCn}`,
-        note: '瑞士买方信义纪律驱动，实时守护您的多目标全球复利轨迹',
-      };
-  }
-}
-
 export const CockpitPage: React.FC = () => {
   const theme = useWealthStore((s) => s.theme);
   const currency = useWealthStore((s) => s.currency);
-  const toggleCurrency = useWealthStore((s) => s.toggleCurrency);
   const activePersonaId = useWealthStore((s) => s.activePersonaId);
-  const switchPersona = useWealthStore((s) => s.switchPersona);
   const activeEngine = useWealthStore((s) => s.activeEngine);
   const totalCapital = useWealthStore((s) => s.totalCapital);
   const currentWeights = useWealthStore((s) => s.currentWeights);
@@ -403,12 +371,10 @@ export const CockpitPage: React.FC = () => {
   }, []);
 
   const persona = PERSONA_MAP[activePersonaId];
-  const greeting = getExecutiveGreeting(activePersonaId, persona.nameCn);
   const chartTokens = getChartTheme(theme);
   const currencyFactor = currency === 'USD' ? 1 / USD_CNY_RATE : 1;
   const currencySym = currency === 'USD' ? '$' : '¥';
 
-  const displayCapital = Math.round(totalCapital * currencyFactor);
 
   // Live risk contributions for 3D constellation raycaster HUD & focused readout
   const currentRiskContributions = useMemo(
@@ -1000,16 +966,6 @@ export const CockpitPage: React.FC = () => {
         ? '轻度偏离'
         : '均衡健康';
 
-  const handleQuickPersonaSwitch = (id: PersonaId) => {
-    if (id === activePersonaId) return;
-    switchPersona(id);
-    setFocusedAssetId(null);
-    const next = PERSONA_MAP[id];
-    toast.success(`已切换示范客群：${next.nameCn}`, {
-      description: `${next.segmentCn} · 3D 资本星图与净值指标已实时刷新`,
-    });
-  };
-
   const handleCreateNewHousehold = async () => {
     setCreatingHousehold(true);
     try {
@@ -1065,21 +1021,162 @@ export const CockpitPage: React.FC = () => {
     { id: 'blank_missing', labelCn: '空白/信息缺失' },
   ];
 
+  const moveTo = (id: string) => document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start',
+  });
+
   return (
-    <motion.div
-      variants={STAGGER_CONTAINER}
-      initial="hidden"
-      animate="show"
-      className="space-y-5 xl:space-y-6 min-w-0"
-    >
+    <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="show" className="overview-page min-w-0">
+      <WealthOverview
+        change={currencyFactor}
+        daily={navAnalytics.dailyPct}
+        cumulative={navAnalytics.cumulativeRet}
+        floating={holdingsPnl.unrealizedPnlCny}
+        slices={allocationBuckets}
+        exportStatement={handleDownloadStatementCsv}
+        onPlan={() => moveTo('savings-schedule')}
+        onBills={() => moveTo('bill-schedule')}
+        onDetails={() => moveTo('performance-detail')}
+        planAmount={persistedPlan ? persistedPlan.amount_fen / 100 : autoSavingsPlan.monthlyAmountCny}
+        planNote={isPlanPaused ? '计划已暂停' : autoSavingsPlan.skippedNext ? '已跳过下期' :
+          (persistedPlan?.next_scheduled_date ?? autoSavingsPlan.nextRunDate) + ' · 下期定投'}
+        billNote={!backendConnected && !accountSnapshot ? '连接账本后查看' : nextConfirmedBill
+          ? nextConfirmedBill.purpose : '暂无待付账单'}
+        billAmount={nextConfirmedBill
+          ? formatCurrency(nextConfirmedBill.amount_fen / 100 * currencyFactor, { currency, decimals: 2 }) : '—'}
+        driftNote={rebalancePlan.breachedCount ? `${rebalancePlan.breachedCount} 项触发再平衡阈值` : driftStatusLabel}
+        constellation={<div className="orbit-preview">
+            {/* Quick Camera / Asset Focus Controls */}
+            <div className="flex items-center gap-1 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setFocusedAssetId(null)}
+                className={cn(
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium transition-colors',
+                  focusedAssetId === null
+                    ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
+                    : 'bg-[var(--bg-inset)] text-[var(--text-tertiary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
+                )}
+                title="复位全景轨道视角"
+              >
+                <RefreshCw className="h-2.5 w-2.5" />
+                全景
+              </button>
+              {constellationFocusAssets.map((a) => {
+                const selected = focusedAssetId === a.id;
+                const dotColor = getAssetColor(a.id, theme, a.index);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() =>
+                      setFocusedAssetId((prev) => (prev === a.id ? null : a.id))
+                    }
+                    className={cn(
+                      'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] num-tabular font-medium transition-colors',
+                      selected
+                        ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
+                        : 'bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--border-default)]',
+                    )}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: dotColor }}
+                    />
+                    {a.ticker}
+                  </button>
+                );
+              })}
+            </div>
+          {/* WebGL2 3D Multi-Asset Capital Constellation */}
+          <div className="relative flex-1 min-h-[195px] flex items-center">
+            <CapitalConstellation3D
+              weights={currentWeights}
+              targetWeights={targetWeights}
+              riskContributions={currentRiskContributions}
+              theme={theme}
+              height={isCompactViewport ? 240 : 211}
+              selectedAssetId={focusedAssetId}
+              onSelectAsset={(id) =>
+                setFocusedAssetId((prev) => (prev === id ? null : id))
+              }
+              className="rounded-none"
+            />
+          </div>
+
+          {/* Bottom Focused Asset Telemetry Strip */}
+          <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]/65 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <Crosshair className="h-3.5 w-3.5 text-[var(--gold-primary)] shrink-0" />
+              <span
+                className="h-2 w-2 rounded-full shrink-0"
+                style={{
+                  backgroundColor: getAssetColor(
+                    activeFocusedAsset.def.id,
+                    theme,
+                    activeFocusedAsset.def.index,
+                  ),
+                }}
+              />
+              <span className="font-semibold text-[var(--text-primary)] truncate">
+                {activeFocusedAsset.def.shortNameCn}
+              </span>
+              <span className="num-tabular text-[var(--gold-primary)] font-medium">
+                {activeFocusedAsset.def.ticker}
+              </span>
+              <span className="hidden sm:inline text-[var(--text-tertiary)]">
+                · 权重{' '}
+                <strong className="num-tabular text-[var(--text-primary)]">
+                  {(activeFocusedAsset.currW * 100).toFixed(1)}%
+                </strong>
+                {' / '}风险贡献{' '}
+                <strong className="num-tabular text-[var(--text-primary)]">
+                  {(activeFocusedAsset.rc * 100).toFixed(1)}%
+                </strong>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={cn(
+                  'num-tabular px-1.5 py-0.5 rounded-md text-[10px] font-semibold',
+                  Math.abs(activeFocusedAsset.drift) >= driftThreshold
+                    ? 'bg-[var(--drift-amber-soft)] text-[var(--drift-amber)]'
+                    : 'bg-[var(--bg-surface-3)] text-[var(--text-secondary)]',
+                )}
+              >
+                偏离{' '}
+                {formatPercent(activeFocusedAsset.drift, {
+                  decimals: 1,
+                  showSign: true,
+                })}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivePage('assets')}
+                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--gold-primary)] hover:text-[var(--gold-bright)] transition-colors"
+              >
+                穿透
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+        </div>}
+      />
+      <section className="overview-ledger">
+        <div className="overview-heading"><h2>账户与计划</h2>
+          <button onClick={() => setActivePage('risk-dna')} className="inline-flex items-center gap-2 text-sm text-primary">
+            {persona.nameCn} · {riskDnaResult.tierCode} {riskDnaResult.tierNameCn}<ArrowRight size={15} />
+          </button>
+        </div>
       {/* U8: 今日行动一句话结论 + 自动计划快控（先停一下）+ 6 个可重置隔离演示起点 */}
       <motion.section variants={STAGGER_ITEM} className="min-w-0 space-y-3">
-        <GlassCard variant="gold-accent" padding="md" className="space-y-3">
+        <GlassCard id="savings-schedule" variant="gold-accent" padding="md" className="space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="micro-label text-[var(--gold-primary)]">
-                  TODAY&apos;S ACTION · 今日行动一句话结论
+                  下一步安排
                 </span>
                 <StatusBadge tone="sapphire" size="xs">
                   {accountScope === 'personal' ? '个人账户独立可用' : '已授权家庭范围'}
@@ -1098,12 +1195,12 @@ export const CockpitPage: React.FC = () => {
               >
                 {todayHeadlineCn}
               </p>
-              <div className="text-[11px] text-[var(--text-tertiary)] flex flex-wrap gap-x-3 gap-y-1">
+              <div className="text-xs text-[var(--text-tertiary)] flex flex-wrap gap-x-3 gap-y-1">
                 <span>
-                  点击「先停一下」将取消：下期未扣款计划（{formatCurrency((persistedPlan ? persistedPlan.amount_fen / 100 : autoSavingsPlan.monthlyAmountCny), { currency })}）
+                  暂停会取消下期未扣款计划（{formatCurrency((persistedPlan ? persistedPlan.amount_fen / 100 : autoSavingsPlan.monthlyAmountCny), { currency })}）
                 </span>
                 <span>
-                  仍在途不受影响：{formatCurrency(
+                  不受影响的在途金额 {formatCurrency(
                     persistedPlan
                       ? persistedPlan.occurrences
                           .filter((o) => o.state === 'IN_FLIGHT' || o.state === 'SUBMITTED')
@@ -1113,18 +1210,18 @@ export const CockpitPage: React.FC = () => {
                   )}
                 </span>
                 <span>
-                  是否补扣：{(persistedPlan?.allow_catchup ?? autoSavingsPlan.catchUpAllowed) ? '允许补扣' : '不自动补扣'}
+                  补扣规则 {(persistedPlan?.allow_catchup ?? autoSavingsPlan.catchUpAllowed) ? '允许补扣' : '不自动补扣'}
                 </span>
                 {persistedPlan && (
                   <span className="num-tabular text-[var(--alpha-emerald)]">
-                    SQLite 计划 {persistedPlan.plan_id}
+                    计划编号 {persistedPlan.plan_id}
                   </span>
                 )}
               </div>
               {lastPauseReceipt && (
                 <div
                   data-testid="pause-receipt-summary"
-                  className="text-[10.5px] num-tabular text-[var(--gold-primary)] bg-[var(--bg-inset)]/70 border border-[var(--border-gold)]/50 rounded-lg px-2.5 py-1 inline-flex flex-wrap gap-x-2.5"
+                  className="text-xs num-tabular text-[var(--gold-primary)] bg-[var(--bg-inset)]/70 border border-[var(--border-gold)]/50 rounded-lg px-2.5 py-1 inline-flex flex-wrap gap-x-2.5"
                 >
                   <span>已取消期次：{lastPauseReceipt.cancelled_occurrence_ids.length}</span>
                   <span>保留在途：{lastPauseReceipt.in_flight_occurrence_ids.length}</span>
@@ -1185,7 +1282,7 @@ export const CockpitPage: React.FC = () => {
           </div>
 
           {followups.length > 0 && (
-            <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+            <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2 text-xs text-[var(--text-tertiary)]">
               <span>复访观察窗：</span>
               {followups.map((f) => (
                 <StatusBadge
@@ -1202,8 +1299,8 @@ export const CockpitPage: React.FC = () => {
 
           {/* 6 Resettable Isolated Demo Starting Points */}
           <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10.5px] text-[var(--text-tertiary)] mr-1">
-              可重置隔离起点：
+            <span className="text-xs text-[var(--text-tertiary)] mr-1">
+              切换演示场景
             </span>
             {DEMO_SEEDS.map((seed) => {
               const active = activeDemoSeed === seed.id;
@@ -1217,7 +1314,7 @@ export const CockpitPage: React.FC = () => {
                     toast.info(`已重置隔离起点：${seed.labelCn}`);
                   }}
                   className={cn(
-                    'rounded-lg px-2 py-1 text-[10.5px] font-medium border transition-colors',
+                    'rounded-lg px-2 py-1 text-xs font-medium border transition-colors',
                     active
                       ? 'bg-[var(--gold-wash)] border-[var(--border-gold-strong)] text-[var(--gold-primary)]'
                       : 'bg-[var(--bg-surface-2)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-gold)]'
@@ -1231,14 +1328,14 @@ export const CockpitPage: React.FC = () => {
         </GlassCard>
 
         {/* T027 / U0.07: Strictly Honest Upcoming Rigid Bills Strip */}
-        <GlassCard variant="default" padding="md" className="space-y-3">
+        <GlassCard id="bill-schedule" variant="default" padding="md" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="micro-label text-[var(--gold-primary)]">
-                CASH CALENDAR &amp; RIGID BILLS · 账本时点 {clockAt.slice(0, 10)}
+                账本时点 {clockAt.slice(0, 10)}
               </div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                即将到期刚性账单与资金缺口（按后端账本真实状态展示）
+                刚性账单与资金缺口
               </h2>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -1269,7 +1366,7 @@ export const CockpitPage: React.FC = () => {
               data-testid="bills-offline-state"
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]/70 p-3 text-xs text-[var(--text-secondary)]"
             >
-              离线（仅查看缓存时点）— 当前未连接后端账本，不虚构示范账单或零缺口。
+              连接账本后可查看刚性支出及付款缺口。
             </div>
           ) : realBills.length === 0 ? (
             <div
@@ -1320,13 +1417,13 @@ export const CockpitPage: React.FC = () => {
                         {gapBadgeText}
                       </StatusBadge>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] num-tabular text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs num-tabular text-[var(--text-secondary)]">
                       <span>金额：{formatFenToYuan(bill.amount_fen)}</span>
                       <span>
                         到期：{bill.due_at ?? (bill.due_month ? `第${bill.due_month}个月` : '待补充')}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-tertiary)]">
                       <span className="truncate">来源：{bill.source ?? '客户已确认事实'}</span>
                       <span className="text-[var(--gold-primary)] shrink-0 inline-flex items-center gap-0.5">
                         直达处理 <ArrowRight className="h-3 w-3" />
@@ -1339,182 +1436,11 @@ export const CockpitPage: React.FC = () => {
           )}
         </GlassCard>
       </motion.section>
-      {/* =====================================================================
-          1. HERO SPLIT SHOWCASE (7:5 Golden Ratio on Desktop)
-          Left: Executive Net Worth, Metrics Strip & Live Drift Warning Ribbon
-          Right: Three.js WebGL2 CapitalConstellation3D in Floating Glass Frame
-         ===================================================================== */}
-      <motion.section
-        variants={STAGGER_ITEM}
-        className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch"
-      >
-        {/* LEFT 7-COL: Executive Net Worth Showcase */}
-        <GlassCard
-          variant="gold-accent"
-          padding="lg"
-          className="xl:col-span-7 flex flex-col justify-between gap-5 min-w-0"
-        >
-          {/* Editorial Greeting & Persona Strip */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold-primary)] shrink-0" />
-                <span className="micro-label text-[var(--gold-primary)]">
-                  AURELIA EXECUTIVE COCKPIT
-                </span>
-                <StatusBadge tone="gold" size="xs" className="num-tabular">
-                  {ENGINE_META[activeEngine].badge}
-                </StatusBadge>
-                <button
-                  type="button"
-                  onClick={() => setActivePage('risk-dna')}
-                  className="inline-flex"
-                  title="查看完整行为金融 Risk DNA 画像"
-                >
-                  <StatusBadge
-                    tone="neutral"
-                    size="xs"
-                    className="num-tabular hover:border-[var(--border-gold)] transition-colors"
-                  >
-                    {riskDnaResult.tierCode} {riskDnaResult.tierNameCn} ·{' '}
-                    {riskDnaResult.score}分
-                  </StatusBadge>
-                </button>
-              </div>
-
-              {/* Compact 4-Persona Quick Pills */}
-              <div className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] p-0.5 max-w-full overflow-x-auto">
-                {CLIENT_PERSONAS.map((p) => {
-                  const active = p.id === activePersonaId;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => handleQuickPersonaSwitch(p.id)}
-                      className={cn(
-                        'px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all',
-                        active
-                          ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
-                          : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] border border-transparent',
-                      )}
-                    >
-                      {p.nameCn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <h1 className="font-editorial text-2xl sm:text-[30px] font-semibold leading-[1.16] text-[var(--text-primary)]">
-                {greeting.salutation}
-              </h1>
-              <p className="mt-1 text-xs sm:text-[13px] text-[var(--text-secondary)]">
-                {greeting.note}
-              </p>
-            </div>
-          </div>
-
-          {/* Total AUM Animated NumberFlow + Cumulative Return & Today's P&L */}
-          <div className="rounded-2xl bg-[var(--bg-inset)]/75 border border-[var(--border-subtle)] p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="micro-label">
-                    受托资产总净值 · TOTAL AUM ({currency})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={toggleCurrency}
-                    className="num-tabular rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-gold)] hover:text-[var(--gold-primary)] transition-colors"
-                    title="一键切换人民币 ¥ / 美元 $"
-                  >
-                    {currency === 'CNY' ? '切换 USD' : '切换 CNY'}
-                  </button>
-                </div>
-
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-xl sm:text-2xl font-medium text-[var(--gold-primary)] num-tabular">
-                    {currencySym}
-                  </span>
-                  <span
-                    data-testid="hero-total-aum"
-                    className="num-tabular text-3xl sm:text-[40px] xl:text-[44px] font-semibold tracking-tight leading-none text-[var(--text-primary)]"
-                  >
-                    <NumberFlow value={displayCapital} locales="en-US" />
-                  </span>
-                  {currency === 'USD' && (
-                    <span className="num-tabular text-xs text-[var(--text-tertiary)] ml-1">
-                      ≈ ¥{(totalCapital / 10000).toFixed(1)}万
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Cumulative Return & Today's P&L Pill Stack */}
-              <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-1.5">
-                <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--alpha-emerald-soft)] border border-[color:color-mix(in_srgb,var(--alpha-emerald)_28%,transparent)] px-3 py-1.5">
-                  <TrendingUp className="h-3.5 w-3.5 text-[var(--alpha-emerald)] shrink-0" />
-                  <span className="text-[11px] text-[var(--text-secondary)]">
-                    累计模拟回报
-                  </span>
-                  <span className="num-tabular text-xs sm:text-[13px] font-semibold text-[var(--alpha-emerald)]">
-                    {formatPercent(navAnalytics.cumulativeRet, {
-                      decimals: 2,
-                      showSign: true,
-                    })}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-[11px] num-tabular">
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 font-medium',
-                      navAnalytics.dailyPct >= 0
-                        ? 'text-[var(--alpha-emerald)]'
-                        : 'text-[var(--risk-crimson)]',
-                    )}
-                  >
-                    {navAnalytics.dailyPct >= 0 ? (
-                      <TrendingUp className="h-3 w-3" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3" />
-                    )}
-                    今日盈亏{' '}
-                    {formatCurrency(navAnalytics.dailyPnlCny * currencyFactor, {
-                      currency,
-                      showSign: true,
-                    })}{' '}
-                    (
-                    {formatPercent(navAnalytics.dailyPct, {
-                      decimals: 2,
-                      showSign: true,
-                    })}
-                    )
-                  </span>
-                  <span className="text-[var(--border-default)]">·</span>
-                  <span className="text-[var(--text-tertiary)]">
-                    持仓浮盈{' '}
-                    <strong
-                      className={cn(
-                        'font-medium',
-                        holdingsPnl.unrealizedPnlCny >= 0
-                          ? 'text-[var(--alpha-emerald)]'
-                          : 'text-[var(--risk-crimson)]',
-                      )}
-                    >
-                      {formatCurrency(
-                        holdingsPnl.unrealizedPnlCny * currencyFactor,
-                        { currency, compact: true, showSign: true },
-                      )}
-                    </strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-
+      </section>
+      <section className="insights-flow">
+        <div className="overview-heading"><h2>组合指标</h2><span>{ENGINE_META[activeEngine].labelCn}</span></div>
             {/* Institutional Risk-Adjusted Strip: Sharpe / Sortino / Max Drawdown / Weighted TER */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3.5 border-t border-[var(--border-subtle)]">
+            <div className="metrics-row">
               <div className="min-w-0">
                 <div className="flex items-center gap-1 text-[11px] text-[var(--text-tertiary)]">
                   <span>夏普比率</span>
@@ -1567,11 +1493,9 @@ export const CockpitPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
-
           {/* Live Drift Warning / Discipline Ribbon with 1-Click Jumps */}
           <div
-            data-testid="cockpit-drift-ribbon"
+            data-testid="drift-details"
             className={cn(
               'rounded-xl border px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors',
               rebalancePlan.status === 'action-required'
@@ -1646,148 +1570,6 @@ export const CockpitPage: React.FC = () => {
               </GoldButton>
             </div>
           </div>
-        </GlassCard>
-
-        {/* RIGHT 5-COL: Three.js WebGL2 3D Capital Constellation in Floating Obsidian/Porcelain Glass Viewport */}
-        <GlassCard
-          variant="elevated"
-          padding="none"
-          className="xl:col-span-5 flex flex-col justify-between overflow-hidden min-w-0"
-        >
-          {/* Top Frame Bar: Title + Quick Focus / Orbit Pills */}
-          <div className="px-4 pt-3.5 pb-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Compass className="h-3.5 w-3.5 text-[var(--gold-primary)] shrink-0" />
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  多资产资本星图
-                </span>
-                <span className="micro-label text-[9px] hidden sm:inline">
-                  3D CONSTELLATION
-                </span>
-              </div>
-            </div>
-
-            {/* Quick Camera / Asset Focus Controls */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setFocusedAssetId(null)}
-                className={cn(
-                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium transition-colors',
-                  focusedAssetId === null
-                    ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
-                    : 'bg-[var(--bg-inset)] text-[var(--text-tertiary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
-                )}
-                title="复位全景轨道视角"
-              >
-                <RefreshCw className="h-2.5 w-2.5" />
-                全景
-              </button>
-              {constellationFocusAssets.map((a) => {
-                const selected = focusedAssetId === a.id;
-                const dotColor = getAssetColor(a.id, theme, a.index);
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() =>
-                      setFocusedAssetId((prev) => (prev === a.id ? null : a.id))
-                    }
-                    className={cn(
-                      'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] num-tabular font-medium transition-colors',
-                      selected
-                        ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)] border border-[var(--border-gold)]'
-                        : 'bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--border-default)]',
-                    )}
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: dotColor }}
-                    />
-                    {a.ticker}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* WebGL2 3D Multi-Asset Capital Constellation */}
-          <div className="relative flex-1 min-h-[260px] flex items-center">
-            <CapitalConstellation3D
-              weights={currentWeights}
-              targetWeights={targetWeights}
-              riskContributions={currentRiskContributions}
-              theme={theme}
-              height={isCompactViewport ? 270 : 344}
-              selectedAssetId={focusedAssetId}
-              onSelectAsset={(id) =>
-                setFocusedAssetId((prev) => (prev === id ? null : id))
-              }
-              className="rounded-none"
-            />
-          </div>
-
-          {/* Bottom Focused Asset Telemetry Strip */}
-          <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]/65 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="flex items-center gap-2 min-w-0">
-              <Crosshair className="h-3.5 w-3.5 text-[var(--gold-primary)] shrink-0" />
-              <span
-                className="h-2 w-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor: getAssetColor(
-                    activeFocusedAsset.def.id,
-                    theme,
-                    activeFocusedAsset.def.index,
-                  ),
-                }}
-              />
-              <span className="font-semibold text-[var(--text-primary)] truncate">
-                {activeFocusedAsset.def.shortNameCn}
-              </span>
-              <span className="num-tabular text-[var(--gold-primary)] font-medium">
-                {activeFocusedAsset.def.ticker}
-              </span>
-              <span className="hidden sm:inline text-[var(--text-tertiary)]">
-                · 权重{' '}
-                <strong className="num-tabular text-[var(--text-primary)]">
-                  {(activeFocusedAsset.currW * 100).toFixed(1)}%
-                </strong>
-                {' / '}风险贡献{' '}
-                <strong className="num-tabular text-[var(--text-primary)]">
-                  {(activeFocusedAsset.rc * 100).toFixed(1)}%
-                </strong>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <span
-                className={cn(
-                  'num-tabular px-1.5 py-0.5 rounded-md text-[10px] font-semibold',
-                  Math.abs(activeFocusedAsset.drift) >= driftThreshold
-                    ? 'bg-[var(--drift-amber-soft)] text-[var(--drift-amber)]'
-                    : 'bg-[var(--bg-surface-3)] text-[var(--text-secondary)]',
-                )}
-              >
-                偏离{' '}
-                {formatPercent(activeFocusedAsset.drift, {
-                  decimals: 1,
-                  showSign: true,
-                })}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActivePage('assets')}
-                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--gold-primary)] hover:text-[var(--gold-bright)] transition-colors"
-              >
-                穿透
-                <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-          </div>
-        </GlassCard>
-      </motion.section>
-
       {/* =====================================================================
           2. 4-CARD INSTITUTIONAL QUANT KPI STRIP (with Embedded MiniSparklines)
          ===================================================================== */}
@@ -1877,15 +1659,15 @@ export const CockpitPage: React.FC = () => {
           onClick={() => setActivePage('rebalance')}
         />
       </motion.section>
-
+      </section>
       {/* =====================================================================
-          3. INSTITUTIONAL PERFORMANCE CANVAS (TradingView Lightweight Charts v5)
+          3. 历史模拟 (TradingView Lightweight Charts v5)
          ===================================================================== */}
-      <motion.section variants={STAGGER_ITEM}>
+      <motion.section id="performance-detail" variants={STAGGER_ITEM}>
         <GlassCard padding="lg" className="space-y-4">
           <SectionHeader
             eyebrow="INSTITUTIONAL PERFORMANCE CANVAS"
-            title="组合历史模拟净值与水下回撤归因"
+            title="净值与回撤分析"
             subtitle={`基于 10 大全球核心 ETF 与 ${ENGINE_META[activeEngine].labelCn} 引擎构建，支持多周期收益与 60/40、沪深300、S&P 500 实时基准对照`}
             badge={
               <StatusBadge tone="emerald" size="sm" className="num-tabular">

@@ -1,0 +1,250 @@
+{
+  "experiment": "五项投顾能力 · 第二轮",
+  "counts": {
+    "revise": 24,
+    "committee": 20,
+    "risk": 16,
+    "explain": 12,
+    "understand": 8
+  },
+  "arms": [
+    {
+      "start": 120,
+      "end": 220,
+      "steps": 100,
+      "freshCount": 8,
+      "freshInitial": 3.21558,
+      "freshFinal": 2.71958,
+      "freshInitialByTask": {
+        "committee": 3.3715,
+        "explain": 3.1196,
+        "revise": 3.1903,
+        "risk": 3.4418,
+        "understand": 2.9997
+      },
+      "freshFinalByTask": {
+        "committee": 2.9058,
+        "explain": 2.7142,
+        "revise": 2.5411,
+        "risk": 2.9526,
+        "understand": 2.4294
+      },
+      "before": {
+        "families_passed": 2,
+        "families_total": 17,
+        "turns_passed": 3,
+        "turns_total": 20,
+        "directions": {
+          "understand": {
+            "families_passed": 1,
+            "families_total": 3,
+            "turns_passed": 1,
+            "turns_total": 3
+          },
+          "revise": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 1,
+            "turns_total": 6
+          },
+          "risk": {
+            "families_passed": 1,
+            "families_total": 3,
+            "turns_passed": 1,
+            "turns_total": 3
+          },
+          "committee": {
+            "families_passed": 0,
+            "families_total": 5,
+            "turns_passed": 0,
+            "turns_total": 5
+          },
+          "explain": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          }
+        }
+      },
+      "after": {
+        "families_passed": 0,
+        "families_total": 17,
+        "turns_passed": 3,
+        "turns_total": 20,
+        "directions": {
+          "understand": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          },
+          "revise": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 3,
+            "turns_total": 6
+          },
+          "risk": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          },
+          "committee": {
+            "families_passed": 0,
+            "families_total": 5,
+            "turns_passed": 0,
+            "turns_total": 5
+          },
+          "explain": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          }
+        }
+      },
+      "legacyCount": 18,
+      "legacyInitial": 0.06171,
+      "legacyFinal": 0.04058,
+      "legacyInitialByTask": {
+        "cash": 0.001,
+        "documents": 0.0114,
+        "markets": 0.0578,
+        "portfolio": 0.0172,
+        "stress": 0.1857,
+        "tools": 0.2262
+      },
+      "legacyFinalByTask": {
+        "cash": 0.004,
+        "documents": 0.0033,
+        "markets": 0.0096,
+        "portfolio": 0.0097,
+        "stress": 0.1173,
+        "tools": 0.241
+      },
+      "supervisedTokens": 7869,
+      "peakMiB": 5574.5
+    },
+    {
+      "start": 220,
+      "end": 320,
+      "steps": 100,
+      "freshCount": 8,
+      "freshInitial": 2.71988,
+      "freshFinal": 2.60502,
+      "freshInitialByTask": {
+        "committee": 2.9367,
+        "explain": 2.6863,
+        "revise": 2.5556,
+        "risk": 2.973,
+        "understand": 2.4258
+      },
+      "freshFinalByTask": {
+        "committee": 2.7785,
+        "explain": 2.6815,
+        "revise": 2.3716,
+        "risk": 2.8249,
+        "understand": 2.2259
+      },
+      "before": {
+        "families_passed": 1,
+        "families_total": 17,
+        "turns_passed": 4,
+        "turns_total": 20,
+        "directions": {
+          "understand": {
+            "families_passed": 1,
+            "families_total": 3,
+            "turns_passed": 1,
+            "turns_total": 3
+          },
+          "revise": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 3,
+            "turns_total": 6
+          },
+          "risk": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          },
+          "committee": {
+            "families_passed": 0,
+            "families_total": 5,
+            "turns_passed": 0,
+            "turns_total": 5
+          },
+          "explain": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          }
+        }
+      },
+      "after": {
+        "families_passed": 1,
+        "families_total": 17,
+        "turns_passed": 4,
+        "turns_total": 20,
+        "directions": {
+          "understand": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          },
+          "revise": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 3,
+            "turns_total": 6
+          },
+          "risk": {
+            "families_passed": 1,
+            "families_total": 3,
+            "turns_passed": 1,
+            "turns_total": 3
+          },
+          "committee": {
+            "families_passed": 0,
+            "families_total": 5,
+            "turns_passed": 0,
+            "turns_total": 5
+          },
+          "explain": {
+            "families_passed": 0,
+            "families_total": 3,
+            "turns_passed": 0,
+            "turns_total": 3
+          }
+        }
+      },
+      "legacyCount": 18,
+      "legacyInitial": 0.04875,
+      "legacyFinal": 0.02974,
+      "legacyInitialByTask": {
+        "cash": 0.0013,
+        "documents": 0.0089,
+        "markets": 0.0485,
+        "portfolio": 0.0147,
+        "stress": 0.1351,
+        "tools": 0.2309
+      },
+      "legacyFinalByTask": {
+        "cash": 0.0045,
+        "documents": 0.0021,
+        "markets": 0.0055,
+        "portfolio": 0.0051,
+        "stress": 0.0779,
+        "tools": 0.2364
+      },
+      "supervisedTokens": 7869,
+      "peakMiB": 5574.5
+    }
+  ]
+}

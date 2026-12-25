@@ -301,11 +301,11 @@ export const CommandPalette: React.FC = () => {
               </Command.Item>
 
               <Command.Item
-                value="切换主题 dark light 黑曜石暗色 雪花石膏亮色 theme"
+                value="切换主题 dark light 深色 浅色 外观 theme"
                 onSelect={() =>
                   runAndClose(() => {
                     const nextLabel =
-                      theme === 'dark' ? '雪花石膏画报白 (Light)' : '黑曜石私人金库 (Dark)';
+                      theme === 'dark' ? '珍珠白' : '深青玉';
                     toggleTheme();
                     toast.message(`已切换视觉主题：${nextLabel}`);
                   })
@@ -319,7 +319,7 @@ export const CommandPalette: React.FC = () => {
                     <Moon className="h-4 w-4 text-[var(--gold-primary)]" />
                   )}
                   <span className="font-medium text-[var(--text-primary)]">
-                    切换暗色 / 亮色奢华双主题
+                    切换深色或浅色外观
                   </span>
                 </span>
                 <span className="text-[10px] text-[var(--text-tertiary)]">

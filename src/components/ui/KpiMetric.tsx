@@ -91,15 +91,23 @@ export const KpiMetric: React.FC<KpiMetricProps> = ({
       variant={variant}
       padding="md"
       onClick={onClick}
+      tabIndex={onClick ? 0 : undefined}
+      role={onClick ? 'button' : undefined}
+      onKeyDown={onClick ? (event) => {
+        if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) {
+          event.preventDefault();
+          onClick();
+        }
+      } : undefined}
       className={cn(
-        'flex flex-col justify-between gap-3 min-w-0',
+        'metric-readout flex flex-col justify-between gap-3 min-w-0',
         onClick && 'cursor-pointer',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          {eyebrow && <div className="micro-label mb-1 truncate">{eyebrow}</div>}
+          {eyebrow && <div className="sr-only">{eyebrow}</div>}
           <div className="flex items-center gap-1.5">
             <span className="text-xs sm:text-[13px] font-medium text-[var(--text-secondary)] truncate">
               {label}

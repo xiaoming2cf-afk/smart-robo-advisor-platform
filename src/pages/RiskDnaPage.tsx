@@ -1,3 +1,4 @@
+import { SectionIndex } from '@/components/layout/WorkspaceSections';
 import React, { useEffect, useMemo, useState } from 'react';
 import NumberFlow from '@number-flow/react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -734,9 +735,8 @@ export const RiskDnaPage: React.FC = () => {
       <motion.section variants={STAGGER_ITEM} className="space-y-4">
         <SectionHeader
           editorial
-          eyebrow="BEHAVIORAL FINANCE KYC & GOAL STUDIO"
-          title="智能风险 DNA 测评与多目标财富工作室"
-          subtitle="融合 Kahneman-Tversky 前景理论损失厌恶校准与客观财务承受力双维正交打分，通过 Min-Cap 信义短板护栏守护每一位受托客户。"
+          title="风险与目标"
+          subtitle="分别评估财务承受能力和面对回撤的意愿，再结合资金使用时间规划目标。"
           badge={
             <StatusBadge
               tone={TIER_TONES[riskDnaResult.tierCode]}
@@ -754,7 +754,7 @@ export const RiskDnaPage: React.FC = () => {
                 leftIcon={<ShieldAlert className="h-3.5 w-3.5 text-[var(--drift-amber)]" />}
                 onClick={handleDemoGuardrail}
               >
-                试测信义护栏
+                测试风险限制
               </GoldButton>
               <GoldButton
                 variant="ghost"
@@ -776,8 +776,7 @@ export const RiskDnaPage: React.FC = () => {
           }
         />
 
-        {/* 4 Flagship Client Persona Selector Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="persona-choices" aria-label="示范客群">
           {CLIENT_PERSONAS.map((item) => {
             const active = item.id === activePersonaId;
             return (
@@ -785,6 +784,7 @@ export const RiskDnaPage: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchPersona(item.id)}
+                aria-pressed={active}
                 className={cn(
                   'vault-card p-3.5 text-left transition-all flex items-start gap-3 min-w-0',
                   active
@@ -827,25 +827,20 @@ export const RiskDnaPage: React.FC = () => {
         </div>
       </motion.section>
 
-      {/* =====================================================================
-          2. MAIN 2-COLUMN STUDIO: 8-Dimension Behavioral KYC (Left) +
-             Sticky Risk DNA Intelligence Column (Right)
-         ===================================================================== */}
-      <motion.section
-        variants={STAGGER_ITEM}
-        className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+      <SectionIndex links={[
+        {id:'capacity-check', label:'财务能力'}, {id:'comfort-check', label:'波动承受意愿'}, {id:'wealth-goals', label:'目标规划'},
+      ]} />
+      <motion.section variants={STAGGER_ITEM}
+        className="risk-split grid grid-cols-1 xl:grid-cols-12 items-start"
       >
         {/* LEFT 7-COL: Interactive 8-Dimension Behavioral Risk DNA Studio */}
         <div className="xl:col-span-7 space-y-5 min-w-0">
           {/* CHAPTER I: Objective Financial Capacity (4 Dimensions) */}
-          <GlassCard padding="lg" className="space-y-6">
+          <GlassCard id="capacity-check" padding="none" className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)]">
               <div>
-                <div className="micro-label text-[var(--analytics-sapphire)]">
-                  AXIS I · OBJECTIVE RISK CAPACITY
-                </div>
-                <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)] mt-0.5">
-                  客观财务承载力评估（4 维硬指标）
+                <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
+                  财务承受能力
                 </h2>
               </div>
               <StatusBadge tone="sapphire" size="md" className="num-tabular">
@@ -1094,14 +1089,14 @@ export const RiskDnaPage: React.FC = () => {
           </GlassCard>
 
           {/* CHAPTER II: Behavioral Finance & Prospect Theory Tolerance (4 Dimensions) */}
-          <GlassCard variant="gold-accent" padding="lg" className="space-y-6">
+          <GlassCard id="comfort-check" variant="gold-accent" padding="none" className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)]">
               <div>
                 <div className="micro-label text-[var(--gold-primary)]">
                   AXIS II · PROSPECT THEORY &amp; BEHAVIORAL TOLERANCE
                 </div>
                 <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)] mt-0.5">
-                  行为金融偏好与极端回撤情景测试（4 维心理校准）
+                  波动与回撤承受意愿
                 </h2>
               </div>
               <div className="flex items-center gap-2">
@@ -1411,7 +1406,7 @@ export const RiskDnaPage: React.FC = () => {
         </div>
 
         {/* RIGHT 5-COL (STICKY): Live Risk DNA Intelligence Column */}
-        <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5 min-w-0">
+        <div className="risk-reading xl:col-span-5 space-y-5 min-w-0">
           {/* 1. Live Risk DNA Score Gauge + Tier Badge + Min-Cap Guardrail Alert */}
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -1755,10 +1750,9 @@ export const RiskDnaPage: React.FC = () => {
       {/* =====================================================================
           3. BOTTOM SECTION: MULTI-GOAL WEALTH BUCKETS MANAGER
          ===================================================================== */}
-      <motion.section variants={STAGGER_ITEM} className="space-y-4">
+      <motion.section id="wealth-goals" variants={STAGGER_ITEM} className="space-y-4">
         <SectionHeader
-          eyebrow="MULTI-GOAL WEALTH BUCKETS"
-          title="多目标财富资金桶管理"
+          title="目标规划"
           subtitle="将抽象的资产净值拆分为独立的人生里程碑资金桶，每个目标均基于当前目标组合实时运行蒙特卡洛达成概率测算。"
           badge={
             <StatusBadge tone="gold" size="sm" className="num-tabular">

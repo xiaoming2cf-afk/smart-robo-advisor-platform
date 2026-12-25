@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#07090E" />
+    <meta name="theme-color" content="#f4f8f7" />
+    <script>
+      try {
+        if (localStorage.getItem('aurelia-appearance') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Aurelia Wealth · 曜金智投 — 面向高潜中产与私人财富客群的机构级量化AI智能投顾平台"
     />
     <title>Aurelia Wealth · 曜金智投 | 私人银行级AI智能投顾平台</title>
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F0D593'/%3E%3Cstop offset='52%25' stop-color='%23D6B36A'/%3E%3Cstop offset='100%25' stop-color='%23A6843E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2307090E'/%3E%3Cpolygon points='20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20' fill='none' stroke='url(%23g)' stroke-width='2.4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='url(%23g)' stroke-width='1.2' stroke-opacity='0.6'/%3E%3Cpath d='M32 12 L36.2 27.8 L52 32 L36.2 36.2 L32 52 L27.8 36.2 L12 32 L27.8 27.8 Z' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2307090E'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/aurelia.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="stylesheet" media="print" onload="this.media='all'"
     />
   </head>
   <body class="antialiased selection:bg-[var(--gold-wash)] selection:text-[var(--gold-bright)]">

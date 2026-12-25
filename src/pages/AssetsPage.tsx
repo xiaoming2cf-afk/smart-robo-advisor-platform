@@ -1,3 +1,4 @@
+import { ViewTabs } from '@/components/layout/WorkspaceSections';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -1294,14 +1295,8 @@ export const AssetsPage: React.FC = () => {
       {/* Page Header */}
       <SectionHeader
         editorial
-        eyebrow="ASSET UNIVERSE & AUDIT LEDGER"
-        title="全球精选 ETF 资产池与交易账本"
-        subtitle={`100% 穿透底层全球低费率核心 ETF 与模拟执行审计流水 · 当前受托账户：${persona.nameCn}（${formatDisplayMoney(totalCapital, currency)}）`}
-        badge={
-          <StatusBadge tone="gold" size="sm" dot>
-            Fiduciary 买方透明
-          </StatusBadge>
-        }
+        title="资产与基金"
+        subtitle={`${persona.nameCn} · 查看持仓、基金费用和模拟交易流水`}
         action={
           <>
             <GoldButton
@@ -1310,7 +1305,7 @@ export const AssetsPage: React.FC = () => {
               leftIcon={<Scale className="h-3.5 w-3.5" />}
               onClick={() => setActivePage('rebalance')}
             >
-              智能再平衡 / TLH
+              组合调整
             </GoldButton>
             <GoldButton
               variant="primary"
@@ -1325,7 +1320,7 @@ export const AssetsPage: React.FC = () => {
       />
 
       {/* 4 Institutional Telemetry KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div className="reading-metrics">
         <KpiMetric
           eyebrow="WEIGHTED TER"
           label="组合底层加权费率"
@@ -1375,18 +1370,19 @@ export const AssetsPage: React.FC = () => {
         />
       </div>
 
-      {/* Fiduciary Fee Transparency Comparison Strip */}
+      <details className="cost-comparison">
+        <summary>查看组合费率与长期成本对比</summary>
       <GlassCard variant="gold-accent" padding="md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
               <span className="micro-label text-[var(--gold-primary)]">
-                FIDUCIARY COST TRANSPARENCY
+                综合费用
               </span>
               <MetricTooltip term="ter" />
             </div>
             <div className="text-sm font-semibold text-[var(--text-primary)]">
-              零申购费 · 零隐性尾随佣金 · 穿透 10 大全球机构级 ETF
+              基金持有成本对比
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
               较传统私行及主动公募平均 <span className="num-tabular font-medium">1.50%</span>{' '}
@@ -1440,68 +1436,13 @@ export const AssetsPage: React.FC = () => {
           </div>
         </div>
       </GlassCard>
-
-      {/* Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="资产池与交易流水切换"
-          className="inline-flex p-1 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] max-w-full overflow-x-auto"
-        >
-          {(
-            [
-              {
-                id: 'universe' as const,
-                label: '全球精选 ETF 资产池 (10)',
-                icon: Layers,
-              },
-              {
-                id: 'ledger' as const,
-                label: '实时调仓与税损交易流水 (Ledger)',
-                icon: RefreshCw,
-                count: ledgerTransactions.length,
-              },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-medium whitespace-nowrap transition-colors min-h-[40px]',
-                  active
-                    ? 'text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="assets-page-tab-indicator"
-                    transition={{ duration: 0.24, ease: LUXURY_EASE }}
-                    className="absolute inset-0 rounded-xl bg-[var(--gold-wash)] border border-[var(--border-gold)]"
-                  />
-                )}
-                <Icon
-                  className={cn(
-                    'relative z-10 h-3.5 w-3.5 shrink-0',
-                    active ? 'text-[var(--gold-primary)]' : 'text-[var(--text-tertiary)]',
-                  )}
-                />
-                <span className="relative z-10">{tab.label}</span>
-                {'count' in tab && (
-                  <span className="relative z-10 num-tabular rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-default)] px-1.5 py-0.5 text-[10px] text-[var(--gold-primary)]">
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      </details>
+      <div className="section-toolbar">
+        <ViewTabs value={activeTab} onChange={setActiveTab} panelId="assets-view" label="资产池与交易流水切换"
+          items={[
+            {id: 'universe', labelCn: '基金持仓', icon: Layers},
+            {id: 'ledger', labelCn: `交易流水 · ${ledgerTransactions.length}`, icon: RefreshCw},
+          ]} />
 
         {activeTab === 'ledger' && (
           <GoldButton
@@ -1515,11 +1456,10 @@ export const AssetsPage: React.FC = () => {
         )}
       </div>
 
-      {/* TAB 1: GLOBAL ETF UNIVERSE TABLE */}
+      <div id="assets-view" role="tabpanel" aria-labelledby={`assets-view-${activeTab}`} key={activeTab} className="asset-book">
       {activeTab === 'universe' ? (
         <GlassCard variant="default" padding="none" className="overflow-hidden">
-          {/* Search & Category Filter Bar */}
-          <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] space-y-3.5">
+          <div className="asset-filters">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="relative w-full md:max-w-sm">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-tertiary)]" />
@@ -1527,7 +1467,7 @@ export const AssetsPage: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="搜索代码、名称或区域（如 VOO、黄金、510300）..."
+                  placeholder="搜索代码、名称或地区"
                   aria-label="搜索全球 ETF 资产池"
                   className="w-full h-10 pl-10 pr-8 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-default)] focus:border-[var(--border-gold-strong)] text-xs sm:text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition-colors"
                 />
@@ -1924,6 +1864,7 @@ export const AssetsPage: React.FC = () => {
         </GlassCard>
       )}
 
+      </div>
       {/* U8: 导入预览与去重对账 + 服务等级与 4 条对等退出路径 */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <GlassCard variant="default" padding="md" className="xl:col-span-6 space-y-3">

@@ -1215,7 +1215,7 @@ function buildWalkForward156Series(): WalkForwardPoint[] {
   return out;
 }
 
-function buildLocalQuantMlOverview(req?: QuantMlRunRequest): QuantMlOverviewResponse {
+export function buildLocalQuantMlOverview(req?: QuantMlRunRequest): QuantMlOverviewResponse {
   const t0 = performance.now();
   const riskTier: RiskTierCode = req?.risk_tier ?? 'C4';
   const tierScoreMap: Record<RiskTierCode, number> = {

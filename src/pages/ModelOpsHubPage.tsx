@@ -1,3 +1,5 @@
+import { ViewTabs } from '@/components/layout/WorkspaceSections';
+import { TrainingRecord } from '@/components/overview/TrainingRecord';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -350,25 +352,18 @@ export const ModelOpsHubPage: React.FC = () => {
   // ==========================================================================
   // Initial Parallel Hydration (Fast, Zero Blank States)
   // ==========================================================================
+  const hydrationId = React.useRef(0);
   const loadCoreData = useCallback(async (showToast = false) => {
+    const epoch = ++hydrationId.current;
+    // Training and warehouse summaries should not wait on report parsing or retrieval.
+    const current = () => hydrationId.current === epoch;
     setRefreshingOps(true);
     try {
-      const [ops, wh, rag, samplesResp, rep] = await Promise.all([
-        getModelOpsStatusApi(),
-        getWarehouseSummaryApi(),
-        searchHybridRagApi({ query: QUICK_RAG_QUERIES[0], top_k: 4 }),
-        getReportSamplesApi(),
-        analyzeFinancialReportApi({ sample_id: 'moutai_2025' }),
+      const [ops, wh] = await Promise.all([
+        getModelOpsStatusApi().then(value => { if (current()) setModelOps(value); return value; }),
+        getWarehouseSummaryApi().then(value => { if (current()) setWarehouse(value); return value; }),
       ]);
-      setModelOps(ops);
-      setWarehouse(wh);
-      setRagResult(rag);
-      setReportSamples(samplesResp.samples);
-      if (samplesResp.samples[0]) {
-        setCustomReportText(samplesResp.samples[0].previewText);
-      }
-      setReportResult(rep);
-      if (showToast) {
+      if (current() && showToast) {
         const evalText =
           ops.eval10Kpi.testSamplesEvaluated > 0
             ? `实测评测：${ops.eval10Kpi.passedKpis}/${ops.eval10Kpi.totalKpis}`
@@ -377,17 +372,44 @@ export const ModelOpsHubPage: React.FC = () => {
           description: `${evalText} · 溯源率 ${(wh.traceabilityRate * 100).toFixed(0)}%`,
         });
       }
+    } catch {
+      if (current()) toast.error('模型状态同步失败，可重试刷新数据');
     } finally {
-      setRefreshingOps(false);
+      if (current()) setRefreshingOps(false);
     }
   }, []);
 
   useEffect(() => {
     void loadCoreData(false);
+    return () => { hydrationId.current++; };
   }, [loadCoreData]);
+
+  useEffect(() => {
+    if (activeTab !== 'rag-parser') return;
+    let active = true;
+    if (!ragResult) {
+      void searchHybridRagApi({ query: QUICK_RAG_QUERIES[0], top_k: 4 }).then(res => {
+        if (active) setRagResult(current => current ?? res);
+      });
+    }
+    if (!reportSamples.length) {
+      void getReportSamplesApi().then(res => {
+        if (!active) return;
+        setReportSamples(res.samples);
+        setCustomReportText(previous => previous || res.samples[0]?.previewText || '');
+      });
+    }
+    if (!reportResult) {
+      void analyzeFinancialReportApi({ sample_id: 'moutai_2025' }).then(res => {
+        if (active) setReportResult(current => current ?? res);
+      });
+    }
+    return () => { active = false; };
+  }, [activeTab]);
 
   // Hydrate Persona-Bound SQLite Memory & Initial LangGraph Trace
   useEffect(() => {
+    if (activeTab !== 'langgraph-memory') return;
     let cancelled = false;
     Promise.all([
       getInvestorMemoryApi(activePersonaId),
@@ -404,7 +426,7 @@ export const ModelOpsHubPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [activePersonaId]);
+  }, [activePersonaId, activeTab]);
 
   // ==========================================================================
   // Interactive Handlers
@@ -749,9 +771,8 @@ export const ModelOpsHubPage: React.FC = () => {
       {/* Page Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="AURELIA MODEL & DATA CENTER"
         title="模型与数据"
-        subtitle={`全本地闭环 AI 底座 · 锁定 ${modelOps?.lockedBaseModel ?? 'Qwen/Qwen3.5-4B'} · 当前受托客群：${persona.nameCn}`}
+        subtitle={`${modelOps?.lockedBaseModel ?? 'Qwen/Qwen3.5-4B'} · 查看本地训练、资料检索与评测记录。`}
         badge={
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge
@@ -776,7 +797,7 @@ export const ModelOpsHubPage: React.FC = () => {
               size="sm"
             >
               {modelOps && modelOps.eval10Kpi.testSamplesEvaluated > 0
-                ? `实测结果：${modelOps.eval10Kpi.passedKpis}/${modelOps.eval10Kpi.totalKpis}`
+                ? `工程检查 ${modelOps.eval10Kpi.passedKpis}/${modelOps.eval10Kpi.totalKpis}`
                 : '尚未评测'}
             </StatusBadge>
           </div>
@@ -789,67 +810,21 @@ export const ModelOpsHubPage: React.FC = () => {
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
             onClick={() => void loadCoreData(true)}
           >
-            同步实时工件与数仓
+            刷新数据
           </GoldButton>
         }
       />
 
-      {/* Crisp 4-Tab Pill Switcher with Framer Motion layoutId */}
-      <div
-        role="tablist"
-        aria-label="模型工场与知识评测四大模块"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface-1)]/90 border border-[var(--border-subtle)] backdrop-blur-md"
-      >
-        {MODELOPS_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                'relative flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left transition-colors min-w-0',
-                active
-                  ? 'text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              )}
-            >
-              {active && (
-                <motion.div
-                  layoutId="modelops-active-tab"
-                  transition={SPRING_TACTILE}
-                  className="absolute inset-0 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-gold)] shadow-[var(--shadow-card)]"
-                />
-              )}
-              <div
-                className={cn(
-                  'relative z-10 h-8 w-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors',
-                  active
-                    ? 'bg-[var(--gold-wash)] border-[var(--border-gold-strong)] text-[var(--gold-bright)]'
-                    : 'bg-[var(--bg-surface-3)]/80 border-[var(--border-subtle)] text-[var(--text-tertiary)]'
-                )}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="relative z-10 min-w-0">
-                <div className="text-xs font-semibold truncate">{tab.labelCn}</div>
-                <div className="text-[10.5px] text-[var(--text-tertiary)] truncate">{tab.subCn}</div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      <ViewTabs items={MODELOPS_TABS} label="模型与数据分类" panelId="model-view" value={activeTab} onChange={setActiveTab} />
 
       {/* Loading State Placeholder during initial hydration */}
-      {!modelOps && (
+      {activeTab === 'training-65k' && <TrainingRecord />}
+      {!modelOps && refreshingOps && (activeTab === 'training-65k' || activeTab === 'kpi-warehouse') && (
         <GlassCard variant="gold-accent" padding="lg">
           <div className="flex items-center gap-3">
             <RefreshCw className="h-4 w-4 text-[var(--gold-primary)] animate-spin shrink-0" />
             <span className="text-xs font-medium text-[var(--text-secondary)]">
-              正在同步 Qwen3.5-4B 模型工场、65K 数据清单与 DuckDB 数仓血缘...
+              正在读取本地模型状态与数据清单…
             </span>
           </div>
         </GlassCard>
@@ -862,6 +837,7 @@ export const ModelOpsHubPage: React.FC = () => {
         {activeTab === 'training-65k' && modelOps && (
           <motion.div
             key="tab-training-65k"
+            id="model-view" role="tabpanel" aria-labelledby="model-view-training-65k"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -872,22 +848,19 @@ export const ModelOpsHubPage: React.FC = () => {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="micro-label text-[var(--gold-primary)] flex items-center gap-1.5">
-                      <Lock className="h-3.5 w-3.5" />
-                      SHA-256 MODEL LOCK · ZERO DOWNGRADE POLICY
-                    </span>
-                    <StatusBadge tone="emerald" size="xs" dot>
-                      External LLM = {modelOps.externalLlmDependency}
-                    </StatusBadge>
-                    <StatusBadge tone="gold" size="xs">
-                      15 套 XGrammar 工具约束
+                  <span className="text-sm text-muted-foreground">本地基座</span>
+                  <StatusBadge tone="emerald" size="xs" dot>
+                    外部依赖 {modelOps.externalLlmDependency}
+                  </StatusBadge>
+                  <StatusBadge tone="gold" size="xs">
+                    工具约束
                     </StatusBadge>
                   </div>
                   <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                    {modelOps.lockedBaseModel} · 两阶段 SFT/DoRA + Fin-R1 可验证奖励 GRPO
+                  {modelOps.lockedBaseModel}
                   </h3>
                   <div className="num-tabular text-[11px] text-[var(--text-tertiary)] break-all">
-                    Unified Router SHA-256: {modelOps.quantExport.unifiedRouterSha256.slice(0, 32)}…
+                  路由校验值 {modelOps.quantExport.unifiedRouterSha256.slice(0, 24)}…
                   </div>
                 </div>
 
@@ -906,14 +879,14 @@ export const ModelOpsHubPage: React.FC = () => {
                       size="xs"
                       className="num-tabular"
                     >
-                      注册表已加载 · v4_corpus_trained={String(modelRegistry.v4_corpus_trained)}
+                      {modelRegistry.v4_corpus_trained ? 'v4 已训练' : 'v4 数据待训练'}
                     </StatusBadge>
                   )}
                 </div>
               </div>
 
               {/* 4 Hardware & Training Telemetry Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div className="model-stats">
                 <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="micro-label">训练设备 · LOCAL GPU</span>
@@ -977,9 +950,9 @@ export const ModelOpsHubPage: React.FC = () => {
 
                 <div className="rounded-xl bg-[var(--bg-surface-2)]/90 border border-[var(--border-subtle)] p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="micro-label">65K CORPUS INTEGRITY</span>
-                    <StatusBadge tone="emerald" size="xs">
-                      0 LEAKAGE
+                    <span className="micro-label">语料建设</span>
+                    <StatusBadge tone="neutral" size="xs">
+                      规划数量
                     </StatusBadge>
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-primary)]">
@@ -1003,19 +976,14 @@ export const ModelOpsHubPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div>
                     <div className="micro-label text-[var(--gold-primary)]">
-                      65,000-SAMPLE 12-DOMAIN TRAINING DATASET FACTORY
+                      训练集规划 · 12 个领域
                     </div>
                     <h3 className="text-[15px] font-semibold text-[var(--text-primary)] mt-0.5">
-                      12 大金融领域精确配比（Train 55,250 / Val 6,500 / Test 3,250）
+                      样本计划分布
                     </h3>
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <StatusBadge tone="emerald" size="xs">
-                      0 跨集泄漏
-                    </StatusBadge>
-                    <StatusBadge tone="gold" size="xs">
-                      FinMCP 防火墙完好
-                    </StatusBadge>
+                    <StatusBadge tone="neutral" size="xs">训练 / 验证 / 测试</StatusBadge>
                   </div>
                 </div>
                 <EChartContainer
@@ -1275,6 +1243,7 @@ export const ModelOpsHubPage: React.FC = () => {
         {activeTab === 'rag-parser' && (
           <motion.div
             key="tab-rag-parser"
+            id="model-view" role="tabpanel" aria-labelledby="model-view-rag-parser"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -1704,6 +1673,7 @@ export const ModelOpsHubPage: React.FC = () => {
         {activeTab === 'langgraph-memory' && (
           <motion.div
             key="tab-langgraph-memory"
+            id="model-view" role="tabpanel" aria-labelledby="model-view-langgraph-memory"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -2261,6 +2231,7 @@ export const ModelOpsHubPage: React.FC = () => {
         {activeTab === 'kpi-warehouse' && modelOps && warehouse && (
           <motion.div
             key="tab-kpi-warehouse"
+            id="model-view" role="tabpanel" aria-labelledby="model-view-kpi-warehouse"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}

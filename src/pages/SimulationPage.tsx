@@ -1,3 +1,4 @@
+import { ViewTabs } from '@/components/layout/WorkspaceSections';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -1407,9 +1408,8 @@ export const SimulationPage: React.FC = () => {
       {/* Page Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="AURELIA SIMLAB · DYNAMIC QUANT SIMULATION"
-        title="市场模拟与压力测试"
-        subtitle={`当前受托账户：${persona.nameCn}（${riskDnaResult.tierCode} ${riskDnaResult.tierNameCn} · 本金 ${formatMoney(totalCapital, currency, true)} · 目标版本 v${activeGoalVersion}）`}
+        title="市场模拟"
+        subtitle={`${persona.nameCn} · 以 ${formatMoney(totalCapital, currency, true)} 为起点，查看市场变化对目标的影响。`}
         badge={
           <StatusBadge
             tone={
@@ -1424,62 +1424,15 @@ export const SimulationPage: React.FC = () => {
             pulse={simResult.engineSource === 'python-backend'}
           >
             {simResult.engineSource === 'python-backend'
-              ? '后端实时求解（Python Markov+GARCH）'
-              : backendConnected
-                ? '本地试算预览（非正式后端求解）'
-                : '后端离线 · 仅本地试算预览'}
+                ? '后端模拟'
+                : backendConnected
+                  ? '本地试算'
+                  : '离线试算'}
           </StatusBadge>
         }
       />
 
-      {/* Refined 3-Tab Institutional Pill Switcher */}
-      <div
-        role="tablist"
-        aria-label="仿真实验室三大模块"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface-1)]/90 border border-[var(--border-subtle)] backdrop-blur-md"
-      >
-        {SIM_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                'relative flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors min-w-0',
-                active
-                  ? 'text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              )}
-            >
-              {active && (
-                <motion.div
-                  layoutId="simlab-active-tab"
-                  transition={SPRING_TACTILE}
-                  className="absolute inset-0 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-gold)] shadow-[var(--shadow-card)]"
-                />
-              )}
-              <div
-                className={cn(
-                  'relative z-10 h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border transition-colors',
-                  active
-                    ? 'bg-[var(--gold-wash)] border-[var(--border-gold-strong)] text-[var(--gold-bright)]'
-                    : 'bg-[var(--bg-surface-3)]/80 border-[var(--border-subtle)] text-[var(--text-tertiary)]'
-                )}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="relative z-10 min-w-0">
-                <div className="text-xs sm:text-[13px] font-semibold truncate">{tab.labelCn}</div>
-                <div className="text-[10.5px] text-[var(--text-tertiary)] truncate">{tab.subCn}</div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      <ViewTabs items={SIM_TABS} label="市场模拟分类" panelId="simulation-view" value={activeTab} onChange={setActiveTab} />
 
       {/* ====================================================================
           TAB 1: DYNAMIC CLOSED-LOOP SIMULATION SANDBOX
@@ -1488,13 +1441,14 @@ export const SimulationPage: React.FC = () => {
         {activeTab === 'closed-loop' && (
           <motion.div
             key="tab-closed-loop"
+            id="simulation-view" role="tabpanel" aria-labelledby="simulation-view-closed-loop"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
             className="space-y-5"
           >
             {/* Interactive Simulation Controls Panel */}
-            <GlassCard variant="default" padding="md" className="space-y-4">
+            <GlassCard variant="default" padding="none" className="simulation-inputs space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-end">
                 {/* Horizon Pills */}
                 <div className="xl:col-span-2 space-y-1.5">
@@ -2045,6 +1999,7 @@ export const SimulationPage: React.FC = () => {
         {activeTab === 'montecarlo' && (
           <motion.div
             key="tab-montecarlo"
+            id="simulation-view" role="tabpanel" aria-labelledby="simulation-view-montecarlo"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -2390,6 +2345,7 @@ export const SimulationPage: React.FC = () => {
         {activeTab === 'stress' && (
           <motion.div
             key="tab-stress"
+            id="simulation-view" role="tabpanel" aria-labelledby="simulation-view-stress"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: LUXURY_EASE } }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -2398,12 +2354,8 @@ export const SimulationPage: React.FC = () => {
             {/* Scope Toggle Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="micro-label text-[var(--gold-primary)]">
-                  6-SCENARIO HISTORICAL &amp; MACRO STRESS LAB
-                </div>
-                <h3 className="text-[15px] font-semibold text-[var(--text-primary)] mt-0.5">
-                  穿透六大极端危机与宏观体制冲击 · 点击任意情景卡片或柱体展开资产级归因
-                </h3>
+                <h3 className="text-xl font-semibold">极端情景下的组合表现</h3>
+                <p className="mt-2 text-sm text-muted-foreground">选择情景或柱形，查看各项资产对组合涨跌的影响。</p>
               </div>
 
               <div className="inline-flex rounded-xl bg-[var(--bg-inset)] p-1 border border-[var(--border-subtle)] self-start sm:self-auto">
@@ -2434,8 +2386,8 @@ export const SimulationPage: React.FC = () => {
               </div>
             </div>
 
-            {/* 6 Interactive Scenario Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="stress-workbench">
+            <div className="stress-selector" role="group" aria-label="选择压力情景">
               {stressResults.map((res) => {
                 const selected = res.scenario.id === activeStress.scenario.id;
                 const isPos = res.portfolioReturn >= 0;
@@ -2444,13 +2396,8 @@ export const SimulationPage: React.FC = () => {
                     key={res.scenario.id}
                     type="button"
                     onClick={() => setSelectedStressScenario(res.scenario.id as StressScenarioId)}
-                    className={cn(
-                      'text-left rounded-2xl p-4 border transition-all duration-200',
-                      'bg-[var(--bg-glass)] backdrop-blur-md',
-                      selected
-                        ? 'border-[var(--border-gold-strong)] ring-1 ring-[var(--gold-glow)] shadow-[var(--shadow-elevated)]'
-                        : 'border-[var(--border-subtle)] hover:border-[var(--border-gold)]'
-                    )}
+                    aria-pressed={selected}
+                    className="stress-choice"
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="num-tabular text-[10.5px] font-medium text-[var(--text-tertiary)]">
@@ -2479,7 +2426,7 @@ export const SimulationPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="mt-2.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                    {selected && <div className="stress-context">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3 text-[var(--gold-primary)]" />
                         {res.scenario.recoveryMonths > 0
@@ -2489,21 +2436,21 @@ export const SimulationPage: React.FC = () => {
                       <span className="num-tabular text-[var(--text-tertiary)]">
                         60/40: {formatPercent(res.benchmark6040Return, { decimals: 1, showSign: true })}
                       </span>
-                    </div>
+                    </div>}
                   </button>
                 );
               })}
             </div>
 
             {/* Scenario Comparison Grouped Bar Chart */}
-            <GlassCard variant="elevated" padding="md">
+            <GlassCard variant="elevated" padding="none" className="scenario-comparison">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                   <div className="micro-label text-[var(--gold-primary)]">
-                    SCENARIO COMPARISON · 组合 vs 60/40 基准 vs 沪深300
+                    组合 / 60:40 基准 / 沪深 300
                   </div>
                   <h3 className="text-[15px] font-semibold text-[var(--text-primary)] mt-0.5">
-                    六大极端情景收益与抗跌韧性横向对比
+                    情景收益对比
                   </h3>
                 </div>
                 <StatusBadge tone="gold" size="xs">
@@ -2513,11 +2460,12 @@ export const SimulationPage: React.FC = () => {
               <EChartContainer
                 option={stressCompareOption}
                 theme={theme}
-                height={320}
+                height={380}
                 onChartClick={handleStressBarClick}
                 ariaLabel="六大极端情景组合与基准对比柱状图"
               />
             </GlassCard>
+            </div>
 
             {/* Selected Scenario Deep-Dive & Asset-Level Attribution Waterfall */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

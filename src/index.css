@@ -1,4 +1,27 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./workspace.css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--bg-inset);
+  --color-muted-foreground: var(--text-tertiary);
+  --color-popover: var(--bg-surface-1);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--gold-primary);
+  --color-primary-foreground: var(--text-inverse);
+  --color-secondary: var(--bg-surface-2);
+  --color-secondary-foreground: var(--text-primary);
+  --color-accent: var(--gold-wash);
+  --color-accent-foreground: var(--gold-primary);
+  --color-border: var(--border-default);
+  --color-input: var(--bg-inset);
+  --color-ring: var(--gold-primary);
+  --color-destructive: var(--risk-crimson);
+}
 
 @theme {
   --font-display: 'Cormorant Garamond', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
@@ -21,7 +44,7 @@
 }
 
 /* ==========================================================================
-   Theme 1 (Default): OBSIDIAN PRIVATE VAULT — 黑曜石私人金库
+   Night jade
    ========================================================================== */
 :root,
 [data-theme="dark"] {
@@ -33,39 +56,39 @@
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   /* 表面与空间深度层级 */
-  --bg-canvas: #07090E;
-  --bg-surface: #121826;
-  --bg-surface-1: #0D111A;
-  --bg-surface-2: #121826;
-  --bg-glass: rgba(18, 24, 38, 0.76);
-  --bg-glass-elevated: rgba(20, 27, 43, 0.88);
-  --bg-surface-3: #182032;
-  --bg-inset: #090C14;
+  --bg-canvas: #081815;
+  --bg-surface: #102723;
+  --bg-surface-1: #0b201d;
+  --bg-surface-2: #102723;
+  --bg-glass: rgba(16, 39, 35, 0.76);
+  --bg-glass-elevated: rgba(19, 44, 39, 0.88);
+  --bg-surface-3: #183731;
+  --bg-inset: #091d1a;
 
   /* 1px 发丝边框与光泽 */
   --border-subtle: rgba(255, 255, 255, 0.065);
   --border-default: rgba(255, 255, 255, 0.11);
-  --border-gold: rgba(214, 179, 106, 0.32);
-  --border-gold-strong: rgba(240, 213, 147, 0.58);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(240, 213, 147, 0.24), transparent);
-  --spotlight-color: rgba(214, 179, 106, 0.085);
+  --border-gold: rgba(85, 197, 155, 0.32);
+  --border-gold-strong: rgba(124, 231, 192, 0.58);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(124, 231, 192, 0.24), transparent);
+  --spotlight-color: rgba(85, 197, 155, 0.085);
 
-  /* 品牌奢华香槟金系统 */
-  --gold-primary: #D6B36A;
-  --accent-gold: #D6B36A;
-  --gold-bright: #F0D593;
-  --accent-gold-bright: #F0D593;
-  --gold-deep: #A6843E;
-  --gold-wash: rgba(214, 179, 106, 0.12);
-  --gold-glow: rgba(214, 179, 106, 0.22);
-  --gold-gradient: linear-gradient(135deg, #F0D593 0%, #D6B36A 52%, #B59047 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #F7E2AE 0%, #E1C078 52%, #C39D52 100%);
+  /* 品牌强调色，沿用现有组件变量名 */
+  --gold-primary: #82dec2;
+  --accent-gold: #82dec2;
+  --gold-bright: #adf3db;
+  --accent-gold-bright: #adf3db;
+  --gold-deep: #45b197;
+  --gold-wash: rgba(85, 197, 155, 0.12);
+  --gold-glow: rgba(85, 197, 155, 0.22);
+  --gold-gradient: linear-gradient(135deg, #adf3db 0%, #82dec2 52%, #56bca3 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #d0ffef 0%, #91edcf 52%, #68cfb4 100%);
 
-  /* 文本层级（WCAG AAA 主文 >= 14:1，次文 >= 6.8:1） */
-  --text-primary: #F4F6FA;
-  --text-secondary: #9AA4B8;
-  --text-tertiary: #647087;
-  --text-inverse: #07090E;
+  /* 文本层级 */
+  --text-primary: #edf8f5;
+  --text-secondary: #b7ccc6;
+  --text-tertiary: #90aaa4;
+  --text-inverse: #081815;
 
   /* 金融语义系统 */
   --alpha-emerald: #10B981;
@@ -91,68 +114,68 @@
 
   /* 环境微光背景（低饱和克制氛围） */
   --ambient-mesh:
-    radial-gradient(60% 45% at 15% 0%, rgba(214, 179, 106, 0.065) 0%, transparent 70%),
+    radial-gradient(60% 45% at 15% 0%, rgba(85, 197, 155, 0.065) 0%, transparent 70%),
     radial-gradient(50% 40% at 88% 8%, rgba(56, 189, 248, 0.045) 0%, transparent 65%);
 
   /* 投影系统 */
-  --shadow-card: 0 12px 36px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-elevated: 0 20px 48px -16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(214, 179, 106, 0.16);
+  --shadow-card: 0 12px 36px -14px rgba(0, 8, 5, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-elevated: 0 20px 48px -16px rgba(0, 8, 5, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(85, 197, 155, 0.16);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(154, 164, 184, 0.22);
-  --scrollbar-thumb-hover: rgba(214, 179, 106, 0.45);
+  --scrollbar-thumb-hover: rgba(85, 197, 155, 0.45);
 }
 
 /* ==========================================================================
-   Theme 2 (Toggle): ALABASTER EDITORIAL LIGHT MODE — 雪花石膏画报白
+   Morning pearl (default)
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
   /* 表面与纸张层次 */
-  --bg-canvas: #F6F4EF;
+  --bg-canvas: #fcfdfd;
   --bg-surface: #FFFFFF;
-  --bg-surface-1: #EFECE5;
+  --bg-surface-1: #ffffff;
   --bg-surface-2: #FFFFFF;
   --bg-glass: rgba(255, 255, 255, 0.86);
   --bg-glass-elevated: rgba(255, 255, 255, 0.96);
-  --bg-surface-3: #F2EFE8;
-  --bg-inset: #EAE6DC;
+  --bg-surface-3: #eef6f3;
+  --bg-inset: #f2f7f6;
 
   /* 1px 精密发丝边框 */
-  --border-subtle: rgba(15, 20, 31, 0.075);
-  --border-default: rgba(15, 20, 31, 0.13);
-  --border-gold: rgba(154, 117, 42, 0.30);
-  --border-gold-strong: rgba(154, 117, 42, 0.56);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(154, 117, 42, 0.22), transparent);
-  --spotlight-color: rgba(154, 117, 42, 0.065);
+  --border-subtle: rgba(29, 61, 52, 0.075);
+  --border-default: rgba(29, 61, 52, 0.13);
+  --border-gold: rgba(5, 127, 96, 0.30);
+  --border-gold-strong: rgba(5, 127, 96, 0.56);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(5, 127, 96, 0.22), transparent);
+  --spotlight-color: rgba(5, 127, 96, 0.065);
 
-  /* 亮色模式精调古铜香槟金 */
-  --gold-primary: #9A752A;
-  --accent-gold: #9A752A;
-  --gold-bright: #B88E38;
-  --accent-gold-bright: #B88E38;
-  --gold-deep: #785A1E;
-  --gold-wash: rgba(154, 117, 42, 0.10);
-  --gold-glow: rgba(154, 117, 42, 0.18);
-  --gold-gradient: linear-gradient(135deg, #B88E38 0%, #9A752A 52%, #7D5E20 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #C79D45 0%, #AA8230 52%, #8A6924 100%);
+  /* 亮色品牌强调色 */
+  --gold-primary: #04765e;
+  --accent-gold: #04765e;
+  --gold-bright: #008465;
+  --accent-gold-bright: #008465;
+  --gold-deep: #095847;
+  --gold-wash: rgba(5, 127, 96, 0.10);
+  --gold-glow: rgba(5, 127, 96, 0.18);
+  --gold-gradient: linear-gradient(135deg, #008465 0%, #04765e 52%, #00523e 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #0da782 0%, #018064 52%, #00614e 100%);
 
   /* 深墨文本层级 */
-  --text-primary: #0F141F;
-  --text-secondary: #4B5568;
-  --text-tertiary: #737E94;
+  --text-primary: #14241f;
+  --text-secondary: #455852;
+  --text-tertiary: #62766f;
   --text-inverse: #FFFFFF;
 
   /* 亮色模式金融语义色 */
-  --alpha-emerald: #059669;
+  --alpha-emerald: #007852;
   --alpha-emerald-soft: rgba(5, 150, 105, 0.11);
   --risk-crimson: #E11D48;
   --risk-crimson-soft: rgba(225, 29, 72, 0.10);
   --analytics-sapphire: #0284C7;
   --analytics-sapphire-soft: rgba(2, 132, 199, 0.10);
-  --drift-amber: #D97706;
+  --drift-amber: #a76710;
   --drift-amber-soft: rgba(217, 119, 6, 0.11);
 
   /* 10 大资产专属语义色（Light） */
@@ -161,25 +184,25 @@
   --asset-cn-a: #E11D48;
   --asset-hk-tech: #9333EA;
   --asset-dev-intl: #0D9488;
-  --asset-us-bond: #059669;
+  --asset-us-bond: #007852;
   --asset-cn-bond: #047857;
   --asset-gold: #B48422;
-  --asset-reits: #D97706;
+  --asset-reits: #a76710;
   --asset-cash: #64748B;
 
-  /* 极淡暖光纸感 */
+  /* 淡玉色环境光 */
   --ambient-mesh:
-    radial-gradient(55% 40% at 15% 0%, rgba(184, 142, 56, 0.07) 0%, transparent 70%),
+    radial-gradient(55% 40% at 15% 0%, rgba(56, 184, 140, 0.07) 0%, transparent 70%),
     radial-gradient(45% 35% at 85% 5%, rgba(2, 132, 199, 0.04) 0%, transparent 65%);
 
   /* 细腻画册级阴影 */
-  --shadow-card: 0 8px 28px -12px rgba(15, 20, 31, 0.09), 0 1px 2px rgba(15, 20, 31, 0.04);
-  --shadow-elevated: 0 16px 40px -14px rgba(15, 20, 31, 0.14), 0 2px 6px rgba(15, 20, 31, 0.05);
-  --shadow-float: 0 24px 56px -16px rgba(15, 20, 31, 0.18), 0 0 0 1px rgba(154, 117, 42, 0.20);
+  --shadow-card: 0 8px 28px -12px rgba(29, 61, 52, 0.09), 0 1px 2px rgba(29, 61, 52, 0.04);
+  --shadow-elevated: 0 16px 40px -14px rgba(29, 61, 52, 0.14), 0 2px 6px rgba(29, 61, 52, 0.05);
+  --shadow-float: 0 24px 56px -16px rgba(29, 61, 52, 0.18), 0 0 0 1px rgba(5, 127, 96, 0.20);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(75, 85, 104, 0.22);
-  --scrollbar-thumb-hover: rgba(154, 117, 42, 0.45);
+  --scrollbar-thumb-hover: rgba(5, 127, 96, 0.45);
 }
 
 /* ==========================================================================
@@ -241,14 +264,14 @@
    Typography & Financial Numerics Utilities
    ========================================================================== */
 .font-editorial {
-  font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  letter-spacing: -.025em;
 }
 
 .num-tabular {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+  font-feature-settings: "tnum" 1, "lnum" 1;
   letter-spacing: -0.02em;
 }
 
@@ -328,7 +351,7 @@
 
 .vault-card-gold {
   border-color: var(--border-gold);
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(214, 179, 106, 0.08);
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(85, 197, 155, 0.08);
 }
 
 /* ==========================================================================

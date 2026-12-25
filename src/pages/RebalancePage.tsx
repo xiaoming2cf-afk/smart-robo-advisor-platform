@@ -1,3 +1,4 @@
+import { SectionIndex } from '@/components/layout/WorkspaceSections';
 import React, { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import NumberFlow from '@number-flow/react';
@@ -693,9 +694,8 @@ export const RebalancePage: React.FC = () => {
       {/* Editorial Header */}
       <SectionHeader
         editorial
-        eyebrow="AUTOMATED REBALANCE · TAX-LOSS HARVESTING · FEE ALPHA"
-        title="智能再平衡与税务优化中心"
-        subtitle={`7×24 纪律化漂移监控、现金流无摩擦调仓与 30 天防洗售 TLH 引擎 · 受托账户：${persona.nameCn} (${moneyStr(totalCapital)})`}
+        title="组合调整"
+        subtitle={`${persona.nameCn} · 对照当前持仓与目标比例，核对模拟调仓成本。`}
         badge={
           <StatusBadge
             tone={driftTier.tone}
@@ -735,14 +735,17 @@ export const RebalancePage: React.FC = () => {
               leftIcon={<FileSpreadsheet className="h-3.5 w-3.5" />}
               onClick={() => setActivePage('assets')}
             >
-              审计流水账本
+              资产与流水
             </GoldButton>
           </>
         }
       />
 
-      {/* Top 4-Card Drift Telemetry Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <SectionIndex links={[
+        { id: 'drift-view', label: '持仓偏离' }, { id: 'order-review', label: '调仓方案' },
+        { id: 'tax-review', label: '税损分析' }, { id: 'annual-cost', label: '持有成本' },
+      ]} />
+      <div className="reading-metrics" id="drift-view">
         <KpiMetric
           eyebrow="PORTFOLIO DRIFT"
           label="组合总漂移度 / 最大偏离"
@@ -806,25 +809,19 @@ export const RebalancePage: React.FC = () => {
       </div>
 
       {/* 3-Tier Drift Threshold Visual Gauge + Drift Divergence Chart */}
-      <GlassCard variant="default" padding="md" className="space-y-4">
+      <GlassCard variant="default" padding="none" className="drift-visual">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold-primary)]" />
-              <span className="micro-label text-[var(--gold-primary)]">
-                DRIFT DIVERGENCE RADAR · 10 ETF HOLDINGS
-              </span>
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                全资产持仓偏离度双向监测图
+                持仓偏离
               </h3>
               <StatusBadge tone={driftTier.tone} size="xs" className="num-tabular">
                 超阈值标的 {rebalancePlan.breachedCount} 项
               </StatusBadge>
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              右侧绯红/金色代表超配高估资产（建议逢高减仓），左侧蓝宝石/翡翠代表低配资产（建议纪律补仓）。
+              右侧为超出目标的部分，左侧为低于目标的部分。
             </p>
           </div>
 
@@ -904,25 +901,19 @@ export const RebalancePage: React.FC = () => {
       </GlassCard>
 
       {/* Smart Rebalancing Order Engine + Trade Blotter */}
-      <GlassCard variant="gold-accent" padding="lg" className="space-y-5">
+      <GlassCard id="order-review" variant="gold-accent" padding="none" className="space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <Zap className="h-3.5 w-3.5 text-[var(--gold-primary)]" />
-              <span className="micro-label text-[var(--gold-primary)]">
-                SMART REBALANCING ORDER ENGINE
-              </span>
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                智能调仓指令生成与模拟执行台
+                调仓方案预览
               </h3>
               <StatusBadge tone="neutral" size="xs">
                 Paper Advisory Execution
               </StatusBadge>
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              自动过滤微额碎单噪音，按最优流动性与最低税负摩擦生成一键可执行订单单据。
+              比较完整调仓与仅用新增现金调整的差异。
             </p>
           </div>
 
@@ -1344,7 +1335,7 @@ export const RebalancePage: React.FC = () => {
       </GlassCard>
 
       {/* Tax-Loss Harvesting (TLH) Vault */}
-      <GlassCard variant="default" padding="lg" className="space-y-5">
+      <GlassCard id="tax-review" variant="default" padding="none" className="space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
@@ -1562,7 +1553,7 @@ export const RebalancePage: React.FC = () => {
       </GlassCard>
 
       {/* 10-Year Compounding Fee Drag Visualizer */}
-      <GlassCard variant="default" padding="lg" className="space-y-4">
+      <GlassCard id="annual-cost" variant="default" padding="none" className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
