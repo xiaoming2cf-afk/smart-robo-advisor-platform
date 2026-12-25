@@ -516,6 +516,7 @@ export interface CopilotMetricBadge {
 export type CopilotExecutionMode =
   | 'local_model'
   | 'validator_intercepted'
+  | 'rules'
   | 'model_unavailable';
 
 export interface CopilotToolReceipt {
@@ -534,6 +535,7 @@ export interface CopilotToolReceipt {
 }
 
 export interface CopilotMessage {
+  reviewedInputs?: string[];
   id: string;
   role: 'user' | 'assistant';
   timestamp: string;

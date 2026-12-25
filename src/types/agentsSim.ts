@@ -269,6 +269,7 @@ export interface AgentChatHistoryItem {
 
 export interface AgentChatRequest {
   query: string;
+  preferBusinessReview?: boolean;
   messages?: AgentChatHistoryItem[];
   personaId: PersonaId;
   riskScore: number;
@@ -291,7 +292,13 @@ export interface AgentChatResponse {
   metrics: CopilotMetricBadge[];
   methodologyNoteCn?: string;
   actions: CopilotActionCard[];
-  executionMode: 'local_model' | 'validator_intercepted' | 'model_unavailable';
+  executionMode: 'local_model' | 'validator_intercepted' | 'model_unavailable' | 'rules';
+  answerSource?: 'business_rules';
+  businessReview?: {
+    policy: string;
+    sourceTurns: number[];
+    state: Record<string, unknown>;
+  };
   executionBadgeCn: string;
   modelName?: string;
   modelAvailable: boolean;

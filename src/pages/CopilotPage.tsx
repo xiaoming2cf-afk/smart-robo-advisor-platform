@@ -108,6 +108,7 @@ const EXECUTION_MODE_META: Record<
 > = {
   local_model: { labelCn: '本地模型 Qwen3.5-4B', tone: 'emerald' },
   validator_intercepted: { labelCn: '本地校验修正', tone: 'amber' },
+  rules: { labelCn: '业务规则复核', tone: 'sapphire' },
   model_unavailable: { labelCn: '本地模型暂不可用', tone: 'crimson' },
 };
 
@@ -316,7 +317,7 @@ const AssistantAdvisoryCard: React.FC<MessageCardProps> = ({
           {message.summaryCn && (
             <div className="rounded-xl bg-[var(--gold-wash)]/55 border border-[var(--border-gold)]/75 px-3.5 py-3">
               <div className="micro-label text-[var(--gold-primary)] mb-1">
-                EXECUTIVE CIO BRIEFING
+                {message.reviewedInputs?.length ? '复核结论' : '投顾摘要'}
               </div>
               <p className="text-[13.5px] font-medium leading-relaxed text-[var(--text-primary)]">
                 {message.summaryCn}
@@ -348,6 +349,20 @@ const AssistantAdvisoryCard: React.FC<MessageCardProps> = ({
 
           {/* Rich Markdown Body */}
           <StructuredNarrative content={message.contentCn} />
+          {!!message.reviewedInputs?.length && (
+            <details className="border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-secondary)]" data-testid="review-inputs">
+              <summary className="cursor-pointer text-[var(--gold-primary)]">
+                查看复核依据 · {message.reviewedInputs.length} 条用户陈述
+              </summary>
+              <ol className="mt-3 space-y-2">
+                {message.reviewedInputs.map((input, i) => (
+                  <li key={i} className="break-words border-l-2 border-[var(--border-gold)] pl-3 leading-relaxed">
+                    {input}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
 
           {/* Verified Tool Receipts & Evidence Badges */}
           {((message.toolReceipts && message.toolReceipts.length > 0) ||

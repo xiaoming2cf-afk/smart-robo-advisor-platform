@@ -14,6 +14,7 @@ T029 Guarantees:
 from __future__ import annotations
 
 import re
+from time import perf_counter
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -21,6 +22,7 @@ from typing import Any, Dict, List, Optional
 from ..schemas import FundingPlan
 from ..tools.registry import ToolReceipt, execute_tool_call
 from .funding import preview_funding
+from .business_review import review_business
 from .llm_client import ResolvedLLMConfig
 from .local_runtime import run_local_model_chat
 from .local_tool_control import cash_payment_update, confirmed_cash_context
@@ -371,6 +373,19 @@ async def run_advisory_chat(
         and not payload.get("treasuryFixture")
         and not payload.get("treasuryFixtures")
     )
+    review_started = perf_counter()
+    review = review_business(message, history)
+    if review and (explicit_no_llm or payload.get("preferBusinessReview") is True):
+        # There is no portfolio calculation or model receipt for a policy review.
+        result = dict(
+            id=f"msg-{uuid.uuid4().hex[:10]}", role="assistant", mode="rules", metrics=[],
+            requestId=f"req-{uuid.uuid4().hex[:12]}", executionMode="rules",
+            timestamp=datetime.now(timezone.utc).isoformat(), modelName="none", modelAvailable=False,
+            rawModelOutput="", toolCalls=[], toolReceipts=[], evidenceIds=[], validatorIssues=[],
+            latencyMs=round((perf_counter() - review_started) * 1000, 3),
+            ollamaLatencyMs=0.0, toolLatencyMs=0.0, error=None,
+        )
+        return _apply_review(result, review)
     if explicit_no_llm:
         return _run_deterministic_grounded_chat(message, request_context)
 
@@ -417,7 +432,7 @@ async def run_advisory_chat(
         else []
     )
 
-    return {
+    result = {
         "id": f"msg-{uuid.uuid4().hex[:10]}",
         "requestId": runtime_res.requestId,
         "role": "assistant",
@@ -441,4 +456,23 @@ async def run_advisory_chat(
         "toolLatencyMs": runtime_res.toolLatencyMs,
         "error": runtime_res.error,
         "actions": actions,
+    }
+    return _apply_review(result, review) if review else result
+
+
+def _apply_review(result: dict, review: dict) -> dict:
+    """Keep runtime provenance intact while clearly labelling the visible author."""
+    badge = "业务规则复核 · 只读"
+    if result["executionMode"] != "rules":
+        badge += " · " + result["executionBadgeCn"]
+    if result["metrics"]:
+        result["metrics"][0]["value"] = badge
+    return {
+        **result, "answerSource": "business_rules", "businessReview": review,
+        "summaryCn": review["summaryCn"], "contentCn": review["contentCn"], "actions": [],
+        "executionBadgeCn": badge,
+        "methodologyNoteCn": (
+            f"正文由业务规则 {review['policy']} 根据用户陈述生成，未接入交易回报系统，未执行操作。"
+            + result.get("methodologyNoteCn", "")
+        ),
     }

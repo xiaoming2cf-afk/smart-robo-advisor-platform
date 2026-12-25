@@ -1574,6 +1574,7 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     try {
       const resp = await sendAgentChatApi({
         query: trimmed,
+        preferBusinessReview: true,
         messages: history,
         personaId: originPersonaId,
         riskScore: state.effectiveRiskScore,
@@ -1592,8 +1593,12 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
         return;
       }
 
+      const userTurns = [...history.filter(m => m.role === 'user').map(m => m.content), trimmed];
       const assistantMsg: CopilotMessage = {
         id: resp.id,
+        reviewedInputs: resp.answerSource === 'business_rules'
+          ? resp.businessReview?.sourceTurns.map(n => userTurns[n - 1]).filter(Boolean)
+          : undefined,
         role: 'assistant',
         timestamp: resp.timestamp,
         summaryCn: resp.summaryCn,
@@ -1748,3 +1753,30 @@ export const useWealthStore = create<WealthStoreState>((set, get) => ({
     }));
   },
 }));
+
+// A persona can be used in several accounts. Never feed another account's
+// conversation or a previous role's review basis into the next request.
+const conversationCache = new Map<string, CopilotMessage[]>();
+function conversationKey(state: WealthStoreState) {
+  return JSON.stringify([state.activePersonaId, state.portalRole, state.accountScope,
+    state.activeHouseholdId, state.activeAccountId, state.activeDemoSeed]);
+}
+useWealthStore.subscribe((state, previous) => {
+  if (state.activePersonaId === previous.activePersonaId &&
+      state.portalRole === previous.portalRole && state.accountScope === previous.accountScope &&
+      state.activeHouseholdId === previous.activeHouseholdId &&
+      state.activeAccountId === previous.activeAccountId &&
+      state.activeDemoSeed === previous.activeDemoSeed) return;
+  const restored = conversationCache.get(conversationKey(state));
+  const initialConnection = !previous.activeAccountId && state.activeAccountId &&
+    previous.portalRole === state.portalRole && previous.accountScope === state.accountScope &&
+    previous.activePersonaId === state.activePersonaId && previous.activeDemoSeed === state.activeDemoSeed;
+  if (initialConnection && !restored) return;
+  activeChatReqSeq++;
+  conversationCache.set(conversationKey(previous), previous.copilotMessages);
+  conversationCache.delete(conversationKey(state));
+  useWealthStore.setState({
+    copilotLoading: false,
+    copilotMessages: restored ?? [createInitialCopilotWelcomeMessage(buildCopilotContext(state))],
+  });
+});

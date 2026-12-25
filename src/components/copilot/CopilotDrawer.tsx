@@ -35,6 +35,7 @@ const DRAWER_EXECUTION_MODE_META: Record<
 > = {
   local_model: { labelCn: '本地模型 Qwen3.5-4B', tone: 'emerald' },
   validator_intercepted: { labelCn: '本地校验修正', tone: 'amber' },
+  rules: { labelCn: '业务规则复核', tone: 'sapphire' },
   model_unavailable: { labelCn: '本地模型暂不可用', tone: 'crimson' },
 };
 import { formatCurrency } from '@/components/viz';

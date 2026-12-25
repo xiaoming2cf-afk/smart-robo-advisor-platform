@@ -129,6 +129,7 @@ class FundingPlan(BaseModel):
 class AgentChatRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
+    preferBusinessReview: bool = False
     query: Optional[str] = Field(default=None, max_length=2000)
     fundingPlan: Optional[FundingPlan] = None
     message: Optional[str] = Field(default=None, max_length=2000)
