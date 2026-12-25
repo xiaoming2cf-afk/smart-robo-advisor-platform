@@ -490,7 +490,7 @@ export const QuantMlLabPage: React.FC = () => {
         axisPointer: {
           type: 'shadow',
           shadowStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.06)' : 'rgba(154, 117, 42, 0.06)',
+            color: isDark ? 'rgba(141, 153, 255, 0.06)' : 'rgba(72, 70, 248, 0.06)',
           },
         },
         formatter: (params: unknown) => {
@@ -627,7 +627,7 @@ export const QuantMlLabPage: React.FC = () => {
         axisPointer: {
           type: 'shadow',
           shadowStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.06)' : 'rgba(154, 117, 42, 0.06)',
+            color: isDark ? 'rgba(141, 153, 255, 0.06)' : 'rgba(72, 70, 248, 0.06)',
           },
         },
         formatter: (params: unknown) => {
@@ -830,8 +830,8 @@ export const QuantMlLabPage: React.FC = () => {
         },
         inRange: {
           color: isDark
-            ? ['#0284C7', '#0E4C75', '#151E31', '#4C4329', '#A6843E', '#D6B36A']
-            : ['#0284C7', '#7DD3FC', '#F2EFE8', '#E5D1A1', '#B88E38', '#9A752A'],
+            ? ['#0284C7', '#0E4C75', '#151E31', '#33315f', '#6b66cf', '#989dff']
+            : ['#0284C7', '#7DD3FC', '#f5f6fa', '#c9caff', '#726bff', '#3733dc'],
         },
       },
       series: [
@@ -901,7 +901,7 @@ export const QuantMlLabPage: React.FC = () => {
         axisPointer: {
           type: 'shadow',
           shadowStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.06)' : 'rgba(154, 117, 42, 0.06)',
+            color: isDark ? 'rgba(141, 153, 255, 0.06)' : 'rgba(72, 70, 248, 0.06)',
           },
         },
         formatter: (params: unknown) => {
@@ -1174,8 +1174,8 @@ export const QuantMlLabPage: React.FC = () => {
           itemStyle: { color: tokens.goldPrimary },
           areaStyle: {
             color: createVerticalGradient(
-              isDark ? 'rgba(214, 179, 106, 0.22)' : 'rgba(154, 117, 42, 0.16)',
-              'rgba(214, 179, 106, 0.0)'
+              isDark ? 'rgba(141, 153, 255, 0.22)' : 'rgba(72, 70, 248, 0.16)',
+              'rgba(141, 153, 255, 0.0)'
             ),
           },
           data: metaNav,
@@ -1239,7 +1239,7 @@ export const QuantMlLabPage: React.FC = () => {
           smooth: 0.2,
           lineStyle: { width: 1.4, color: tokens.goldPrimary },
           areaStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.24)' : 'rgba(154, 117, 42, 0.18)',
+            color: isDark ? 'rgba(141, 153, 255, 0.24)' : 'rgba(72, 70, 248, 0.18)',
           },
           data: metaDd,
         },

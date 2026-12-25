@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Maximize2 } from 'lucide-react';
+import { ChartViewer } from './ChartViewer';
 import { useReducedMotion } from 'motion/react';
 import * as echarts from 'echarts';
 import type { ECElementEvent, ECharts, EChartsOption } from 'echarts';
@@ -11,6 +13,9 @@ import {
 
 export interface EChartContainerProps {
   option: EChartsOption;
+  viewerControls?: React.ReactNode;
+  expandTarget?: HTMLElement | null;
+  expanded?: boolean;
   theme?: ThemeMode;
   height?: number | string;
   className?: string;
@@ -41,24 +46,18 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
   className = '',
   style,
   notMerge = true,
-  ariaLabel = 'Financial analytics chart',
+  ariaLabel = '图表详情',
+  viewerControls,
+  expandTarget,
+  expanded = false,
   onChartClick,
   onChartMouseOver,
   onChartMouseOut,
   onChartReady,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const stage = useRef<HTMLDivElement | null>(null);
   const [isFull, setIsFull] = useState(false);
-  const [canExpand, setCanExpand] = useState(false);
   const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!document.fullscreenEnabled) return;
-    setCanExpand(true);
-    const update = () => setIsFull(!!stage.current && document.fullscreenElement === stage.current);
-    document.addEventListener('fullscreenchange', update);
-    return () => document.removeEventListener('fullscreenchange', update);
-  }, []);
   const chartRef = useRef<ECharts | null>(null);
   const rafRef = useRef<number | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -225,9 +224,13 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
 
   const resolvedHeight =
     typeof height === 'number' ? `${height}px` : height;
+  const expandButton = (
+    <button type="button" className="expand-visual" aria-label="全屏查看图表"
+      title="查看大图和数据" onClick={() => setIsFull(true)}><Maximize2 size={16} /></button>
+  );
 
   return (
-    <div className="visual-stage" ref={stage}>
+    <div className="visual-stage">
     <div
       ref={containerRef}
       role="img"
@@ -241,17 +244,14 @@ export const EChartContainer: React.FC<EChartContainerProps> = ({
         ...style,
       }}
     />
-    {canExpand && (typeof height !== 'number' || height >= 200) && (
-      <button type="button" className="expand-visual"
-        aria-label={isFull ? '退出图表全屏' : '全屏查看图表'}
-        title={isFull ? '退出全屏' : '放大图表'}
-        onClick={() => {
-          const change = isFull ? document.exitFullscreen() : stage.current?.requestFullscreen();
-          change?.catch(() => setCanExpand(false));
-        }}>
-        {isFull ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-      </button>
-    )}
+    {!expanded && (typeof height !== 'number' || height >= 200) &&
+      (expandTarget ? createPortal(expandButton, expandTarget) : expandButton)}
+    {isFull && <ChartViewer title={ariaLabel} theme={theme} option={option}
+      controls={viewerControls} close={() => setIsFull(false)}
+      renderPlot={ready => <EChartContainer expanded option={option} theme={theme} height="100%"
+        ariaLabel={ariaLabel} onChartReady={ready} onChartClick={onChartClick}
+        onChartMouseOver={onChartMouseOver} onChartMouseOut={onChartMouseOut} />} />}
+
     </div>
   );
 };

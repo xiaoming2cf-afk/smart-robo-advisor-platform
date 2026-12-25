@@ -149,7 +149,7 @@ const CLASS_GROUPS: ReadonlyArray<{
     key: 'alts',
     labelCn: '黄金与REITs',
     assetIds: ['GOLD', 'REITS'],
-    colorDark: '#D6B36A',
+    colorDark: '#989dff',
     colorLight: '#B48422',
   },
   {
@@ -585,8 +585,8 @@ export const RiskDnaPage: React.FC = () => {
           areaStyle: {
             color:
               theme === 'dark'
-                ? 'rgba(214, 179, 106, 0.24)'
-                : 'rgba(154, 117, 42, 0.18)',
+                ? 'rgba(141, 153, 255, 0.24)'
+                : 'rgba(72, 70, 248, 0.18)',
           },
           data: [{ value: values, name: '六维行为雷达' }],
         },

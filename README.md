@@ -1,6 +1,10 @@
 # Aurelia Wealth · 曜金智投
 
-新版从[两组续训对照与界面验收](docs/两组续训对照与界面验收.md)开始。完成生产构建后运行 `py -3.13 -B scripts/preview_advisor.py`，可在[本机页面](http://127.0.0.1:4173/)查看资产总览和二级工作区。两条新分支的实测记录收录于「模型与数据」。
+[本机预览](http://127.0.0.1:4173/)　·　[图表操作和验收说明](docs/图表与任务复核.md)　·　[续训对照](docs/两组续训对照与界面验收.md)
+
+资产总览按账户展示组合、模拟收益、资产分布和持仓。点日期旁的放大按钮，可以对照 60/40 基准、切换数据表并导出图片。「模型与数据 → 评测与数据来源」分开展示 17 道业务题和历史工程报告。
+
+![资产总览](docs/screenshots/1536-overview-20261224.png)
 
 > **Swiss Private Wealth Discipline × Institutional Quantitative AI × Enterprise Qwen3.5-4B Platform**  
 > 私人银行级 **10 工作区企业版 AI 智能投顾平台** —— 融合 **Qwen3.5-4B（BF16 DoRA / NF4 QLoRA + Fin-R1 GRPO + XGrammar）** 本地化模型工场、**LangGraph StateGraph** 编排引擎、**BGE-M3 + FAISS + BM25** 混合知识库、**DuckDB + Parquet** 数据血缘仓、**SQLite WAL** 长期记忆与 **Feedback-to-DPO** 闭环、**PyMuPDF + OCR 会计恒等式校验**、**CVXPY Hard-CVaR / HRP / Causal HMM / LightGBM / DCC-GARCH** 计量预测回测引擎，以及 **Three.js WebGL2** 三维交互渲染。
@@ -22,7 +26,7 @@
 
 - **绝对买方立场与费率透明（Fiduciary Alignment）**：底层穿透 10 只全球高流动性低费率 ETF（美股大盘/科技、沪深 300、恒生科技、发达市场、美债、中国国债、黄金、REITs、美元短债现金），实时追踪加权管理费（TER）与 10 年费率拖累节省。
 - **机构级量化与计量预测民主化（Institutional Quant & ML）**：同时提供零延迟前端 TypeScript 量化求解器（与 Python `scipy.optimize` SLSQP 交叉验证误差 `< 1e-4`）以及后端 **Bayesian + LightGBM 风险画像**、**Causal Gaussian HMM 体制识别**、**Purged CV Elastic Net + LightGBM 收益预测**、**GARCH(1,1) + HAR-RV 波动预测与 DCC-GARCH 动态相关阵**、**CVXPY Hard-CVaR（Rockafellar-Uryasev）+ HRP 层次风险平价 + 体制元配置器** 与 **156 周样本外滚动回测（含 DSR）**。
-- **多智能体投研制衡与 LangGraph 编排**：内置 **5-Agent 投研委员会（SSE 实时流式辩论 + `RiskGuardian` 硬红线 `VETO` 回炉）** 与 **8 节点 `LangGraph StateGraph` 全链路编排器**，所有数字严格 Tool-First 可追溯（`0` 虚构数值、`100%` `[SRC-xxxx]` 引用溯源）。
+- **多智能体投研制衡与 LangGraph 编排**：内置 **5-Agent 投研委员会（SSE 实时流式辩论 + `RiskGuardian` 硬红线 `VETO` 回炉）** 与 **8 节点 `LangGraph StateGraph` 全链路编排器**，工具回执与引用记录用于核查回答中的数字。
 - **企业级 Qwen3.5-4B 模型工场与数据闭环**：完整覆盖 **BF16 DoRA / NF4 QLoRA + 2 阶段 Fin-R1 GRPO + XGrammar 受限 JSON**、**65,000 条 12 域零泄漏数据工场**、**BGE-M3 + FAISS + BM25 RRF 混合 RAG**、**DuckDB + Parquet 100% SHA-256 血缘仓**、**SQLite WAL 长期记忆与 Feedback-to-DPO**、**PyMuPDF + RapidOCR 财报解析与会计恒等式硬校验**，以及 **HP P900 20 目录一键部署脚本**。
 - **博物馆级双主题视觉工艺**：支持 **Obsidian Private Vault（曜黑私行暗色）** 与 **Alabaster Editorial（象牙编排浅色）** 一键切换，所有金融指标严格采用 `tabular-nums` 等宽排版。
 
@@ -38,7 +42,12 @@
 
 ---
 
-## 上一版界面存档 · Visual Archive
+## 图表查看器
+
+![组合收益与基准](docs/screenshots/1536-chart-20261224.png)
+
+<details>
+<summary>展开早期界面存档</summary>
 
 > 以下 **16 张高分辨率截图** 均由 [`scripts/visual.py`](scripts/visual.py) 在 **硬件 WebGL2（`device_scale_factor=2`）+ 真实 FastAPI 后端（`PyEngine Live`）** 环境中渲染，并逐帧完成自动化断言与人工视觉 craft 审计。
 
@@ -102,6 +111,7 @@
 ![Mobile Cockpit Dark](docs/screenshots/资产总览移动端深色界面.png)
 
 </details>
+</details>
 
 ---
 
@@ -126,7 +136,7 @@ flowchart TB
     subgraph MLOPS["Qwen3.5-4B 离线训练与评测闭环 (training/ · evaluation/ · scripts/)"]
         Train["11 阶段训练流水线<br/>NF4 QLoRA (RTX 4060 8GB) / BF16 DoRA (HP P900) · Fin-R1 GRPO · XGrammar"]
         Factory["65K 12 域零泄漏数据工场<br/>许可证防火墙 (EVAL-ONLY 隔离) · SHA-256 去重"]
-        Eval["10 项工程 KPI 自动验收基准 (10/10 PASS)<br/>HP P900 20 目录一键初始化脚本"]
+        Eval["历史工程检查与业务题分开记录<br/>HP P900 20 目录一键初始化脚本"]
     end
 
     Pages --> Viz
@@ -155,9 +165,11 @@ flowchart TB
 | **智能体与仿真** | **7. 五智能体投研委员会 (`Agent Council`)** | 5 智能体 **SSE 实时流式辩论**、真实 SciPy 工具调用轨迹、严格审计触发 **`VETO` 一票否决回炉**、一键应用投决会共识配置 |
 | **智能体与仿真** | **8. AI 投顾专家 (`AI Copilot`)** | 独立工作台 + 全局浮动抽屉 + `Ctrl+K` 命令面板，实时感知持仓/偏离/夏普/TLH 状态，输出可执行指令卡与可选 BYOK LLM 润色 |
 | **量化与模型** | **9. 量化预测与回测 (`Quant ML Lab`)** | **Bayesian + LightGBM** 风险与恐慌倾向画像（含 TreeSHAP 归因）、**Causal Gaussian HMM** 体制预测、**Purged CV Elastic Net + LightGBM** 收益预测、**GARCH(1,1)+HAR-RV** 与 **DCC-GARCH** 动态相关性、**CVXPY Hard-CVaR + HRP + 体制元配置器**、**156 周样本外滚动回测（含 DSR）** |
-| **量化与模型** | **10. Qwen3.5 模型工场 (`ModelOps Hub`)** | **4 标签页企业级控制台**：① Qwen3.5-4B 模型锁定、65K 12 域数据工场、许可证防火墙、11 阶段路线与 20 目录映射；② **实时 BGE-M3+FAISS+BM25 混合 RAG 检索与入库 + PyMuPDF/OCR 财报解析与会计恒等式硬校验**；③ **实时 LangGraph 8 节点编排（含 VETO 闭环）+ SQLite WAL 长期记忆与 Feedback-to-DPO 闭环**；④ **10 项工程 KPI 记分卡（`10/10 PASS`）与 DuckDB+Parquet SHA-256 血缘表** |
+| **量化与模型** | **10. Qwen3.5 模型工场 (`ModelOps Hub`)** | **4 标签页企业级控制台**：① Qwen3.5-4B 模型锁定、65K 12 域数据工场、许可证防火墙、11 阶段路线与 20 目录映射；② **实时 BGE-M3+FAISS+BM25 混合 RAG 检索与入库 + PyMuPDF/OCR 财报解析与会计恒等式硬校验**；③ **实时 LangGraph 8 节点编排（含 VETO 闭环）+ SQLite WAL 长期记忆与 Feedback-to-DPO 闭环**；④ **业务题复核、历史工程报告与数据来源** |
 
-### 工程质量与自动化验收矩阵 · Quality & Verification Summary
+### 历史工程和界面检查
+
+下表记录早期版本的结果。当前版本的运行条件、失败记录和验证范围见[图表与任务复核](docs/图表与任务复核.md)。
 
 | 验证维度 | 验收结果 | 验证命令 |
 | :--- | :--- | :--- |
@@ -244,7 +256,7 @@ npm.cmd run dev
 # 1) 42 项后端全栈测试 (Quant / Agent Council / Simulation / Warehouse / RAG / Memory / Parser / QuantML / LangGraph)
 python -m pytest backend/tests/ -v
 
-# 2) 10 项工程验收 KPI 自动评测基准 (10/10 PASS)
+# 2) 工程指标评测
 python evaluation/benchmark.py
 
 # 3) TS 量化引擎 vs Python SciPy SLSQP 数值交叉验证

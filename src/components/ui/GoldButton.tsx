@@ -18,8 +18,7 @@ const variantClasses: Record<GoldButtonVariant, string> = {
   primary: cn(
     'relative overflow-hidden text-[var(--text-inverse)] font-semibold border border-[var(--border-gold-strong)]',
     'bg-[image:var(--gold-gradient)] hover:bg-[image:var(--gold-gradient-hover)]',
-    'shadow-[0_6px_22px_-8px_var(--gold-glow),inset_0_1px_0_rgba(255,255,255,0.35)]',
-    'hover:shadow-[0_10px_28px_-8px_var(--gold-glow),inset_0_1px_0_rgba(255,255,255,0.45)]',
+    'shadow-sm hover:shadow-md',
   ),
   secondary: cn(
     'text-[var(--text-primary)] font-medium bg-[var(--bg-surface-2)]/90 border border-[var(--border-default)]',
@@ -38,9 +37,9 @@ const variantClasses: Record<GoldButtonVariant, string> = {
 
 const sizeClasses: Record<GoldButtonSize, string> = {
   xs: 'h-7 px-2.5 text-xs rounded-lg gap-1.5',
-  sm: 'h-8.5 px-3.5 text-xs rounded-xl gap-1.5',
-  md: 'h-10 px-4 text-sm rounded-xl gap-2',
-  lg: 'h-11 px-5.5 text-sm rounded-xl gap-2.5',
+  sm: 'h-8.5 px-3.5 text-xs rounded-lg gap-1.5',
+  md: 'h-10 px-4 text-sm rounded-lg gap-2',
+  lg: 'h-11 px-5.5 text-sm rounded-lg gap-2.5',
 };
 
 export const GoldButton = React.forwardRef<HTMLButtonElement, GoldButtonProps>(

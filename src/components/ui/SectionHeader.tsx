@@ -28,7 +28,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         className,
       )}
     >
-      {editorial && <HeaderSilk />}
       <div className="min-w-0">
         {eyebrow && !editorial && (
           <div className="flex items-center gap-2 mb-1.5">
@@ -62,24 +61,3 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
     </div>
   );
 };
-
-function HeaderSilk() {
-  const gradientId = React.useId();
-  return (
-    <svg className="header-silk" aria-hidden="true" viewBox="0 0 780 180" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id={gradientId}>
-          <stop stopColor="var(--gold-primary)" stopOpacity="0" />
-          <stop offset=".42" stopColor="var(--gold-primary)" stopOpacity=".28" />
-          <stop offset=".74" stopColor="#68c4b0" stopOpacity=".42" />
-          <stop offset="1" stopColor="#e5c77e" stopOpacity=".21" />
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke={`url(#${gradientId})`} strokeWidth=".8">
-        {Array.from({length: 22}, (_, i) => (
-          <path key={i} d={`M0 ${126-i*.8} C192 ${165-i*2},206 ${10+i*4},376 ${74+i*2.25} S644 ${119-i*7},800 ${16+i*5}`} />
-        ))}
-      </g>
-    </svg>
-  );
-}

@@ -371,9 +371,10 @@ export const PortfolioLabPage: React.FC = () => {
     [handleSelectStrategy]
   );
 
-  // 2D Efficient Frontier ECharts Option (200 feasible scatter + 38-point champagne-gold spline + 5 luminous markers)
+  // Efficient frontier and its underlying strategy points
   const frontier2DOption = useMemo<EChartsOption>(() => {
     const isDark = theme === 'dark';
+    const dimensions = ['波动率 (%)', '收益率 (%)', '夏普比率'];
     const scatterData = mvoResult.randomPortfolios.map((p) => [
       Number((p.volatility * 100).toFixed(3)),
       Number((p.expectedReturn * 100).toFixed(3)),
@@ -403,7 +404,7 @@ export const PortfolioLabPage: React.FC = () => {
       },
       {
         id: 'gmvp',
-        name: 'GMVP 最小方差',
+        name: '最小方差',
         subtitle: 'Global Minimum Variance',
         vol: mvoResult.minVarMetrics.volatility * 100,
         ret: mvoResult.minVarMetrics.expectedReturn * 100,
@@ -414,7 +415,7 @@ export const PortfolioLabPage: React.FC = () => {
       },
       {
         id: 'maxSharpe',
-        name: 'Max Sharpe 最优',
+        name: '最大夏普',
         subtitle: 'Markowitz Tangent Peak',
         vol: mvoResult.maxSharpeMetrics.volatility * 100,
         ret: mvoResult.maxSharpeMetrics.expectedReturn * 100,
@@ -436,7 +437,7 @@ export const PortfolioLabPage: React.FC = () => {
       },
       {
         id: 'risk-parity',
-        name: 'Risk Parity ERC',
+        name: '风险平价',
         subtitle: '全天候等风险贡献',
         vol: riskParityResult.metrics.volatility * 100,
         ret: riskParityResult.metrics.expectedReturn * 100,
@@ -544,7 +545,7 @@ export const PortfolioLabPage: React.FC = () => {
         nameGap: 30,
         nameTextStyle: {
           color: tokens.textSecondary,
-          fontSize: 11,
+          fontSize: 12,
           fontFamily: tokens.fontSans,
         },
         min: xMin,
@@ -554,8 +555,8 @@ export const PortfolioLabPage: React.FC = () => {
         axisTick: { show: false },
         axisLabel: {
           color: tokens.textTertiary,
-          fontFamily: tokens.fontMono,
-          fontSize: 11,
+          fontFamily: tokens.fontSans,
+          fontSize: 12,
           formatter: '{value}%',
         },
         splitLine: { lineStyle: { color: tokens.gridLine, type: 'dashed' } },
@@ -565,7 +566,7 @@ export const PortfolioLabPage: React.FC = () => {
         name: '预期年化收益 μ (%)',
         nameTextStyle: {
           color: tokens.textSecondary,
-          fontSize: 11,
+          fontSize: 12,
           fontFamily: tokens.fontSans,
           padding: [0, 0, 4, 24],
         },
@@ -576,8 +577,8 @@ export const PortfolioLabPage: React.FC = () => {
         axisTick: { show: false },
         axisLabel: {
           color: tokens.textTertiary,
-          fontFamily: tokens.fontMono,
-          fontSize: 11,
+          fontFamily: tokens.fontSans,
+          fontSize: 12,
           formatter: '{value}%',
         },
         splitLine: { lineStyle: { color: tokens.gridLine } },
@@ -585,6 +586,7 @@ export const PortfolioLabPage: React.FC = () => {
       series: [
         {
           name: '可行组合密度云',
+          dimensions,
           type: 'scatter',
           symbolSize: 5,
           data: scatterData,
@@ -593,7 +595,7 @@ export const PortfolioLabPage: React.FC = () => {
               const arr = params.data as number[] | undefined;
               const s = arr?.[2] ?? 0.3;
               if (s > 0.45) {
-                return isDark ? 'rgba(214, 179, 106, 0.34)' : 'rgba(154, 117, 42, 0.34)';
+                return isDark ? 'rgba(141, 153, 255, 0.34)' : 'rgba(72, 70, 248, 0.34)';
               }
               return isDark ? 'rgba(148, 163, 184, 0.24)' : 'rgba(100, 116, 139, 0.25)';
             },
@@ -602,6 +604,7 @@ export const PortfolioLabPage: React.FC = () => {
         },
         {
           name: '有效前沿曲线',
+          dimensions,
           type: 'line',
           smooth: 0.35,
           showSymbol: true,
@@ -612,8 +615,8 @@ export const PortfolioLabPage: React.FC = () => {
           lineStyle: {
             width: 3,
             color: tokens.goldPrimary,
-            shadowColor: isDark ? 'rgba(214, 179, 106, 0.55)' : 'rgba(154, 117, 42, 0.28)',
-            shadowBlur: 12,
+            shadowColor: isDark ? 'rgba(141, 153, 255, 0.55)' : 'rgba(72, 70, 248, 0.28)',
+            shadowBlur: 4,
           },
           itemStyle: {
             color: tokens.goldBright,
@@ -632,14 +635,15 @@ export const PortfolioLabPage: React.FC = () => {
           },
           areaStyle: {
             color: createVerticalGradient(
-              isDark ? 'rgba(214, 179, 106, 0.14)' : 'rgba(154, 117, 42, 0.11)',
-              'rgba(214, 179, 106, 0.0)'
+              isDark ? 'rgba(141, 153, 255, 0.14)' : 'rgba(72, 70, 248, 0.11)',
+              'rgba(141, 153, 255, 0.0)'
             ),
           },
           z: 3,
         },
         {
           name: '核心策略锚点',
+          dimensions,
           type: 'scatter',
           cursor: 'pointer',
           z: 6,
@@ -658,7 +662,7 @@ export const PortfolioLabPage: React.FC = () => {
               borderColor: tokens.bgSurface2,
               borderWidth: 2,
               shadowColor: m.color,
-              shadowBlur: 14,
+              shadowBlur: 3,
             },
             label: {
               show: true,
@@ -667,25 +671,24 @@ export const PortfolioLabPage: React.FC = () => {
                 m.id === 'gmvp'
                   ? 'bottom'
                   : m.id === 'current'
-                    ? 'right'
+                    ? 'bottom'
                     : m.id === 'risk-parity'
-                      ? 'bottom'
+                      ? 'right'
                       : 'top',
               distance: 8,
               color: tokens.textPrimary,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 600,
               fontFamily: tokens.fontSans,
               backgroundColor: isDark ? 'rgba(11, 15, 24, 0.78)' : 'rgba(255, 255, 255, 0.88)',
-              borderColor: m.color,
-              borderWidth: 1,
-              borderRadius: 6,
+              borderRadius: 3,
               padding: [2, 6],
             },
           })),
         },
         {
-          name: '当前选中脉冲',
+          name: '选中策略',
+          dimensions,
           type: 'effectScatter',
           rippleEffect: {
             brushType: 'stroke',
@@ -705,7 +708,7 @@ export const PortfolioLabPage: React.FC = () => {
               ],
               itemStyle: {
                 color: activeMarker.color,
-                shadowBlur: 18,
+                shadowBlur: 3,
                 shadowColor: activeMarker.color,
               },
             },
@@ -863,8 +866,8 @@ export const PortfolioLabPage: React.FC = () => {
         },
         inRange: {
           color: isDark
-            ? ['#0284C7', '#0E4C75', '#151E31', '#4C4329', '#A6843E', '#D6B36A']
-            : ['#0284C7', '#7DD3FC', '#F2EFE8', '#E5D1A1', '#B88E38', '#9A752A'],
+            ? ['#0284C7', '#0E4C75', '#151E31', '#33315f', '#6b66cf', '#989dff']
+            : ['#0284C7', '#7DD3FC', '#f5f6fa', '#c9caff', '#726bff', '#3733dc'],
         },
       },
       series: [
@@ -960,7 +963,7 @@ export const PortfolioLabPage: React.FC = () => {
         axisPointer: {
           type: 'shadow',
           shadowStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.06)' : 'rgba(154, 117, 42, 0.06)',
+            color: isDark ? 'rgba(141, 153, 255, 0.06)' : 'rgba(72, 70, 248, 0.06)',
           },
         },
         formatter: (params: unknown) => {
@@ -1054,7 +1057,7 @@ export const PortfolioLabPage: React.FC = () => {
             borderRadius: [4, 4, 0, 0],
             color: createVerticalGradient(
               tokens.goldBright,
-              isDark ? 'rgba(214, 179, 106, 0.42)' : 'rgba(154, 117, 42, 0.48)'
+              isDark ? 'rgba(141, 153, 255, 0.42)' : 'rgba(72, 70, 248, 0.48)'
             ),
           },
         },
@@ -1385,6 +1388,7 @@ export const PortfolioLabPage: React.FC = () => {
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setFrontierDisplayMode(opt.id)}
                   className={cn(
                     'relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
@@ -1417,22 +1421,22 @@ export const PortfolioLabPage: React.FC = () => {
           {(frontierDisplayMode === '2d' || frontierDisplayMode === 'split') && (
             <div className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div className="flex flex-wrap items-center gap-2.5 text-[10px] text-[var(--text-secondary)]">
+                <div className="flex flex-wrap items-center gap-4 text-[13px] text-[var(--text-secondary)]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-[var(--risk-crimson)]" />
                     当前持仓
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="size-2 rounded-full" style={{ background: tokens.goldPrimary }} />
-                    Max Sharpe
+                    最大夏普
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-[var(--analytics-sapphire)]" />
-                    BL观点
+                    Black-Litterman
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-[var(--alpha-emerald)]" />
-                    Risk Parity
+                    风险平价
                   </span>
                 </div>
               </div>
@@ -1440,7 +1444,8 @@ export const PortfolioLabPage: React.FC = () => {
                 option={frontier2DOption}
                 theme={theme}
                 height={frontierDisplayMode === '2d' ? 450 : 410}
-                ariaLabel="Markowitz 2D 有效前沿与多策略对比图"
+                ariaLabel="收益与风险前沿"
+                viewerControls={<p className="viewer-date">每个点代表一个可行组合。蓝线表示同等波动率下的最高预期收益。点击策略点可切换组合。</p>}
                 onChartClick={handleFrontier2DClick}
               />
             </div>

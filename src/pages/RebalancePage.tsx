@@ -162,6 +162,12 @@ export const RebalancePage: React.FC = () => {
     'OPT_HOLD' | 'OPT_BUY_FIRST' | 'OPT_SELL_REDEEM' | null
   >(null);
   const [proposalSubmitting, setProposalSubmitting] = useState(false);
+  const [proposalError, setProposalError] = useState<string | null>(null);
+  const accountScope = useWealthStore(s => s.accountScope);
+  React.useEffect(() => {
+    setSelectedProposalOption(null);
+    setProposalError(null);
+  }, [activePersonaId, accountScope]);
 
   const tokens = useMemo(() => getChartTheme(theme), [theme]);
   const persona = PERSONA_MAP[activePersonaId];
@@ -273,7 +279,7 @@ export const RebalancePage: React.FC = () => {
         axisPointer: {
           type: 'shadow',
           shadowStyle: {
-            color: isDark ? 'rgba(214, 179, 106, 0.05)' : 'rgba(154, 117, 42, 0.05)',
+            color: isDark ? 'rgba(141, 153, 255, 0.05)' : 'rgba(72, 70, 248, 0.05)',
           },
         },
         formatter: (params: unknown) => {
@@ -565,8 +571,8 @@ export const RebalancePage: React.FC = () => {
           },
           areaStyle: {
             color: createVerticalGradient(
-              isDark ? 'rgba(214, 179, 106, 0.28)' : 'rgba(154, 117, 42, 0.20)',
-              'rgba(214, 179, 106, 0.02)'
+              isDark ? 'rgba(141, 153, 255, 0.28)' : 'rgba(72, 70, 248, 0.20)',
+              'rgba(141, 153, 255, 0.02)'
             ),
           },
           z: 3,
@@ -1232,7 +1238,10 @@ export const RebalancePage: React.FC = () => {
                   key={opt.id}
                   type="button"
                   data-testid={`proposal-opt-${opt.id}`}
+                  aria-pressed={active}
+                  disabled={proposalSubmitting}
                   onClick={() => {
+                    setProposalError(null);
                     setSelectedProposalOption(opt.id);
                     if (opt.id === 'OPT_BUY_FIRST') setRebalanceMode('cash-inflow');
                     if (opt.id === 'OPT_SELL_REDEEM') setRebalanceMode('full');
@@ -1282,13 +1291,17 @@ export const RebalancePage: React.FC = () => {
                     return;
                   }
                   setProposalSubmitting(true);
+                  setProposalError(null);
                   try {
                     const flow = await submitUnifiedProposalFlow({
                       optionId: selectedProposalOption,
                       decision: btn.decision,
                       reason: `组合调整页显式选择 ${selectedProposalOption} 并提交 ${btn.decision}`,
                     });
+                    const current = useWealthStore.getState();
+                    if (current.activePersonaId !== activePersonaId || current.accountScope !== accountScope) return;
                     if (!flow.ok) {
+                      setProposalError(flow.messageCn);
                       toast.error('服务端复核/确认未通过', { description: flow.messageCn });
                     } else {
                       toast.success(`已记录明示决定 ${btn.decision}（非实盘交易）`, {
@@ -1304,6 +1317,12 @@ export const RebalancePage: React.FC = () => {
               </GoldButton>
             ))}
           </div>
+          {proposalSubmitting && <p role="status" className="text-sm text-[var(--text-secondary)]">正在等待服务端复核…</p>}
+          {proposalError && (
+            <p role="alert" data-testid="proposal-error" className="text-sm text-[var(--risk-crimson)]">
+              复核未通过，方案未确认。{proposalError}
+            </p>
+          )}
           {allocPreviewMsg && (
             <div className="text-[11px] num-tabular text-[var(--analytics-sapphire)]">
               {allocPreviewMsg}

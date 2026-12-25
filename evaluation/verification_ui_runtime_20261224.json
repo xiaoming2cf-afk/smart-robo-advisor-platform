@@ -1,0 +1,459 @@
+{
+  "scope": "隔离账本验证。历史 72 项来自存档。业务题得分、对话实测和平台验收分别记录。",
+  "web_assets": {
+    "assets/index-NUKz4_aP.js": "8e9dacaf85bc3dc2e9df5bf1ee8c82279f94dc5c8f6c906b03a603d4e513d9ad",
+    "assets/index-DCzj0hpn.css": "772d3ea0c410762c08b9c153045061bf685668aff52b1b418a298c7d2de60072"
+  },
+  "runs": [
+    {
+      "file": "full-1.json",
+      "run": "run_upgrade_20261225_0525",
+      "mode": "full invocation",
+      "sha256": "d0503df45093fd4935e779603aa905ff76f828c122a0a307bb32085bf18230c8",
+      "exit_codes": {
+        "test_u0_baseline": 0,
+        "test_u1_u2_core": 0,
+        "test_u3_u4_wealth": 0,
+        "test_u5_u6_family_biz": 0,
+        "test_u7_evidence_ai_models": 0,
+        "visual_u8": 1,
+        "test_platform_v2_api": 0,
+        "s12_perf_benchmark": 0,
+        "test_u9_experiments": 0,
+        "test_u9_final_delivery": 0
+      },
+      "result": {
+        "total": 100,
+        "status_counts": {
+          "PASS": 98,
+          "FAIL": 2
+        },
+        "by_stage": {
+          "U0": {
+            "PASS": 10
+          },
+          "U1": {
+            "PASS": 10
+          },
+          "U2": {
+            "PASS": 10
+          },
+          "U3": {
+            "PASS": 10
+          },
+          "U4": {
+            "PASS": 10
+          },
+          "U5": {
+            "PASS": 10
+          },
+          "U6": {
+            "PASS": 10
+          },
+          "U7": {
+            "PASS": 10
+          },
+          "U8": {
+            "PASS": 9,
+            "FAIL": 1
+          },
+          "U9": {
+            "PASS": 9,
+            "FAIL": 1
+          }
+        }
+      },
+      "non_passing": [
+        {
+          "id": "U8.08",
+          "status": "FAIL",
+          "error": "U8.08 failed: honest=True, no_fake=True, refused=False, pe=0"
+        },
+        {
+          "id": "U9.09",
+          "status": "FAIL",
+          "error": "One or more runners exited non-zero"
+        }
+      ],
+      "performance": {
+        "status": "PASS",
+        "cold_start_ms": 3715.73,
+        "p95_ms": {
+          "health": 29.606,
+          "snapshot": 8.09,
+          "calendar": 11.789
+        },
+        "duplicate_writes": 0,
+        "checks": {
+          "cold_start_ok": true,
+          "health_p95_ok": true,
+          "snapshot_p95_ok": true,
+          "calendar_p95_ok": true,
+          "concurrent_idempotency_ok": true
+        }
+      },
+      "legacy_archive": {
+        "PASS": 72
+      }
+    },
+    {
+      "file": "full-2.json",
+      "run": "run_upgrade_20261225_0531",
+      "mode": "full invocation",
+      "sha256": "e4e94676b6673826f12d021ffb1562e9bbca4a241b99bba522d9344f91375cd4",
+      "exit_codes": {
+        "test_u0_baseline": 0,
+        "test_u1_u2_core": 0,
+        "test_u3_u4_wealth": 0,
+        "test_u5_u6_family_biz": 0,
+        "test_u7_evidence_ai_models": 0,
+        "visual_u8": 0,
+        "test_platform_v2_api": 0,
+        "s12_perf_benchmark": 1,
+        "test_u9_experiments": 0,
+        "test_u9_final_delivery": 0
+      },
+      "result": {
+        "total": 100,
+        "status_counts": {
+          "PASS": 99,
+          "FAIL": 1
+        },
+        "by_stage": {
+          "U0": {
+            "PASS": 10
+          },
+          "U1": {
+            "PASS": 10
+          },
+          "U2": {
+            "PASS": 10
+          },
+          "U3": {
+            "PASS": 10
+          },
+          "U4": {
+            "PASS": 10
+          },
+          "U5": {
+            "PASS": 10
+          },
+          "U6": {
+            "PASS": 10
+          },
+          "U7": {
+            "PASS": 10
+          },
+          "U8": {
+            "PASS": 10
+          },
+          "U9": {
+            "PASS": 9,
+            "FAIL": 1
+          }
+        }
+      },
+      "non_passing": [
+        {
+          "id": "U9.09",
+          "status": "FAIL",
+          "error": "S12 performance benchmark targets failed"
+        }
+      ],
+      "performance": {
+        "status": "FAIL",
+        "cold_start_ms": 7762.64,
+        "p95_ms": {
+          "health": 10.721,
+          "snapshot": 14.039,
+          "calendar": 15.826
+        },
+        "duplicate_writes": 0,
+        "checks": {
+          "cold_start_ok": false,
+          "health_p95_ok": true,
+          "snapshot_p95_ok": true,
+          "calendar_p95_ok": true,
+          "concurrent_idempotency_ok": true
+        }
+      },
+      "legacy_archive": {
+        "PASS": 72
+      }
+    },
+    {
+      "file": "full-3-resume.json",
+      "run": "run_upgrade_20261225_0535",
+      "mode": "resume U9",
+      "sha256": "1c0aee8bab7a6b65c481e9849fd36ac47b808cbb86a408b94a1c20c5d7a84ea0",
+      "exit_codes": {
+        "test_platform_v2_api": 0,
+        "s12_perf_benchmark": 0,
+        "test_u9_experiments": 0,
+        "test_u9_final_delivery": 0
+      },
+      "result": {
+        "total": 100,
+        "status_counts": {
+          "PASS": 100
+        },
+        "by_stage": {
+          "U0": {
+            "PASS": 10
+          },
+          "U1": {
+            "PASS": 10
+          },
+          "U2": {
+            "PASS": 10
+          },
+          "U3": {
+            "PASS": 10
+          },
+          "U4": {
+            "PASS": 10
+          },
+          "U5": {
+            "PASS": 10
+          },
+          "U6": {
+            "PASS": 10
+          },
+          "U7": {
+            "PASS": 10
+          },
+          "U8": {
+            "PASS": 10
+          },
+          "U9": {
+            "PASS": 10
+          }
+        }
+      },
+      "non_passing": [],
+      "performance": {
+        "status": "PASS",
+        "cold_start_ms": 3629.46,
+        "p95_ms": {
+          "health": 8.017,
+          "snapshot": 9.472,
+          "calendar": 9.292
+        },
+        "duplicate_writes": 0,
+        "checks": {
+          "cold_start_ok": true,
+          "health_p95_ok": true,
+          "snapshot_p95_ok": true,
+          "calendar_p95_ok": true,
+          "concurrent_idempotency_ok": true
+        }
+      },
+      "legacy_archive": {
+        "PASS": 72
+      }
+    },
+    {
+      "file": "full-4-clean.json",
+      "run": "run_upgrade_20261225_0536",
+      "mode": "full invocation",
+      "sha256": "1e98fab01ecb9b638da9f2919c4c03793617eedad51979e7e8c6b1a3186109ff",
+      "exit_codes": {
+        "test_u0_baseline": 0,
+        "test_u1_u2_core": 0,
+        "test_u3_u4_wealth": 0,
+        "test_u5_u6_family_biz": 0,
+        "test_u7_evidence_ai_models": 0,
+        "visual_u8": 0,
+        "test_platform_v2_api": 0,
+        "s12_perf_benchmark": 0,
+        "test_u9_experiments": 0,
+        "test_u9_final_delivery": 0
+      },
+      "result": {
+        "total": 100,
+        "status_counts": {
+          "PASS": 100
+        },
+        "by_stage": {
+          "U0": {
+            "PASS": 10
+          },
+          "U1": {
+            "PASS": 10
+          },
+          "U2": {
+            "PASS": 10
+          },
+          "U3": {
+            "PASS": 10
+          },
+          "U4": {
+            "PASS": 10
+          },
+          "U5": {
+            "PASS": 10
+          },
+          "U6": {
+            "PASS": 10
+          },
+          "U7": {
+            "PASS": 10
+          },
+          "U8": {
+            "PASS": 10
+          },
+          "U9": {
+            "PASS": 10
+          }
+        }
+      },
+      "non_passing": [],
+      "performance": {
+        "status": "PASS",
+        "cold_start_ms": 3399.07,
+        "p95_ms": {
+          "health": 7.901,
+          "snapshot": 8.649,
+          "calendar": 8.145
+        },
+        "duplicate_writes": 0,
+        "checks": {
+          "cold_start_ok": true,
+          "health_p95_ok": true,
+          "snapshot_p95_ok": true,
+          "calendar_p95_ok": true,
+          "concurrent_idempotency_ok": true
+        }
+      },
+      "legacy_archive": {
+        "PASS": 72
+      }
+    }
+  ],
+  "additional_cold_starts": [
+    {
+      "status": "PASS",
+      "cold_start_ms": 3831.81,
+      "p95_ms": {
+        "health": 9.742,
+        "snapshot": 8.695,
+        "calendar": 12.531
+      },
+      "duplicate_writes": 0,
+      "checks": {
+        "cold_start_ok": true,
+        "health_p95_ok": true,
+        "snapshot_p95_ok": true,
+        "calendar_p95_ok": true,
+        "concurrent_idempotency_ok": true
+      }
+    },
+    {
+      "status": "PASS",
+      "cold_start_ms": 4981.14,
+      "p95_ms": {
+        "health": 9.821,
+        "snapshot": 15.227,
+        "calendar": 15.351
+      },
+      "duplicate_writes": 0,
+      "checks": {
+        "cold_start_ok": true,
+        "health_p95_ok": true,
+        "snapshot_p95_ok": true,
+        "calendar_p95_ok": true,
+        "concurrent_idempotency_ok": true
+      }
+    },
+    {
+      "status": "FAIL",
+      "cold_start_ms": 9238.93,
+      "p95_ms": {
+        "health": 16.713,
+        "snapshot": 16.798,
+        "calendar": 23.622
+      },
+      "duplicate_writes": 0,
+      "checks": {
+        "cold_start_ok": false,
+        "health_p95_ok": true,
+        "snapshot_p95_ok": true,
+        "calendar_p95_ok": true,
+        "concurrent_idempotency_ok": true
+      }
+    }
+  ],
+  "views": {
+    "bundle": "index-Cx4saz73.js",
+    "widths": [
+      320,
+      390,
+      1440,
+      1920
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "pages": 10,
+    "verified_cells": 80,
+    "page_errors": 0,
+    "max_overflow_px": 0,
+    "evidence_sha256": "9b74d123bbab20b577a428361c0590137f40c00311e823c49a9396b6acd6b3b9"
+  },
+  "rechecked_after_inline_error_change": {
+    "scope": "组合调整页模拟 HTTP 503",
+    "cells": 8,
+    "inline_errors_observed": 8,
+    "max_overflow_px": 0
+  },
+  "charts": {
+    "results": [
+      {
+        "width": 1536,
+        "two_series_year": 106,
+        "one_series_quarter": 14,
+        "png_bytes": 292112
+      },
+      {
+        "width": 390,
+        "two_series_year": 106,
+        "one_series_quarter": 14,
+        "png_bytes": 95823
+      },
+      {
+        "width": 320,
+        "two_series_year": 106,
+        "one_series_quarter": 14,
+        "png_bytes": 66519
+      }
+    ],
+    "errors": []
+  },
+  "business": {
+    "source": "evaluation/round2_four_arm_semantic_review.md",
+    "scores": [
+      "0/17",
+      "1/17"
+    ]
+  },
+  "local_model": {
+    "source": "evaluation/runtime_local_ollama_acceptance_summary.json",
+    "measurements": {
+      "passed": 8,
+      "total": 8,
+      "nativeModelDirectFinalPasses": 0,
+      "nativeModelProseAttemptsByCase": 3,
+      "nativeToolSelectionExact": 7,
+      "nativeToolSelectionTotal": 7,
+      "receiptDirectAfterNativeCall": 5,
+      "modelFinalAfterValidatorRetry": 2,
+      "validatorClarification": 1,
+      "parameterBindingCorrectionsInFinalRun": 0,
+      "totalRequestLatencyMs": 291782.67,
+      "executionModes": {
+        "validator_intercepted": 8
+      }
+    }
+  }
+}

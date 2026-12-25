@@ -88,7 +88,7 @@ function createGlowTexture(innerHex: string, outerAlpha = 0): THREE.CanvasTextur
     grad.addColorStop(0, innerHex);
     grad.addColorStop(0.28, `${innerHex}AA`);
     grad.addColorStop(0.62, `${innerHex}28`);
-    grad.addColorStop(1, `rgba(214, 179, 106, ${outerAlpha})`);
+    grad.addColorStop(1, `rgba(141, 153, 255, ${outerAlpha})`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -143,8 +143,8 @@ function renderFallback2D(
     ctx.rotate(idx * 0.25 + phase * (idx % 2 === 0 ? 0.08 : -0.05));
     ctx.strokeStyle =
       theme === 'dark'
-        ? `rgba(214, 179, 106, ${0.22 - idx * 0.04})`
-        : `rgba(154, 117, 42, ${0.26 - idx * 0.05})`;
+        ? `rgba(141, 153, 255, ${0.22 - idx * 0.04})`
+        : `rgba(72, 70, 248, ${0.26 - idx * 0.05})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(0, 0, maxR * scale, maxR * scale * 0.56, 0, 0, Math.PI * 2);
@@ -356,7 +356,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     keyLight.position.set(5.5, 8.2, 6.0);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xd6b36a, 2.2, 18);
+    const rimLight = new THREE.PointLight(0x737bff, 2.2, 18);
     rimLight.position.set(-4.5, 2.5, -3.5);
     scene.add(rimLight);
 
@@ -393,7 +393,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     const innerCoreGeo = trackGeo(new THREE.IcosahedronGeometry(0.58, 1));
     const innerCoreMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xd6b36a,
+        color: 0x737bff,
         emissive: 0x5c4314,
         emissiveIntensity: 0.42,
         metalness: 0.84,
@@ -407,7 +407,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     const outerCageGeo = trackGeo(new THREE.IcosahedronGeometry(0.78, 1));
     const outerCageMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0xf0d593,
+        color: 0xbbc8ff,
         wireframe: true,
         transparent: true,
         opacity: 0.28,
@@ -416,11 +416,11 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     const outerCageMesh = new THREE.Mesh(outerCageGeo, outerCageMat);
     coreGroup.add(outerCageMesh);
 
-    const coreHaloTex = trackTex(createGlowTexture('#D6B36A'));
+    const coreHaloTex = trackTex(createGlowTexture('#989dff'));
     const coreHaloMat = trackMat(
       new THREE.SpriteMaterial({
         map: coreHaloTex,
-        color: 0xf0d593,
+        color: 0xbbc8ff,
         transparent: true,
         opacity: 0.42,
         depthWrite: false,
@@ -456,7 +456,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       const ringGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(pts));
       const ringMat = trackMat(
         new THREE.LineBasicMaterial({
-          color: 0xd6b36a,
+          color: 0x737bff,
           transparent: true,
           opacity: cfg.opacity,
         })
@@ -487,7 +487,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       );
       const tickMat = trackMat(
         new THREE.LineBasicMaterial({
-          color: 0xf0d593,
+          color: 0xbbc8ff,
           transparent: true,
           opacity: cfg.opacity * 0.85,
         })
@@ -523,7 +523,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
     const pickableMeshes: THREE.Mesh[] = [];
     const tetherMat = trackMat(
       new THREE.LineBasicMaterial({
-        color: 0xd6b36a,
+        color: 0x737bff,
         transparent: true,
         opacity: 0.16,
       })
@@ -636,7 +636,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       const mat = trackMat(
         new THREE.LineBasicMaterial({
-          color: isNegativeHedge ? 0x38bdf8 : 0xd6b36a,
+          color: isNegativeHedge ? 0x38bdf8 : 0x737bff,
           transparent: true,
           opacity: baseOpacity,
         })
@@ -696,12 +696,12 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       'position',
       new THREE.BufferAttribute(particlePositions, 3)
     );
-    const particleTex = trackTex(createGlowTexture('#F0D593'));
+    const particleTex = trackTex(createGlowTexture('#b6bdff'));
     const particleMat = trackMat(
       new THREE.PointsMaterial({
         size: 0.13,
         map: particleTex,
-        color: 0xf0d593,
+        color: 0xbbc8ff,
         transparent: true,
         opacity: 0.78,
         depthWrite: false,
@@ -727,7 +727,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       new THREE.PointsMaterial({
         size: 0.055,
         map: particleTex,
-        color: 0xd6b36a,
+        color: 0x737bff,
         transparent: true,
         opacity: 0.36,
         depthWrite: false,
@@ -752,13 +752,13 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       hemiLight.groundColor.setHex(isDark ? 0x162038 : 0xd6cfc2);
       hemiLight.intensity = isDark ? 0.85 : 1.1;
       keyLight.intensity = isDark ? 1.55 : 1.35;
-      rimLight.color.setHex(isDark ? 0xd6b36a : 0xb88e38);
+      rimLight.color.setHex(isDark ? 0x737bff : 0x6d62ff);
       rimLight.intensity = isDark ? 2.2 : 1.15;
 
-      innerCoreMat.color.setHex(isDark ? 0xd6b36a : 0xa67c2e);
+      innerCoreMat.color.setHex(isDark ? 0x737bff : 0x4959e7);
       innerCoreMat.emissive.setHex(isDark ? 0x5c4314 : 0x4a3410);
       innerCoreMat.emissiveIntensity = isDark ? 0.44 : 0.22;
-      outerCageMat.color.setHex(isDark ? 0xf0d593 : 0x9a752a);
+      outerCageMat.color.setHex(isDark ? 0xbbc8ff : 0x5451fa);
       outerCageMat.opacity = isDark ? 0.28 : 0.38;
 
       coreHaloMat.blending = isDark
@@ -767,7 +767,7 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
       coreHaloMat.opacity = isDark ? 0.42 : 0.2;
 
       ringMaterials.forEach((rm, idx) => {
-        rm.color.setHex(isDark ? 0xd6b36a : 0x9a752a);
+        rm.color.setHex(isDark ? 0x737bff : 0x5451fa);
         rm.opacity = isDark
           ? idx % 2 === 0
             ? 0.24
@@ -777,16 +777,16 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
             : 0.26;
       });
 
-      tetherMat.color.setHex(isDark ? 0xd6b36a : 0x9a752a);
+      tetherMat.color.setHex(isDark ? 0x737bff : 0x5451fa);
       tetherMat.opacity = isDark ? 0.16 : 0.24;
 
-      particleMat.color.setHex(isDark ? 0xf0d593 : 0x9a752a);
+      particleMat.color.setHex(isDark ? 0xbbc8ff : 0x5451fa);
       particleMat.blending = isDark
         ? THREE.AdditiveBlending
         : THREE.NormalBlending;
       particleMat.opacity = isDark ? 0.8 : 0.65;
 
-      dustMat.color.setHex(isDark ? 0xd6b36a : 0x9a752a);
+      dustMat.color.setHex(isDark ? 0x737bff : 0x5451fa);
       dustMat.opacity = isDark ? 0.34 : 0.25;
 
       flowArcs.forEach((arc) => {
@@ -796,8 +796,8 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
               ? 0x38bdf8
               : 0x0284c7
             : isDark
-              ? 0xd6b36a
-              : 0x9a752a
+              ? 0x737bff
+              : 0x5451fa
         );
       });
 
@@ -1178,8 +1178,8 @@ export const CapitalConstellation3D: React.FC<CapitalConstellation3DProps> = ({
         height: `${height}px`,
         background:
           theme === 'dark'
-            ? 'radial-gradient(65% 65% at 50% 48%, rgba(214, 179, 106, 0.09) 0%, rgba(13, 17, 26, 0.45) 62%, rgba(7, 9, 14, 0.0) 100%)'
-            : 'radial-gradient(65% 65% at 50% 48%, rgba(184, 142, 56, 0.10) 0%, rgba(239, 236, 229, 0.55) 68%, rgba(246, 244, 239, 0.0) 100%)',
+            ? 'radial-gradient(65% 65% at 50% 48%, rgba(141, 153, 255, 0.09) 0%, rgba(13, 17, 26, 0.45) 62%, rgba(7, 9, 14, 0.0) 100%)'
+            : 'radial-gradient(65% 65% at 50% 48%, rgba(79, 89, 251, 0.10) 0%, rgba(240, 242, 254, 0.55) 68%, rgba(249, 250, 255, 0.0) 100%)',
       }}
     >
       <canvas

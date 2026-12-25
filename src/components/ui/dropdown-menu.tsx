@@ -8,7 +8,8 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  // Scroll locking makes body the sticky toolbar's scroll parent and moves its anchor offscreen.
+  return <DropdownMenuPrimitive.Root modal={false} data-slot="dropdown-menu" {...props} />
 }
 
 function DropdownMenuPortal({

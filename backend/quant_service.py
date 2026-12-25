@@ -16,7 +16,6 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import math
 import numpy as np
-from scipy.optimize import minimize
 
 from .data_universe import (
     ASSET_IDS,
@@ -121,6 +120,7 @@ def solve_min_variance(
     x0 = np.clip(np.full(n, 1.0 / n), lb, ub)
     x0 /= np.sum(x0)
 
+    from scipy.optimize import minimize
     res = minimize(
         lambda w: 0.5 * float(w @ H @ w),
         x0,
@@ -194,6 +194,7 @@ def solve_mean_variance_utility(
             }
         )
 
+    from scipy.optimize import minimize
     res = minimize(
         lambda w: 0.5 * float(w @ H @ w) - inv_gamma * float(w @ mu),
         x0,
@@ -225,6 +226,7 @@ def solve_target_return(
     x0 = np.clip(np.full(n, 1.0 / n), lb, ub)
     x0 /= np.sum(x0)
 
+    from scipy.optimize import minimize
     res = minimize(
         lambda w: 0.5 * float(w @ H @ w),
         x0,
@@ -271,6 +273,7 @@ def solve_max_sharpe(
     x0 = np.clip(MARKET_WEIGHTS.copy(), lb, ub)
     x0 /= np.sum(x0)
 
+    from scipy.optimize import minimize
     res = minimize(
         neg_sharpe,
         x0,
@@ -317,6 +320,7 @@ def compute_mvo_analysis(
     max_sharpe_w = solve_max_sharpe(mu, sigma, RISK_FREE_RATE, lb, ub, l2_reg=0.0, use_net_ter=True)
 
     # Max feasible gross return under box constraints
+    from scipy.optimize import minimize
     res_max = minimize(
         lambda w: -float(w @ mu),
         np.clip(MARKET_WEIGHTS.copy(), lb, ub),
@@ -576,6 +580,7 @@ def compute_risk_parity(
             return val, grad
 
         x0 = _normalize_weights(w_unc, lb, ub)
+        from scipy.optimize import minimize
         res = minimize(
             obj_and_grad,
             x0,

@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -231,7 +232,9 @@ def wait_settle(page: Page, ms: int = 600) -> None:
 def set_role(page: Page, role: str, viewport_w: int = 1440) -> None:
     label = {"client": "客户", "advisor": "顾问", "researcher": "研究者"}[role]
     if viewport_w >= 1024:
-        page.locator('[data-testid="role-portal-switcher"]').get_by_role("button", name=label).click()
+        page.locator('[data-testid="role-portal-switcher"]').click()
+        full_label = {"client": "客户入口", "advisor": "顾问工作台", "researcher": "研究与全览"}[role]
+        page.get_by_role("menuitemradio", name=full_label).click()
         page.wait_for_timeout(200)
     else:
         page.locator('button[aria-label="打开导航菜单"]').click()
@@ -246,11 +249,18 @@ def set_role(page: Page, role: str, viewport_w: int = 1440) -> None:
 
 
 def set_scope(page: Page, scope: str) -> None:
-    label = {"personal": "个人", "authorized_family": "家庭"}[scope]
+    label = {"personal": "个人账户", "authorized_family": "已授权家庭"}[scope]
     sel = page.locator('[data-testid="scope-selector"]')
     if sel.count() > 0 and sel.is_visible():
-        sel.get_by_role("button", name=label).click()
+        if label in sel.inner_text():
+            return  # Already selected; no state change is required.
+        sel.scroll_into_view_if_needed()
+        sel.click()
+        # Exercise the actual pointer interaction on the requested radio item.
+        page.get_by_role("menuitemradio", name=label).click()
         page.wait_for_timeout(250)
+        if label not in sel.inner_text():
+            raise AssertionError(f"scope switch did not select {label}")
 
 
 def make_record(
@@ -539,13 +549,15 @@ def run_suite() -> int:
                 page.screenshot(path=str(SHOTS_DIR / "u8_pause_walkthrough_1440.png"), full_page=False)
                 # Test resume back
                 page.get_by_role("button", name="恢复计划").click()
-                page.wait_for_timeout(250)
                 skip_btn = page.get_by_role("button", name="跳过下期")
                 skipped_ok = False
-                if skip_btn.count() > 0 and skip_btn.is_visible():
+                try:
+                    skip_btn.wait_for(state="visible", timeout=10000)
                     skip_btn.click()
-                    page.wait_for_timeout(250)
-                    skipped_ok = "跳过" in page.locator("main").inner_text()
+                    page.get_by_text("已跳过下一期定投", exact=True).wait_for(state="visible", timeout=10000)
+                    skipped_ok = True
+                except Exception:
+                    skipped_ok = False
 
                 # Switch back to personal scope and verify headline updates honestly
                 set_scope(page, "personal")
@@ -760,6 +772,34 @@ def run_suite() -> int:
                     if lbl == "320x568" and th == "dark":
                         page.screenshot(path=str(SHOTS_DIR / "u8_mobile_320_dark.png"), full_page=False)
 
+                full_matrix = []
+                matrix_all_ok = True
+                if os.environ.get("U8_FULL_MATRIX") == "1":
+                    # Exercise each of the ten workspaces at every requested viewport and theme.
+                    page_labels = {
+                        "cockpit": "资产总览", "risk-dna": "风险承受能力与投资目标",
+                        "portfolio-lab": "投资组合分析", "rebalance": "组合调整", "assets": "资产与基金",
+                        "agent-council": "投研讨论", "simulation": "市场模拟与压力测试", "copilot": "投顾对话",
+                        "quant-ml": "量化预测与回测", "model-ops": "模型与数据",
+                    }
+                    page.set_viewport_size({"width": 1440, "height": 900})
+                    set_role(page, "researcher", 1440)
+                    for w, h in ((1440, 900), (1920, 1080), (390, 844), (320, 568)):
+                        page.set_viewport_size({"width": w, "height": h})
+                        for th in ("dark", "light"):
+                            set_theme(page, th)
+                            for pid in ALL_10_PAGES:
+                                if w >= 1024:
+                                    page.locator(f'[data-testid="nav-{pid}"]').click()
+                                else:
+                                    page.get_by_role("button", name="打开导航菜单").click()
+                                    drawer = page.locator('[aria-label="移动端完整导航抽屉"]')
+                                    drawer.get_by_role("button", name=re.compile("^" + re.escape(page_labels[pid]))).click()
+                                page.locator(f'main[data-workspace="{pid}"]').wait_for(state="visible")
+                                wait_settle(page, 250)
+                                _, _, ov = get_overflow(page)
+                                full_matrix.append({"page":pid,"viewport":f"{w}x{h}","theme":th,"overflowPx":ov})
+                    matrix_all_ok = len(full_matrix) == 80 and all(r["overflowPx"] <= 1 for r in full_matrix)
                 ctx.close()
 
                 # Separate WebGL-disabled browser launch for graceful 2D Canvas fallback verification
@@ -776,6 +816,11 @@ def run_suite() -> int:
                     pg_ng.goto(preview_url, wait_until="domcontentloaded", timeout=30000)
                     wait_settle(pg_ng, 1100)
                     set_theme(pg_ng, "dark")
+                    pg_ng.get_by_role("tab", name="星图").click()
+                    try:
+                        pg_ng.locator('[data-render-mode="canvas-2d-fallback"]').wait_for(state="visible", timeout=8000)
+                    except Exception:
+                        pass  # The recorded render mode still determines PASS or FAIL.
                     render_mode = pg_ng.evaluate("() => document.querySelector('[data-render-mode]')?.getAttribute('data-render-mode') || 'none'")
                     cockpit_usable = len(pg_ng.locator("main").inner_text().strip()) > 100
                     dismiss_toasts(pg_ng)
@@ -784,12 +829,13 @@ def run_suite() -> int:
                 finally:
                     browser_nowgl.close()
 
-                webgl_fallback_ok = (len(nowgl_errors) == 0) and cockpit_usable
+                webgl_fallback_ok = (render_mode == "canvas-2d-fallback") and (len(nowgl_errors) == 0) and cockpit_usable
                 all_10_ov_ok = all(v <= 1 for v in pages_1440_ov.values())
                 all_vp_ok = all(r["ok"] for r in vp_results)
                 u807_ok = (
                     all_10_ov_ok
                     and all_vp_ok
+                    and matrix_all_ok
                     and kb_ok
                     and webgl_fallback_ok
                     and len(page_errors) == 0
@@ -799,10 +845,12 @@ def run_suite() -> int:
                 results.append(make_record(
                     "U8.07",
                     "PASS" if u807_ok else "FAIL",
-                    "All 10 pages, 4 viewports (1440/1920/390/320), Dark/Light themes, keyboard Ctrl+K, and WebGL-disabled 2D fallback render cleanly with 0 overflow, 0 pageerror, 0 4xx, and 0 5xx.",
+                    "Ten pages at 1440px; original six viewport/theme/role combinations; keyboard Ctrl+K; and WebGL-disabled 2D fallback, with 0 overflow, 0 pageerror, 0 4xx, and 0 5xx. Optional U8_FULL_MATRIX=1 additionally checks 80 page/viewport/theme cells.",
                     {
                         "pages1440Overflow": pages_1440_ov,
                         "viewportMatrix": vp_results,
+                        "allPagesViewportThemeMatrix": full_matrix,
+                        "allPagesViewportThemeMatrixStatus": "checked" if full_matrix else "not_run",
                         "keyboardCtrlKOk": kb_ok,
                         "webglDisabledRenderMode": render_mode,
                         "webglDisabledPageErrors": len(nowgl_errors),
@@ -835,7 +883,8 @@ def run_suite() -> int:
                 pg_iso.locator('[data-testid="demo-seed-blank_missing"]').click()
                 wait_settle(pg_iso, 400)
                 iso_main = pg_iso.locator("main").inner_text()
-                empty_honest = ("暂无刚性账单" in iso_main) and ("demo-tuition" not in iso_main) and (pg_iso.locator('[data-testid="cockpit-bill-demo-tuition"]').count() == 0)
+                fake_bill_absent = ("demo-tuition" not in iso_main) and (pg_iso.locator('[data-testid="cockpit-bill-demo-tuition"]').count() == 0)
+                empty_honest = "暂无刚性账单" in iso_main and fake_bill_absent
 
                 # Test chat isolation across rapid switch
                 pg_iso.locator('[data-testid="nav-copilot"]').click()
@@ -843,22 +892,31 @@ def run_suite() -> int:
                 marker = "U8_ISO_MARKER_LIN_7788"
                 pg_iso.locator("textarea, input[type='text']").last.fill(marker)
                 pg_iso.keyboard.press("Enter")
+                pg_iso.locator("main").get_by_text(marker, exact=True).first.wait_for(state="visible")
                 pg_iso.wait_for_timeout(450)
-                pg_iso.locator('[data-testid="persona-switcher"]').click()
-                pg_iso.wait_for_timeout(150)
-                pg_iso.locator('[role="listbox"][aria-label="切换示范客群画像"] [role="option"]').nth(1).click()
+                switcher = pg_iso.locator('[data-testid="persona-switcher"]')
+                switcher.click()
+                candidate = pg_iso.locator('[data-testid^="persona-option-"][aria-checked="false"]').first
+                target_id = candidate.get_attribute("data-testid")
+                if not target_id:
+                    raise AssertionError("No other persona available")
+                candidate.click()
                 pg_iso.wait_for_timeout(900)
+                switcher.click()
+                persona_switched = pg_iso.locator(f'[data-testid="{target_id}"]').get_attribute("aria-checked") == "true"
+                pg_iso.keyboard.press("Escape")
                 leaked_b = marker in pg_iso.locator("main").inner_text()
                 ctx_iso.close()
 
-                u809_ok = empty_honest and (not leaked_b)
+                u809_ok = empty_honest and persona_switched and (not leaked_b)
                 results.append(make_record(
                     "U8.09",
                     "PASS" if u809_ok else "FAIL",
                     "Rapid household switching drops late chat responses without cross-household bleed, and empty bill lists display honest 暂无刚性账单 instead of fake demo bills.",
                     {
                         "emptyBillListHonest": empty_honest,
-                        "fakeDemoTuitionAbsent": True,
+                        "fakeDemoTuitionAbsent": fake_bill_absent,
+                        "personaSwitched": persona_switched,
                         "chatLeakedToOtherHousehold": leaked_b,
                     },
                     "E:\\智能投顾平台\\scripts\\visual_u8.py",
@@ -883,7 +941,10 @@ def run_suite() -> int:
                 wait_settle(pg_nav, 900)
 
                 set_role(pg_nav, "client", 1440)
-                client_group_labels = pg_nav.locator("aside nav > div > div:first-child").all_inner_texts()
+                expand = pg_nav.get_by_role("button", name="展开侧边栏")
+                if expand.count() and expand.is_visible():
+                    expand.click()
+                client_group_labels = pg_nav.locator("aside nav > section > h2").all_inner_texts()
                 client_ids = pg_nav.locator('aside nav [data-testid^="nav-"]').evaluate_all("els => els.map(e => e.getAttribute('data-testid'))")
                 client_hides_research = all(
                     f"nav-{x}" not in client_ids for x in ("simulation", "quant-ml", "model-ops", "agent-council")
@@ -934,8 +995,11 @@ def run_suite() -> int:
                 stop_own_process(backend_proc)
                 backend_proc = None
                 time.sleep(0.9)
+                db_dir = PROJECT_ROOT / "backend" / "data_store"
+                db_before = {str(p.relative_to(db_dir)): hashlib.sha256(p.read_bytes()).hexdigest() for p in db_dir.glob("*.db*")}
                 ctx_off = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, locale="zh-CN")
                 pg_off = ctx_off.new_page()
+                wire_proxy_if_needed(pg_off)
                 off_page_errors: List[str] = []
                 pg_off.on("pageerror", lambda e: off_page_errors.append(str(e)))
                 pg_off.goto(preview_url, wait_until="domcontentloaded", timeout=30000)
@@ -950,12 +1014,21 @@ def run_suite() -> int:
                 pg_off.locator('[data-testid="proposal-opt-OPT_BUY_FIRST"]').click()
                 pg_off.wait_for_timeout(200)
                 pg_off.get_by_role("button", name="明示同意 (ACCEPT)").click()
-                pg_off.wait_for_timeout(900)
-                off_toast = pg_off.evaluate("() => document.body.innerText")
-                refused_offline_exec = ("离线" in off_toast) or ("禁止绕过" in off_toast) or ("未通过" in off_toast)
+                # Observe the result of this request, even when a server timeout outlasts a toast.
+                rejection = pg_off.get_by_test_id("proposal-error")
+                try:
+                    rejection.wait_for(state="visible", timeout=15000)
+                except Exception:
+                    pass
+                rejection_text = rejection.inner_text() if rejection.is_visible() else ""
+                off_toast = " ".join(pg_off.locator("[data-sonner-toast]").all_inner_texts())
+                refused_offline_exec = ("复核未通过" in rejection_text and "离线" in rejection_text
+                                        and "已记录明示决定" not in off_toast)
                 ctx_off.close()
+                db_after = {str(p.relative_to(db_dir)): hashlib.sha256(p.read_bytes()).hexdigest() for p in db_dir.glob("*.db*")}
+                no_offline_write = bool(db_before) and db_before == db_after
 
-                u808_ok = shows_offline_honest and no_fake_bills_offline and refused_offline_exec and len(off_page_errors) == 0
+                u808_ok = shows_offline_honest and no_fake_bills_offline and refused_offline_exec and no_offline_write and len(off_page_errors) == 0
                 results.append(make_record(
                     "U8.08",
                     "PASS" if u808_ok else "FAIL",
@@ -965,6 +1038,8 @@ def run_suite() -> int:
                         "showsOfflineHonestly": shows_offline_honest,
                         "noFakeBillsOffline": no_fake_bills_offline,
                         "refusedOfflineProposal": refused_offline_exec,
+                        "isolatedDatabaseUnchanged": no_offline_write,
+                        "rejectionMessage": rejection_text,
                         "offlinePageErrors": len(off_page_errors),
                     },
                     "E:\\智能投顾平台\\scripts\\visual_u8.py",

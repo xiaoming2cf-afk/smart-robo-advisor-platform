@@ -649,6 +649,7 @@ export interface ModelOpsStatusResponse {
     directories: ModelOpsDirectoryEntry[];
   };
   eval10Kpi: {
+    reportDate?: string;
     overallBadge: string;
     passedKpis: number;
     totalKpis: number;

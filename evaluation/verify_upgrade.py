@@ -254,6 +254,29 @@ def parse_authoritative_100_ids(prompt_path: Path = PROMPT_MD) -> List[Dict[str,
     return items
 
 
+def _is_current(record: Dict[str, Any], started: str) -> bool:
+    """Runners write both fractional offsets and second-precision UTC timestamps."""
+    try:
+        stamp = datetime.fromisoformat(record["started_at"].replace("Z", "+00:00"))
+        return datetime.fromisoformat(started.replace("Z", "+00:00")) <= stamp <= datetime.now(timezone.utc)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def _performance_passed(runner: Dict[str, Any], summary: Any, started: str) -> bool:
+    required = {"cold_start_ok", "health_p95_ok", "snapshot_p95_ok",
+                "calendar_p95_ok", "concurrent_idempotency_ok"}
+    if not isinstance(summary, dict):
+        return False
+    checks = summary.get("checks")
+    return (
+        runner.get("skipped") is False and runner.get("returncode") == 0
+        and summary.get("status") == "PASS" and _is_current(summary, started)
+        and isinstance(checks, dict) and required.issubset(checks)
+        and all(value is True for value in checks.values())
+    )
+
+
 def _extract_records_from_json(path: Path) -> List[Dict[str, Any]]:
     if not path.exists():
         return []
@@ -441,7 +464,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # Execute unique runners for selected stages
     runner_exec_log: Dict[str, Dict[str, Any]] = {}
     for st in sorted(selected_stages, key=lambda x: int(x[1:])):
-        if args.resume:
+        if args.resume and st != "U9":
             st_ids = [it["id"] for it in spec_items if it["phase"] == st]
             if st_ids and all(prev_by_id.get(i, {}).get("status") == "PASS" for i in st_ids):
                 continue
@@ -465,8 +488,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "duration_ms": 0.0,
                 }
                 continue
+            runner_started = _utc_now_iso()
             rc, out_s, err_s, dt_ms = _run_subprocess(runner["cmd"], timeout=360)
             runner_exec_log[rkey] = {
+                "started_at": runner_started,
                 "skipped": False,
                 "returncode": rc,
                 "duration_ms": round(dt_ms, 2),
@@ -483,13 +508,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 collected_raw[k] = v
 
     for st in sorted(selected_stages, key=lambda x: int(x[1:])):
+        if any(r["key"] in runner_exec_log for r in STAGE_RUNNERS.get(st, [])):
+            collected_raw = {k: v for k, v in collected_raw.items() if not k.startswith(st + ".")}
         for runner in STAGE_RUNNERS.get(st, []):
             info = runner_exec_log.get(runner["key"])
-            if info and info.get("skipped") and info.get("reason") != "--skip-ui specified":
+            if info is None:
+                # Only --resume can supply an already complete stage.
+                continue
+            if info.get("skipped"):
                 continue
             for res_file in runner["results"]:
                 for rec in _extract_records_from_json(res_file):
-                    if rec["id"].startswith(st + "."):
+                    if rec["id"].startswith(st + ".") and _is_current(rec, info["started_at"]):
                         collected_raw[rec["id"]] = rec
 
     # Load optional S12 performance benchmark summary
@@ -542,9 +572,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 )
 
         s12_complete = len(s12_violations) == 0
-        perf_ok = True
-        if perf_summary is not None and "all_passed" in perf_summary:
-            perf_ok = bool(perf_summary["all_passed"])
+        # U9 requires a successful benchmark from this invocation. The
+        # benchmark reports status/checks, and has no all_passed field.
+        perf_runner = runner_exec_log.get("s12_perf_benchmark", {})
+        perf_ok = _performance_passed(perf_runner, perf_summary, perf_runner.get("started_at", run_started))
         u909_ok = all_rc_ok and (u0_u8_pass == 90) and (u9_other_pass == 9) and (legacy_pass == 72) and s12_complete and perf_ok
         u909_error = None
         if not s12_complete:
@@ -553,6 +584,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             u909_error = "S12 performance benchmark targets failed"
         elif not all_rc_ok:
             u909_error = "One or more runners exited non-zero"
+        elif not u909_ok:
+            u909_error = f"Incomplete results: U0-U8 {u0_u8_pass}/90, U9 {u9_other_pass}/9, legacy {legacy_pass}/72"
         collected_raw["U9.09"] = {
             "id": "U9.09",
             "phase": "U9",
@@ -669,7 +702,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             indent=2,
         )
     )
-    has_fail = overall_counts.get("FAIL", 0) > 0
+    has_fail = any(
+        r["phase"] in selected_stages and r["status"] != "PASS"
+        and not (r["phase"] == "U8" and args.skip_ui)
+        for r in final_records
+    ) or any(v.get("returncode") != 0 and v.get("reason") != "--skip-ui specified"
+             for v in runner_exec_log.values())
     return 1 if has_fail else 0
 
 

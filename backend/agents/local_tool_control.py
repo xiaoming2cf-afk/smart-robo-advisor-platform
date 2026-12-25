@@ -119,6 +119,89 @@ def payment_issue(user_message: str) -> str | None:
     return None
 
 
+_CASH_AMOUNT = r"(\d+(?:\.\d+)?)(万元|元|分)"
+_CASH_FOLLOWUP = re.compile(
+    r"(?:改为|改到|改成|调整为)?第?(\d+(?:\.\d+)?)个?月(?:后)?(?:需|要|必须)?(?:付款|支付)[。！？.!?]?"
+)
+
+
+def cash_payment_update(message: str) -> int | float | None:
+    update = _CASH_FOLLOWUP.fullmatch(re.sub(r"\s+", "", message))
+    if not update or len(update[1]) > 8:
+        return None
+    value = Decimal(update[1])
+    return int(value) if value == value.to_integral_value() else float(value)
+
+
+def cash_question_facts(query: str) -> dict | None:
+    """Bind facts only for a complete, single-purpose cash-gap question.
+
+    A missing payment time is represented by absence of payment_months. No
+    assistant-generated number is ever used as a source for these bindings.
+    """
+    text = re.sub(r"\s+", "", query)
+    if re.search(r"建议|风险|策略|解释|为何|为什么|收益|投资|基金|赎回|卖出|到账|计划|如何|怎么样|好不好|原因|影响|(?:另外|同时|以及|分别)|不确定|未知|待定|冲突|可能|大约|或许|或者|还是|原本|原定|曾经|原先|此前|取消|不再|撤回|(?:不是|并非)(?:不能|不可)|另存|单独存|不包含|未包含", text):
+        return None
+    if not re.search(r"(?:还差多少|缺口(?:是|为|有)?多少|结余(?:是|为|有)?多少)[？?。.!！]?$", text):
+        return None
+    if len(re.findall(r"[？?]", text)) > 1 or len(re.findall(_CASH_AMOUNT, text)) != 4:
+        return None
+
+    def amount(*patterns):
+        matches = [m for pattern in patterns for m in re.finditer(pattern, text)]
+        if len(matches) != 1:
+            return None
+        number, unit = matches[0].groups()
+        try:
+            return to_fen(number, {"万元": "wan", "元": "yuan", "分": "fen"}[unit])
+        except (ArithmeticError, ValueError, TypeError):
+            return None
+
+    facts = {
+        "cash_fen": amount(_CASH_AMOUNT + r"(?:的)?(?:现金|活期)", r"(?:现金|活期)(?:为|有|余额为)?" + _CASH_AMOUNT),
+        "deposit_fen": amount(_CASH_AMOUNT + r"(?:的)?定存", r"定存(?:为|有|余额为)?" + _CASH_AMOUNT),
+        "emergency_reserve_fen": amount(_CASH_AMOUNT + r"(?:的)?应急(?:备用)?金", r"应急(?:备用)?金(?:为|有|余额为)?" + _CASH_AMOUNT),
+        "payment_fen": amount(r"(?:要付|需付|支付|付款)" + _CASH_AMOUNT, _CASH_AMOUNT + r"(?:的)?(?:待付|应付)(?:款|金额)"),
+    }
+    maturity = re.findall(r"(\d+)个月后到期", text)
+    due = re.findall(r"(\d+)个月后(?:要付|需付|支付|付款)|(?:付款|支付)(?:时间|日期)?(?:是|为)?第?(\d+)个月", text)
+    if any(value is None for value in facts.values()) or len(maturity) != 1 or len(maturity[0]) > 6:
+        return None
+    if not re.search(r"(?:不可|不能|不允许)提前(?:支取|取)", text):
+        return None
+    if not re.search(r"(?:包含|含)在(?:现金|活期)(?:中|内)", text):
+        return None
+    facts.update(deposit_maturity_months=int(maturity[0]), deposit_early_withdrawable=False, reserve_included_in_cash=True)
+    problem = payment_issue(query)
+    if len(due) == 1 and not problem:
+        value = due[0][0] or due[0][1]
+        if len(value) <= 6:
+            return {**facts, "payment_months": int(value)}
+    if not due and problem and "付款时间" in problem:
+        return facts
+    return None
+
+
+def confirmed_cash_context(query: str, history: list[dict[str, str]] | None = None) -> dict | None:
+    """Track a single cash question through explicit payment-date updates only."""
+    facts = None
+    for message in [*(history or []), {"role": "user", "content": query}]:
+        if message.get("role") != "user":
+            continue
+        text = message.get("content", "")
+        next_facts = cash_question_facts(text)
+        if next_facts is not None:
+            facts = next_facts
+            continue
+        update = cash_payment_update(text)
+        if facts is not None and update is not None and not payment_issue(text):
+            facts = {**facts, "payment_months": update}
+        else:
+            # A different user topic or unparsed revision invalidates the narrow binding.
+            facts = None
+    return facts
+
+
 def _check_cash_inputs(message: str, args: dict) -> None:
     """Reject systematic scaling of an entire set of explicit amounts. Never infer missing values."""
     fields = ("cash_fen", "deposit_fen", "emergency_reserve_fen", "payment_fen")
@@ -135,7 +218,11 @@ def _check_cash_inputs(message: str, args: dict) -> None:
         raise ValueError("现金工具的整组输入与原始金额不一致，请在「资金试算」中确认。")
 
 
-def normalize_call(call: Any, schemas: Dict[str, Dict[str, Any]], user_message: str, context: Dict[str, Any]):
+def normalize_call(
+    call: Any, schemas: Dict[str, Dict[str, Any]], user_message: str, context: Dict[str, Any],
+    confirmed_cash_arguments: dict | None = None, binding_issues: list[str] | None = None,
+    confirmed_spread_date: str | None = None,
+):
     if not isinstance(call, dict) or not isinstance(call.get("function"), dict):
         raise ValueError("调用缺少结构化 function")
     function = call["function"]
@@ -172,10 +259,24 @@ def normalize_call(call: Any, schemas: Dict[str, Dict[str, Any]], user_message: 
     for key in ("date", "trade_date"):
         if key in normalized:
             normalized[key] = normalize_date_str(normalized[key]) or normalized[key]
+    if name == "query_treasury_spread" and confirmed_spread_date is not None:
+        if normalized.get("date") != confirmed_spread_date and binding_issues is not None:
+            binding_issues.append("利差查询日期已按客户明确指定的日期绑定。")
+        normalized["date"] = confirmed_spread_date
     if name == "calculate_cash_gap":
         issue = payment_issue(user_message)
         if issue:
             raise ValueError(issue)
+        if confirmed_cash_arguments and "payment_months" in confirmed_cash_arguments:
+            # The model selected a native, schema-valid read-only calculation. Bind
+            # its inputs to unambiguous customer facts, never a generated amount.
+            if "early_withdrawal_terms" in normalized:
+                raise ValueError("客户明确不可提前支取，工具调用却提供了提前支取条款")
+            changed = [key for key, value in confirmed_cash_arguments.items()
+                       if key in normalized and normalized[key] != value]
+            if changed and binding_issues is not None:
+                binding_issues.append("工具参数已按客户明确确认的条件绑定：" + "、".join(changed))
+            normalized.update(confirmed_cash_arguments)
         _check_cash_inputs(user_message, normalized)
         normalized.setdefault("deposit_early_withdrawable", False)
         if (

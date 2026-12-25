@@ -1,0 +1,216 @@
+{
+  "status": "passed",
+  "stage": "final implementation, full unchanged pytest file and eight fixed real dialogue scenarios",
+  "testCommand": "python -m pytest -q -s backend/tests/test_local_runtime_and_6cases.py -p no:cacheprovider",
+  "pytest": {
+    "passed": 8,
+    "failed": 0,
+    "exitCode": 0,
+    "wallSeconds": 304.99,
+    "originalTestUnchanged": true
+  },
+  "relatedCpuTests": {
+    "passed": 74,
+    "failed": 0,
+    "wallSeconds": 6.17
+  },
+  "runtime": {
+    "server": "Ollama 0.40.21 portable, local only",
+    "model": "qwen3.5:4b",
+    "quantization": "Q4_K_M",
+    "backend": "CUDA",
+    "modelDigest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "portableRelease": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+    "portablePackageSha256": "fa72024c5efea1161a595d09838e045f2a100feb8ab0c01f4d5b3c9d92c64130"
+  },
+  "comparison": {
+    "previousFrozenRun": {
+      "passed": 6,
+      "total": 8,
+      "failedCaseIds": [
+        "B2",
+        "B3_turn3_month5"
+      ]
+    },
+    "initialRepairRun": {
+      "passed": 8,
+      "total": 8
+    },
+    "finalRun": {
+      "passed": 8,
+      "total": 8
+    }
+  },
+  "dialogueMetrics": {
+    "passed": 8,
+    "total": 8,
+    "nativeModelDirectFinalPasses": 0,
+    "nativeModelProseAttemptsByCase": 3,
+    "nativeToolSelectionExact": 7,
+    "nativeToolSelectionTotal": 7,
+    "receiptDirectAfterNativeCall": 5,
+    "modelFinalAfterValidatorRetry": 2,
+    "validatorClarification": 1,
+    "parameterBindingCorrectionsInFinalRun": 0,
+    "totalRequestLatencyMs": 291782.67,
+    "executionModes": {
+      "validator_intercepted": 8
+    }
+  },
+  "cases": [
+    {
+      "caseId": "A1",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "receipt_direct_after_native_call",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 0,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 0,
+      "issueDescription": "None. Native tool request and receipt matched.",
+      "latencyMs": 5502.2
+    },
+    {
+      "caseId": "A2",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "receipt_direct_after_native_call",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "missing"
+      ],
+      "initialOrRetryProseAttempts": 0,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 0,
+      "issueDescription": "None. Native tool request and receipt matched.",
+      "latencyMs": 4747.57
+    },
+    {
+      "caseId": "A3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "receipt_direct_after_native_call",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 0,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 0,
+      "issueDescription": "None. Native tool request and receipt matched.",
+      "latencyMs": 5165.02
+    },
+    {
+      "caseId": "B1",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "receipt_direct_after_native_call",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 0,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 0,
+      "issueDescription": "None. Native tool request and receipt matched.",
+      "latencyMs": 18662.38
+    },
+    {
+      "caseId": "B2",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "receipt_direct_after_native_call",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 0,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 0,
+      "issueDescription": "None. Native tool request and receipt matched.",
+      "latencyMs": 19967.47
+    },
+    {
+      "caseId": "B3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "validator_clarification",
+      "nativeToolCalls": 0,
+      "executedToolCalls": 0,
+      "nativeArgumentsMatchExecuted": null,
+      "receiptStatuses": [],
+      "initialOrRetryProseAttempts": 1,
+      "finalDisplayedProseMatchesModel": false,
+      "validatorIssueCount": 2,
+      "issueDescription": "Initial prose mis-scaled confirmed RMB inputs and asserted hypothetical gap amounts before payment timing was confirmed.",
+      "latencyMs": 33467.45
+    },
+    {
+      "caseId": "B3_turn2_month3",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "model_final_after_validator_retry",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 2,
+      "finalDisplayedProseMatchesModel": true,
+      "validatorIssueCount": 1,
+      "issueDescription": "Initial prose omitted the exact standard formula. Native retry supplied it.",
+      "latencyMs": 96355.24
+    },
+    {
+      "caseId": "B3_turn3_month5",
+      "passed": true,
+      "executionMode": "validator_intercepted",
+      "answerPath": "model_final_after_validator_retry",
+      "nativeToolCalls": 1,
+      "executedToolCalls": 1,
+      "nativeArgumentsMatchExecuted": true,
+      "receiptStatuses": [
+        "ok"
+      ],
+      "initialOrRetryProseAttempts": 2,
+      "finalDisplayedProseMatchesModel": true,
+      "validatorIssueCount": 1,
+      "issueDescription": "Initial prose omitted the exact standard formula. Native retry supplied it. Initial prose also misstated the counterfactual pre-maturity gap.",
+      "latencyMs": 107915.34
+    }
+  ],
+  "interpretationCn": [
+    "最终8/8为本地模型与真实工具、程序校验共同运行的系统级通过。未经校验直接给出最终自然语言且通过的轮次为0/8。",
+    "A1、A2、A3、B1、B2共5轮由模型提交原生工具调用，实际回执直出；没有生成独立的最终模型回答。B3缺日期轮模型仍发生金额换算错误，并在期限未知时擅自给出条件缺口，程序拦截后只要求补齐期限。",
+    "B3两轮付款改期均真实调用工具，首次解释主结果正确但未展示标准公式，后一轮另有错误的反事实缺口。经校验反馈后模型再答通过，展示的是第二次生成的模型文本。",
+    "7次模型原生工具选择及执行参数均一致。程序已将客户明确提供的事实转换为工具输入展示给模型，因此这个结果衡量源数据绑定下的工具选择与参数提交，不能视作无辅助参数抽取能力。",
+    "系统在明确条件下保留真实工具结果与原始模型轨迹的区分，未改固定题目、验收判据或训练评价分数。涉及不同数值及不明确条件的额外CPU回归经独立参数测试。"
+  ],
+  "artifactSha256": {
+    "finalRawDialogueJsonl": "e6d0c6859a777aa9a6a3f70e9aaaf75e1e28224ed8e80b5420a0cfa38518da9a",
+    "finalRuntimeSummaryJson": "dd77745e6eae1643fa2e966ca9f36446fb993a295a803d360298e822a57a3822",
+    "finalPytestLog": "b05218e15ff1ad476852767375cbbf73ed9c65af3316b3aeb65a5f9526679a18",
+    "previousFrozenRawDialogueJsonl": "b9f61fadf9b7a087d8c1a4bb3faf65287e235f8fc7eb66a3f57d6a44a54dd284",
+    "implementationFiles": {
+      "backend/agents/chat.py": "f2982a37424ce09c20a295ab538aa7bf74a56a353f509d32446ff5966c10ebd1",
+      "backend/agents/local_runtime.py": "c2ffab52ece79b9f783a97a30d24f61b233b6ebd26308985ca12b2c30b8bf052",
+      "backend/agents/local_tool_control.py": "3a98c8088c5a6eab0d9adfacac306e2eda512e7fafa7621f0879838f04ab27a5",
+      "backend/tests/test_confirmed_tool_bindings.py": "025ab267a8abaa458dff5aae1936012ed7ee021fc8fc2b8fe90f1712ce7676cf",
+      "backend/tests/test_local_runtime_and_6cases.py": "d2cf671f44e9cf084c62f4d5b1c8b09801be99fa7cf8e545aa8636b204b06627"
+    }
+  }
+}

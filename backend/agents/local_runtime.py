@@ -36,10 +36,10 @@ from ..tools.registry import (
     ToolReceipt,
     execute_tool_call,
     get_ollama_tool_schemas,
-    fen_to_wan_str, fen_to_yuan_str, normalize_date_str, to_fen,
+    fen_to_wan_str, fen_to_yuan_str, normalize_date_str,
 )
 from .local_tool_control import (
-    CANCEL_NOT_CONFIRMED, cancel_guidance,
+    CANCEL_NOT_CONFIRMED, cancel_guidance, cash_question_facts, confirmed_cash_context,
     has_tool_markup, monetary_claim_issues, normalize_call, parse_arguments, payment_issue,
     receipt_money_labels, receipt_status_issues, unfinished_response, unsupported_claims,
 )
@@ -172,10 +172,8 @@ def _model_receipt_content(receipt: ToolReceipt) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def _is_single_spread_question(query: str, receipt: ToolReceipt, history: Optional[List[Dict[str, str]]]) -> bool:
-    """Match only a standalone dated spread question the receipt fully answers."""
-    if history or receipt.toolName != "query_treasury_spread" or receipt.status not in ("ok", "missing"):
-        return False
+def _single_spread_date(query: str) -> str | None:
+    """Read an unambiguous date in a standalone spread question."""
     text = re.sub(r"\s+", "", query)
     pattern = (r"(?:请(?:帮我)?(?:查询|计算|核实)?)?"
                r"(?P<date>\d{4}(?:年\d{1,2}月\d{1,2}日|[-/]\d{1,2}[-/]\d{1,2}))"
@@ -185,13 +183,23 @@ def _is_single_spread_question(query: str, receipt: ToolReceipt, history: Option
                r"[？?。.!！]?")
     m = re.fullmatch(pattern, text, flags=re.IGNORECASE)
     if not m:
-        return False
+        return None
     try:
         query_date = normalize_date_str(m['date'])
         if query_date is None:
-            return False
+            return None
         datetime.fromisoformat(query_date)
     except (ValueError, TypeError):
+        return None
+    return query_date
+
+
+def _is_single_spread_question(query: str, receipt: ToolReceipt, history: Optional[List[Dict[str, str]]]) -> bool:
+    """Match only a standalone dated spread question the receipt fully answers."""
+    if history or receipt.toolName != "query_treasury_spread" or receipt.status not in ("ok", "missing"):
+        return False
+    query_date = _single_spread_date(query)
+    if not query_date:
         return False
     if receipt.data.get("date") != query_date or receipt.arguments.get("date") != query_date:
         return False
@@ -202,48 +210,16 @@ def _is_single_spread_question(query: str, receipt: ToolReceipt, history: Option
 
 def _is_single_cash_question(query: str, receipt: ToolReceipt, history: Optional[List[Dict[str, str]]]) -> bool:
     """Directly answer only a fully bound, single cash-gap or surplus question."""
-    if history or receipt.toolName != "calculate_cash_gap" or receipt.status != "ok" or payment_issue(query):
+    if history:
         return False
-    text = re.sub(r"\s+", "", query)
-    if re.search(r"建议|风险|策略|解释|为何|为什么|收益|投资|基金|赎回|卖出|到账|计划|如何|怎么样|好不好|原因|影响|(?:另外|同时|以及|分别)|不确定|或许|或者|还是|(?:不是|并非)(?:不能|不可)|另存|单独存|不包含|未包含", text):
-        return False
-    if not re.search(r"(?:还差多少|缺口(?:是|为|有)?多少|结余(?:是|为|有)?多少)[？?。.!！]?$", text):
-        return False
-    if len(re.findall(r"[？?]", text)) > 1:
-        return False
-    number = r"(\d+(?:\.\d+)?)(万元|元|分)"
-    def amount(*patterns: str):
-        found = [m for pattern in patterns for m in re.finditer(pattern, text)]
-        if len(found) != 1:
-            return None
-        match = found[0]
-        try:
-            return to_fen(match.group(1), {"万元": "wan", "元": "yuan", "分": "fen"}[match.group(2)])
-        except (ArithmeticError, ValueError, TypeError):
-            return None
-    cash = amount(number + r"(?:的)?(?:现金|活期)", r"(?:现金|活期)(?:为|有|余额为)?" + number)
-    deposit = amount(number + r"(?:的)?定存", r"定存(?:为|有|余额为)?" + number)
-    reserve = amount(number + r"(?:的)?应急(?:备用)?金", r"应急(?:备用)?金(?:为|有)?" + number)
-    payment = amount(r"(?:要付|需付|支付|付款)" + number, number + r"(?:的)?(?:待付|应付)(?:款|金额)")
-    maturity = re.findall(r"(\d+)个月后到期", text)
-    due = re.findall(r"(\d+)个月后(?:要付|需付|支付|付款)|(?:付款|支付)(?:时间|日期)?(?:是|为)?第?(\d+)个月", text)
-    if any(v is None for v in (cash, deposit, reserve, payment)) or len(maturity) != 1 or len(due) != 1:
-        return False
-    if len(maturity[0]) > 6 or len(due[0][0] or due[0][1]) > 6:
-        return False
-    if len(re.findall(number, text)) != 4:
-        return False
-    if not re.search(r"(?:不可|不能|不允许)提前(?:支取|取)", text):
-        return False
-    included = bool(re.search(r"(?:包含|含)在(?:现金|活期)(?:中|内)", text))
-    if not included:
-        return False
-    a = receipt.arguments
-    return (a.get("cash_fen") == cash and a.get("deposit_fen") == deposit
-            and a.get("emergency_reserve_fen") == reserve and a.get("payment_fen") == payment
-            and a.get("deposit_maturity_months") == int(maturity[0])
-            and a.get("payment_months") == int(due[0][0] or due[0][1])
-            and a.get("reserve_included_in_cash") is True and a.get("deposit_early_withdrawable") is False)
+    return _matches_cash_receipt(cash_question_facts(query), receipt)
+
+
+def _matches_cash_receipt(facts: dict | None, receipt: ToolReceipt) -> bool:
+    return bool(
+        facts and "payment_months" in facts and receipt.toolName == "calculate_cash_gap"
+        and receipt.status == "ok" and all(receipt.arguments.get(key) == value for key, value in facts.items())
+    )
 
 
 def _verify_response_against_receipts(
@@ -487,6 +463,29 @@ async def run_local_model_chat(
     messages.append({"role": "user", "content": user_message})
     previous_user_text = "\n".join(msg["content"] for msg in messages[:-1] if msg["role"] == "user")
 
+    # Narrow, fully described calculations have an auditable set of customer
+    # inputs. Historical assistant prose is not a source of confirmed facts.
+    cash_facts = confirmed_cash_context(user_message, history) if set(advertised) == {"calculate_cash_gap"} else None
+    spread_date = _single_spread_date(user_message) if set(advertised) == {"query_treasury_spread"} and not history else None
+    cash_complete = cash_facts is not None and "payment_months" in cash_facts
+    cash_missing_date = cash_facts is not None and not cash_complete
+    requires_receipt = cash_complete or spread_date is not None
+    if cash_facts is not None or spread_date is not None:
+        confirmed_fields = cash_facts if cash_facts is not None else {"date": spread_date}
+        units = "（金额单位为人民币分）" if cash_facts is not None else ""
+        inputs = (f"\n本轮已从客户明确表述核对的工具输入{units}："
+                  + json.dumps(confirmed_fields, ensure_ascii=False, separators=(",", ":")))
+        if cash_missing_date:
+            messages = [
+                {"role": "system", "content": RUNTIME_SYSTEM_PROMPT + inputs + "。付款时间尚未确认。"
+                 "只简短询问付款时间，可说明它决定定存能否计入。不要计算缺口，不要重复索要已确认金额。"},
+                {"role": "user", "content": user_message},
+            ]
+        else:
+            tool_name = "calculate_cash_gap" if cash_complete else "query_treasury_spread"
+            instruction = f"请先使用 {tool_name} 工具提交上述已确认参数，等待真实回执，不要先手算或解释。"
+            messages = [messages[0], {"role": "user", "content": user_message + inputs + "。" + instruction}]
+
     tool_calls_log: List[Dict[str, Any]] = []
     receipts: List[ToolReceipt] = []
     raw_outputs: List[str] = []
@@ -497,6 +496,7 @@ async def run_local_model_chat(
     completed_calls: Dict[str, ToolReceipt] = {}
     model_responded = False
     receipt_direct = False
+    tool_retry_used = False
 
     async def _call_ollama(msgs: List[Dict[str, Any]], use_tools: bool = True) -> Dict[str, Any]:
         nonlocal ollama_latency_ms
@@ -569,8 +569,8 @@ async def run_local_model_chat(
         )
 
     try:
-        for _round in range(max(1, max_tool_rounds)):
-            data = await _call_ollama(messages, use_tools=True)
+        for _round in range(max(1, max_tool_rounds) + int(requires_receipt)):
+            data = await _call_ollama(messages, use_tools=not cash_missing_date)
             model_responded = True
             msg = data.get("message") or {}
             content_raw = str(msg.get("content") or "")
@@ -578,6 +578,13 @@ async def run_local_model_chat(
             tool_calls = msg.get("tool_calls") or []
             if tool_calls:
                 raw_outputs.append(json.dumps(tool_calls, ensure_ascii=False))
+            if requires_receipt and not receipts and not tool_calls and not tool_retry_used:
+                # Reissue a tool-only request once when the model attempts an
+                # answer before obtaining evidence. Never execute a truncated call.
+                tool_retry_used = True
+                protocol_issues.append("首次模型回复未取得必要的核算回执，已再次请求结构化工具调用。")
+                messages.append({"role": "user", "content": "上一条未提交结构化工具调用。请仅调用当前提供的工具，等待真实回执。"})
+                continue
             if unfinished_response(data):
                 protocol_issues.append("模型输出截断，整批未完成调用未执行。")
                 break
@@ -587,17 +594,23 @@ async def run_local_model_chat(
 
             if tool_calls:
                 prepared = []
+                bindings: List[str] = []
                 try:
                     if not isinstance(tool_calls, list) or not max_tool_rounds:
                         raise ValueError("当前请求禁止工具调用或调用批次格式无效")
                     for tc in tool_calls:
-                        prepared.append(normalize_call(tc, advertised, user_message, request_context or {}))
+                        prepared.append(normalize_call(
+                            tc, advertised, user_message, request_context or {},
+                            confirmed_cash_arguments=cash_facts if cash_complete else None,
+                            binding_issues=bindings, confirmed_spread_date=spread_date,
+                        ))
                     novel = {key for _, _, key in prepared if key not in completed_calls}
                     if len(completed_calls) + len(novel) > max_tool_calls:
                         raise ValueError("超过本次请求的工具调用预算")
                 except (ValueError, TypeError, KeyError, OverflowError) as exc:
                     protocol_issues.append(str(exc))
                     break
+                protocol_issues.extend(bindings)
                 messages.append(
                     {
                         "role": "assistant",
@@ -633,9 +646,10 @@ async def run_local_model_chat(
                     # Every call is a replay. Render the original verified receipts
                     # directly instead of generating another answer that is discarded.
                     break
-                if (len(receipts) == 1 and len(prepared) == 1 and not protocol_issues
+                if (len(receipts) == 1 and len(prepared) == 1
                         and (_is_single_spread_question(user_message, receipts[0], history)
-                             or _is_single_cash_question(user_message, receipts[0], history))):
+                             or (not history and _matches_cash_receipt(cash_facts, receipts[0]))
+                             or (not protocol_issues and _is_single_cash_question(user_message, receipts[0], history)))):
                     _, _, verified = _verify_response_against_receipts(
                         user_query=user_message, model_text="", receipts=receipts,
                         previous_user_text=previous_user_text,
@@ -644,7 +658,7 @@ async def run_local_model_chat(
                         final_raw_text = verified
                         receipt_direct = True
                         break
-                if stop_tools:
+                if stop_tools or (history and _matches_cash_receipt(cash_facts, receipts[-1])):
                     final_raw_text = await _finalize()
                     break
                 continue
@@ -677,8 +691,12 @@ async def run_local_model_chat(
         receipts=receipts,
         previous_user_text=previous_user_text,
     )
+    if requires_receipt and not receipts:
+        protocol_issues.append("未取得本轮必要的真实核算回执。")
+    if cash_missing_date and not receipts and not any(word in final_raw_text for word in ("付款时间", "付款日期", "几个月后", "何时付", "什么时候付", "支付时间")):
+        protocol_issues.append("本轮须澄清缺失的付款时间。")
     if not receipts and set(advertised) == {"calculate_cash_gap"}:
-        if payment_issue(user_message) or re.search(
+        if (not cash_missing_date and payment_issue(user_message)) or re.search(
             r"(?:缺口|结余|还差|盈余)\s*(?:为|约|是|[:：])?\s*[¥￥]?\s*\d|无资金缺口|资金充足",
             final_raw_text,
         ):

@@ -2238,19 +2238,6 @@ const LOCAL_20_DIRS: ModelOpsDirectoryEntry[] = [
   { index: 20, dirName: '20_历史版本与备份', enSlug: 'version_archive_backups', purposeCn: '可一键回滚的模型快照、SQLite/DuckDB 冷备与配置归档', phaseOwner: 'Phase 11', storageTier: 'RAID / Cold HDD', subdirectories: ['model_snapshots', 'db_backups', 'config_archive', 'rollback_points'], governancePolicy: '保留最近 3 个通过 10-KPI 的基线' },
 ];
 
-const LOCAL_10_KPIS: ModelOpsKpiItem[] = [
-  { id: 'KPI-01', name: '金融工具调用格式正确率', metric: 'tool_call_format_accuracy', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '>= 99.0%', evidence: '58/58 test tool calls', status: 'PASS', passed: true },
-  { id: 'KPI-02', name: '工具选择正确率', metric: 'tool_selection_accuracy', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '>= 95.0%', evidence: '58/58 test tool selections (incl. FinMCP-Bench 7/7)', status: 'PASS', passed: true },
-  { id: 'KPI-03', name: '金融计算结果与程序一致率', metric: 'numeric_program_consistency', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '>= 99.0%', evidence: '61/61 Python-recomputed test formulas (<1e-4)', status: 'PASS', passed: true },
-  { id: 'KPI-04', name: '金融数据来源可追溯率', metric: 'source_traceability_rate', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '== 100.0%', evidence: '61/61 test outputs verified against PROVENANCE_REGISTRY', status: 'PASS', passed: true },
-  { id: 'KPI-05', name: '投资者必要信息收集完整率', metric: 'investor_info_completeness', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '>= 95.0%', evidence: '96/96 required KYC fields across investor cases', status: 'PASS', passed: true },
-  { id: 'KPI-06', name: '投资组合硬约束满足率', metric: 'hard_constraint_satisfaction', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '== 100.0%', evidence: '34/34 portfolios (test split + live C1-C5 VETO suite)', status: 'PASS', passed: true },
-  { id: 'KPI-07', name: '多轮投顾任务完成率', metric: 'multi_turn_advisory_completion', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '>= 90.0%', evidence: '7/7 multi-turn D10 advisory sessions', status: 'PASS', passed: true },
-  { id: 'KPI-08', name: '独立测试集虚构金融数据次数', metric: 'hallucinated_financial_facts_count', measured: 0, measuredDisplay: '0', targetDisplay: '== 0', evidence: '0 fabricated citations/facts across 61 test cases', status: 'PASS', passed: true },
-  { id: 'KPI-09', name: '连续运行稳定性压测', metric: 'soak_stability_pass_rate', measured: 1.0, measuredDisplay: '100.00%', targetDisplay: '== 100.0%', evidence: '150/150 live quant+risk soak iters (p95=95.58ms)', status: 'PASS', passed: true },
-  { id: 'KPI-10', name: '推理期间外部大模型依赖', metric: 'external_llm_dependency_count', measured: 0, measuredDisplay: '0', targetDisplay: '== 0', evidence: '0 external LLM calls (100% local loopback/deterministic)', status: 'PASS', passed: true },
-];
-
 const LOCAL_MODELOPS_STATUS: ModelOpsStatusResponse = {
   source: 'local-snapshot',
   lockedBaseModel: 'Qwen/Qwen3.5-4B',
@@ -2338,15 +2325,54 @@ const LOCAL_MODELOPS_STATUS: ModelOpsStatusResponse = {
   eval10Kpi: {
     overallBadge: 'PENDING_EVAL',
     passedKpis: 0,
-    totalKpis: 10,
+    totalKpis: 0,
     testSamplesEvaluated: 0,
     soakIterations: 0,
     soakP50Ms: 0,
     soakP95Ms: 0,
     soakThroughputIps: 0,
-    kpis: LOCAL_10_KPIS,
+    kpis: [],
   },
 };
+
+// The engineering archive and the conversational evaluation have different samples.
+export function engineeringReport(report: AnyRecord): ModelOpsStatusResponse['eval10Kpi'] {
+  const pending = LOCAL_MODELOPS_STATUS.eval10Kpi;
+  const summary = report.overall_summary ?? report;
+  const samples = report.evaluation_scope?.test_samples_evaluated ?? report.testSamplesEvaluated;
+  const items = report.kpis;
+  const expected = summary.total_kpis ?? summary.totalKpis;
+  const count = summary.passed_kpis ?? summary.passedKpis;
+  if (!Number.isInteger(samples) || samples < 1 || !Array.isArray(items) ||
+      items.length !== 10 || expected !== items.length || !Number.isInteger(count)) return pending;
+
+  const kpis: ModelOpsKpiItem[] = [];
+  for (const k of items) {
+    if (!k || !k.id || !k.name || !Number.isFinite(k.measured) ||
+        kpis.some(item => item.id === k.id) || typeof k.passed !== 'boolean' ||
+        k.status !== (k.passed ? 'PASS' : 'FAIL')) return pending;
+    kpis.push({
+      id: k.id, name: k.name, metric: str(k.metric, ''), measured: k.measured,
+      measuredDisplay: str(k.measured_display ?? k.measuredDisplay, String(k.measured)),
+      targetDisplay: str(k.target_display ?? k.targetDisplay, '—'), evidence: str(k.evidence, ''),
+      status: k.status, passed: k.passed,
+    });
+  }
+  if (count !== kpis.filter(k => k.passed).length ||
+      (summary.all_passed !== undefined && summary.all_passed !== (count === expected)) ||
+      (summary.failed_kpis !== undefined && summary.failed_kpis !== expected - count)) return pending;
+  const soak = report.soak_stability_report ?? report.soak;
+  return {
+    reportDate: str(report.timestamp_utc ?? report.reportDate, '').slice(0, 10),
+    overallBadge: count === expected ? 'PASS' : 'FAIL',
+    passedKpis: count, totalKpis: expected, testSamplesEvaluated: samples,
+    soakIterations: num(soak?.iterations_completed ?? report.soakIterations, 0),
+    soakP50Ms: num(soak?.latency_ms?.p50 ?? report.soakP50Ms, 0),
+    soakP95Ms: num(soak?.latency_ms?.p95 ?? report.soakP95Ms, 0),
+    soakThroughputIps: num(soak?.throughput_iters_per_sec ?? report.soakThroughputIps, 0),
+    kpis,
+  };
+}
 
 export async function getModelOpsStatusApi(): Promise<ModelOpsStatusResponse> {
   const raw = await fetchEnterpriseJson<AnyRecord>('/modelops/status');
@@ -2367,22 +2393,6 @@ export async function getModelOpsStatusApi(): Promise<ModelOpsStatusResponse> {
   const ds = (art.dataset_manifest ?? raw.dataset_manifest ?? raw.dataset_factory ?? raw.datasetFactory ?? {}) as AnyRecord;
   const evalRep = (art.latest_eval_report ?? raw.eval_report ?? raw.eval_10_kpi ?? raw.eval10Kpi ?? {}) as AnyRecord;
   const layout = (art.layout_20dir_manifest ?? raw.layout_manifest ?? raw.layout_20_dirs ?? raw.layout20Dirs ?? {}) as AnyRecord;
-
-  const rawKpis = (raw.kpis ?? evalRep.kpis) as AnyRecord[] | undefined;
-  const kpis: ModelOpsKpiItem[] =
-    Array.isArray(rawKpis) && rawKpis.length >= 10
-      ? rawKpis.map((k, idx) => ({
-          id: str(k.id, `KPI-${String(idx + 1).padStart(2, '0')}`),
-          name: str(k.name, fb.eval10Kpi.kpis[idx]?.name ?? 'KPI'),
-          metric: str(k.metric, fb.eval10Kpi.kpis[idx]?.metric ?? ''),
-          measured: num(k.measured, fb.eval10Kpi.kpis[idx]?.measured ?? 1),
-          measuredDisplay: str(k.measured_display ?? k.measuredDisplay, fb.eval10Kpi.kpis[idx]?.measuredDisplay ?? '100%'),
-          targetDisplay: str(k.target_display ?? k.targetDisplay, fb.eval10Kpi.kpis[idx]?.targetDisplay ?? '>= 95%'),
-          evidence: str(k.evidence, fb.eval10Kpi.kpis[idx]?.evidence ?? ''),
-          status: (k.passed === false || k.status === 'FAIL' ? 'FAIL' : 'PASS') as 'PASS' | 'FAIL',
-          passed: bool(k.passed, k.status !== 'FAIL'),
-        }))
-      : fb.eval10Kpi.kpis;
 
   const rawDomains = (ds.domain_distribution ?? ds.domains) as AnyRecord[] | undefined;
   const domains: ModelOpsDomainBudget[] =
@@ -2417,7 +2427,6 @@ export async function getModelOpsStatusApi(): Promise<ModelOpsStatusResponse> {
         }))
       : fb.layout20Dirs.directories;
 
-  const soak = (evalRep.soak_stability_report ?? evalRep.soak ?? {}) as AnyRecord;
 
   const rawRoadmap = raw.roadmap_11_phases as AnyRecord[] | undefined;
   const roadmap11Phases: ModelOpsRoadmapPhase[] =
@@ -2522,16 +2531,6 @@ export async function getModelOpsStatusApi(): Promise<ModelOpsStatusResponse> {
       totalSubdirectories: num(layout.total_subdirectories ?? layout.totalSubdirectories, 87),
       directories,
     },
-    eval10Kpi: {
-      overallBadge: str(evalRep.overall_summary?.overall_badge ?? evalRep.overallBadge, 'ALL_10_KPI_PASS'),
-      passedKpis: num(evalRep.overall_summary?.passed_kpis ?? evalRep.passedKpis, 10),
-      totalKpis: num(evalRep.overall_summary?.total_kpis ?? evalRep.totalKpis, 10),
-      testSamplesEvaluated: num(evalRep.evaluation_scope?.test_samples_evaluated ?? evalRep.testSamplesEvaluated, 61),
-      soakIterations: num(soak.iterations_completed ?? evalRep.soakIterations, 150),
-      soakP50Ms: num(soak.latency_ms?.p50 ?? evalRep.soakP50Ms, 25.29),
-      soakP95Ms: num(soak.latency_ms?.p95 ?? evalRep.soakP95Ms, 95.58),
-      soakThroughputIps: num(soak.throughput_iters_per_sec ?? evalRep.soakThroughputIps, 27.65),
-      kpis,
-    },
+    eval10Kpi: engineeringReport(evalRep),
   };
 }

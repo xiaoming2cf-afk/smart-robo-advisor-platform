@@ -25,10 +25,6 @@ from ..data_universe import (
     MIN_WEIGHTS,
     TER_VECTOR,
 )
-from .portfolio_cvxpy_hrp import (
-    solve_bl_cvxpy_cvar,
-    solve_hrp_allocation,
-)
 
 
 # ---------------------------------------------------------------------------
@@ -246,6 +242,8 @@ def compare_multi_strategies_and_conflicts(
     covariance/return universe. Flags conflicting constraints explicitly (`INFEASIBLE`)
     without silently relaxing caps.
     """
+    from .portfolio_cvxpy_hrp import solve_bl_cvxpy_cvar, solve_hrp_allocation
+
     n = len(ASSET_IDS)
     cov = COVARIANCE_MATRIX
     mu = EXPECTED_RETURNS - TER_VECTOR

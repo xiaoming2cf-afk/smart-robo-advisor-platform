@@ -31,25 +31,7 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from ..data_universe import ASSET_IDS, CLIENT_PERSONAS, get_risk_tier_meta
 from ..quant_service import compute_portfolio_metrics
-from ..langgraph_engine import run_advisory_graph
-from ..langgraph_engine.risk_approval import (
-    PortfolioAdoptionError,
-    get_default_adoption_store,
-)
 from ..memory import get_default_memory_store
-from ..parser import list_sample_reports, parse_financial_text, parse_sample_report
-from ..quant_ml import (
-    assess_investor_risk_ml,
-    detect_market_regime_hmm,
-    estimate_vol_and_dcc_covariance,
-    forecast_asset_returns_ml,
-    run_walkforward_backtest,
-    solve_bl_cvxpy_cvar,
-    solve_hrp_allocation,
-    solve_regime_meta_allocation,
-)
-from ..rag import add_document, get_kb_stats, hybrid_search
-from ..warehouse import get_default_warehouse
 
 router = APIRouter(prefix="/api/enterprise", tags=["enterprise"])
 
@@ -259,6 +241,8 @@ class PortfolioAdoptRequest(BaseModel):
 @router.get("/warehouse/summary")
 async def enterprise_warehouse_summary() -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..warehouse import get_default_warehouse
+
     wh = get_default_warehouse()
     summary = wh.get_warehouse_summary()
     latest_macro = wh.query_macro_latest()
@@ -286,6 +270,8 @@ async def enterprise_warehouse_summary() -> Dict[str, Any]:
 @router.post("/rag/search")
 async def enterprise_rag_search(req: RagSearchRequest) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..rag import get_kb_stats, hybrid_search
+
     res = hybrid_search(query=req.query, top_k=req.top_k, category=req.category)
     stats = get_kb_stats()
     metadata = dict(res.get("metadata") or {})
@@ -309,6 +295,8 @@ async def enterprise_rag_search(req: RagSearchRequest) -> Dict[str, Any]:
 @router.post("/rag/ingest")
 async def enterprise_rag_ingest(req: RagIngestRequest) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..rag import add_document, get_kb_stats
+
     kwargs: Dict[str, Any] = {
         "title": req.title,
         "category": req.category,
@@ -419,6 +407,8 @@ async def enterprise_memory_feedback(req: MemoryFeedbackRequest) -> Dict[str, An
 @router.get("/parser/samples")
 async def enterprise_parser_samples() -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..parser import list_sample_reports
+
     samples = list_sample_reports()
     return _to_json_safe(
         {
@@ -434,6 +424,8 @@ async def enterprise_parser_samples() -> Dict[str, Any]:
 @router.post("/parser/analyze")
 async def enterprise_parser_analyze(req: ParserAnalyzeRequest) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..parser import parse_financial_text, parse_sample_report
+
     if req.text and req.text.strip():
         result = parse_financial_text(
             text=req.text,
@@ -515,6 +507,12 @@ def _build_investor_ml_profile(persona_id: str, risk_score_override: Optional[fl
 
 def _get_or_compute_market_ml(force_recompute: bool = False) -> Dict[str, Any]:
     """Caches market-wide HMM, Purged-CV Return Forecast, Vol/DCC Covariance, and HRP across requests."""
+    from ..quant_ml import (
+        detect_market_regime_hmm,
+        estimate_vol_and_dcc_covariance,
+        forecast_asset_returns_ml,
+        solve_hrp_allocation,
+    )
     with _CACHE_LOCK:
         if _MARKET_ML_CACHE and not force_recompute:
             return _MARKET_ML_CACHE
@@ -539,6 +537,7 @@ def _get_or_compute_market_ml(force_recompute: bool = False) -> Dict[str, Any]:
 
 
 def _get_or_compute_walkforward(risk_score: float, force_recompute: bool = False) -> Dict[str, Any]:
+    from ..quant_ml import run_walkforward_backtest
     bucket = int(round(risk_score))
     with _CACHE_LOCK:
         if bucket in _WALKFORWARD_CACHE and not force_recompute:
@@ -567,6 +566,7 @@ def _compute_quant_ml_payload(
     include_backtest: bool = True,
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
+    from ..quant_ml import assess_investor_risk_ml, solve_bl_cvxpy_cvar, solve_regime_meta_allocation
     # Resolve target risk score & tier
     if risk_score is not None:
         eff_score = float(risk_score)
@@ -901,6 +901,9 @@ _NODE_LABELS_CN: Dict[str, Tuple[str, str]] = {
 @router.post("/langgraph/run")
 async def enterprise_langgraph_run(req: LangGraphRunRequest) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    from ..langgraph_engine import run_advisory_graph
+    from ..langgraph_engine.risk_approval import get_default_adoption_store
+
     result = run_advisory_graph(
         persona_id=req.persona_id,
         user_query=req.query,
@@ -992,6 +995,8 @@ async def enterprise_portfolio_adopt(req: PortfolioAdoptRequest) -> Dict[str, An
       - Advisory plan only (`brokerage_connected = False`); never connects to a real brokerage.
     """
     t0 = time.perf_counter()
+    from ..langgraph_engine.risk_approval import PortfolioAdoptionError, get_default_adoption_store
+
     store = get_default_adoption_store()
     try:
         receipt = store.adopt_portfolio(

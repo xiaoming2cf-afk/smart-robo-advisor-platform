@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, Menu, Moon, PanelLeft, Search, Sparkles, Sun } from 'lucide-react';
+import { ChevronDown, Menu, Moon, Search, Sparkles, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 import { useWealthStore } from '@/store/useWealthStore';
 import type { AccountScope, PortalRole } from '@/services/ledgerApi';
@@ -10,7 +10,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ACCOUNT_SCOPE_LABELS, PORTAL_ROLE_LABELS, ROLE_VISIBLE_PAGES, formatMoneyCompact } from './navigation';
+import { NAV_ITEM_MAP, ACCOUNT_SCOPE_LABELS, PORTAL_ROLE_LABELS, ROLE_VISIBLE_PAGES, formatMoneyCompact } from './navigation';
 import type { BackendHealthState } from './useBackendHealth';
 
 export interface TopBarProps {
@@ -44,7 +44,7 @@ export function TopBar({ onOpenMobileMenu, onToggleCollapse, collapsed, backendH
   const dark = theme === 'dark';
 
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#081916' : '#f4f8f7');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0e1018' : '#ffffff');
   }, [dark]);
 
   function selectRole(value: string) {
@@ -60,8 +60,12 @@ export function TopBar({ onOpenMobileMenu, onToggleCollapse, collapsed, backendH
         <div className="toolbar-start">
           <Button size="icon" variant="ghost" aria-label="打开导航菜单" className="lg:hidden" onClick={onOpenMobileMenu}><Menu /></Button>
           <Button size="icon" variant="ghost" className="hidden lg:inline-flex" onClick={onToggleCollapse}
-            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'} aria-expanded={!collapsed}><PanelLeft /></Button>
+            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'} aria-expanded={!collapsed}><Menu /></Button>
           <button className="lg:hidden" aria-label="曜金智投首页" onClick={() => navigate('cockpit')}><BrandEmblem size={30} /></button>
+          <div className="toolbar-crumb hidden lg:flex">
+            {collapsed && <><button onClick={() => navigate('cockpit')}>曜金智投</button><span>/</span></>}
+            {NAV_ITEM_MAP[page].shortLabelCn}
+          </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" aria-label="账户范围切换" data-testid="scope-selector" className="hidden sm:inline-flex">
@@ -89,7 +93,7 @@ export function TopBar({ onOpenMobileMenu, onToggleCollapse, collapsed, backendH
             <i /><span data-testid="simulated-clock-pill">模拟交易</span>{!live && <span className="hidden sm:inline">· 离线</span>}
           </button>
           {page !== 'cockpit' && (
-            <button className="toolbar-capital hidden xl:block" onClick={toggleCurrency} title="切换显示币种">
+            <button className="toolbar-capital hidden 2xl:block" onClick={toggleCurrency} title="切换显示币种">
               {formatMoneyCompact(capital, currency)}
             </button>
           )}
@@ -97,7 +101,7 @@ export function TopBar({ onOpenMobileMenu, onToggleCollapse, collapsed, backendH
         <div className="toolbar-end">
           <button type="button" className="toolbar-search" aria-label="搜索功能或标的 (Ctrl+K)"
             data-testid="command-palette-trigger" onClick={() => setCommandOpen(true)}>
-            <Search /><span>搜索功能、标的或研究</span><kbd>Ctrl K</kbd>
+            <Search /><kbd>Ctrl K</kbd>
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

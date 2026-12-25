@@ -1,5 +1,5 @@
 import { ViewTabs } from '@/components/layout/WorkspaceSections';
-import { TrainingRecord } from '@/components/overview/TrainingRecord';
+import { TrainingRecord, BusinessReview, businessFailed } from '@/components/overview/TrainingRecord';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -366,7 +366,7 @@ export const ModelOpsHubPage: React.FC = () => {
       if (current() && showToast) {
         const evalText =
           ops.eval10Kpi.testSamplesEvaluated > 0
-            ? `实测评测：${ops.eval10Kpi.passedKpis}/${ops.eval10Kpi.totalKpis}`
+            ? `历史工程检查 ${ops.eval10Kpi.passedKpis}/${ops.eval10Kpi.totalKpis}`
             : '尚未评测';
         toast.success('已同步最新模型与数据状态快照', {
           description: `${evalText} · 溯源率 ${(wh.traceabilityRate * 100).toFixed(0)}%`,
@@ -786,19 +786,8 @@ export const ModelOpsHubPage: React.FC = () => {
             <StatusBadge tone="emerald" size="sm" icon={<Lock className="h-3 w-3" />}>
               外部 LLM 依赖: {modelOps?.externalLlmDependency ?? 0}
             </StatusBadge>
-            <StatusBadge
-              tone={
-                modelOps && modelOps.eval10Kpi.testSamplesEvaluated > 0
-                  ? modelOps.eval10Kpi.passedKpis === modelOps.eval10Kpi.totalKpis
-                    ? 'emerald'
-                    : 'amber'
-                  : 'neutral'
-              }
-              size="sm"
-            >
-              {modelOps && modelOps.eval10Kpi.testSamplesEvaluated > 0
-                ? `工程检查 ${modelOps.eval10Kpi.passedKpis}/${modelOps.eval10Kpi.totalKpis}`
-                : '尚未评测'}
+            <StatusBadge tone={businessFailed ? 'crimson' : 'neutral'} size="sm">
+              {businessFailed ? '两条分支均未通过业务验收' : '查看业务题复核'}
             </StatusBadge>
           </div>
         }
@@ -819,6 +808,7 @@ export const ModelOpsHubPage: React.FC = () => {
 
       {/* Loading State Placeholder during initial hydration */}
       {activeTab === 'training-65k' && <TrainingRecord />}
+      {activeTab === 'kpi-warehouse' && <BusinessReview />}
       {!modelOps && refreshingOps && (activeTab === 'training-65k' || activeTab === 'kpi-warehouse') && (
         <GlassCard variant="gold-accent" padding="lg">
           <div className="flex items-center gap-3">
@@ -2237,90 +2227,26 @@ export const ModelOpsHubPage: React.FC = () => {
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
             className="space-y-5"
           >
-            {/* 10-KPI Acceptance Summary Banner */}
-            <GlassCard variant="gold-accent" padding="md">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="micro-label text-[var(--gold-primary)] flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    EVALUATION SCORECARD &amp; DATA PROVENANCE
-                  </div>
-                  <h3 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
-                    {modelOps.eval10Kpi.testSamplesEvaluated > 0
-                      ? `工程评测按实测结果展示 · ${modelOps.eval10Kpi.passedKpis} / ${modelOps.eval10Kpi.totalKpis} 项达标`
-                      : '尚未评测 · 等待运行独立评测集后按实测结果展示'}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)] num-tabular">
-                    <span>独立隔离测试集：{modelOps.eval10Kpi.testSamplesEvaluated} 条</span>
-                    <span>·</span>
-                    <span>稳定性压测：{modelOps.eval10Kpi.soakIterations} 轮</span>
-                    <span>·</span>
-                    <span>P50 {modelOps.eval10Kpi.soakP50Ms.toFixed(1)}ms</span>
-                    <span>·</span>
-                    <span>P95 {modelOps.eval10Kpi.soakP95Ms.toFixed(1)}ms</span>
-                    <span>·</span>
-                    <span>{modelOps.eval10Kpi.soakThroughputIps.toFixed(1)} iter/s</span>
-                  </div>
+            <details className="engineering-review" data-testid="engineering-review">
+              <summary>历史工程检查　{modelOps.eval10Kpi.totalKpis > 0
+                ? [modelOps.eval10Kpi.reportDate, modelOps.eval10Kpi.testSamplesEvaluated + ' 条样本',
+                  modelOps.eval10Kpi.passedKpis + '/' + modelOps.eval10Kpi.totalKpis + ' 项达标'].filter(Boolean).join(' · ')
+                : '未评测 · 未收到完整一致的报告'}</summary>
+              {modelOps.eval10Kpi.totalKpis > 0 && <>
+                <p>此报告检查工具格式、计算和运行环境等工程指标。上方的业务题单独评分。</p>
+                {modelOps.eval10Kpi.soakIterations > 0 && modelOps.eval10Kpi.soakP95Ms > 0 &&
+                  <p>稳定性压测 {modelOps.eval10Kpi.soakIterations} 轮 · P95 {modelOps.eval10Kpi.soakP95Ms.toFixed(1)} ms</p>}
+                <div className="review-table">
+                  <table><thead><tr><th>指标</th><th>实测</th><th>目标</th><th>结果</th></tr></thead>
+                    <tbody>{modelOps.eval10Kpi.kpis.map(kpi => (
+                      <tr key={kpi.id}><th title={kpi.evidence}>{kpi.name}</th>
+                        <td>{kpi.measuredDisplay}</td><td>{kpi.targetDisplay}</td>
+                        <td data-missed={!kpi.passed}>{kpi.passed ? '通过' : '未通过'}</td></tr>
+                    ))}</tbody>
+                  </table>
                 </div>
-                <StatusBadge
-                  tone={
-                    modelOps.eval10Kpi.testSamplesEvaluated > 0
-                      ? modelOps.eval10Kpi.passedKpis === modelOps.eval10Kpi.totalKpis
-                        ? 'emerald'
-                        : 'amber'
-                      : 'neutral'
-                  }
-                  size="md"
-                  dot
-                >
-                  {modelOps.eval10Kpi.testSamplesEvaluated > 0
-                    ? modelOps.eval10Kpi.overallBadge
-                    : '尚未评测'}
-                </StatusBadge>
-              </div>
-            </GlassCard>
-
-            {/* 10 Crisp KPI Status Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {modelOps.eval10Kpi.kpis.map((kpi) => (
-                <GlassCard
-                  key={kpi.id}
-                  variant="interactive"
-                  padding="sm"
-                  className="flex flex-col justify-between gap-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="num-tabular text-[11px] font-bold text-[var(--gold-primary)]">
-                      {kpi.id}
-                    </span>
-                    <StatusBadge tone={kpi.passed ? 'emerald' : 'crimson'} size="xs" dot>
-                      {kpi.status}
-                    </StatusBadge>
-                  </div>
-
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)] leading-snug">
-                      {kpi.name}
-                    </div>
-                    <div
-                      className={cn(
-                        'num-tabular text-2xl font-bold mt-1.5',
-                        kpi.passed ? 'text-[var(--alpha-emerald)]' : 'text-[var(--risk-crimson)]'
-                      )}
-                    >
-                      {kpi.measuredDisplay}
-                    </div>
-                    <div className="num-tabular text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                      验收红线：{kpi.targetDisplay}
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[var(--border-subtle)] text-[10.5px] leading-snug text-[var(--text-secondary)]">
-                    {kpi.evidence}
-                  </div>
-                </GlassCard>
-              ))}
-            </div>
+              </>}
+            </details>
 
             {/* DuckDB + Parquet Warehouse Lineage & Macro Snapshot */}
             <GlassCard variant="elevated" padding="md" className="space-y-4">

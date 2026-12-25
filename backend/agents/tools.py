@@ -11,7 +11,6 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
-from scipy.optimize import minimize
 
 from ..data_universe import (
     ASSET_IDS,
@@ -738,6 +737,8 @@ def tool_solve_constrained_revision(
     x0 = np.array([0.12, 0.08, 0.08, 0.03, 0.07, 0.18, 0.22, 0.12, 0.04, 0.06], dtype=np.float64)
     x0 = np.clip(x0, lb, ub)
     x0 /= np.sum(x0)
+
+    from scipy.optimize import minimize
 
     res = minimize(
         lambda w: 0.5 * float(w @ H @ w) - inv_gamma * float(w @ mu),

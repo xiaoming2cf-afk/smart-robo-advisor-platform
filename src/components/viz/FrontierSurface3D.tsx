@@ -85,10 +85,10 @@ function sampleFrontierReturn(
 function getSharpeTerrainColor(normSharpe: number, theme: ThemeMode): THREE.Color {
   const t = Math.min(Math.max(normSharpe, 0), 1);
   const c0 = new THREE.Color(theme === 'dark' ? '#0F1B33' : '#CBD5E1');
-  const c1 = new THREE.Color(theme === 'dark' ? '#124D68' : '#38BDF8');
-  const c2 = new THREE.Color(theme === 'dark' ? '#10897A' : '#0D9488');
-  const c3 = new THREE.Color(theme === 'dark' ? '#B99242' : '#B88E38');
-  const c4 = new THREE.Color(theme === 'dark' ? '#F0D593' : '#9A752A');
+  const c1 = new THREE.Color(theme === 'dark' ? '#205490' : '#38BDF8');
+  const c2 = new THREE.Color(theme === 'dark' ? '#4f7de3' : '#639df9');
+  const c3 = new THREE.Color(theme === 'dark' ? '#6370fc' : '#726bff');
+  const c4 = new THREE.Color(theme === 'dark' ? '#b6bdff' : '#3733dc');
 
   const out = new THREE.Color();
   if (t < 0.28) {
@@ -164,8 +164,8 @@ function drawFallbackFrontier2D(
       ctx.closePath();
       ctx.fillStyle =
         theme === 'dark'
-          ? `rgba(214, 179, 106, ${0.045 * band})`
-          : `rgba(154, 117, 42, ${0.04 * band})`;
+          ? `rgba(141, 153, 255, ${0.045 * band})`
+          : `rgba(72, 70, 248, ${0.04 * band})`;
       ctx.fill();
     }
   }
@@ -257,7 +257,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
           ...currentPortfolio,
           id: 'current',
           label: '当前持仓',
-          subtitle: 'Current Holdings',
+          subtitle: '现有组合',
         },
         color: theme === 'dark' ? '#FB7185' : '#E11D48',
       },
@@ -265,10 +265,10 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
         beacon: {
           ...maxSharpePortfolio,
           id: 'maxSharpe',
-          label: 'Max Sharpe 最优',
-          subtitle: 'Tangent Frontier Peak',
+          label: '最大夏普',
+          subtitle: '切点组合',
         },
-        color: theme === 'dark' ? '#F0D593' : '#9A752A',
+        color: theme === 'dark' ? '#b6bdff' : '#3733dc',
       },
     ];
 
@@ -289,7 +289,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
         beacon: {
           ...riskParityPortfolio,
           id: 'riskParity',
-          label: 'Risk Parity',
+          label: '风险平价',
           subtitle: '全天候风险平价',
         },
         color: tokens.emerald,
@@ -356,17 +356,17 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     // Lighting
     scene.add(new THREE.AmbientLight(0xffffff, isDark ? 0.72 : 1.2));
     const hemi = new THREE.HemisphereLight(
-      isDark ? 0xf6e6c2 : 0xfffaf0,
-      isDark ? 0x0f1a2e : 0xd6cfc2,
+      isDark ? 0xe1e5ff : 0xf6f9ff,
+      isDark ? 0x0f1a2e : 0xcbd1ed,
       0.9
     );
     scene.add(hemi);
 
-    const dirLight = new THREE.DirectionalLight(0xfff4dc, isDark ? 1.35 : 1.15);
+    const dirLight = new THREE.DirectionalLight(0xf8f9ff, isDark ? 1.35 : 1.15);
     dirLight.position.set(6, 10, 7);
     scene.add(dirLight);
 
-    const goldBackLight = new THREE.PointLight(0xd6b36a, isDark ? 1.6 : 0.8, 22);
+    const goldBackLight = new THREE.PointLight(0x737bff, isDark ? 1.6 : 0.8, 22);
     goldBackLight.position.set(-5, 4, -5);
     scene.add(goldBackLight);
 
@@ -449,7 +449,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     const frameGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(framePts));
     const frameMat = trackMat(
       new THREE.LineBasicMaterial({
-        color: isDark ? 0xd6b36a : 0x9a752a,
+        color: isDark ? 0x737bff : 0x5451fa,
         transparent: true,
         opacity: isDark ? 0.35 : 0.42,
       })
@@ -559,7 +559,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     );
     const contourMat = trackMat(
       new THREE.LineBasicMaterial({
-        color: isDark ? 0xf0d593 : 0x785a1e,
+        color: isDark ? 0xbbc8ff : 0x4f52e4,
         transparent: true,
         opacity: isDark ? 0.22 : 0.24,
       })
@@ -580,8 +580,8 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     );
     const ridgeTubeMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: isDark ? 0xf0d593 : 0x9a752a,
-        emissive: isDark ? 0xd6b36a : 0xb88e38,
+        color: isDark ? 0xbbc8ff : 0x5451fa,
+        emissive: isDark ? 0x737bff : 0x6d62ff,
         emissiveIntensity: isDark ? 0.95 : 0.45,
         metalness: 0.72,
         roughness: 0.18,
@@ -595,7 +595,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
     );
     const ridgeGlowMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: isDark ? 0xf0d593 : 0xb88e38,
+        color: isDark ? 0xbbc8ff : 0x6d62ff,
         transparent: true,
         opacity: isDark ? 0.18 : 0.14,
         depthWrite: false,
@@ -950,8 +950,8 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
         height: `${height}px`,
         background:
           theme === 'dark'
-            ? 'radial-gradient(75% 65% at 50% 42%, rgba(214, 179, 106, 0.07) 0%, rgba(11, 15, 24, 0.65) 70%, rgba(7, 9, 14, 0.9) 100%)'
-            : 'radial-gradient(75% 65% at 50% 42%, rgba(184, 142, 56, 0.08) 0%, rgba(242, 239, 232, 0.72) 70%, rgba(246, 244, 239, 0.95) 100%)',
+            ? 'radial-gradient(75% 65% at 50% 42%, rgba(141, 153, 255, 0.07) 0%, rgba(11, 15, 24, 0.65) 70%, rgba(7, 9, 14, 0.9) 100%)'
+            : 'radial-gradient(75% 65% at 50% 42%, rgba(79, 89, 251, 0.08) 0%, rgba(240, 242, 251, 0.72) 70%, rgba(249, 250, 255, 0.95) 100%)',
         border: `1px solid ${tokens.borderSubtle}`,
       }}
     >
@@ -975,14 +975,14 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
                 setActiveBeaconId(item.beacon.id);
                 onSelectBeacon?.(item.beacon.id);
               }}
-              className="absolute z-10 -translate-x-1/2 -translate-y-full inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap transition-transform cursor-pointer"
+              className="absolute z-10 -translate-x-1/2 -translate-y-full inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap transition-transform cursor-pointer"
               style={{
                 left: `${item.x}px`,
                 top: `${item.y - 6}px`,
                 background: tokens.tooltipBg,
-                border: `1px solid ${isActive ? item.color : tokens.borderDefault}`,
+                border: `1px solid ${isActive ? tokens.borderGold : tokens.borderSubtle}`,
                 color: tokens.textPrimary,
-                boxShadow: isActive ? `0 0 14px ${item.color}55` : 'none',
+                boxShadow: isActive ? tokens.tooltipShadow : 'none',
                 backdropFilter: 'blur(8px)',
                 transform: `translate(-50%, -100%) scale(${isActive ? 1.06 : 1})`,
               }}
@@ -1001,20 +1001,7 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
 
       {/* Top-Left Title, Axis Legend & Sharpe Elevation Scale */}
       <div className="pointer-events-none absolute top-3 left-3.5 flex flex-col gap-1.5">
-        <span
-          className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase"
-          style={{
-            fontFamily: tokens.fontMono,
-            background: tokens.bgGlass,
-            border: `1px solid ${tokens.borderGold}`,
-            color: tokens.goldPrimary,
-            backdropFilter: 'blur(10px)',
-          }}
-        >
-          <span>3D EFFICIENCY LANDSCAPE ·</span>
-          <span className="normal-case">σ × μ</span>
-          <span>· SHARPE</span>
-        </span>
+        <span className="hidden md:inline text-xs text-[var(--text-secondary)]">波动率 × 预期收益</span>
         <div className="flex items-center gap-2 pl-0.5">
           <span className="text-[10px]" style={{ color: tokens.textTertiary }}>
             低夏普
@@ -1024,8 +1011,8 @@ export const FrontierSurface3D: React.FC<FrontierSurface3DProps> = ({
             style={{
               background:
                 theme === 'dark'
-                  ? 'linear-gradient(90deg, #124D68 0%, #10897A 45%, #D6B36A 80%, #F0D593 100%)'
-                  : 'linear-gradient(90deg, #64748B 0%, #0284C7 40%, #0D9488 68%, #9A752A 100%)',
+                  ? 'linear-gradient(90deg, #205490 0%, #4f7de3 45%, #989dff 80%, #b6bdff 100%)'
+                  : 'linear-gradient(90deg, #64748B 0%, #0284C7 40%, #639df9 68%, #3733dc 100%)',
             }}
           />
           <span className="text-[10px]" style={{ color: tokens.goldPrimary }}>

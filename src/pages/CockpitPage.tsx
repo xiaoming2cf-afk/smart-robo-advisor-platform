@@ -94,43 +94,43 @@ interface AllocationBucket {
 const ALLOCATION_BUCKETS: readonly AllocationBucket[] = [
   {
     key: 'us-dev-equity',
-    labelCn: '美股与发达',
+    labelCn: '美股与发达市场',
     shortCn: '美股',
     assetIds: ['US_EQ', 'US_TECH', 'DEV_INTL'],
-    colorDark: '#38BDF8',
-    colorLight: '#0284C7',
+    colorDark: '#8387ff',
+    colorLight: '#4646ff',
   },
   {
     key: 'cn-hk-equity',
     labelCn: 'A股与港股',
     shortCn: 'A股港股',
     assetIds: ['CN_A', 'HK_TECH'],
-    colorDark: '#FB7185',
-    colorLight: '#E11D48',
+    colorDark: '#baa3ff',
+    colorLight: '#aba1f8',
   },
   {
     key: 'fixed-income',
-    labelCn: '固收利率债',
+    labelCn: '固定收益',
     shortCn: '固收利率',
     assetIds: ['US_BOND', 'CN_BOND'],
-    colorDark: '#10B981',
-    colorLight: '#059669',
+    colorDark: '#5cc0fc',
+    colorLight: '#4aa9fa',
   },
   {
     key: 'gold-reits',
-    labelCn: '黄金与REITs',
+    labelCn: '黄金与 REITs',
     shortCn: '黄金REITs',
     assetIds: ['GOLD', 'REITS'],
-    colorDark: '#D6B36A',
-    colorLight: '#B48422',
+    colorDark: '#ffc7ae',
+    colorLight: '#ffb893',
   },
   {
     key: 'cash',
-    labelCn: '现金流动性',
+    labelCn: '现金与短债',
     shortCn: '现金',
     assetIds: ['CASH'],
-    colorDark: '#94A3B8',
-    colorLight: '#64748B',
+    colorDark: '#728098',
+    colorLight: '#ccd2df',
   },
 ] as const;
 
@@ -823,8 +823,7 @@ export const CockpitPage: React.FC = () => {
     totalEquityWeight,
   ]);
 
-  // Top 5 ETFs for Holdings & Live Drift card
-  const topHoldings = useMemo(() => {
+  const holdings = useMemo(() => {
     const items = ASSETS.map((asset) => {
       const currW = currentWeights[asset.id] ?? 0;
       const targW = targetWeights[asset.id] ?? 0;
@@ -848,7 +847,7 @@ export const CockpitPage: React.FC = () => {
       items.sort((a, b) => b.currW - a.currW);
     }
 
-    return items.slice(0, 5);
+    return items;
   }, [
     currentWeights,
     targetWeights,
@@ -1033,6 +1032,10 @@ export const CockpitPage: React.FC = () => {
         cumulative={navAnalytics.cumulativeRet}
         floating={holdingsPnl.unrealizedPnlCny}
         slices={allocationBuckets}
+        holdings={holdings}
+        sort={holdingsSort}
+        onSort={setHoldingsSort}
+        focus={setFocusedAssetId}
         exportStatement={handleDownloadStatementCsv}
         onPlan={() => moveTo('savings-schedule')}
         onBills={() => moveTo('bill-schedule')}
@@ -1712,8 +1715,7 @@ export const CockpitPage: React.FC = () => {
       {/* =====================================================================
           4. TACTICAL INTELLIGENCE GRID (3-Column Responsive)
           Col 1: Asset Allocation Sunburst / Dual-Ring Donut (Current vs Target)
-          Col 2: Top 5 Holdings & Live Drift Card with MiniSparklines
-          Col 3: Aurelia CIO Daily Briefing & Multi-Agent Status Card
+          Col 2: Aurelia CIO Daily Briefing & Multi-Agent Status Card
          ===================================================================== */}
       <motion.section
         variants={STAGGER_ITEM}
@@ -1722,7 +1724,7 @@ export const CockpitPage: React.FC = () => {
         {/* CARD 1: Asset Allocation Sunburst / Dual-Ring Donut */}
         <GlassCard
           padding="lg"
-          className="xl:col-span-4 flex flex-col justify-between gap-4 min-w-0"
+          className="xl:col-span-6 flex flex-col justify-between gap-4 min-w-0"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -1816,168 +1818,11 @@ export const CockpitPage: React.FC = () => {
           </div>
         </GlassCard>
 
-        {/* CARD 2: Top 5 Holdings & Live Drift Card */}
-        <GlassCard
-          padding="lg"
-          className="xl:col-span-4 flex flex-col justify-between gap-4 min-w-0"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="micro-label text-[var(--gold-primary)] mb-1">
-                TOP HOLDINGS &amp; DRIFT
-              </div>
-              <h3 className="text-[15px] sm:text-base font-semibold text-[var(--text-primary)]">
-                核心持仓 ETF 与实时漂移
-              </h3>
-              <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                点击任一标的穿透费率、相关性与审计账本
-              </p>
-            </div>
-
-            <div className="inline-flex rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] p-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setHoldingsSort('weight')}
-                className={cn(
-                  'px-2 py-1 rounded-md text-[10px] font-medium transition-colors',
-                  holdingsSort === 'weight'
-                    ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)]'
-                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                )}
-              >
-                重仓前5
-              </button>
-              <button
-                type="button"
-                onClick={() => setHoldingsSort('drift')}
-                className={cn(
-                  'px-2 py-1 rounded-md text-[10px] font-medium transition-colors',
-                  holdingsSort === 'drift'
-                    ? 'bg-[var(--gold-wash)] text-[var(--gold-primary)]'
-                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                )}
-              >
-                偏离前5
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 flex-1">
-            {topHoldings.map((item) => {
-              const maxBarScale = 0.35;
-              const currPctBar = Math.min(100, (item.currW / maxBarScale) * 100);
-              const targPctMark = Math.min(98, Math.max(2, (item.targW / maxBarScale) * 100));
-
-              return (
-                <button
-                  key={item.asset.id}
-                  type="button"
-                  onClick={() => setActivePage('assets')}
-                  onMouseEnter={() => setFocusedAssetId(item.asset.id)}
-                  className="w-full text-left rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]/60 hover:bg-[var(--bg-surface-3)]/80 hover:border-[var(--border-gold)] px-3 py-2.5 transition-all group"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="h-7 w-1 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="num-tabular text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--gold-primary)] transition-colors">
-                            {item.asset.ticker}
-                          </span>
-                          <span className="text-xs text-[var(--text-secondary)] truncate">
-                            {item.asset.shortNameCn}
-                          </span>
-                        </div>
-                        <div className="num-tabular text-[10px] text-[var(--text-tertiary)]">
-                          {formatCurrency(item.valueDisplay, {
-                            currency,
-                            compact: true,
-                          })}{' '}
-                          · TER {(item.asset.ter * 100).toFixed(2)}%
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <div className="hidden sm:block">
-                        <MiniSparkline
-                          data={item.asset.sparkline1Y}
-                          width={64}
-                          height={22}
-                          theme={theme}
-                          strokeWidth={1.6}
-                          showEndDot={false}
-                        />
-                      </div>
-
-                      <div className="text-right">
-                        <div className="num-tabular text-xs font-semibold text-[var(--text-primary)]">
-                          {(item.currW * 100).toFixed(1)}%
-                        </div>
-                        <StatusBadge
-                          tone={
-                            item.exceeds
-                              ? item.drift > 0
-                                ? 'crimson'
-                                : 'amber'
-                              : 'neutral'
-                          }
-                          size="xs"
-                          className="num-tabular mt-0.5"
-                        >
-                          {formatPercent(item.drift, {
-                            decimals: 1,
-                            showSign: true,
-                          })}
-                        </StatusBadge>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Weight bar with subtle target marker notch */}
-                  <div className="mt-2 relative h-1.5 w-full rounded-full bg-[var(--bg-surface-3)] overflow-visible">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        width: `${currPctBar}%`,
-                        backgroundColor: item.color,
-                      }}
-                    />
-                    <span
-                      className="absolute top-1/2 -translate-y-1/2 h-2.5 w-0.5 rounded-full bg-[var(--text-primary)] opacity-75"
-                      style={{ left: `${targPctMark}%` }}
-                      title={`目标权重 ${(item.targW * 100).toFixed(1)}%`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[var(--text-tertiary)]">
-              竖线刻度为目标模型权重
-            </span>
-            <button
-              type="button"
-              onClick={() => setActivePage('assets')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--gold-primary)] hover:text-[var(--gold-bright)] transition-colors"
-            >
-              <Layers className="h-3.5 w-3.5" />
-              查看全部 10 只 ETF
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </GlassCard>
-
         {/* CARD 3: Aurelia CIO Daily Briefing & Multi-Agent Status Card */}
         <GlassCard
           variant="gold-accent"
           padding="lg"
-          className="lg:col-span-2 xl:col-span-4 flex flex-col justify-between gap-4 min-w-0"
+          className="xl:col-span-6 flex flex-col justify-between gap-4 min-w-0"
         >
           <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">

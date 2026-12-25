@@ -15,7 +15,7 @@ const toneStyles: Record<StatusTone, string> = {
   emerald:
     'bg-[var(--alpha-emerald-soft)] text-[var(--alpha-emerald)] border-[color:color-mix(in_srgb,var(--alpha-emerald)_28%,transparent)]',
   gold:
-    'bg-[var(--gold-wash)] text-[var(--gold-primary)] border-[var(--border-gold)]',
+    'bg-[var(--gold-wash)] text-[var(--gold-primary)] border-transparent',
   crimson:
     'bg-[var(--risk-crimson-soft)] text-[var(--risk-crimson)] border-[color:color-mix(in_srgb,var(--risk-crimson)_28%,transparent)]',
   sapphire:
@@ -54,7 +54,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border font-medium whitespace-nowrap leading-tight',
+        'inline-flex items-center rounded-md border font-medium whitespace-nowrap leading-tight',
         toneStyles[tone],
         sizeStyles[size],
         className,

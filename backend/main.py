@@ -16,11 +16,12 @@ Endpoints (aligned 100% with `docs/投顾流程与市场模拟.md`):
 
 from __future__ import annotations
 
-import importlib
 import importlib.metadata
+import importlib.util
 import platform
 import time
 from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Any, Dict, Optional
 
 import numpy as np
@@ -92,17 +93,14 @@ app.include_router(ledger_v2_router)
 app.include_router(platform_v2_router)
 
 
+@lru_cache(maxsize=16)
 def _detect_pkg_version(import_name: str, dist_name: Optional[str] = None) -> Optional[str]:
+    """Inspect installed distributions without initializing their native runtimes on /health."""
     try:
-        mod = importlib.import_module(import_name)
-        ver = getattr(mod, "__version__", None)
-        if ver:
-            return str(ver)
-    except Exception:
-        pass
-    try:
+        if importlib.util.find_spec(import_name) is None:
+            return None
         return importlib.metadata.version(dist_name or import_name)
-    except Exception:
+    except (ImportError, OSError, ValueError):
         return None
 
 

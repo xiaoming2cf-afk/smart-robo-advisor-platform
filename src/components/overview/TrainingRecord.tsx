@@ -13,13 +13,47 @@ const retention = {
 };
 const fresh = Object.values(report.counts).reduce((sum, n) => sum + n, 0);
 
+type Result = typeof report.arms[number]['after'];
+const score = (r: Pick<Result, 'families_passed' | 'families_total'>) => r.families_passed + '/' + r.families_total;
+export const businessFailed = report.arms.every(r => r.after.families_passed < r.after.families_total);
+
+export function BusinessReview() {
+  const runs = report.arms.flatMap(r => [r.before, r.after]);
+  return (
+    <section className="business-review" aria-label="业务题复核" data-testid="business-review">
+      <h2>{report.experiment}</h2>
+      <div className="review-branches">
+        {report.arms.map((r, i) => (
+          <div key={r.start}>
+            <h3>分支 {i ? 'B' : 'A'} · {r.start} → {r.end} 步</h3>
+            <strong>{score(r.after)}</strong>
+            <span>整题通过，{r.after.families_total - r.after.families_passed} 题未通过</span>
+          </div>
+        ))}
+      </div>
+      <p>两条分支使用同一组开发题。复核时打乱版本顺序、隐藏版本名，由同一个模型评分。多轮问题须每一轮都通过才算整题通过。</p>
+      <div className="review-table">
+        <table><thead><tr><th>任务</th><th>A 训练前</th><th>A 训练后</th><th>B 训练前</th><th>B 训练后</th></tr></thead>
+          <tbody>
+            {(Object.keys(tasks) as (keyof typeof tasks)[]).map(key =>
+              <tr key={key}><th>{tasks[key]}</th>{runs.map((r,i) =>
+                <td key={i} data-missed={i % 2 === 1 && !r.directions[key].families_passed}>{score(r.directions[key])}</td>)}</tr>)}
+            <tr><th>整题通过</th>{runs.map((r,i) => <td key={i}>{score(r)}</td>)}</tr>
+            <tr><th>逐轮通过</th>{runs.map((r,i) => <td key={i}>{r.turns_passed}/{r.turns_total}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function TrainingRecord() {
   const [arm, setArm] = useState('120');
   return (
     <section className="training-record" aria-label="本地专项训练实测">
       <div className="run-head">
         <h3>{report.experiment}</h3>
-        <span>实验权重 · 存档数据</span>
+        <span>实验权重 · 未上线</span>
       </div>
       <div className="run-layout">
         <Tabs value={arm} onValueChange={setArm}>
@@ -32,15 +66,15 @@ export function TrainingRecord() {
           </TabsList>
           {report.arms.map(r => (
             <TabsContent key={r.start} value={String(r.start)}>
+              <dl className="run-scores">
+                <div><dt>完整情形通过</dt><dd>{r.before.families_passed}/{r.before.families_total} → {r.after.families_passed}/{r.after.families_total}</dd></div>
+                <div><dt>逐轮通过</dt><dd>{r.before.turns_passed}/{r.before.turns_total} → {r.after.turns_passed}/{r.after.turns_total}</dd></div>
+              </dl>
               <p className="run-caption">独立验证 · {r.freshCount} 个新情形的平均损失</p>
               <div className="run-outcome">
                 <strong>{r.freshInitial.toFixed(5)}</strong><ArrowRight /><strong>{r.freshFinal.toFixed(5)}</strong>
                 <span><ArrowDownRight />{(100 * (1 - r.freshFinal / r.freshInitial)).toFixed(2)}%</span>
               </div>
-              <dl className="run-scores">
-                <div><dt>完整情形通过</dt><dd>{r.before.families_passed}/{r.before.families_total} → {r.after.families_passed}/{r.after.families_total}</dd></div>
-                <div><dt>逐轮通过</dt><dd>{r.before.turns_passed}/{r.before.turns_total} → {r.after.turns_passed}/{r.after.turns_total}</dd></div>
-              </dl>
               <p className="run-note">同题匿名复核，整题要求每一轮均通过。已保留为实验版本。</p>
               <p className="run-note">新增 {r.steps} 步，监督 {r.supervisedTokens.toLocaleString()} 个 token，峰值显存 {(r.peakMiB / 1024).toFixed(2)} GiB。</p>
               <details className="run-legacy">

@@ -23,6 +23,7 @@ from ..tools.registry import ToolReceipt, execute_tool_call
 from .funding import preview_funding
 from .llm_client import ResolvedLLMConfig
 from .local_runtime import run_local_model_chat
+from .local_tool_control import cash_payment_update, confirmed_cash_context
 
 
 def _build_metrics_badges(
@@ -84,9 +85,10 @@ def _focused_tools(message: str, history: List[Dict[str, str]]) -> Optional[List
     spread = bool(re.search(r"美债|美国.*国债|国债.*利差", message) and re.search(r"利差|基点|收益率差", message))
     cash = bool(re.search(r"付款|支付|要付|现金|定存|应急金", message) and
                 re.search(r"缺口|还差|够不够|差多少|是否足够", message))
-    if not cash and re.fullmatch(r"(?:改为|改到|改成)?第?\s*\d+\s*个?月(?:后)?(?:要)?(?:付款|支付)[。！]?", message):
-        cash = any(m["role"] == "user" and re.search(r"定存|应急金|资金缺口", m["content"])
-                   for m in history[-6:])
+    if not cash and cash_payment_update(message) is not None:
+        cash = (confirmed_cash_context(message, history) is not None
+                or any(m["role"] == "user" and re.search(r"定存|应急金|资金缺口", m["content"])
+                       for m in history[-6:]))
     if cash == spread:
         return None
     return ["calculate_cash_gap" if cash else "query_treasury_spread"]

@@ -329,7 +329,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: tokens.textSecondary,
-        fontFamily: tokens.fontMono,
+        fontFamily: tokens.fontSans,
         fontSize: 11,
         attributionLogo: false,
       },
@@ -344,14 +344,14 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
           width: 1,
           style: LineStyle.Dashed,
           labelBackgroundColor:
-            theme === 'dark' ? '#182032' : '#EFECE5',
+            theme === 'dark' ? '#182032' : '#4246ce',
         },
         horzLine: {
           color: tokens.crosshair,
           width: 1,
           style: LineStyle.Dashed,
           labelBackgroundColor:
-            theme === 'dark' ? '#182032' : '#EFECE5',
+            theme === 'dark' ? '#182032' : '#4246ce',
         },
       },
       rightPriceScale: {
@@ -384,12 +384,12 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       lineWidth: 2,
       topColor:
         theme === 'dark'
-          ? 'rgba(214, 179, 106, 0.28)'
-          : 'rgba(154, 117, 42, 0.22)',
+          ? 'rgba(141, 153, 255, 0.28)'
+          : 'rgba(72, 70, 248, 0.22)',
       bottomColor:
         theme === 'dark'
-          ? 'rgba(214, 179, 106, 0.0)'
-          : 'rgba(154, 117, 42, 0.0)',
+          ? 'rgba(141, 153, 255, 0.0)'
+          : 'rgba(72, 70, 248, 0.0)',
       crosshairMarkerVisible: true,
       crosshairMarkerRadius: 4.5,
       crosshairMarkerBorderColor: tokens.goldBright,
@@ -489,7 +489,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: tokens.textSecondary,
-        fontFamily: tokens.fontMono,
+        fontFamily: tokens.fontSans,
       },
       grid: {
         vertLines: { visible: false },
@@ -498,11 +498,11 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       crosshair: {
         vertLine: {
           color: tokens.crosshair,
-          labelBackgroundColor: theme === 'dark' ? '#182032' : '#EFECE5',
+          labelBackgroundColor: theme === 'dark' ? '#182032' : '#4246ce',
         },
         horzLine: {
           color: tokens.crosshair,
-          labelBackgroundColor: theme === 'dark' ? '#182032' : '#EFECE5',
+          labelBackgroundColor: theme === 'dark' ? '#182032' : '#4246ce',
         },
       },
       rightPriceScale: {
@@ -514,12 +514,12 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       lineColor: tokens.goldPrimary,
       topColor:
         theme === 'dark'
-          ? 'rgba(214, 179, 106, 0.28)'
-          : 'rgba(154, 117, 42, 0.22)',
+          ? 'rgba(141, 153, 255, 0.28)'
+          : 'rgba(72, 70, 248, 0.22)',
       bottomColor:
         theme === 'dark'
-          ? 'rgba(214, 179, 106, 0.0)'
-          : 'rgba(154, 117, 42, 0.0)',
+          ? 'rgba(141, 153, 255, 0.0)'
+          : 'rgba(72, 70, 248, 0.0)',
       crosshairMarkerBorderColor: tokens.goldBright,
       crosshairMarkerBackgroundColor: tokens.bgSurface2,
       priceFormat:
@@ -647,7 +647,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         {/* Timeframe Selector */}
         <div
-          className="inline-flex items-center rounded-xl p-0.5"
+          className="inline-flex items-center rounded-lg p-0.5"
           style={{
             background: tokens.bgInset,
             border: `1px solid ${tokens.borderSubtle}`,
@@ -659,10 +659,11 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
               <button
                 key={tf}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setTimeframe(tf)}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-lg transition-all cursor-pointer"
+                className="px-3 py-1.5 text-[13px] font-medium rounded-lg transition-all cursor-pointer"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   background: active ? tokens.goldWash : 'transparent',
                   color: active ? tokens.goldPrimary : tokens.textSecondary,
                   border: active
@@ -686,8 +687,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={enabled}
                   onClick={() => toggleBenchmark(key)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all cursor-pointer"
                   style={{
                     background: enabled ? `${color}18` : tokens.bgInset,
                     color: enabled ? tokens.textPrimary : tokens.textTertiary,
@@ -718,9 +720,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
             onClick={() =>
               setValueMode((m) => (m === 'cny' ? 'indexed' : 'cny'))
             }
-            className="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all cursor-pointer"
             style={{
-              fontFamily: tokens.fontMono,
+              fontFamily: tokens.fontSans,
               background: tokens.bgInset,
               color: tokens.textSecondary,
               border: `1px solid ${tokens.borderSubtle}`,
@@ -737,8 +739,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
           {/* Underwater Drawdown Toggle */}
           <button
             type="button"
+            aria-pressed={showDrawdown}
             onClick={() => setShowDrawdown((s) => !s)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all cursor-pointer"
             style={{
               background: showDrawdown ? tokens.crimsonSoft : tokens.bgInset,
               color: showDrawdown ? tokens.crimson : tokens.textTertiary,
@@ -754,7 +757,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
       <div className="relative w-full">
         {displayPoint && (
           <div
-            className="pointer-events-none flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 mb-1.5 rounded-xl"
+            className="pointer-events-none flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 mb-1.5 rounded-lg"
             style={{
               background: tokens.bgGlass,
               border: `1px solid ${tokens.borderSubtle}`,
@@ -764,9 +767,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
           >
             <div className="flex items-center gap-2">
               <span
-                className="text-[11px] tracking-tight"
+                className="text-[13px] tracking-tight"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   fontVariantNumeric: 'tabular-nums',
                   color: tokens.textTertiary,
                 }}
@@ -776,7 +779,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
               <span
                 className="inline-flex items-center gap-1.5 text-xs font-semibold"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   fontVariantNumeric: 'tabular-nums',
                   color: tokens.goldPrimary,
                 }}
@@ -793,9 +796,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
                   : displayPoint.portfolioVal.toFixed(2)}
               </span>
               <span
-                className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md"
+                className="text-[13px] font-semibold px-1.5 py-0.5 rounded-md"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   fontVariantNumeric: 'tabular-nums',
                   background:
                     displayPoint.portfolioRet >= 0
@@ -820,9 +823,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
               return (
                 <div
                   key={key}
-                  className="flex items-center gap-1.5 text-[11px]"
+                  className="flex items-center gap-1.5 text-[13px]"
                   style={{
-                    fontFamily: tokens.fontMono,
+                    fontFamily: tokens.fontSans,
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
@@ -842,9 +845,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
 
             {alphaSpread !== null && primaryBenchKey && (
               <div
-                className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full"
+                className="flex items-center gap-1 text-[13px] px-2 py-0.5 rounded-full"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   fontVariantNumeric: 'tabular-nums',
                   background:
                     alphaSpread >= 0 ? tokens.goldWash : tokens.crimsonSoft,
@@ -862,9 +865,9 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
 
             {showDrawdown && (
               <div
-                className="ml-auto flex items-center gap-1.5 text-[11px]"
+                className="ml-auto flex items-center gap-1.5 text-[13px]"
                 style={{
-                  fontFamily: tokens.fontMono,
+                  fontFamily: tokens.fontSans,
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -892,7 +895,7 @@ export const LightweightEquityChart: React.FC<LightweightEquityChartProps> = ({
 
         <div
           ref={chartHostRef}
-          className="w-full overflow-hidden rounded-xl"
+          className="w-full overflow-hidden rounded-lg"
           style={{ height: `${height}px` }}
         />
       </div>

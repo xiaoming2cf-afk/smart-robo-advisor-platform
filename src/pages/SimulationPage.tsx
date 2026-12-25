@@ -694,8 +694,8 @@ export const SimulationPage: React.FC = () => {
           itemStyle: { color: t.goldPrimary },
           areaStyle: {
             color: createVerticalGradient(
-              theme === 'dark' ? 'rgba(214, 179, 106, 0.24)' : 'rgba(154, 117, 42, 0.18)',
-              'rgba(214, 179, 106, 0.0)'
+              theme === 'dark' ? 'rgba(141, 153, 255, 0.24)' : 'rgba(72, 70, 248, 0.18)',
+              'rgba(141, 153, 255, 0.0)'
             ),
           },
           markArea: {
@@ -741,7 +741,7 @@ export const SimulationPage: React.FC = () => {
           data: agentDdSeries,
           lineStyle: { color: t.goldPrimary, width: 1.6 },
           areaStyle: {
-            color: theme === 'dark' ? 'rgba(214, 179, 106, 0.16)' : 'rgba(154, 117, 42, 0.14)',
+            color: theme === 'dark' ? 'rgba(141, 153, 255, 0.16)' : 'rgba(72, 70, 248, 0.14)',
           },
         },
         {
@@ -822,7 +822,7 @@ export const SimulationPage: React.FC = () => {
       silent: true,
       smooth: 0.2,
       lineStyle: {
-        color: theme === 'dark' ? 'rgba(240, 213, 147, 0.14)' : 'rgba(154, 117, 42, 0.15)',
+        color: theme === 'dark' ? 'rgba(240, 213, 147, 0.14)' : 'rgba(72, 70, 248, 0.15)',
         width: 1,
       },
       z: 1,
@@ -939,7 +939,7 @@ export const SimulationPage: React.FC = () => {
           smooth: 0.24,
           lineStyle: { opacity: 0 },
           areaStyle: {
-            color: theme === 'dark' ? 'rgba(214, 179, 106, 0.10)' : 'rgba(154, 117, 42, 0.08)',
+            color: theme === 'dark' ? 'rgba(141, 153, 255, 0.10)' : 'rgba(72, 70, 248, 0.08)',
           },
         },
         {
@@ -952,7 +952,7 @@ export const SimulationPage: React.FC = () => {
           smooth: 0.24,
           lineStyle: { opacity: 0 },
           areaStyle: {
-            color: theme === 'dark' ? 'rgba(214, 179, 106, 0.22)' : 'rgba(154, 117, 42, 0.17)',
+            color: theme === 'dark' ? 'rgba(141, 153, 255, 0.22)' : 'rgba(72, 70, 248, 0.17)',
           },
         },
         {
@@ -965,7 +965,7 @@ export const SimulationPage: React.FC = () => {
           smooth: 0.24,
           lineStyle: { opacity: 0 },
           areaStyle: {
-            color: theme === 'dark' ? 'rgba(214, 179, 106, 0.10)' : 'rgba(154, 117, 42, 0.08)',
+            color: theme === 'dark' ? 'rgba(141, 153, 255, 0.10)' : 'rgba(72, 70, 248, 0.08)',
           },
         },
         ...sampleLineSeries,
@@ -1095,7 +1095,7 @@ export const SimulationPage: React.FC = () => {
       },
       series: [
         {
-          name: '终值概率分布',
+          name: '终值概率分布 (%)',
           type: 'bar',
           barMaxWidth: 26,
           data: bins.map((b) => {
@@ -2298,10 +2298,10 @@ export const SimulationPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                   <div>
                     <div className="micro-label text-[var(--gold-primary)]">
-                      MONTE CARLO CONFIDENCE FAN CONE
+                      财富分位数
                     </div>
                     <h3 className="text-[15px] font-semibold text-[var(--text-primary)] mt-0.5">
-                      P10 / P25 / P50 / P75 / P90 财富置信扇形锥（含目标参考线）
+                      财富路径与目标金额
                     </h3>
                   </div>
                   <StatusBadge tone="neutral" size="xs" className="num-tabular">
@@ -2312,7 +2312,7 @@ export const SimulationPage: React.FC = () => {
                   option={mcFanOption}
                   theme={theme}
                   height={360}
-                  ariaLabel="蒙特卡洛财富置信扇形图"
+                  ariaLabel="模拟财富路径与分位区间"
                 />
               </GlassCard>
 
@@ -2320,13 +2320,13 @@ export const SimulationPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                   <div>
                     <div className="micro-label text-[var(--gold-primary)]">
-                      TERMINAL WEALTH DISTRIBUTION
+                      期末分布
                     </div>
                     <h3 className="text-[15px] font-semibold text-[var(--text-primary)] mt-0.5">
-                      期末财富概率分布直方图
+                      期末财富分布
                     </h3>
                   </div>
-                  <span className="text-[11px] text-[var(--gold-bright)]">金色 = 达成目标区间</span>
+                  <span className="text-[11px] text-[var(--gold-bright)]">蓝色表示区间中点达到目标</span>
                 </div>
                 <EChartContainer
                   option={mcHistOption}

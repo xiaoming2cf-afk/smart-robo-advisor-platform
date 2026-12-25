@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";
 @import "tw-animate-css";
 @import "./workspace.css";
 
@@ -24,8 +26,8 @@
 }
 
 @theme {
-  --font-display: 'Cormorant Garamond', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   --color-canvas: var(--bg-canvas);
@@ -44,51 +46,51 @@
 }
 
 /* ==========================================================================
-   Night jade
+   Night
    ========================================================================== */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
   /* 字体族变量 */
-  --font-display: 'Cormorant Garamond', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   /* 表面与空间深度层级 */
-  --bg-canvas: #081815;
-  --bg-surface: #102723;
-  --bg-surface-1: #0b201d;
-  --bg-surface-2: #102723;
-  --bg-glass: rgba(16, 39, 35, 0.76);
-  --bg-glass-elevated: rgba(19, 44, 39, 0.88);
-  --bg-surface-3: #183731;
-  --bg-inset: #091d1a;
+  --bg-canvas: #0e1018;
+  --bg-surface: #161924;
+  --bg-surface-1: #13151f;
+  --bg-surface-2: #161924;
+  --bg-glass: rgba(22, 25, 36, 0.76);
+  --bg-glass-elevated: rgba(25, 28, 40, 0.88);
+  --bg-surface-3: #212534;
+  --bg-inset: #191c28;
 
   /* 1px 发丝边框与光泽 */
   --border-subtle: rgba(255, 255, 255, 0.065);
   --border-default: rgba(255, 255, 255, 0.11);
-  --border-gold: rgba(85, 197, 155, 0.32);
-  --border-gold-strong: rgba(124, 231, 192, 0.58);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(124, 231, 192, 0.24), transparent);
-  --spotlight-color: rgba(85, 197, 155, 0.085);
+  --border-gold: rgba(142, 148, 255, 0.32);
+  --border-gold-strong: rgba(163, 167, 255, 0.58);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(163, 167, 255, 0.24), transparent);
+  --spotlight-color: rgba(142, 148, 255, 0.085);
 
   /* 品牌强调色，沿用现有组件变量名 */
-  --gold-primary: #82dec2;
-  --accent-gold: #82dec2;
-  --gold-bright: #adf3db;
-  --accent-gold-bright: #adf3db;
-  --gold-deep: #45b197;
-  --gold-wash: rgba(85, 197, 155, 0.12);
-  --gold-glow: rgba(85, 197, 155, 0.22);
-  --gold-gradient: linear-gradient(135deg, #adf3db 0%, #82dec2 52%, #56bca3 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #d0ffef 0%, #91edcf 52%, #68cfb4 100%);
+  --gold-primary: #999fff;
+  --accent-gold: #999fff;
+  --gold-bright: #bfc5ff;
+  --accent-gold-bright: #bfc5ff;
+  --gold-deep: #797fff;
+  --gold-wash: rgba(142, 148, 255, 0.12);
+  --gold-glow: rgba(142, 148, 255, 0.22);
+  --gold-gradient: linear-gradient(135deg, #bfc5ff 0%, #999fff 52%, #949aff 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #d4daff 0%, #bfc5ff 52%, #a0a9ff 100%);
 
   /* 文本层级 */
-  --text-primary: #edf8f5;
-  --text-secondary: #b7ccc6;
-  --text-tertiary: #90aaa4;
-  --text-inverse: #081815;
+  --text-primary: #f4f5fb;
+  --text-secondary: #c2c7da;
+  --text-tertiary: #9098b1;
+  --text-inverse: #0e1018;
 
   /* 金融语义系统 */
   --alpha-emerald: #10B981;
@@ -101,75 +103,72 @@
   --drift-amber-soft: rgba(245, 158, 11, 0.14);
 
   /* 10 大资产专属语义色（Dark） */
-  --asset-us-eq: #38BDF8;
-  --asset-us-tech: #818CF8;
-  --asset-cn-a: #FB7185;
-  --asset-hk-tech: #C084FC;
-  --asset-dev-intl: #2DD4BF;
-  --asset-us-bond: #10B981;
-  --asset-cn-bond: #34D399;
-  --asset-gold: #D6B36A;
-  --asset-reits: #F59E0B;
-  --asset-cash: #94A3B8;
+  --asset-us-eq: #969fff;
+  --asset-us-tech: #60b6ff;
+  --asset-cn-a: #c7aeff;
+  --asset-hk-tech: #f69bd9;
+  --asset-dev-intl: #65e0f7;
+  --asset-us-bond: #8db5ff;
+  --asset-cn-bond: #65cec9;
+  --asset-gold: #ffbc8c;
+  --asset-reits: #ff9297;
+  --asset-cash: #a6b2cc;
 
-  /* 环境微光背景（低饱和克制氛围） */
-  --ambient-mesh:
-    radial-gradient(60% 45% at 15% 0%, rgba(85, 197, 155, 0.065) 0%, transparent 70%),
-    radial-gradient(50% 40% at 88% 8%, rgba(56, 189, 248, 0.045) 0%, transparent 65%);
+  --ambient-mesh: none;
 
   /* 投影系统 */
   --shadow-card: 0 12px 36px -14px rgba(0, 8, 5, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-elevated: 0 20px 48px -16px rgba(0, 8, 5, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(85, 197, 155, 0.16);
+  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(142, 148, 255, 0.16);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(154, 164, 184, 0.22);
-  --scrollbar-thumb-hover: rgba(85, 197, 155, 0.45);
+  --scrollbar-thumb-hover: rgba(142, 148, 255, 0.45);
 }
 
 /* ==========================================================================
-   Morning pearl (default)
+   Day (default)
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
   /* 表面与纸张层次 */
-  --bg-canvas: #fcfdfd;
+  --bg-canvas: #ffffff;
   --bg-surface: #FFFFFF;
   --bg-surface-1: #ffffff;
   --bg-surface-2: #FFFFFF;
   --bg-glass: rgba(255, 255, 255, 0.86);
   --bg-glass-elevated: rgba(255, 255, 255, 0.96);
-  --bg-surface-3: #eef6f3;
-  --bg-inset: #f2f7f6;
+  --bg-surface-3: #f0f2f9;
+  --bg-inset: #f5f6fa;
 
   /* 1px 精密发丝边框 */
-  --border-subtle: rgba(29, 61, 52, 0.075);
-  --border-default: rgba(29, 61, 52, 0.13);
-  --border-gold: rgba(5, 127, 96, 0.30);
-  --border-gold-strong: rgba(5, 127, 96, 0.56);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(5, 127, 96, 0.22), transparent);
-  --spotlight-color: rgba(5, 127, 96, 0.065);
+  --border-subtle: rgba(35, 42, 74, 0.075);
+  --border-default: rgba(35, 42, 74, 0.13);
+  --border-gold: rgba(70, 70, 255, 0.30);
+  --border-gold-strong: rgba(70, 70, 255, 0.56);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(70, 70, 255, 0.22), transparent);
+  --spotlight-color: rgba(70, 70, 255, 0.065);
 
   /* 亮色品牌强调色 */
-  --gold-primary: #04765e;
-  --accent-gold: #04765e;
-  --gold-bright: #008465;
-  --accent-gold-bright: #008465;
-  --gold-deep: #095847;
-  --gold-wash: rgba(5, 127, 96, 0.10);
-  --gold-glow: rgba(5, 127, 96, 0.18);
-  --gold-gradient: linear-gradient(135deg, #008465 0%, #04765e 52%, #00523e 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #0da782 0%, #018064 52%, #00614e 100%);
+  --gold-primary: #4341ed;
+  --accent-gold: #4341ed;
+  --gold-bright: #3531d8;
+  --accent-gold-bright: #3531d8;
+  --gold-deep: #322cc7;
+  --gold-wash: rgba(70, 70, 255, 0.10);
+  --gold-glow: rgba(70, 70, 255, 0.18);
+  --gold-gradient: linear-gradient(135deg, #3531d8 0%, #4341ed 52%, #3532e7 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #4d49fb 0%, #3834e2 52%, #2a25cb 100%);
 
   /* 深墨文本层级 */
-  --text-primary: #14241f;
-  --text-secondary: #455852;
-  --text-tertiary: #62766f;
+  --text-primary: #10121b;
+  --text-secondary: #494f62;
+  --text-tertiary: #6a7186;
   --text-inverse: #FFFFFF;
 
   /* 亮色模式金融语义色 */
-  --alpha-emerald: #007852;
+  --alpha-emerald: #008558;
   --alpha-emerald-soft: rgba(5, 150, 105, 0.11);
   --risk-crimson: #E11D48;
   --risk-crimson-soft: rgba(225, 29, 72, 0.10);
@@ -179,30 +178,27 @@
   --drift-amber-soft: rgba(217, 119, 6, 0.11);
 
   /* 10 大资产专属语义色（Light） */
-  --asset-us-eq: #0284C7;
-  --asset-us-tech: #4F46E5;
-  --asset-cn-a: #E11D48;
-  --asset-hk-tech: #9333EA;
-  --asset-dev-intl: #0D9488;
-  --asset-us-bond: #007852;
-  --asset-cn-bond: #047857;
-  --asset-gold: #B48422;
-  --asset-reits: #a76710;
-  --asset-cash: #64748B;
+  --asset-us-eq: #4645f6;
+  --asset-us-tech: #277bd5;
+  --asset-cn-a: #8065cf;
+  --asset-hk-tech: #ba5f9e;
+  --asset-dev-intl: #1589aa;
+  --asset-us-bond: #426999;
+  --asset-cn-bond: #007f83;
+  --asset-gold: #bd652b;
+  --asset-reits: #bb5257;
+  --asset-cash: #687494;
 
-  /* 淡玉色环境光 */
-  --ambient-mesh:
-    radial-gradient(55% 40% at 15% 0%, rgba(56, 184, 140, 0.07) 0%, transparent 70%),
-    radial-gradient(45% 35% at 85% 5%, rgba(2, 132, 199, 0.04) 0%, transparent 65%);
+  --ambient-mesh: none;
 
   /* 细腻画册级阴影 */
-  --shadow-card: 0 8px 28px -12px rgba(29, 61, 52, 0.09), 0 1px 2px rgba(29, 61, 52, 0.04);
-  --shadow-elevated: 0 16px 40px -14px rgba(29, 61, 52, 0.14), 0 2px 6px rgba(29, 61, 52, 0.05);
-  --shadow-float: 0 24px 56px -16px rgba(29, 61, 52, 0.18), 0 0 0 1px rgba(5, 127, 96, 0.20);
+  --shadow-card: 0 8px 28px -12px rgba(35, 42, 74, 0.09), 0 1px 2px rgba(35, 42, 74, 0.04);
+  --shadow-elevated: 0 16px 40px -14px rgba(35, 42, 74, 0.14), 0 2px 6px rgba(35, 42, 74, 0.05);
+  --shadow-float: 0 24px 56px -16px rgba(35, 42, 74, 0.18), 0 0 0 1px rgba(70, 70, 255, 0.20);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(75, 85, 104, 0.22);
-  --scrollbar-thumb-hover: rgba(5, 127, 96, 0.45);
+  --scrollbar-thumb-hover: rgba(70, 70, 255, 0.45);
 }
 
 /* ==========================================================================
@@ -351,7 +347,7 @@
 
 .vault-card-gold {
   border-color: var(--border-gold);
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(85, 197, 155, 0.08);
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(142, 148, 255, 0.08);
 }
 
 /* ==========================================================================

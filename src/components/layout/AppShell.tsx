@@ -30,7 +30,9 @@ export interface AppShellProps {
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('aurelia-navigation') !== 'expanded'; } catch { return true; }
+  });
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const activePage = useWealthStore((s) => s.activePage) as NavPageId;
@@ -70,7 +72,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
           onOpenMobileMenu={() => setMobileDrawerOpen(true)}
           backendHealth={backendHealth}
           collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          onToggleCollapse={() => {
+            setSidebarCollapsed(!sidebarCollapsed);
+            try { localStorage.setItem('aurelia-navigation', sidebarCollapsed ? 'expanded' : 'compact'); } catch { /* Session only */ }
+          }}
         />
 
         <main className="workspace flex-1 w-full max-w-[1620px] mx-auto min-w-0" data-workspace={activePage}>
