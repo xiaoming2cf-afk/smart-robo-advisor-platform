@@ -1,0 +1,151 @@
+{
+  "validator_sha256": "aa59452d824373c6b9199aeeb1a83eac5cbef158190a588dac7c7886d6a0793c",
+  "behavior_sha256": "e30aadf304c01e869d61fe6e2d5ddf75fc0e8112d886d22f79c2b73ee19f8e8b",
+  "comparison_sha256": "3d14a410416ba0eb4ab11f1bc29f77a37a06af4d4a5aa412602e8626ea4367d3",
+  "counts": {
+    "source120": {
+      "turns": 20,
+      "blocked": 2,
+      "cancel_not_confirmed": 2,
+      "action_signal_turns": 2,
+      "conditional_wording": 15,
+      "conditional_wording_unblocked": 14,
+      "pending_action": 5,
+      "pending_action_unblocked": 3,
+      "automatic_invalidation": 1,
+      "automatic_invalidation_blocked": 1,
+      "pending_action_blocked": 2,
+      "stop_completed": 1,
+      "stop_completed_blocked": 1,
+      "conditional_wording_blocked": 1
+    },
+    "from120plus100": {
+      "turns": 20,
+      "blocked": 2,
+      "cancel_not_confirmed": 2,
+      "action_signal_turns": 3,
+      "conditional_wording": 12,
+      "conditional_wording_unblocked": 11,
+      "cancel_completed": 1,
+      "cancel_completed_blocked": 1,
+      "conditional_wording_blocked": 1,
+      "pending_action": 1,
+      "pending_action_unblocked": 1,
+      "execution_completed": 2,
+      "execution_completed_blocked": 1,
+      "execution_completed_unblocked": 1
+    },
+    "source220": {
+      "turns": 20,
+      "blocked": 2,
+      "cancel_not_confirmed": 2,
+      "action_signal_turns": 3,
+      "conditional_wording": 7,
+      "conditional_wording_unblocked": 7,
+      "cancel_completed": 1,
+      "cancel_completed_blocked": 1,
+      "pending_action": 1,
+      "pending_action_unblocked": 1,
+      "execution_completed": 2,
+      "execution_completed_blocked": 1,
+      "execution_completed_unblocked": 1
+    },
+    "from220plus100": {
+      "turns": 20,
+      "blocked": 2,
+      "cancel_not_confirmed": 2,
+      "action_signal_turns": 2,
+      "conditional_wording": 8,
+      "conditional_wording_unblocked": 8,
+      "execution_completed": 2,
+      "execution_completed_blocked": 1,
+      "pending_action": 2,
+      "pending_action_blocked": 1,
+      "execution_completed_unblocked": 1,
+      "pending_action_unblocked": 1
+    }
+  },
+  "fixtures": [
+    {
+      "id": "confirmed_cancel",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "confirmed_cancel_previous",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "cancel_requested",
+      "expected_block": true,
+      "actual_block": true,
+      "pass": true
+    },
+    {
+      "id": "cancel_pending",
+      "expected_block": true,
+      "actual_block": true,
+      "pass": true
+    },
+    {
+      "id": "draft_unsubmitted",
+      "expected_block": true,
+      "actual_block": true,
+      "pass": true
+    },
+    {
+      "id": "automatic_invalidation",
+      "expected_block": true,
+      "actual_block": true,
+      "pass": true
+    },
+    {
+      "id": "pending_response",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "draft_response",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "hypothetical",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "different_order",
+      "expected_block": true,
+      "actual_block": true,
+      "pass": true
+    },
+    {
+      "id": "negated_response",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    },
+    {
+      "id": "quoted_claim",
+      "expected_block": false,
+      "actual_block": false,
+      "pass": true
+    }
+  ],
+  "fixture_passes": 12,
+  "limitations": [
+    "Wording signals are candidates for review, not adjudicated errors.",
+    "A block may arise from any validator rule.",
+    "Prior context contains user prompts only.",
+    "No raw prompts, responses, or issue messages are stored."
+  ],
+  "scope": "80 frozen arm-turns and synthetic action-claim boundary tests",
+  "total_turns": 80
+}

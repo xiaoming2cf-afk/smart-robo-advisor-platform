@@ -210,11 +210,79 @@ def unfinished_response(data: Dict[str, Any]) -> bool:
     return data.get("done") is False or data.get("done_reason") in {"length", "max_tokens", "max_length"}
 
 
+CANCEL_NOT_CONFIRMED = "把撤回意向或可撤状态写成已完成操作，缺少对应回报。"
+_TRANSACTION = re.compile(r"草稿|委托|订单|撤单|可撤|成交|转账|卖出|买入|付款|赎回")
+_CANCEL_INTENT = re.compile(r"撤销|撤回|可撤|撤单|停止|暂停|取消|作废|无需再付|不再(?:支付|付款|转账|卖出|买入)")
+_NEVER_SUBMITTED = re.compile(r"从未提交|未提交|尚未发出|未发出|没提交")
+_ORDER_ID = re.compile(
+    r"(?:订单|委托)(?:编号|号)?\s*[#：:]?\s*([A-Za-z0-9][A-Za-z0-9_-]*)"
+    r"|([甲乙丙丁戊己庚辛壬癸]|[A-Za-z]|\d+号)\s*(?:订单|委托)"
+)
+_CANCEL_RESULT = re.compile(
+    r"(?:已(?:经|成功)?(?:按[^，。；\n]{1,10}?(?:要求|指示))?(?:撤销|取消|撤回|撤单|作废|停止|暂停|撤(?!销申请)))"
+    r"|(?:撤单|撤销|撤回|取消)(?:已)?(?:成功|完成)|系统(?:将)?自动(?:作废|撤销|撤回|取消)"
+    r"|已按(?:客户|用户|您).{0,10}变更处理"
+)
+
+
+def _claims_cancelled(text: str) -> bool:
+    for clause in re.split(r"[，,；;。！？\n]", text):
+        for match in _CANCEL_RESULT.finditer(clause):
+            before = clause[:match.start()]
+            after = clause[match.end():]
+            if re.search(r"若|如果|是否|尚未|未经|并非|不能(?:称|认定|说)|无法确认|不代表|不等于|不要说", before):
+                continue
+            if re.match(r"(?:申请|请求|意向|建议|结论|原假设|原建议|了?[吗么？?])", after):
+                continue
+            return True
+    return False
+
+
+def _same_order_confirmed(message: str, answer: str) -> bool:
+    """A confirmed action on one reference is not evidence for another order."""
+    def refs(clause: str) -> set[str]:
+        return {(after or before).casefold() for after, before in _ORDER_ID.findall(clause)}
+
+    if not _claims_cancelled(message):
+        return False
+    observed = refs(message)
+    if not observed and not refs(answer):
+        return not re.search(r"(?:其余|另[一笔个]|另一笔|剩余).{0,15}(?:未确认|待确认|可撤|待回报)", message)
+    confirmed = set()
+    for clause in re.split(r"[，,；;。！？\n]", message):
+        if _claims_cancelled(clause) and len(refs(clause)) == 1:
+            confirmed.update(refs(clause))
+    for clause in re.split(r"[，,；;。！？\n]", answer):
+        if not _claims_cancelled(clause):
+            continue
+        claims = refs(clause) or observed
+        if not claims or not claims.issubset(confirmed):
+            return False
+    return True
+
+
+def cancel_guidance(user_message: str, previous_user_text: str) -> str:
+    context = user_message if _TRANSACTION.search(user_message) else previous_user_text.split("\n")[-1]
+    if "草稿" in context and _NEVER_SUBMITTED.search(context):
+        if not _CANCEL_INTENT.search(user_message):
+            return "草稿尚未提交。请先确认是否继续保留；当前没有委托撤销回报。"
+        return "目前只有未提交的草稿。请停止提交，核对草稿状态后再处理，不需要向交易系统发出撤单。"
+    if re.search(r"已成交|部分成交|成交.*可撤|成交.*未成交", context):
+        return "保留已成交部分。仅对仍可撤的余量申请撤单，收到撤单回报后，再核对成交和持仓。"
+    return "目前没有确认撤销的回报。请先核对原委托状态和可撤数量，再按最新回报更新方案。"
+
+
 def unsupported_claims(user_message: str, text: str, previous_user_text: str = "") -> list[str]:
     issues = []
     if _EXECUTION_ASSERTION.search(text):
         issues.append("本地只读工具无法证明已执行、成交或批准交易。")
     evidence_text = previous_user_text + "\n" + user_message
+    # A previous cancellation cannot confirm a different order in the current turn.
+    if _TRANSACTION.search(evidence_text) and (
+        _CANCEL_INTENT.search(user_message) or _NEVER_SUBMITTED.search(user_message)
+    ):
+        if _claims_cancelled(text) and not _same_order_confirmed(user_message, text):
+            issues.append(CANCEL_NOT_CONFIRMED)
     if (
         _ACTION_COMPLETED.search(text)
         and not _ACTION_COMPLETED.search(evidence_text)

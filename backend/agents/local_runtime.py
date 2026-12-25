@@ -39,6 +39,7 @@ from ..tools.registry import (
     fen_to_wan_str, fen_to_yuan_str, normalize_date_str, to_fen,
 )
 from .local_tool_control import (
+    CANCEL_NOT_CONFIRMED, cancel_guidance,
     has_tool_markup, monetary_claim_issues, normalize_call, parse_arguments, payment_issue,
     receipt_money_labels, receipt_status_issues, unfinished_response, unsupported_claims,
 )
@@ -266,6 +267,8 @@ def _verify_response_against_receipts(
     if has_tool_markup(text):
         issues.append("模型仍输出工具调用，尚未给出最终结论。")
     issues.extend(unsupported_claims(user_query, text, previous_user_text))
+    if CANCEL_NOT_CONFIRMED in issues:
+        verified_blocks.append(cancel_guidance(user_query, previous_user_text))
     issues.extend(monetary_claim_issues(text, receipts))
     issues.extend(receipt_status_issues(text, receipts))
     conditions = condition_issues(
