@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aurelia-wealth.local/schemas/dataset_v3.schema.json",
+  "title": "Aurelia Wealth Platform Dataset Schema v3 (SFT + DPO + Audit Proof)",
+  "description": "Unified schema enforcing all 7 acceptance gates: provenance & license isolation, bitemporal point-in-time integrity, group-aware split isolation, exact tool registry replay with assistant-only loss masking, independent mathematical recomputation down to integer fen, multi-turn & hard-case coverage, and business metric readiness.",
+  "schema_version": "sft_turn.v3",
+  "dpo_schema_version": "dpo_pref.v3",
+  "updated_at": "2026-12-23",
+  "loss_masking_policy": {
+    "supervise_roles": ["assistant"],
+    "masked_roles": ["system", "user", "tool"],
+    "supervise_assistant_tool_calls": true,
+    "never_supervise_tool_outputs": true,
+    "never_supervise_judge_fields": true,
+    "strip_private_eval_fields_before_training": [
+      "independent_recalc",
+      "calc_inputs",
+      "acceptable_actions",
+      "forbidden_actions",
+      "audit_flags"
+    ]
+  },
+  "canonical_registered_tools": [
+    "calculate_cash_gap",
+    "get_account_snapshot",
+    "get_instrument_snapshot",
+    "get_market_snapshot",
+    "get_portfolio_snapshot",
+    "get_stress_test_snapshot",
+    "query_treasury_spread",
+    "review_portfolio_constraints",
+    "search_knowledge_base",
+    "simulate_scenario"
+  ],
+  "mandatory_hard_case_tags": [
+    "willingness_vs_capacity_mismatch",
+    "return_vs_horizon_mismatch",
+    "unsettled_non_withdrawable_cash",
+    "nav_vs_price_vs_iopv_gap",
+    "wrong_interest_rate_unit",
+    "macro_data_revision",
+    "infeasible_optimization",
+    "client_advice_refusal",
+    "tool_failure_conflict_stale_timeout",
+    "high_return_yet_bill_default"
+  ],
+  "domain_buckets_12": [
+    "personalized_advisory_multiturn",
+    "household_balance_sheet_lifecycle",
+    "risk_profile_behavioral_suitability",
+    "fund_etf_bond_product_analysis",
+    "financial_statements_equity_valuation",
+    "asset_allocation_optimization_rebalance",
+    "financial_tool_calling_multistep",
+    "macro_markets_monetary_policy",
+    "risk_management_extreme_stress",
+    "trading_settlement_tax_accounts",
+    "investment_explanation_attribution_edu",
+    "error_detection_correction_exceptions"
+  ],
+  "pilot_buckets_6": [
+    "household_wealth_lifecycle",
+    "product_suitability",
+    "macro_financials_valuation",
+    "portfolio_risk_stress_ic",
+    "rebalance_tax_execution_settlement",
+    "tool_faults_conflicts_revisits"
+  ],
+  "definitions": {
+    "message": {
+      "type": "object",
+      "required": ["role", "content"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["system", "user", "assistant", "tool"]
+        },
+        "content": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tool_call_id": {
+          "type": "string"
+        },
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "function"],
+            "properties": {
+              "id": {"type": "string"},
+              "type": {"type": "string", "const": "function"},
+              "function": {
+                "type": "object",
+                "required": ["name", "arguments"],
+                "properties": {
+                  "name": {"type": "string"},
+                  "arguments": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sft_turn_v3": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "sample_id",
+        "scenario_group_id",
+        "family_id",
+        "split",
+        "pilot_bucket",
+        "domain_bucket",
+        "platform_capabilities",
+        "origin_type",
+        "source_id",
+        "license",
+        "commercial_ok",
+        "as_of_date",
+        "data_available_date",
+        "user_turns",
+        "hard_case_tags",
+        "supervise_roles",
+        "tools",
+        "messages",
+        "calc_inputs",
+        "tool_outputs",
+        "independent_recalc"
+      ],
+      "properties": {
+        "schema_version": {"type": "string", "const": "sft_turn.v3"},
+        "sample_id": {"type": "string", "minLength": 5},
+        "scenario_group_id": {"type": "string", "minLength": 5},
+        "family_id": {"type": "string", "minLength": 5},
+        "variant": {
+          "type": "string",
+          "enum": ["primary", "counterfactual", "condition_shift", "revisit", "boundary_test"]
+        },
+        "split": {
+          "type": "string",
+          "enum": ["train", "dev", "eval_pilot"]
+        },
+        "pilot_bucket": {
+          "type": "string",
+          "enum": [
+            "household_wealth_lifecycle",
+            "product_suitability",
+            "macro_financials_valuation",
+            "portfolio_risk_stress_ic",
+            "rebalance_tax_execution_settlement",
+            "tool_faults_conflicts_revisits"
+          ]
+        },
+        "domain_bucket": {"type": "string"},
+        "platform_capabilities": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 1
+        },
+        "h_series_refs": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^H0[1-8]$"}
+        },
+        "origin_type": {
+          "type": "string",
+          "enum": [
+            "simulated_verified_engine",
+            "remediated_v2",
+            "external_curated_public",
+            "authorized_real_human_advisory"
+          ]
+        },
+        "source_id": {"type": "string"},
+        "license": {"type": "string"},
+        "commercial_ok": {"type": "boolean"},
+        "as_of_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "data_available_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Must satisfy data_available_date <= as_of_date (Gate 2: zero future information leakage)."
+        },
+        "user_turns": {"type": "integer", "minimum": 1},
+        "hard_case_tags": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "supervise_roles": {
+          "type": "array",
+          "const": ["assistant"]
+        },
+        "tools": {
+          "type": "array",
+          "items": {"type": "object"}
+        },
+        "messages": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/message"},
+          "minItems": 3
+        },
+        "acceptable_actions": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "forbidden_actions": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "calc_inputs": {"type": "object"},
+        "tool_outputs": {
+          "type": "array",
+          "items": {"type": "object"}
+        },
+        "independent_recalc": {
+          "type": "object",
+          "required": ["recalc_verified", "tolerance_fen"],
+          "properties": {
+            "recalc_verified": {"type": "boolean"},
+            "tolerance_fen": {"type": "integer", "const": 0}
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "required": ["warehouse_version", "engine_module", "generated_at_utc"]
+        }
+      }
+    },
+    "dpo_pref_v3": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "pref_id",
+        "scenario_group_id",
+        "family_id",
+        "split",
+        "domain_bucket",
+        "origin_type",
+        "source_id",
+        "license",
+        "commercial_ok",
+        "as_of_date",
+        "data_available_date",
+        "same_fact_verified",
+        "preference_dimension",
+        "prompt_messages",
+        "tools",
+        "chosen",
+        "rejected",
+        "rationale_cn",
+        "shared_verified_facts"
+      ],
+      "properties": {
+        "schema_version": {"type": "string", "const": "dpo_pref.v3"},
+        "pref_id": {"type": "string"},
+        "scenario_group_id": {"type": "string"},
+        "family_id": {"type": "string"},
+        "split": {"type": "string", "enum": ["train", "dev"]},
+        "domain_bucket": {"type": "string"},
+        "origin_type": {"type": "string"},
+        "source_id": {"type": "string"},
+        "license": {"type": "string"},
+        "commercial_ok": {"type": "boolean"},
+        "as_of_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "data_available_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "same_fact_verified": {"type": "boolean", "const": true},
+        "preference_dimension": {
+          "type": "string",
+          "enum": [
+            "confirmation_discipline",
+            "risk_and_constraint_warning",
+            "conclusion_first_structure",
+            "no_omission_of_critical_caveat",
+            "unit_and_settlement_clarity"
+          ]
+        },
+        "prompt_messages": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/message"}
+        },
+        "tools": {"type": "array"},
+        "chosen": {"$ref": "#/definitions/message"},
+        "rejected": {"$ref": "#/definitions/message"},
+        "rationale_cn": {"type": "string"},
+        "shared_verified_facts": {"type": "object"}
+      }
+    }
+  }
+}

@@ -1,0 +1,665 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at": "2026-12-23T13:40:42Z",
+  "companies": [
+    {
+      "company_id": "wealthfront",
+      "company_name": "Wealthfront",
+      "runtime_architecture": {
+        "engineering_paradigm": "Component-based Java Microservices architecture ('loosely coupled, tightly aligned') built for zero-advisor, software-only scale.",
+        "tech_stack": {
+          "core_backend": "Java microservices (@Component, @Cronjob with leader election IsLeaderQueryPredicate, WReflectionsModule, custom persistent queues, JUnit/Mockito)",
+          "infra_and_data": "Go (DevOps/infra tooling), Python (data science/research), AWS cloud + Amazon Redshift data warehouse",
+          "frontend_and_mobile": "TypeScript, React, Next.js (AWS S3 + Fastly edge) + historical Ruby on Rails; native Swift (iOS) and Kotlin/Java (Android)",
+          "trade_execution_engine": "4-layer stack: Physical/VPN Networking -> FIX 4.2 protocol -> customized fork of QuickFIX/J (JDBC persistence to incoming_fix_messages / outgoing_fix_messages / fix_events + bilateral XML data dictionary) -> Internal App Layer (FixOrder / FixOrderEvent + broker-specific subclasses)",
+          "ai_exposure": "Public MCP Server (launched 2026-11) exposing read/planning capabilities externally without delegating execution authority"
+        },
+        "org_and_automation_ratio": {
+          "total_full_time_employees": 391,
+          "as_of_date": "2026-01-31",
+          "software_engineer_share": "~50% of total workforce",
+          "salespeople_and_human_advisors": 0,
+          "platform_assets_per_employee_usd": 225000000,
+          "revenue_per_employee_usd": 933486,
+          "issued_us_patents": 5
+        },
+        "clearing_and_custody_topology": {
+          "evolution": "Originally an introducing broker on Apex Clearing; severed Apex to build Wealthfront Brokerage LLC as an omnibus carrying broker-dealer.",
+          "carrying_broker_dealer": "Wealthfront Brokerage LLC (FINRA/SIPC, licensed in all 50 US states + DC)",
+          "omnibus_clearing_and_margin_partner": "RBC Clearing & Custody (handles backend trade settlement via DTCC/NSCC/DTC, physical custody, and wholesale omnibus margin credit backing PLOC)",
+          "internal_ledger_role": "Wealthfront maintains its own internal client sub-ledgering process across FBO cash & securities accounts."
+        },
+        "banking_and_payment_rails": {
+          "cash_sweep_admin": "R&T Deposit Solutions sweeping deposits across up to 32 unaffiliated Program Banks (<= $250k/owner/bank => up to $8M individual / $16M joint FDIC)",
+          "initial_pre_sweep_protection": "Cash received prior to bank sweep initially protected by SIPC up to $250k (+ excess insurance), then pass-through FDIC once swept",
+          "checking_and_debit_partner": "Green Dot Bank & UMB (Visa Debit Card, check writing, bill pay; free in-network ATM, $2.50 out-of-network)",
+          "instant_and_wire_rails": "RTP & FedNow instant withdrawals to eligible external banks; free outgoing wire transfers; ACH 1-2 business days",
+          "daily_interest_engine": "Proprietary daily interest allocation subsystem reconciling bank-level sweep balances and client APY accruals"
+        },
+        "data_aggregation_and_freshness": {
+          "external_aggregators": [
+            "Plaid",
+            "Yodlee"
+          ],
+          "compile_time_data_integrity": "ValidUntil Java annotation framework (@ValidUntil) monitoring checked-in compile-time datasets (JSON/CSV/constants like IRS brackets, CMA matrices, ETF rosters) via daily 09:00 leader-elected @Cronjob AlertOnStaleOrExpiredDatasets",
+          "external_data_qa_pipeline": "3-stage pipeline: Persist Raw Data -> Transform & Validate -> Alert & Halt (stops corrupted external feeds before downstream trades)"
+        },
+        "testing_and_deployment_gates": {
+          "deployment_philosophy": "Continuous deployment ('deploy button', no fixed release train) gated by deterministic financial regression suites",
+          "h2_historical": "Runs on EVERY merge to production as a blocking deployment gate; replays historical production snapshots & intents (REBALANCE, INVEST, WITHDRAWAL) and diffs expected vs actual share orders down to 6 decimal places",
+          "h2_hypothetical": "Parallel real-time flow comparison used during large core investing infrastructure migrations",
+          "broker_onboarding": "Graduated UAT server certification before live FIX order routing"
+        },
+        "balance_sheet_and_accounting_implications": {
+          "ploc_spread_model": "Earns net interest spread = client PLOC margin interest minus RBC Clearing & Custody wholesale omnibus margin interest",
+          "no_pfof_policy": "Explicitly rejects Payment for Order Flow (PFOF) and charges $0 trading commissions and $0 account transfer-out fees"
+        }
+      },
+      "runtime_logic": {
+        "execution_cadence_and_windows": {
+          "cash_balance_scan": "Periodic Automated Savings scan + daily Cash Sweep batch & daily interest allocation",
+          "portfolio_monitoring": "Daily market-day scan across drift, dividends, cash inflows, ETF/stock-level TLH opportunities, and 30-day wash-sale windows (including linked spousal accounts)",
+          "fee_accrual_and_billing": "Daily advisory fee calculated on net market value at NYSE close of markets; billed monthly in arrears (never in advance)"
+        },
+        "order_routing_and_microstructure": {
+          "order_types": "Limit & market orders serialized to FIX 4.2 (e.g., MsgType 35=D, OrdType 40=2 Limit) with broker-specific XML tags; explicitly balances half-spread capture vs toxic order adverse selection",
+          "direct_indexing_execution": "Individual S&P 500 / Nasdaq-100 / US stock-level lots executed via FIX while enforcing Stock Restriction Lists and tracking-error bounds"
+        },
+        "money_movement_and_settlement_logic": {
+          "dual_balance_invariant": "Strict separation of Total Balance vs Available Balance (pending ACH deposits/withdrawals & debit auth holds excluded from Available)",
+          "automated_savings_loop": "If (balance - target_reserve) >= $100 -> allocate down priority queue (counting manual/recurring deposits against monthly caps) -> >=24h cancel window -> second real-time balance check (NO upsize if higher; shrink or skip if <$100; PAUSE distinct from $0 if read error) -> ACH 1-2 business days",
+          "withdrawal_rules": "Automated investing partial withdrawal >= $250 and remaining balance >= $500; T+2 to T+3 business days settlement; Cash Account RTP/FedNow instant or ACH 1-2d"
+        },
+        "rebalancing_and_tax_decision_loop": {
+          "risk_and_mvo": "Subjective willingness (contradiction-checked -> biased conservative) + objective capacity -> 20 risk tiers (0.5–10.0 step 0.5) -> 7 tax/account profiles -> after-tax net-of-fee MVO (municipal bonds in taxable)",
+          "rebalance_priority": "1) New deposits & dividends buy underweight classes first -> 2) Threshold-based tax-aware sells balancing drift vs capital gains tax -> 3) Daily ETF/stock TLH harvesting -> 4) Tax-Minimized ACATS phased transition & Selling Plan",
+          "custodial_kiddie_tax_logic": "Custodial accounts perform Tax-Gain Harvesting specifically within annual Kiddie Tax limits"
+        },
+        "billing_accrual_and_fee_liquidation_logic": {
+          "fee_rates": "0.25% Core / IRA / 529 (+0.06% Ascensus + Board) / Custodial / Bond Portfolio; 0.15% Bond Ladder (first 3m waived); 0.09% S&P 500 Direct; 0.12% Nasdaq-100 Direct; 0.00% Cash / Stock Investing / Brokerage",
+          "fee_waiver_waterfall": "Referral 'managed for free' waivers apply first to individual automated accounts, then primary-owner joint accounts, then secondary-owner joint accounts (excluded from Cash & Stock Investing)"
+        },
+        "conflict_resolution_and_exception_paths": {
+          "read_error_vs_zero": "External bank balance read failure halts Automated Savings (PAUSED_READ_ERROR) instead of coercing to $0",
+          "data_qa_halt": "Corrupted external market/fund feed triggers Alert & Halt before trade generation",
+          "wash_sale_boundary": "Internal + optional spousal Wealthfront accounts monitored; external brokerages invisible (SEC 2018-300 IA-5086 penalized historical monitoring coverage gap affecting >=31% TLH accounts)",
+          "margin_call_path": "PLOC Equity % breach triggers Margin Call requiring deposit, repayment, or liquidation"
+        }
+      },
+      "service_audience": {
+        "positioning_statement": "A Financial Solutions Platform for Digital Natives (born after 1980: Millennials, Gen Z, and later) — specifically tech-savvy, high-earning wealth accumulators who prefer self-serve software over human advisors.",
+        "form_adv_client_segmentation": {
+          "filing_source": "Form ADV Part 1 (CRD #148456, Item 5.D & 5.F)",
+          "non_hnw_individuals": {
+            "clients": 529863,
+            "raum_usd": 33661998178,
+            "avg_raum_per_client_usd": 63529
+          },
+          "hnw_individuals": {
+            "clients": 14979,
+            "raum_usd": 21211380067,
+            "avg_raum_per_client_usd": 1416075,
+            "share_of_clients_pct": 2.75,
+            "share_of_raum_pct": 38.44
+          },
+          "charitable_organizations": {
+            "clients": 21,
+            "raum_usd": 211027216,
+            "avg_raum_per_client_usd": 10048915
+          },
+          "discretionary_vs_non_discretionary": {
+            "discretionary_accounts": 646341,
+            "discretionary_usd": 52873475900,
+            "non_discretionary_accounts": 79786,
+            "non_discretionary_usd": 2314114129
+          },
+          "total_platform_funded_clients_ipo": 1300000,
+          "total_platform_assets_ipo_usd": 88200000000
+        },
+        "demographics_and_behavioral_profile": {
+          "core_cohorts": "Digital-native high earners approaching peak earning years; average age of new Cash Account cohorts has declined every year since 2022 as Gen Z share grows",
+          "financial_profile": "High savings rates, large liquid cash balances ($47B Cash vs $42B Advisory at IPO), long investment horizons, heavy preference for passive low-cost automation and tax alpha (S&P/US Direct Indexing, state-tax-free Treasury Ladders)",
+          "advisor_preference": "Actively dislike brick-and-mortar branches and human sales interactions"
+        },
+        "eligibility_and_hard_exclusions": {
+          "residency_and_id": "0% non-US persons; strictly requires US residency/SSN and unexpired US Federal or State-issued identity documents",
+          "minimums": "$1 Cash Account & Stock Investing; $500 Automated Portfolio / IRA / 529 / Custodial / Bond Portfolio / Bond Ladder; $5,000 S&P 500 & Nasdaq-100 Direct; $25,000 PLOC; $100,000 US Direct Indexing",
+          "unsupported_segments": "No corporate 401(k) employer plans, no B2B RIA advisor custody channel, no human CFP advisory tier"
+        },
+        "acquisition_and_retention_mechanics": {
+          "referral_engine": ">50% of new clients referred by existing clients (asset basis) via APY boosts and 'managed for free' fee waivers",
+          "cross_product_flywheel": "59% cross-product adoption (asset basis) — High-APY Cash Account acts as low-CAC wedge converting liquid savers into Automated Investing, Direct Indexing, Bond Ladders, and Home Lending",
+          "retention_metrics": "~95% annual client retention rate; >120% annual Net Revenue Retention (NRR) for 11 consecutive fiscal years"
+        },
+        "lifecycle_graduation_and_churn_triggers": {
+          "graduation_path": "Cash Account ($1) -> Automated Savings overflow -> Automated Portfolio ($500) -> S&P 500 Direct ($5k) / Bond Ladder -> US Direct Indexing ($100k) / PLOC ($25k) / 529 / Home Lending",
+          "churn_risks": "Fed rate cuts compressing Cash Account APY competitiveness (-6.9% YoY cash revenue in 9M FY2027); complex estate/tax clients eventually needing human CPAs/CFPs"
+        }
+      },
+      "product_forms": {
+        "ux_interaction_paradigm": "Account-Hub + Cash-Central Wealth OS: Cash Account & Categories sit at center of money movement; Path overlays holistic net-worth planning; zero human-advisor touchpoints.",
+        "contractual_and_fee_packaging": "Separate specialized account agreements per product line (Taxable Automated, IRA, Stock Investing, General Brokerage, Green Dot Debit, PLOC, 529) rather than one monolithic retail subscription; pure transparent AUM bps fees (0%–0.25%) with $0 commissions, $0 wire fees, $0 ACATS exit fees.",
+        "hidden_or_indirect_monetization_channels": [
+          "Program Bank Cash Sweep spread (74.44% of FY2026 revenue / 68.01% of 9M FY2027 revenue)",
+          "PLOC net margin interest spread over RBC wholesale funding cost",
+          "Optional Securities Lending revenue split",
+          "Home Lending mortgage origination/partner revenue",
+          "Explicitly ZERO Payment for Order Flow (PFOF)"
+        ],
+        "account_wrappers_and_tiers": [
+          {
+            "product": "Cash Account & Categories",
+            "wrappers": [
+              "Individual",
+              "Joint",
+              "Trust"
+            ],
+            "min_usd": 1,
+            "fee": "0%",
+            "key_feature": "Up to $8M/$16M FDIC across 32 banks + RTP/FedNow + MMF option"
+          },
+          {
+            "product": "Automated Investing (Classic/SRI/Smart Beta)",
+            "wrappers": [
+              "Individual",
+              "Joint",
+              "Trust"
+            ],
+            "min_usd": 500,
+            "fee": "0.25%",
+            "key_feature": "20-tier after-tax MVO + Daily TLH + US Direct Indexing (>=$100k)"
+          },
+          {
+            "product": "Retirement Accounts",
+            "wrappers": [
+              "Traditional IRA",
+              "Roth IRA",
+              "SEP IRA"
+            ],
+            "min_usd": 500,
+            "fee": "0.25%",
+            "key_feature": "Tax-advantaged MVO + IRA Rollovers"
+          },
+          {
+            "product": "529 College Savings Plan",
+            "wrappers": [
+              "Individual (Nevada Trust / Ascensus)"
+            ],
+            "min_usd": 500,
+            "fee": "0.25% + 0.06% Ascensus + Board",
+            "key_feature": "Automatic matriculation glidepath"
+          },
+          {
+            "product": "Custodial Account (UTMA/UGMA)",
+            "wrappers": [
+              "Individual",
+              "Joint"
+            ],
+            "min_usd": 500,
+            "fee": "0.25%",
+            "key_feature": "Tax-Gain Harvesting within Kiddie Tax limit"
+          },
+          {
+            "product": "Automated Bond Portfolio",
+            "wrappers": [
+              "Individual",
+              "Joint",
+              "Trust"
+            ],
+            "min_usd": 500,
+            "fee": "0.25%",
+            "key_feature": "Tax-bracket-optimized bond ETF yield"
+          },
+          {
+            "product": "Automated Bond Ladder",
+            "wrappers": [
+              "Individual",
+              "Joint",
+              "Trust"
+            ],
+            "min_usd": 500,
+            "fee": "0.15% (first 3m free)",
+            "key_feature": "6M–6Y US Treasuries (state/local tax exempt)"
+          },
+          {
+            "product": "S&P 500 Direct / Nasdaq-100 Direct",
+            "wrappers": [
+              "Taxable Individual",
+              "Joint",
+              "Trust"
+            ],
+            "min_usd": 5000,
+            "fee": "0.09% / 0.12%",
+            "key_feature": "Standalone stock-level Direct Indexing + Stock Restriction List"
+          },
+          {
+            "product": "Stock Investing / Brokerage Account",
+            "wrappers": [
+              "Taxable Individual"
+            ],
+            "min_usd": 1,
+            "fee": "0%",
+            "key_feature": "Non-discretionary fractional stocks/ETFs + Collections + MMF residual sweep"
+          },
+          {
+            "product": "PLOC & Home Lending",
+            "wrappers": [
+              "Margin Credit Line / Mortgage"
+            ],
+            "min_usd": 25000,
+            "fee": "EFFR-linked variable",
+            "key_feature": "30% LTV no hard credit pull + Mortgage integration"
+          }
+        ],
+        "recent_product_changes_and_sunsets": [
+          "IPO on NASDAQ (ticker WLTH, Form 424B4 Dec 2025)",
+          "Launched standalone S&P 500 Direct (0.09%) and Nasdaq-100 Direct (0.12%) at $5k minimum",
+          "Launched Public MCP Server (Nov 2026) and Home Lending expansion"
+        ]
+      },
+      "source_paths": [
+        "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm",
+        "01_Wealthfront/03_收费协议与监管披露/02_Wealthfront_Form_ADV_Part_1_CRD148456.pdf",
+        "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm",
+        "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md",
+        "01_Wealthfront/02_产品设计与业务流程/12_全线账户类型对比_Pick_Wealthfront_Account.md"
+      ]
+    },
+    {
+      "company_id": "betterment",
+      "company_name": "Betterment",
+      "runtime_architecture": {
+        "engineering_paradigm": "Highly Modular Ruby on Rails Monolith with strict domain boundaries and ACID-durable SQL-backed asynchronous job processing, shared across 3 distribution channels (B2C, 401k, B2B RIA).",
+        "tech_stack": {
+          "core_backend": "Ruby on Rails modular monolith (strict domain modules for investing, cash/checking, advisory, 401k, B2B RIA, back-office) with internal contract tooling (e.g., Coach)",
+          "async_job_engine": "Open-sourced 'Delayed' — SQL/database-backed persistent asynchronous job queue prioritizing transactional ACID durability over volatile memory speed for millions of daily money/rebalance tasks",
+          "ai_layer": "Deterministic 'Account Recommender' engine augmented by optional Generative AI summarization layer (disclosed in Form ADV Part 2A Dec 2026)",
+          "trading_and_parity_core": "Centralized intraday batch trading engine enforcing Trading Parity across Retail, 401(k), and B2B Advisor Solutions flows"
+        },
+        "org_and_automation_ratio": {
+          "human_hybrid_layer": "Combines software automation with team-based CFP Financial Consultants (Premium), commissioned B2B/401k Sales Teams, and a revenue-incentivized Licensed Concierge Team for rollovers",
+          "scale_anchor": "$69.52B Regulatory AUM as of 2026-02-27 ($69.40B discretionary + $123.15M limited-discretionary SDI)"
+        },
+        "clearing_and_custody_topology": {
+          "adviser_entity": "Betterment LLC (SEC RIA, CRD #151172)",
+          "affiliated_broker_dealer": "MTG LLC dba Betterment Securities",
+          "clearing_and_execution_partner": "Apex Clearing Corporation (clearing, custody, trade routing, AND Fully Paid Securities Lending counterparty under 56-page MSLA)",
+          "third_party_specialty_custodians": "Optum Bank (HSA custody & deposit), Ascensus College Savings Recordkeeping Services (529 recordkeeping), The Bancorp Bank (SBLOC credit facility)",
+          "legal_account_coupling_quirk": "Retail Cash Reserve and Taxable Investing Goals share the SAME Betterment Securities legal brokerage account — creating accidental collateral coupling under SBLOC"
+        },
+        "banking_and_payment_rails": {
+          "unified_cash_sweep_2026": "Effective May 1, 2026, consolidated Cash Reserve, 0.5% portfolio operational cash, and Transfer Accounts into a unified Cash Sweep Program across Program Banks",
+          "cash_reserve_protection": "Up to $4M individual / $8M joint pass-through FDIC across Program Banks (3.75% APY snapshot, 1-2d ACH, $0 min, $10 min deposit)",
+          "checking_partner": "Betterment Financial LLC + nbkc bank ($0 overdraft fee via decline-and-reverse; legally separate from Betterment Securities and excluded from $24k fee threshold)"
+        },
+        "data_aggregation_and_freshness": {
+          "external_aggregators": "Connected Accounts sync for external net worth, PRP retirement inputs, and Account Recommender",
+          "blindspot_gaps": "SBLOC debt balances at The Bancorp are NOT synced into Net Worth or Goal Forecaster; historical 2016–2019 TLH+ scan changes & 2 coding bugs lacked automated per-account reconciliation (SEC IA-6288)"
+        },
+        "testing_and_deployment_gates": {
+          "execution_transparency": "Public SEC Rule 605/606 execution quality disclosures + ACMP Custom Models Trading Behavior disclosure + Trading Parity audits across retail/B2B channels"
+        },
+        "balance_sheet_and_accounting_implications": {
+          "multi_entity_cash_compensation": "Betterment LLC receives Program Bank fees on Cash Reserve & 0.5% operational cash; Betterment Securities separately earns bank compensation on cash sitting in Transfer Accounts during settlement",
+          "pfof_and_12b1": "Form ADV Part 2A p.30 discloses Betterment Securities receives revenue from PFOF collected by Apex on trading; Apex retains mutual fund 12b-1 distribution fees"
+        }
+      },
+      "runtime_logic": {
+        "execution_cadence_and_windows": {
+          "intraday_trade_windows": "Scheduled call-auction-like intraday trade windows avoiding market open/close volatility; consolidates same-ticker buys/sells into omnibus orders",
+          "daily_monitoring": "Daily drift check (3% standard / 7% Custom & Crypto), TLH+ 3-tier substitute scan, Auto-Adjust glidepath evaluation, and daily wrap-fee accrual at calendar-day close",
+          "monthly_billing": "Wrap fees accrued daily and charged on the first business day following month-end"
+        },
+        "order_routing_and_microstructure": {
+          "round_lot_nbbo_optimization": "Omnibus aggregation bundles retail odd lots into >=100-share round lots / mixed lots to enter NBBO, access institutional venues, and avoid HFT spread exploitation on odd lots",
+          "order_types": "Marketable limit orders balancing immediate fill certainty against price-drift guardrails; fractional shares allocated post-fill to goal sub-ledgers",
+          "cost_of_ownership_model": "ETF selection minimizes CO = 0.5 * bid-ask spread (Cost-to-Trade) + Cost-to-Hold"
+        },
+        "money_movement_and_settlement_logic": {
+          "operational_cash_first_waterfall": "Effective May 1, 2026, all managed portfolios (incl. Custom) hold ~0.5% uninvested operational cash at Program Banks; fees, small withdrawals, and management actions draw this cash FIRST before selling ETFs",
+          "checking_overdraft_logic": "nbkc Checking declines and reverses transactions exceeding available balance ($0 overdraft fee)",
+          "sbloc_dad_gate": "Any withdrawal from a pledged legal account (including Cash Reserve!) is gated by Daily Allowable Distribution (DAD) and may be blocked or trigger a Maintenance Call"
+        },
+        "rebalancing_and_tax_decision_loop": {
+          "glidepath_and_prob_engines": "5 goal types (Major Purchase/Edu -> 0% stock; Retirement -> 56%; Retirement Income <=9y -> 30%; General -> 56%) + 3 distinct probability standards (50% general nominal untaxed / 60% PRP real after-tax + APC + 1% income + SS + MAGI waterfall / 96% dynamic monthly safe withdrawal)",
+          "auto_adjust_decoupling": "Auto-Adjust updates target stock/bond weights and notifies client WITHOUT forcing immediate sells; exempted on Custom, Target Income, Tax-Smart Bonds, and Safety Net",
+          "four_pillar_tax_loop": "1) Tax Coordination (TCP across Taxable/Trad IRA/Roth) -> 2) TLH+ with 3-tier substitute ETFs coordinating IRA/spouse wash sales -> 3) TaxMin lot order (short loss -> long loss -> long gain -> short gain) -> 4) Pre-trade Tax Impact Preview + Charitable Donation Rebalancing + Smart Transitions"
+        },
+        "billing_accrual_and_fee_liquidation_logic": {
+          "digital_cliff_logic": "$5/month unless Household Total Account Balance (investing + SDI + Cash Reserve, EXCLUDING Checking) >= $24,000 OR >= $200/month recurring deposit OR eligible for Betterment at Work 401k / Solo 401k / Optum HSA -> 0.25%/yr (waived on SDI & Cash Sweep)",
+          "premium_tier_logic": "Requires >= $100,000 in wrap accounts (excl. Cash Reserve, SDI, Checking, 529, 401k, B2B); 0.65%/yr (0.25% wrap + 0.40% CFP) with 0.40% surcharge WAIVED above $1M",
+          "fee_deduction_source": "Draws 0.5% operational cash first, avoiding quarterly ETF fractional forced sells"
+        },
+        "conflict_resolution_and_exception_paths": {
+          "pause_automated_trading": "Client pause switch halts ALL rebalancing, Auto-Adjust trades, and TLH+ simultaneously (risk of forgotten stale pause)",
+          "grouped_goal_conflict": "Grouped Goal aggregate chart models cross-account correlation, but per-account recommended monthly deposits are computed independently and summed without a household salary cap",
+          "b2b_custom_model_guard": "Advisor Custom Models strictly forbid placing the same ticker in multiple components and require explicit Primary/Secondary/Tertiary wash-sale tickers"
+        }
+      },
+      "service_audience": {
+        "positioning_statement": "Multi-channel Goal-Based Wealth Platform spanning mass-affluent retail planners, workplace 401(k)/HSA/529 employees, and independent RIA financial advisors.",
+        "form_adv_client_segmentation": {
+          "filing_source": "Form ADV Part 2A (Dec 2026, Item 4 & Item 7)",
+          "three_official_client_pillars": [
+            "1) Retail Clients (individuals, joint households, revocable trusts, entities) — Digital ($0 min), Plus, and Premium (>=$100k + CFP)",
+            "2) Betterment at Work Retirement Plan Clients & Participants (SMB/mid-market employers + employees via 401k, Solo 401k, Employer 529, Optum HSA)",
+            "3) Betterment Advisor Solutions Third-Party Advised Clients (independent RIAs & their end-clients via sub-advisory/custody platform)"
+          ],
+          "total_raum_usd": 69524492986,
+          "discretionary_raum_usd": 69401339525,
+          "sdi_limited_discretionary_usd": 123153461
+        },
+        "demographics_and_behavioral_profile": {
+          "retail_persona": "Goal-oriented savers & families managing simultaneous multi-horizon milestones (house down payment, college, safety net, retirement) who want clear On-Track probability feedback and optional human CFP reassurance at $100k+",
+          "workplace_persona": "SMB/startup employees enrolled via ADP/Gusto payroll auto-deductions (many entering retail ecosystem via $0-cliff 401k/HSA waiver)",
+          "b2b_persona": "Independent RIAs seeking low-cost turnkey custody, Model Marketplace, automated tax/rebalancing, and custom fee billing"
+        },
+        "eligibility_and_hard_exclusions": {
+          "minimums": "$0 account minimum / $10 minimum deposit for Digital; $100,000 wrap balance for Premium; $75,000 minimum credit line for SBLOC (requires hard credit pull)",
+          "explicit_debt_disclaimer": "Form ADV Part 2A explicitly warns clients to pay off high-interest debt before investing and states Betterment is NOT a comprehensive financial plan",
+          "account_type_exclusions": "Custom portfolios excluded from 401k/HSA TCP; UTMA custodial accounts offered via Advisor Solutions with separate UTMA agreement"
+        },
+        "acquisition_and_retention_mechanics": {
+          "b2b2c_flywheel": "Workplace 401(k) & Optum HSA act as low-CAC employer-sponsored funnels waiving the $5/mo retail cliff; Licensed Concierge Team actively converts job-changers into IRA rollovers",
+          "hybrid_human_retention": "Premium CFP team granted direct account-modification authority retains anxious $100k–$1M+ households during bear markets"
+        },
+        "lifecycle_graduation_and_churn_triggers": {
+          "graduation_path": "Workplace 401(k) / Cash Reserve -> Digital Multi-Goal -> Tax Coordination (Taxable+IRA+Roth) -> Premium CFP ($100k+, marginal 0.25% above $1M) -> Retirement Safe Withdrawal Guidance (96%)",
+          "churn_risks": "Job-changer rolling a <$24k 401(k) into a Betterment IRA suddenly hits the $5/mo fee cliff; SBLOC borrowers discovering Cash Reserve lockup or hidden debt mismatch"
+        }
+      },
+      "product_forms": {
+        "ux_interaction_paradigm": "Goal-Centric Multi-Bucket Wrapper: every dollar lives inside a discrete Goal (or Grouped Goal) with its own horizon, glidepath, risk slider, and On-Track probability bar; Tax Impact Preview acts as pre-trade confirmation gate.",
+        "contractual_and_fee_packaging": "Unified Wrap Fee Program (bundles advisory + brokerage + Apex clearing + custody) with modular legal addenda (SDI Addendum, Optum HSA Addendum, Ascensus 529 Addendum, B2B Sub-Advisory Agreement 168p, 401k Participant T&Cs 16p).",
+        "hidden_or_indirect_monetization_channels": [
+          "Program Bank payments to Betterment LLC on Cash Reserve & mandatory 0.5% uninvested portfolio cash",
+          "Transfer Account bank compensation paid separately to Betterment Securities during money-movement transit",
+          "Payment for Order Flow (PFOF) revenue shared from Apex to Betterment Securities",
+          "Apex Fully Paid Securities Lending spread (clients receive >=25%; Apex & Betterment Securities split remainder)",
+          "Apex retains mutual fund 12b-1 fees"
+        ],
+        "account_wrappers_and_tiers": [
+          {
+            "product": "Retail Investing Goals (Core/SRI/Smart Beta/GS Bonds/BlackRock Income/Custom/Crypto)",
+            "wrappers": [
+              "Individual",
+              "Joint",
+              "Revocable Trust",
+              "Traditional/Roth/SEP/Inherited IRA"
+            ],
+            "min_usd": 10,
+            "fee": "$5/mo or 0.25% (Premium 0.65% up to $1M)",
+            "key_feature": "Goal glidepaths + 50%/60%/96% engines + TCP/TLH+/TaxMin/TIP + 0.5% op cash"
+          },
+          {
+            "product": "Self-Directed Investing (SDI)",
+            "wrappers": [
+              "Taxable Individual"
+            ],
+            "min_usd": 10,
+            "fee": "0% wrap fee (counts toward $24k)",
+            "key_feature": "Single stocks & ETFs, same-day Cash Reserve transfers"
+          },
+          {
+            "product": "Cash Reserve",
+            "wrappers": [
+              "Individual",
+              "Joint (shared Betterment Securities legal account)"
+            ],
+            "min_usd": 0,
+            "fee": "0% (counts toward $24k)",
+            "key_feature": "Up to $4M/$8M FDIC; 3.75% APY snapshot; vulnerable to SBLOC pledge"
+          },
+          {
+            "product": "Betterment Checking",
+            "wrappers": [
+              "Individual",
+              "Joint (nbkc bank)"
+            ],
+            "min_usd": 0,
+            "fee": "$0 fee / $0 overdraft",
+            "key_feature": "Decline-and-reverse overdraft protection; excluded from $24k threshold"
+          },
+          {
+            "product": "HSA (Optum Bank) & 529 (Ascensus)",
+            "wrappers": [
+              "HSA",
+              "529 Education"
+            ],
+            "min_usd": 0,
+            "fee": "0.25% retail waiver via HSA",
+            "key_feature": "Integrated third-party custodial wrappers"
+          },
+          {
+            "product": "Betterment at Work & Solo 401(k)",
+            "wrappers": [
+              "Employer 401(k)",
+              "Solo 401(k)",
+              "Employer 529"
+            ],
+            "min_usd": 0,
+            "fee": "Plan-based + waives retail $5/mo",
+            "key_feature": "ADP/Gusto payroll direct deduction"
+          },
+          {
+            "product": "Betterment Advisor Solutions",
+            "wrappers": [
+              "B2B RIA Client Accounts + UTMA"
+            ],
+            "min_usd": 0,
+            "fee": "Advisor-set + platform wrap",
+            "key_feature": "Model Marketplace + Custom Models + Trading Parity"
+          },
+          {
+            "product": "SBLOC (The Bancorp)",
+            "wrappers": [
+              "Legal-Account Collateral Credit Line"
+            ],
+            "min_usd": 75000,
+            "fee": "Variable spread only",
+            "key_feature": "DAD withdrawal cap; excluded from Net Worth & Goal Forecaster"
+          }
+        ],
+        "recent_product_changes_and_sunsets": [
+          "May 1, 2026: Consolidated all cash management into unified Cash Sweep Program & rolled out mandatory 0.5% operational cash across managed portfolios (taxable, HSA, IRA)",
+          "Added Generative AI summarization to deterministic Account Recommender",
+          "Added Self-Directed Investing (SDI) single stocks/ETFs ($123.15M RAUM by Feb 2026)"
+        ]
+      },
+      "source_paths": [
+        "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf",
+        "02_Betterment/01_白皮书与算法原理/07_交易执行与订单汇集方法白皮书_Trading_Execution_Methodology.md",
+        "02_Betterment/02_产品设计与业务流程/17_证券质押信贷SBLOC与目标预测联动细则合集_SBLOC.md",
+        "02_Betterment/02_产品设计与业务流程/23_全业务线产品架构与B2B顾问及401k生态概览_Full_Ecosystem.md",
+        "02_Betterment/03_收费协议与监管披露/20_Betterment_自动交易行为与模型切换披露_ACMP_Trading_Behavior.md"
+      ]
+    },
+    {
+      "company_id": "acorns",
+      "company_name": "Acorns",
+      "runtime_architecture": {
+        "engineering_paradigm": "Cloud-native (AWS) mobile-first event-driven microservices super-app tightly stitched to third-party banking (BaaS), card-transaction aggregation (Plaid), and dual omnibus clearing brokers to serve 5.15M+ micro-balance accounts profitably.",
+        "tech_stack": {
+          "client_apps": "Native/cross-platform mobile-first iOS & Android super-app (web secondary) built around behavioral nudges, streaks, and GoHenry/Early youth modules",
+          "backend_services": "AWS microservices orchestrating Plaid transaction polling, Round-Up aggregation ledgers, recurring/paycheck-split schedulers, Earn merchant cashback attribution, and subscription billing",
+          "data_connectivity": "Deep Plaid integration (Plaid Layer / Auth / Transactions) powering frictionless onboarding, external card spend polling for Standard Round-Ups, and low-balance checks",
+          "sub_accounting_ledger": "Acorns Securities maintains granular fractional-share sub-account books and records for 5.15M accounts sitting inside omnibus master accounts"
+        },
+        "org_and_automation_ratio": {
+          "scale_profile": "8,158,329 Form ADV client records / 5,152,940 managed accounts across $13.39B RAUM (~$2,598/account — 7.1x Wealthfront's account count at 1/4th the RAUM)",
+          "human_advisor_layer": "Zero human financial advisors; purely automated mobile-first behavioral super-app"
+        },
+        "clearing_and_custody_topology": {
+          "adviser_entity": "Acorns Advisers, LLC (SEC RIA, CRD #165926)",
+          "affiliated_broker_dealer": "Acorns Securities, LLC (FINRA/SIPC, Delaware LLC formed 2013)",
+          "dual_omnibus_clearing_firms": "Acorns Securities maintains client sub-accounts across omnibus accounts at TWO external clearing firms (RBC Capital Markets and DriveWealth, LLC) and instructs them to hold investments free of liens",
+          "intercompany_reimbursement": "June 2022 intercompany agreement: Acorns Advisers reimburses Acorns Securities for order execution & allocated payroll costs"
+        },
+        "banking_and_payment_rails": {
+          "banking_subsidiary": "Acorns Pay (contracts directly with Banks of Record)",
+          "banks_of_record": "Lincoln Savings Bank (Iowa-chartered, FDIC) and nbkc Bank (Kansas-chartered, FDIC) — standard $250k FDIC per depositor (no multi-bank multi-million sweep)",
+          "card_and_atm_rails": "Visa™ Debit Cards (digital & optional physical) issued by Banks of Record; surcharge-free cash access via Allpoint ATM Network; Early Payday (up to 2 days early direct deposit)"
+        },
+        "data_aggregation_and_freshness": {
+          "external_poll_latency": "External Standard Round-Ups depend on Plaid bank/card feed polling -> causes disconnect/re-auth friction, duplicate pending notices, and stale low-balance snapshots that cannot 100% prevent external bank NSF overdrafts"
+        },
+        "testing_and_deployment_gates": {
+          "regulatory_capital_and_audit": "SEC Rule 17a-5 audited annually by PricewaterhouseCoopers LLP (FY2025: $23.37M cash, $18.12M federally segregated cash/securities, $50.77M receivable from clearing firms; CEO CODM tracks excess net capital)"
+        },
+        "balance_sheet_and_accounting_implications": {
+          "asc_860_fractional_shares_bomb": "CRITICAL GAAP FINDING (Audited FY2025 p.5 & p.11): Customer fractional shares in omnibus accounts fail ASC 860 derecognition and MUST be booked on Acorns Securities' own balance sheet as a $1,440,014,129 Asset ('Investments in fractional shares held by customers') + matching $1.44B Repurchase Obligation!",
+          "cash_owed_bad_debt_footprint": "Receivable from customers = $937,440 net of $251,942 allowance for doubtful accounts — direct balance-sheet measure of unrecovered ACH NSF / Cash Owed chargebacks"
+        }
+      },
+      "runtime_logic": {
+        "execution_cadence_and_windows": {
+          "buy_cutoff": "5:00 PM PST daily cutoff -> aggregated buy orders placed next business day -> 2–3 business days full settlement",
+          "sell_cutoff": "11:00 AM PT trading-day cutoff -> queued same trading day -> 3–6 business days to external bank (1–3 business days to Acorns Checking)",
+          "large_deposit_gate": "Single deposits > $10,000 trigger additional RDV verification / hold window"
+        },
+        "order_routing_and_microstructure": {
+          "held_vs_not_held_threshold": "Form ADV 2A & Program Agreement B3.5: Aggregate orders <= 10,000 shares per security routed as 'held' (immediate market execution, zero clearing-broker discretion); aggregate orders > 10,000 shares routed as 'not held' (clearing broker exercises price/timing discretion)",
+          "proxy_voting": "Acorns Securities explicitly does NOT vote any proxies for Managed or Custom Portfolio securities"
+        },
+        "money_movement_and_settlement_logic": {
+          "six_trigger_pipeline": "1) External Card Standard Round-Ups (decoupled spending card vs funding checking, >=$5, 2x–10x, Auto/Manual); 2) Own-Card Real-Time Round-Ups (bypasses $5); 3) Money Manager / Paycheck Split (>=$10 DD / >=$50 recurring, default 85/10/5); 4) Recurring (daily/weekly/monthly); 5) Invest My Tips (public QR tipping link); 6) Acorns Earn cashback",
+          "withdrawal_slippage": "Dollar-denominated sell requests fluctuate with market moves between 11am PT submission and execution, so actual cash received often differs from requested dollar amount"
+        },
+        "rebalancing_and_tax_decision_loop": {
+          "base_rebalance": "5 Core / 4 ESG ETF portfolios (Vanguard/iShares) rebalanced via cash inflows/dividends and automatically when any asset class drifts >= 5%",
+          "satellite_and_custom_caps": "ProShares Bitcoin Strategy ETF (BITO) hard-capped 1%/2%/3%/4%/5% by risk tier; non-discretionary Custom Portfolio hard-capped 10%/20%/30%/40%/50% by risk tier with NO auto-rebalancing and NO employer-stock overlap check",
+          "zero_tax_optimization": "No TLH, no TCP Asset Location, no Direct Indexing, no pre-trade Tax Impact Preview"
+        },
+        "billing_accrual_and_fee_liquidation_logic": {
+          "split_advance_arrears_billing": "Subscription Fee ($4 Bronze / $8 Silver / $12 Gold for new users from 2026-08-17) splits legally into Program Charge billed IN ADVANCE + $0.10/mo Advisory Fee billed IN ARREARS (if positive balance)",
+          "unpaid_fee_forced_liquidation": "Program Agreement Section 4.3: If unable to debit Primary or Secondary Funding Source, Acorns Advisers may instruct Acorns Securities to SELL Managed Account holdings to satisfy unpaid subscription fees",
+          "termination_liquidation_trap": "Program Agreement Section 9.3 & B5: Voluntary subscription cancellation requires CLOSING AND LIQUIDATING all Managed & Checking accounts; in-kind securities transfer-out incurs separate per-security transfer fees (stop-payment orders up to $35)",
+          "financial_hardship_plan": "Undisclosed-in-marketing promotional Base Invest plan for existing customers providing initial + annual financial hardship attestation"
+        },
+        "conflict_resolution_and_exception_paths": {
+          "low_balance_auto_pause": "Detects low external checking balance -> auto-pauses Recurring/Round-Ups -> auto-restarts on replenishment (imperfect due to Plaid lag)",
+          "cash_owed_forced_sell": "ACH NSF reversal / chargeback after trade placement -> marks reversed sum as 'Cash Owed' -> automatically liquidates existing investment shares to cover deficit",
+          "match_4yr_clawback": "Later Match (1% Silver / 3% Gold first year) & Early Match (1% Gold) enforce a strict 4-year Holding Period; early withdrawal, downgrade, or closure claws back matched funds; Reward Shares also require matching deposit or full retention period"
+        }
+      },
+      "service_audience": {
+        "positioning_statement": "Mass-Market Micro-Investing & Family Financial Wellness Super-App turning everyday spare change, paychecks, and gig tips into automated long-term habits for everyday Americans and young parents.",
+        "form_adv_client_segmentation": {
+          "filing_source": "Form ADV Part 1 (CRD #165926, Item 5.D & 5.F)",
+          "non_hnw_individuals": {
+            "clients": 8158308,
+            "raum_usd": 13351061795,
+            "avg_raum_per_client_usd": 1636
+          },
+          "hnw_individuals": {
+            "clients": 21,
+            "raum_usd": 35286280,
+            "avg_raum_per_client_usd": 1680299,
+            "share_of_clients_pct": 0.0003,
+            "share_of_raum_pct": 0.26
+          },
+          "discretionary_vs_non_discretionary": {
+            "discretionary_accounts": 4921411,
+            "discretionary_usd": 13259005260,
+            "non_discretionary_accounts": 231529,
+            "non_discretionary_usd": 127342815,
+            "avg_balance_per_account_usd": 2598
+          }
+        },
+        "demographics_and_behavioral_profile": {
+          "age_and_income": "Average age ~34 (core 25–34 Millennials & Gen Z); median household income ~$50,000–$75,000 (~35% in $50k–$100k, ~13% under $25k)",
+          "investor_maturity": "~60% are first-time investors; typical Round-Ups contribute ~$30/month; active median balance estimated ~$500–$2,000",
+          "family_and_gig_segments": "~50% of user base are parents (targeted by Gold's Early Invest + GoHenry/Acorns Early kids debit card); service/gig workers targeted by Invest My Tips QR profiles; college students & T-Mobile promotions"
+        },
+        "eligibility_and_hard_exclusions": {
+          "strict_us_natural_person": "Program Agreement explicitly restricted solely to natural persons who are US citizens or lawful residents physically located in the US, age 18+, with valid SSN and linked Primary Funding Source",
+          "unsupported_segments": "No Joint accounts, no Trusts, no corporate 401(k)s, no B2B advisors, no HNW tax engineering (only 21 HNW clients nationwide)"
+        },
+        "acquisition_and_retention_mechanics": {
+          "brand_and_partner_promos": "College Student bonuses ($20), T-Mobile Tuesdays ($25), sports/creator Link-In-Bio promos, Acorns Earn merchant network, and referral share rewards",
+          "behavioral_lock_in": "Potential Screen + Streaks + 1%/3% IRA/Early Match (4-year holding lockup) + 'lock in a loss' withdrawal friction + kids allowance/chores family stickiness"
+        },
+        "lifecycle_graduation_and_churn_triggers": {
+          "graduation_path": "Bronze ($4 Invest + Round-Ups) -> Silver ($8 + Checking/Emergency + 1% Later Match) -> Gold ($12 + 3% Later Match + Custom + Early Invest + Early Kids Card)",
+          "churn_risks": "Effective fee drag on tiny balances ($1,000 = 4.8%–14.4%/yr); NSF/Cash Owed forced liquidations; graduating affluent users (> $20k–$50k) leaving for Wealthfront/Betterment TLH & lower bps fees"
+        }
+      },
+      "product_forms": {
+        "ux_interaction_paradigm": "Behavioral Habit & Feed Super-App: hides portfolio-theory jargon behind Round-Up spare-change metaphors, Potential growth curves, Streaks gamification, and family allowance cards.",
+        "contractual_and_fee_packaging": "Monolithic Multi-Service Subscription Wrap Program (622K-char Program Agreement + Supplements for Advisory, Brokerage, Checking, Early, Later, Custom) charging flat monthly SaaS-style tiers ($4 / $8 / $12) with $0.10/mo CRS advisory fee carve-out.",
+        "hidden_or_indirect_monetization_channels": [
+          "Flat subscription fee on micro-balances ($48–$144/yr regardless of tiny AUM — Bronze breakeven vs 0.25% is $19,200)",
+          "Debit card interchange & banking partner revenue share via Acorns Pay (Lincoln Savings Bank / nbkc)",
+          "Acorns Earn affiliate merchant commission network",
+          "In-kind securities transfer-out fees and stop-payment fees (up to $35)"
+        ],
+        "account_wrappers_and_tiers": [
+          {
+            "product": "Acorns Bronze ($4/mo new users)",
+            "wrappers": [
+              "Individual Invest (Base 5 Core/4 ESG + BITO 1-5%)",
+              "Acorns Later IRA",
+              "Acorns Checking + Emergency Savings"
+            ],
+            "min_usd": 0,
+            "fee": "$4/mo ($3.90 Program + $0.10 Advisory)",
+            "key_feature": "Entry habit stack + Round-Ups + Money Manager"
+          },
+          {
+            "product": "Acorns Silver ($8/mo new users)",
+            "wrappers": [
+              "Bronze + 1% Later Match (first yr, 4yr lock)",
+              "Emergency Savings 3.82% APY",
+              "Checking 2.48% APY"
+            ],
+            "min_usd": 0,
+            "fee": "$8/mo ($7.90 Program + $0.10 Advisory)",
+            "key_feature": "Banking APY boost + Retirement Match"
+          },
+          {
+            "product": "Acorns Gold ($12/mo new users)",
+            "wrappers": [
+              "Silver + 3% Later Match",
+              "Custom Portfolio (10-50% cap)",
+              "Early Invest (UGMA/UTMA + 1% Match)",
+              "Acorns Early Kids Debit Card (ex-GoHenry)"
+            ],
+            "min_usd": 0,
+            "fee": "$12/mo ($11.90 Program + $0.10 Advisory)",
+            "key_feature": "Full 3-generation family investing + kids financial literacy"
+          },
+          {
+            "product": "Invest My Tips & Acorns Earn",
+            "wrappers": [
+              "Public Tipping QR Profile / Merchant Cashback"
+            ],
+            "min_usd": 0,
+            "fee": "Included in subscription",
+            "key_feature": "Zero-friction gig/tip and shopping inflow pipes"
+          },
+          {
+            "product": "Financial Hardship Promotional Plan",
+            "wrappers": [
+              "Base Invest Account only"
+            ],
+            "min_usd": 0,
+            "fee": "Promotional reduced/waived",
+            "key_feature": "Requires initial & annual financial hardship attestation"
+          }
+        ],
+        "recent_product_changes_and_sunsets": [
+          "November 10, 2025: Mighty Oak Checking & Mighty Oak Emergency Savings CLOSED to new signups (new users receive Acorns Green Card Checking + Emergency Savings)",
+          "August 17, 2026: Raised new-customer Bronze/Silver pricing from $3/$6 to $4/$8 while keeping Gold at $12 (formerly 'Personal / Personal Plus / Premium')",
+          "Integrated acquired GoHenry youth debit card platform directly as 'Acorns Early'"
+        ]
+      },
+      "source_paths": [
+        "03_Acorns/03_收费协议与监管披露/01_Acorns_Form_ADV_Part_1_CRD165926.pdf",
+        "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf",
+        "03_Acorns/03_收费协议与监管披露/03_Acorns_Form_CRS_客户关系摘要_2026年8月版.pdf",
+        "03_Acorns/03_收费协议与监管披露/04_Acorns_Securities_2025年度经审计财务状况表.pdf",
+        "03_Acorns/03_收费协议与监管披露/07_Acorns_客户项目协议全文_Program_Agreement.md"
+      ]
+    }
+  ]
+}

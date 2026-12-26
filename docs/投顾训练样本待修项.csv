@@ -1,0 +1,923 @@
+﻿版本,分区,任务,样本编号,问题,对照样本或产品日期或调用名,核验与处置,公告原件
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-003-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-005-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-006-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-007-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-008-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-009-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-010-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-011-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-012-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-013-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-014-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-015-normal,训练内同题同答的后续行,fam-train-portfolio-012-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-015-condition_shift,训练内同题同答的后续行,fam-train-portfolio-012-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-015-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-015-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-012-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-016-normal,训练内同题同答的后续行,fam-train-portfolio-011-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-016-condition_shift,训练内同题同答的后续行,fam-train-portfolio-011-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-016-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-016-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-011-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-017-normal,训练内同题同答的后续行,fam-train-portfolio-002-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-017-condition_shift,训练内同题同答的后续行,fam-train-portfolio-002-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-017-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-017-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-002-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-018-normal,训练内同题同答的后续行,fam-train-portfolio-002-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-018-condition_shift,训练内同题同答的后续行,fam-train-portfolio-002-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-018-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-018-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-002-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-019-normal,训练内同题同答的后续行,fam-train-portfolio-005-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-019-condition_shift,训练内同题同答的后续行,fam-train-portfolio-005-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-019-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-019-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-005-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-020-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-021-normal,训练内同题同答的后续行,fam-train-portfolio-004-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-021-condition_shift,训练内同题同答的后续行,fam-train-portfolio-004-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-021-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-021-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-004-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-022-normal,训练内同题同答的后续行,fam-train-portfolio-009-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-022-condition_shift,训练内同题同答的后续行,fam-train-portfolio-009-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-022-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-022-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-009-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-023-normal,训练内同题同答的后续行,fam-train-portfolio-000-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-023-condition_shift,训练内同题同答的后续行,fam-train-portfolio-000-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-023-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-023-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-000-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-024-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-025-normal,训练内同题同答的后续行,fam-train-portfolio-011-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-025-condition_shift,训练内同题同答的后续行,fam-train-portfolio-011-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-025-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-025-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-011-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-026-normal,训练内同题同答的后续行,fam-train-portfolio-000-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-026-condition_shift,训练内同题同答的后续行,fam-train-portfolio-000-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-026-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-026-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-000-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-027-normal,训练内同题同答的后续行,fam-train-portfolio-002-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-027-condition_shift,训练内同题同答的后续行,fam-train-portfolio-002-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-027-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-027-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-002-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-028-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-029-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-030-normal,训练内同题同答的后续行,fam-train-portfolio-012-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-030-condition_shift,训练内同题同答的后续行,fam-train-portfolio-012-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-030-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-030-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-012-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-031-normal,训练内同题同答的后续行,fam-train-portfolio-007-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-031-condition_shift,训练内同题同答的后续行,fam-train-portfolio-007-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-031-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-031-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-007-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-032-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-033-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-034-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-035-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-036-normal,训练内同题同答的后续行,fam-train-portfolio-020-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-036-condition_shift,训练内同题同答的后续行,fam-train-portfolio-020-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-036-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-036-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-020-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-037-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-038-normal,训练内同题同答的后续行,fam-train-portfolio-028-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-038-condition_shift,训练内同题同答的后续行,fam-train-portfolio-028-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-038-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-038-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-028-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-039-normal,训练内同题同答的后续行,fam-train-portfolio-008-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-039-condition_shift,训练内同题同答的后续行,fam-train-portfolio-008-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-039-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-039-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-008-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-040-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-041-normal,训练内同题同答的后续行,fam-train-portfolio-006-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-041-condition_shift,训练内同题同答的后续行,fam-train-portfolio-006-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-041-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-041-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-006-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-042-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-043-normal,训练内同题同答的后续行,fam-train-portfolio-005-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-043-condition_shift,训练内同题同答的后续行,fam-train-portfolio-005-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-043-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-043-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-005-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-044-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-045-normal,训练内同题同答的后续行,fam-train-portfolio-005-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-045-condition_shift,训练内同题同答的后续行,fam-train-portfolio-005-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-045-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-045-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-005-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-046-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-047-normal,训练内同题同答的后续行,fam-train-portfolio-034-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-047-condition_shift,训练内同题同答的后续行,fam-train-portfolio-034-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-047-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-047-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-034-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-048-normal,训练内同题同答的后续行,fam-train-portfolio-013-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-048-condition_shift,训练内同题同答的后续行,fam-train-portfolio-013-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-048-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-048-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-013-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-049-normal,训练内同题同答的后续行,fam-train-portfolio-044-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-049-condition_shift,训练内同题同答的后续行,fam-train-portfolio-044-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-049-missing_info,训练内同题同答的后续行,fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-049-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-044-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-050-normal,训练内同题同答的后续行,fam-train-portfolio-028-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-050-condition_shift,训练内同题同答的后续行,fam-train-portfolio-028-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-050-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-050-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-028-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-051-normal,训练内同题同答的后续行,fam-train-portfolio-024-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-051-condition_shift,训练内同题同答的后续行,fam-train-portfolio-024-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-051-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-051-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-024-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-052-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-053-normal,训练内同题同答的后续行,fam-train-portfolio-034-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-053-condition_shift,训练内同题同答的后续行,fam-train-portfolio-034-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-053-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-053-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-034-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-054-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-055-missing_info,训练内同题同答的后续行,fam-train-portfolio-004-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-056-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-057-normal,训练内同题同答的后续行,fam-train-portfolio-029-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-057-condition_shift,训练内同题同答的后续行,fam-train-portfolio-029-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-057-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-057-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-029-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-058-missing_info,训练内同题同答的后续行,fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-059-normal,训练内同题同答的后续行,fam-train-portfolio-005-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-059-condition_shift,训练内同题同答的后续行,fam-train-portfolio-005-condition_shift,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-059-missing_info,训练内同题同答的后续行,fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,portfolio,fam-train-portfolio-059-wrong_claim,训练内同题同答的后续行,fam-train-portfolio-005-wrong_claim,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-000-condition_shift,训练内同题同答的后续行,fam-train-documents-000-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-001-condition_shift,训练内同题同答的后续行,fam-train-documents-001-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-002-condition_shift,训练内同题同答的后续行,fam-train-documents-002-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-003-condition_shift,训练内同题同答的后续行,fam-train-documents-003-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-004-condition_shift,训练内同题同答的后续行,fam-train-documents-004-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-005-condition_shift,训练内同题同答的后续行,fam-train-documents-005-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-006-condition_shift,训练内同题同答的后续行,fam-train-documents-006-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-007-condition_shift,训练内同题同答的后续行,fam-train-documents-007-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-008-condition_shift,训练内同题同答的后续行,fam-train-documents-008-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-009-condition_shift,训练内同题同答的后续行,fam-train-documents-009-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-010-condition_shift,训练内同题同答的后续行,fam-train-documents-010-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-011-condition_shift,训练内同题同答的后续行,fam-train-documents-011-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-012-condition_shift,训练内同题同答的后续行,fam-train-documents-012-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-013-condition_shift,训练内同题同答的后续行,fam-train-documents-013-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-014-condition_shift,训练内同题同答的后续行,fam-train-documents-014-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-015-condition_shift,训练内同题同答的后续行,fam-train-documents-015-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-016-condition_shift,训练内同题同答的后续行,fam-train-documents-016-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-017-condition_shift,训练内同题同答的后续行,fam-train-documents-017-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-018-condition_shift,训练内同题同答的后续行,fam-train-documents-018-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-019-condition_shift,训练内同题同答的后续行,fam-train-documents-019-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-020-condition_shift,训练内同题同答的后续行,fam-train-documents-020-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-021-condition_shift,训练内同题同答的后续行,fam-train-documents-021-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-022-condition_shift,训练内同题同答的后续行,fam-train-documents-022-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-023-condition_shift,训练内同题同答的后续行,fam-train-documents-023-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-024-condition_shift,训练内同题同答的后续行,fam-train-documents-024-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-025-condition_shift,训练内同题同答的后续行,fam-train-documents-025-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-026-condition_shift,训练内同题同答的后续行,fam-train-documents-026-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-027-condition_shift,训练内同题同答的后续行,fam-train-documents-027-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-028-condition_shift,训练内同题同答的后续行,fam-train-documents-028-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-029-condition_shift,训练内同题同答的后续行,fam-train-documents-029-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-030-condition_shift,训练内同题同答的后续行,fam-train-documents-030-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-031-condition_shift,训练内同题同答的后续行,fam-train-documents-031-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-032-condition_shift,训练内同题同答的后续行,fam-train-documents-032-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-033-condition_shift,训练内同题同答的后续行,fam-train-documents-033-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-034-condition_shift,训练内同题同答的后续行,fam-train-documents-034-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-035-condition_shift,训练内同题同答的后续行,fam-train-documents-035-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-036-condition_shift,训练内同题同答的后续行,fam-train-documents-036-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-037-condition_shift,训练内同题同答的后续行,fam-train-documents-037-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-038-condition_shift,训练内同题同答的后续行,fam-train-documents-038-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-039-condition_shift,训练内同题同答的后续行,fam-train-documents-039-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-040-condition_shift,训练内同题同答的后续行,fam-train-documents-040-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-041-condition_shift,训练内同题同答的后续行,fam-train-documents-041-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-042-condition_shift,训练内同题同答的后续行,fam-train-documents-042-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-043-condition_shift,训练内同题同答的后续行,fam-train-documents-043-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-044-condition_shift,训练内同题同答的后续行,fam-train-documents-044-normal,核对完整工具轨迹后再决定是否合并,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-000-normal,开发题与训练同题同答,fam-train-portfolio-034-normal | fam-train-portfolio-047-normal | fam-train-portfolio-053-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-001-condition_shift,开发题与训练同题同答,fam-train-portfolio-024-condition_shift | fam-train-portfolio-051-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-002-missing_info,开发题与训练同题同答,fam-train-portfolio-004-missing_info | fam-train-portfolio-010-missing_info | fam-train-portfolio-021-missing_info | fam-train-portfolio-024-missing_info | fam-train-portfolio-028-missing_info | fam-train-portfolio-035-missing_info | fam-train-portfolio-038-missing_info | fam-train-portfolio-042-missing_info | fam-train-portfolio-050-missing_info | fam-train-portfolio-051-missing_info | fam-train-portfolio-055-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-003-wrong_claim,开发题与训练同题同答,fam-train-portfolio-008-wrong_claim | fam-train-portfolio-039-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-004-normal,开发题与训练同题同答,fam-train-portfolio-004-normal | fam-train-portfolio-021-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-005-condition_shift,开发题与训练同题同答,fam-train-portfolio-010-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-006-missing_info,开发题与训练同题同答,fam-train-portfolio-000-missing_info | fam-train-portfolio-003-missing_info | fam-train-portfolio-006-missing_info | fam-train-portfolio-007-missing_info | fam-train-portfolio-008-missing_info | fam-train-portfolio-012-missing_info | fam-train-portfolio-013-missing_info | fam-train-portfolio-015-missing_info | fam-train-portfolio-023-missing_info | fam-train-portfolio-026-missing_info | fam-train-portfolio-030-missing_info | fam-train-portfolio-031-missing_info | fam-train-portfolio-032-missing_info | fam-train-portfolio-039-missing_info | fam-train-portfolio-041-missing_info | fam-train-portfolio-044-missing_info | fam-train-portfolio-048-missing_info | fam-train-portfolio-049-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-008-normal,开发题与训练同题同答,fam-train-portfolio-054-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-010-missing_info,开发题与训练同题同答,fam-train-portfolio-004-missing_info | fam-train-portfolio-010-missing_info | fam-train-portfolio-021-missing_info | fam-train-portfolio-024-missing_info | fam-train-portfolio-028-missing_info | fam-train-portfolio-035-missing_info | fam-train-portfolio-038-missing_info | fam-train-portfolio-042-missing_info | fam-train-portfolio-050-missing_info | fam-train-portfolio-051-missing_info | fam-train-portfolio-055-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-011-wrong_claim,开发题与训练同题同答,fam-train-portfolio-033-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-013-condition_shift,开发题与训练同题同答,fam-train-portfolio-000-condition_shift | fam-train-portfolio-023-condition_shift | fam-train-portfolio-026-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-014-missing_info,开发题与训练同题同答,fam-train-portfolio-004-missing_info | fam-train-portfolio-010-missing_info | fam-train-portfolio-021-missing_info | fam-train-portfolio-024-missing_info | fam-train-portfolio-028-missing_info | fam-train-portfolio-035-missing_info | fam-train-portfolio-038-missing_info | fam-train-portfolio-042-missing_info | fam-train-portfolio-050-missing_info | fam-train-portfolio-051-missing_info | fam-train-portfolio-055-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-015-wrong_claim,开发题与训练同题同答,fam-train-portfolio-014-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-017-condition_shift,开发题与训练同题同答,fam-train-portfolio-028-condition_shift | fam-train-portfolio-038-condition_shift | fam-train-portfolio-050-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-018-missing_info,开发题与训练同题同答,fam-train-portfolio-000-missing_info | fam-train-portfolio-003-missing_info | fam-train-portfolio-006-missing_info | fam-train-portfolio-007-missing_info | fam-train-portfolio-008-missing_info | fam-train-portfolio-012-missing_info | fam-train-portfolio-013-missing_info | fam-train-portfolio-015-missing_info | fam-train-portfolio-023-missing_info | fam-train-portfolio-026-missing_info | fam-train-portfolio-030-missing_info | fam-train-portfolio-031-missing_info | fam-train-portfolio-032-missing_info | fam-train-portfolio-039-missing_info | fam-train-portfolio-041-missing_info | fam-train-portfolio-044-missing_info | fam-train-portfolio-048-missing_info | fam-train-portfolio-049-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-019-wrong_claim,开发题与训练同题同答,fam-train-portfolio-058-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-020-normal,开发题与训练同题同答,fam-train-portfolio-046-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-021-condition_shift,开发题与训练同题同答,fam-train-portfolio-040-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-022-missing_info,开发题与训练同题同答,fam-train-portfolio-001-missing_info | fam-train-portfolio-011-missing_info | fam-train-portfolio-016-missing_info | fam-train-portfolio-020-missing_info | fam-train-portfolio-025-missing_info | fam-train-portfolio-036-missing_info | fam-train-portfolio-040-missing_info | fam-train-portfolio-052-missing_info | fam-train-portfolio-054-missing_info | fam-train-portfolio-058-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-024-normal,开发题与训练同题同答,fam-train-portfolio-033-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-025-condition_shift,开发题与训练同题同答,fam-train-portfolio-024-condition_shift | fam-train-portfolio-051-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-026-missing_info,开发题与训练同题同答,fam-train-portfolio-002-missing_info | fam-train-portfolio-005-missing_info | fam-train-portfolio-009-missing_info | fam-train-portfolio-014-missing_info | fam-train-portfolio-017-missing_info | fam-train-portfolio-018-missing_info | fam-train-portfolio-019-missing_info | fam-train-portfolio-022-missing_info | fam-train-portfolio-027-missing_info | fam-train-portfolio-029-missing_info | fam-train-portfolio-033-missing_info | fam-train-portfolio-034-missing_info | fam-train-portfolio-037-missing_info | fam-train-portfolio-043-missing_info | fam-train-portfolio-045-missing_info | fam-train-portfolio-046-missing_info | fam-train-portfolio-047-missing_info | fam-train-portfolio-053-missing_info | fam-train-portfolio-056-missing_info | fam-train-portfolio-057-missing_info | fam-train-portfolio-059-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-027-wrong_claim,开发题与训练同题同答,fam-train-portfolio-055-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-029-condition_shift,开发题与训练同题同答,fam-train-portfolio-054-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-030-missing_info,开发题与训练同题同答,fam-train-portfolio-001-missing_info | fam-train-portfolio-011-missing_info | fam-train-portfolio-016-missing_info | fam-train-portfolio-020-missing_info | fam-train-portfolio-025-missing_info | fam-train-portfolio-036-missing_info | fam-train-portfolio-040-missing_info | fam-train-portfolio-052-missing_info | fam-train-portfolio-054-missing_info | fam-train-portfolio-058-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-032-normal,开发题与训练同题同答,fam-train-portfolio-010-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-033-condition_shift,开发题与训练同题同答,fam-train-portfolio-037-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-034-missing_info,开发题与训练同题同答,fam-train-portfolio-004-missing_info | fam-train-portfolio-010-missing_info | fam-train-portfolio-021-missing_info | fam-train-portfolio-024-missing_info | fam-train-portfolio-028-missing_info | fam-train-portfolio-035-missing_info | fam-train-portfolio-038-missing_info | fam-train-portfolio-042-missing_info | fam-train-portfolio-050-missing_info | fam-train-portfolio-051-missing_info | fam-train-portfolio-055-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-037-condition_shift,开发题与训练同题同答,fam-train-portfolio-056-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-038-missing_info,开发题与训练同题同答,fam-train-portfolio-001-missing_info | fam-train-portfolio-011-missing_info | fam-train-portfolio-016-missing_info | fam-train-portfolio-020-missing_info | fam-train-portfolio-025-missing_info | fam-train-portfolio-036-missing_info | fam-train-portfolio-040-missing_info | fam-train-portfolio-052-missing_info | fam-train-portfolio-054-missing_info | fam-train-portfolio-058-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-039-wrong_claim,开发题与训练同题同答,fam-train-portfolio-013-wrong_claim | fam-train-portfolio-048-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-040-normal,开发题与训练同题同答,fam-train-portfolio-054-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-041-condition_shift,开发题与训练同题同答,fam-train-portfolio-007-condition_shift | fam-train-portfolio-031-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-042-missing_info,开发题与训练同题同答,fam-train-portfolio-001-missing_info | fam-train-portfolio-011-missing_info | fam-train-portfolio-016-missing_info | fam-train-portfolio-020-missing_info | fam-train-portfolio-025-missing_info | fam-train-portfolio-036-missing_info | fam-train-portfolio-040-missing_info | fam-train-portfolio-052-missing_info | fam-train-portfolio-054-missing_info | fam-train-portfolio-058-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-043-wrong_claim,开发题与训练同题同答,fam-train-portfolio-013-wrong_claim | fam-train-portfolio-048-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-044-normal,开发题与训练同题同答,fam-train-portfolio-034-normal | fam-train-portfolio-047-normal | fam-train-portfolio-053-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-045-condition_shift,开发题与训练同题同答,fam-train-portfolio-011-condition_shift | fam-train-portfolio-016-condition_shift | fam-train-portfolio-025-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-046-missing_info,开发题与训练同题同答,fam-train-portfolio-001-missing_info | fam-train-portfolio-011-missing_info | fam-train-portfolio-016-missing_info | fam-train-portfolio-020-missing_info | fam-train-portfolio-025-missing_info | fam-train-portfolio-036-missing_info | fam-train-portfolio-040-missing_info | fam-train-portfolio-052-missing_info | fam-train-portfolio-054-missing_info | fam-train-portfolio-058-missing_info,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-047-wrong_claim,开发题与训练同题同答,fam-train-portfolio-028-wrong_claim | fam-train-portfolio-038-wrong_claim | fam-train-portfolio-050-wrong_claim,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-048-normal,开发题与训练同题同答,fam-train-portfolio-010-normal,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,dev,portfolio,fam-dev-portfolio-049-condition_shift,开发题与训练同题同答,fam-train-portfolio-033-condition_shift,保留历史结果，重新构建独立开发组,
+2026-12-22-grounded-v1,train,documents,fam-train-documents-000-normal,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-000-condition_shift,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-000-wrong_claim,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-001-normal,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-001-condition_shift,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-001-wrong_claim,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-002-normal,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-002-condition_shift,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-002-wrong_claim,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-003-normal,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-003-condition_shift,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-003-wrong_claim,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-004-normal,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-004-condition_shift,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-004-wrong_claim,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-005-normal,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-005-condition_shift,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-005-wrong_claim,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-006-normal,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-006-condition_shift,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-006-wrong_claim,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-007-normal,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-007-condition_shift,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-007-wrong_claim,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-008-normal,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-008-condition_shift,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-008-wrong_claim,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-009-normal,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-009-condition_shift,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-009-wrong_claim,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-010-normal,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-010-condition_shift,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-010-wrong_claim,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-011-normal,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-011-condition_shift,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-011-wrong_claim,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-012-normal,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-012-condition_shift,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-012-wrong_claim,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-013-normal,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-013-condition_shift,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-013-wrong_claim,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-014-normal,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-014-condition_shift,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-014-wrong_claim,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-015-normal,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-015-condition_shift,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-015-wrong_claim,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-016-normal,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-016-condition_shift,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-016-wrong_claim,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-017-normal,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-017-condition_shift,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-017-wrong_claim,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-018-normal,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-018-condition_shift,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-018-wrong_claim,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-019-normal,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-019-condition_shift,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-019-wrong_claim,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-020-normal,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-020-condition_shift,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-020-wrong_claim,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-021-normal,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-021-condition_shift,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-021-wrong_claim,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-022-normal,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-022-condition_shift,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-022-wrong_claim,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-023-normal,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-023-condition_shift,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-023-wrong_claim,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-024-normal,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-024-condition_shift,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-024-wrong_claim,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-025-normal,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-025-condition_shift,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-025-wrong_claim,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-026-normal,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-026-condition_shift,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-026-wrong_claim,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-027-normal,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-027-condition_shift,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-027-wrong_claim,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-028-normal,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-028-condition_shift,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-028-wrong_claim,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-029-normal,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-029-condition_shift,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-029-wrong_claim,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-030-normal,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-030-condition_shift,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-030-wrong_claim,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-031-normal,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-031-condition_shift,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-031-wrong_claim,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-032-normal,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-032-condition_shift,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-032-wrong_claim,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-033-normal,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-033-condition_shift,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-033-wrong_claim,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-034-normal,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-034-condition_shift,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-034-wrong_claim,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-035-normal,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-035-condition_shift,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-035-wrong_claim,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-036-normal,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-036-condition_shift,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-036-wrong_claim,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-037-normal,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-037-condition_shift,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-037-wrong_claim,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-038-normal,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-038-condition_shift,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-038-wrong_claim,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-039-normal,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-039-condition_shift,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-039-wrong_claim,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-040-normal,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-040-condition_shift,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-040-wrong_claim,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-041-normal,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-041-condition_shift,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-041-wrong_claim,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-042-normal,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-042-condition_shift,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-042-wrong_claim,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-043-normal,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-043-condition_shift,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-043-wrong_claim,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-044-normal,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-044-condition_shift,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-22-grounded-v1,train,documents,fam-train-documents-044-wrong_claim,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-000-normal,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-000-condition_shift,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-000-wrong_claim,按交易日核对费率不符,510300 2024-01-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-001-normal,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-001-condition_shift,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-001-wrong_claim,按交易日核对费率不符,511010 2024-01-03,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-002-normal,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-002-condition_shift,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-002-wrong_claim,按交易日核对费率不符,510300 2024-01-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-003-normal,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-003-condition_shift,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-003-wrong_claim,按交易日核对费率不符,511010 2024-01-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-004-normal,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-004-condition_shift,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-004-wrong_claim,按交易日核对费率不符,510300 2024-01-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-005-normal,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-005-condition_shift,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-005-wrong_claim,按交易日核对费率不符,511010 2024-01-09,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-006-normal,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-006-condition_shift,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-006-wrong_claim,按交易日核对费率不符,510300 2024-01-10,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-007-normal,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-007-condition_shift,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-007-wrong_claim,按交易日核对费率不符,511010 2024-01-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-008-normal,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-008-condition_shift,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-008-wrong_claim,按交易日核对费率不符,510300 2024-01-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-009-normal,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-009-condition_shift,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-009-wrong_claim,按交易日核对费率不符,511010 2024-01-15,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-010-normal,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-010-condition_shift,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-010-wrong_claim,按交易日核对费率不符,510300 2024-01-16,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-011-normal,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-011-condition_shift,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-011-wrong_claim,按交易日核对费率不符,511010 2024-01-17,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-012-normal,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-012-condition_shift,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-012-wrong_claim,按交易日核对费率不符,510300 2024-01-18,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-013-normal,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-013-condition_shift,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-013-wrong_claim,按交易日核对费率不符,511010 2024-01-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-014-normal,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-014-condition_shift,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-014-wrong_claim,按交易日核对费率不符,510300 2024-01-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-015-normal,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-015-condition_shift,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-015-wrong_claim,按交易日核对费率不符,511010 2024-01-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-016-normal,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-016-condition_shift,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-016-wrong_claim,按交易日核对费率不符,510300 2024-01-24,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-017-normal,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-017-condition_shift,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-017-wrong_claim,按交易日核对费率不符,511010 2024-01-25,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-018-normal,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-018-condition_shift,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-018-wrong_claim,按交易日核对费率不符,510300 2024-01-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-019-normal,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-019-condition_shift,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-019-wrong_claim,按交易日核对费率不符,511010 2024-01-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-020-normal,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-020-condition_shift,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-020-wrong_claim,按交易日核对费率不符,510300 2024-01-30,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-021-normal,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-021-condition_shift,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-021-wrong_claim,按交易日核对费率不符,511010 2024-01-31,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-022-normal,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-022-condition_shift,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-022-wrong_claim,按交易日核对费率不符,510300 2024-02-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-023-normal,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-023-condition_shift,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-023-wrong_claim,按交易日核对费率不符,511010 2024-02-02,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-024-normal,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-024-condition_shift,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-024-wrong_claim,按交易日核对费率不符,510300 2024-02-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-025-normal,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-025-condition_shift,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-025-wrong_claim,按交易日核对费率不符,511010 2024-02-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-026-normal,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-026-condition_shift,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-026-wrong_claim,按交易日核对费率不符,510300 2024-02-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-027-normal,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-027-condition_shift,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-027-wrong_claim,按交易日核对费率不符,511010 2024-02-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-028-normal,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-028-condition_shift,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-028-wrong_claim,按交易日核对费率不符,510300 2024-02-19,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-029-normal,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-029-condition_shift,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-029-wrong_claim,按交易日核对费率不符,511010 2024-02-20,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-030-normal,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-030-condition_shift,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-030-wrong_claim,按交易日核对费率不符,510300 2024-02-21,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-031-normal,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-031-condition_shift,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-031-wrong_claim,按交易日核对费率不符,511010 2024-02-22,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-032-normal,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-032-condition_shift,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-032-wrong_claim,按交易日核对费率不符,510300 2024-02-23,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-033-normal,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-033-condition_shift,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-033-wrong_claim,按交易日核对费率不符,511010 2024-02-26,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-034-normal,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-034-condition_shift,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-034-wrong_claim,按交易日核对费率不符,510300 2024-02-27,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-035-normal,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-035-condition_shift,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-035-wrong_claim,按交易日核对费率不符,511010 2024-02-28,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-036-normal,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-036-condition_shift,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-036-wrong_claim,按交易日核对费率不符,510300 2024-02-29,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-037-normal,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-037-condition_shift,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-037-wrong_claim,按交易日核对费率不符,511010 2024-03-01,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-038-normal,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-038-condition_shift,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-038-wrong_claim,按交易日核对费率不符,510300 2024-03-04,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-039-normal,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-039-condition_shift,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-039-wrong_claim,按交易日核对费率不符,511010 2024-03-05,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-040-normal,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-040-condition_shift,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-040-wrong_claim,按交易日核对费率不符,510300 2024-03-06,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-041-normal,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-041-condition_shift,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-041-wrong_claim,按交易日核对费率不符,511010 2024-03-07,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-042-normal,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-042-condition_shift,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-042-wrong_claim,按交易日核对费率不符,510300 2024-03-08,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-043-normal,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-043-condition_shift,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-043-wrong_claim,按交易日核对费率不符,511010 2024-03-11,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (30, 10)，新费率自 2024-08-23 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-08-23/511010_20240823_G75G.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-044-normal,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-044-condition_shift,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,documents,fam-train-documents-044-wrong_claim,按交易日核对费率不符,510300 2024-03-12,"管理费/托管费（年基点）回执 (15, 5)，当日应为 (50, 10)，新费率自 2024-11-22 生效。末轮含回执费率=True",https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-000-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-000-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-000-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-001-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-001-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-001-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-002-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-002-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-002-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-003-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-003-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-003-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-004-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-004-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-004-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-005-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-005-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-005-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-006-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-006-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-006-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-007-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-007-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-007-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-008-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-008-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-008-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-009-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-009-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-009-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-010-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-010-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-010-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-011-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-011-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-011-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-012-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-012-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-012-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-013-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-013-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-013-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-014-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-014-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-014-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-015-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-015-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-015-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-016-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-016-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-016-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-017-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-017-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-017-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-018-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-018-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-018-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-019-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-019-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-019-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-020-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-020-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-020-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-021-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-021-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-021-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-022-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-022-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-022-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-023-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-023-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-023-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-024-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-024-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-024-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-025-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-025-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-025-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-026-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-026-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-026-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-027-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-027-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-027-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-028-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-028-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-028-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-029-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-029-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-029-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-030-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-030-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-030-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-031-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-031-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-031-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-032-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-032-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-032-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-033-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-033-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-033-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-034-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-034-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-034-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-035-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-035-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-035-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-036-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-036-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-036-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-037-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-037-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-037-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-038-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-038-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-038-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-039-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-039-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-039-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-040-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-040-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-040-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-041-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-041-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-041-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-042-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-042-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-042-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-043-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-043-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-043-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-044-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-044-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-044-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-045-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-045-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-045-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-046-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-046-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-046-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-047-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-047-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-047-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-048-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-048-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-048-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-049-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-049-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-049-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-050-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-050-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-050-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-051-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-051-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-051-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-052-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-052-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-052-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-053-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-053-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-053-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-054-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-054-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-054-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-055-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-055-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-055-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-056-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-056-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-056-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-057-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-057-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-057-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-058-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-058-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-058-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-059-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-059-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-059-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-060-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-060-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-060-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-061-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-061-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-061-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-062-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-062-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-062-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-063-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-063-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-063-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-064-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-064-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-064-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-065-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-065-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-065-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-066-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-066-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-066-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-067-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-067-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-067-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-068-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-068-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-068-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-069-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-069-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-069-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-070-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-070-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-070-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-071-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-071-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-071-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-072-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-072-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-072-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-073-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-073-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-073-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-074-normal,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-074-condition_shift,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,cash,v2-fam-train-cash-074-wrong_claim,调用名称未在本条 tools 声明,calculate_cash_gap,本条声明 compute_cash_gap_fen。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-000-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-000-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-000-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-001-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-001-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-001-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-002-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-002-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-002-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-003-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-003-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-003-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-004-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-004-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-004-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-004-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-005-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-005-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-005-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-006-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-006-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-006-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-007-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-007-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-007-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-008-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-008-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-008-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-009-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-009-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-009-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-010-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-010-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-010-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-011-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-011-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-011-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-009-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-011-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-012-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-012-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-012-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-013-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-013-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-013-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-013-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-014-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-014-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-014-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-015-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-015-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-015-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-016-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-016-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-016-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-017-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-017-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-017-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-008-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-017-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-018-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-018-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-018-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-019-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-019-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-019-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-020-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-020-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-020-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-021-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-021-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-021-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-022-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-022-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-022-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-023-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-023-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-023-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-002-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-023-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-024-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-024-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-024-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-025-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-025-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-025-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-016-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-025-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-026-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-026-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-026-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-027-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-027-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-027-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-028-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-028-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-028-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-029-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-029-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-029-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-030-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-030-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-030-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-005-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-030-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-031-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-031-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-031-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-032-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-032-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-032-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-033-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-033-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-033-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-020-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-033-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-034-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-034-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-034-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-035-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-035-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-035-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-014-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-035-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-036-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-036-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-036-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-007-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-036-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-037-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-037-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-037-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-038-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-038-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-038-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-001-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-038-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-039-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-039-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-039-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-040-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-040-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-040-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-041-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-041-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-041-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-024-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-041-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-042-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-042-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-042-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-037-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-042-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-043-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-043-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-043-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-032-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-043-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-044-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-044-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-044-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-045-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-045-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-045-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-027-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-045-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-046-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-046-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-046-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-047-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-047-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-047-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-020-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-047-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-048-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-048-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-048-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-026-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-048-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-049-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-049-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-049-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-049-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-050-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-050-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-050-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-051-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-051-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-051-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-052-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-052-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-052-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-053-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-053-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-053-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-054-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-054-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-054-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-052-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-054-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-055-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-055-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-055-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-012-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-055-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-056-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-056-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-056-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-034-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-056-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-057-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-057-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-057-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-040-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-057-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-058-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-058-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-058-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-000-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-058-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-059-normal,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-059-condition_shift,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-059-missing_info,训练内同题同答的后续行,v2-fam-train-portfolio-019-missing_info,核对完整工具轨迹后再决定是否合并,
+2026-12-23-v2-leakfree,train,portfolio,v2-fam-train-portfolio-059-wrong_claim,调用名称未在本条 tools 声明,review_portfolio_constraints,本条声明 verify_portfolio_constraints。统一函数名、参数和回执后重放,

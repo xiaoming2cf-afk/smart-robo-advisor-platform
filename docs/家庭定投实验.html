@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>家庭定投实验 · 曜金智投</title>
+<style>
+:root{color-scheme:light;--bg:#f6f4ef;--paper:#fff;--ink:#0f141f;--ink2:#4b5568;--muted:#646b78;--line:#dcdde0;--gold:#785a1e;--sand:#efece5;--gain:#057655;--loss:#bc2945;--focus:#77530a;--track:#e7e5e0;--num:Consolas,"Courier New",monospace;--serif:Georgia,"Noto Serif SC","Songti SC","STSong","SimSun",serif}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#07090e;--paper:#0d111a;--ink:#f4f6fa;--ink2:#c6cdd9;--muted:#a3adc0;--line:#283043;--gold:#e2bd77;--sand:#182032;--gain:#42d5a9;--loss:#ff879b;--focus:#f0d593;--track:#273045}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+main,header{margin:auto;width:min(1136px,94%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);gap:14px}
+header b{font:600 24px/1.1 Georgia,serif;letter-spacing:-.5px}
+header span{font-size:13px;margin-left:12px;color:var(--gold);font-weight:600;letter-spacing:.12em}
+button,select,input{font:inherit;color:inherit;accent-color:var(--gold);cursor:pointer}
+button,select{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 13px}
+button:hover{background:var(--sand);border-color:var(--gold)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:32px 0 23px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(26px,3.05vw,38px)/1.4 var(--serif);letter-spacing:-.02em}
+h2{font-size:18px;line-height:1.55}
+h3{font-size:15px}
+p{color:var(--ink2);text-wrap:pretty}
+.top p{margin-top:6px}
+.small,small,footer{color:var(--muted);font-size:13px}
+.row,.presets{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.presets button,header button{font-size:14px}
+.layout{display:grid;grid-template-columns:315px minmax(0,1fr);align-items:start;gap:20px}
+section,aside{border:1px solid var(--line);border-radius:16px;background:var(--paper);min-width:0}
+aside{padding:22px 24px} 
+.space{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+label{display:block;color:var(--ink2);font-size:14px}
+label output{font:600 16px/1.4 var(--num);color:var(--ink)}
+input[type=range]{margin:5px 0 0;padding:0;width:100%;display:block;height:21px}
+fieldset{padding:0;margin:19px 0 0;border:0;display:grid;gap:12px;min-width:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{display:block;width:100%;margin:5px 0 0;font:600 15px/1.5 "Microsoft YaHei UI",system-ui;padding:8px;background:var(--paper);color:var(--ink)}
+hr{margin:19px 0;border:0;border-top:1px solid var(--line)}
+.accent{color:var(--gold)}
+.good{color:var(--gain)}
+.bad{color:var(--loss)}
+.board{padding:24px 26px 22px}
+#rule{border:0;background:var(--sand);font-size:13px;color:var(--gold);border-radius:5px;padding:3px 9px;font-weight:600}
+.totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 0 12px}
+.totals span{color:var(--ink2);font-size:14px;display:block}
+.totals b{font:600 clamp(24px,2.45vw,34px)/1.45 var(--num);letter-spacing:-1px}
+#explain{font-size:15px;min-height:3.3em}
+.flow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:13px 0}
+.adjust{margin-top:21px;padding:14px 17px;background:var(--sand);border-radius:10px}
+.adjust p{margin-top:3px;font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:9px}
+th,td{padding:9px 3px;text-align:right;border-bottom:1px solid var(--line);font:15px/1.4 var(--num)}
+th{font:400 13px/1.6 "Microsoft YaHei UI",sans-serif;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;font:inherit;font-size:14px}
+tr:last-child td{border-bottom:0}
+[aria-current=true]{background:var(--sand)}
+.day{font:14px var(--num);display:inline-block;min-width:42px;color:var(--muted)}
+.barcell{width:32%;position:relative}
+.scale{height:9px;position:relative;display:block;background:var(--track);border-radius:1px}
+.scale:after{content:"";position:absolute;left:50%;width:1px;height:15px;background:var(--muted);top:-3px}
+.bar{position:absolute;height:100%;top:0}
+.pos{left:50%;background:var(--gain)}
+.neg{right:50%;background:var(--loss)}
+.compare{margin-top:20px;padding:24px}
+.compare p{font-size:14px;margin-top:3px}
+.compare td{padding:6px}
+.compare td:first-child{width:24%}
+.compare button{padding:6px 9px;text-align:left;font-weight:500}
+.compare button[aria-pressed=false]{border-color:transparent;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+details{margin:16px 2px 0;border-bottom:1px solid var(--line);padding:7px 0 15px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0;font-size:14px}
+footer{padding:16px 0 36px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--gold);text-underline-offset:3px}
+@media(max-width:920px){.layout{grid-template-columns:275px minmax(0,1fr);gap:14px}.board,aside,.compare{padding:18px}.barcell{width:20%}.top{margin:20px 0;gap:13px}.totals b{font-size:23px}.totals span{font-size:13px}}
+@media(max-width:760px){body{font-size:14px}.layout{display:flex;flex-direction:column;gap:12px}.layout>*{width:100%}.board{order:-1}.compare{margin-top:12px}.barcell{width:26%}.top{margin:17px 0}main,header{width:94%}.presets{gap:6px}.presets button{padding:7px 10px}.totals{gap:6px}.totals b{font-size:clamp(16px,5.5vw,26px)}.board,aside,.compare{padding:16px}.compare table{table-layout:fixed}.compare td,.compare th{padding:7px 2px;font-size:13px}.compare td:first-child,.compare th:first-child{width:29%}.compare button{padding:6px 3px;font-size:13px}.compare .extra{display:none}.compare td{overflow-wrap:anywhere}.row{gap:4px}header button{padding:6px 10px}h2{font-size:16px}header b{font-size:21px}header span{letter-spacing:0;margin-left:6px}.adjust{margin-top:15px}.day{min-width:36px}.space{gap:6px}.totals span{font-size:12px}#explain{font-size:14px}.compare th{font-size:12px}}
+@media(max-width:410px){.barcell{display:none}.totals b{font-size:clamp(16px,4.8vw,20px)}.board,.compare{padding:13px}th,td{font-size:13px}header span{font-size:12px}.compare td:first-child,.compare th:first-child{width:25%}h1{font-size:23px}.presets{display:grid;grid-template-columns:1fr 1fr;width:100%}header{gap:4px}}
+@media(pointer:coarse){button,select{min-height:44px}input[type=range]{height:36px}}
+@media print{header button,.presets,input[type=range],footer a{display:none}body{background:white;color:black}.layout{grid-template-columns:30% 68%}section,aside{break-inside:avoid}main,header{width:100%}.top{margin:12px 0}.compare{break-inside:avoid}.board,aside{padding:12px}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<div><b>Aurelia</b><span>曜金智投</span></div>
+<div class="row"><button id="theme" type="button">深色</button><button id="print" type="button">打印</button></div>
+</header>
+<main>
+<div class="top">
+<div><h1>学费要交了，定投怎么安排？</h1>
+<p>用同一个家庭回放六种做法。模拟期 30 天，金额为人民币元。</p></div>
+<div class="presets" aria-label="情景预设">
+<button data-preset="0" aria-pressed="true">按时到账</button><button data-preset="1" aria-pressed="false">迟到两天</button>
+<button data-preset="2" aria-pressed="false">临时支出</button><button data-preset="3" aria-pressed="false">月底补投</button>
+</div></div>
+<div class="layout">
+<aside>
+<div class="space"><h2>家庭收支</h2><span class="small">1 日做计划</span></div>
+<fieldset>
+<label><span class="space">活期余额<output for="cash"></output></span><input type="range" id="cash" min="30000" max="180000" step="5000" value="80000"></label>
+<label><span class="space">每月定投计划<output for="plan"></output></span><input type="range" id="plan" min="0" max="40000" step="1000" value="20000"></label>
+<label><span class="space">学费<output for="tuition"></output></span><input type="range" id="tuition" min="0" max="150000" step="5000" value="90000"></label>
+<div class="split">
+<label>学费付款日<select id="due"></select></label>
+<label>预计到账日<select id="eta"></select></label>
+</div>
+<p class="small">活期中保留 30,000 元备用金。预计有 60,000 元转入，26 日付房租 10,000 元。</p>
+</fieldset>
+<hr>
+<div class="space"><h2>实际发生</h2><span class="small">事前未知</span></div>
+<fieldset>
+<label>实际到账日<select id="arrival"></select></label>
+<label><span class="space">23 日临时支出<output for="shock"></output></span><input type="range" id="shock" min="0" max="40000" step="1000" value="0"></label>
+</fieldset>
+</aside>
+<section class="board" aria-label="所选规则的现金回放">
+<div class="space"><h2>这笔钱怎样安排</h2><span id="rule"></span></div>
+<div aria-live="polite">
+<div class="totals">
+<div><span>1 日先投</span><b id="now"></b></div><div><span id="second">到账后再投</span><b id="later"></b></div><div><span>最大付款缺口</span><b id="gap"></b></div>
+</div>
+<p id="explain"></p>
+</div>
+<hr>
+<div class="space"><h3>逐笔收支</h3><span class="small" id="opening"></span></div>
+<table id="timeline">
+<thead><tr><th>日期与事项</th><th>变动</th><th class="barcell" style="text-align:center">欠付 ← 0 → 结余</th><th>可用余量</th></tr></thead>
+<tbody></tbody>
+</table>
+<div class="adjust"><h3 id="finding"></h3><p id="detail"></p></div>
+</section>
+</div>
+<section class="compare">
+<h2>换一种规则，会发生什么？</h2>
+<p>点击规则查看上方流水。新增缺口等于该规则的最大缺口减去暂停时的最大缺口。</p>
+<table id="compare"><thead><tr><th>规则</th><th class="extra">1 日投入</th><th>全月投入</th><th class="extra">比月底早</th><th>最大缺口</th><th>新增缺口</th><th class="extra">月末余量</th></tr></thead>
+<tbody></tbody></table>
+</section>
+<details><summary>计算规则和可用信息</summary>
+<p>1 日已知活期、备用金、学费、房租与预计转入。当天的付款先于当天的入账。已扣掉的定投本月不能赎回。可用余量扣除了备用金，负值是尚未付清的金额。后续来款先弥补欠付，月末为正也保留此前的逾期记录。</p>
+<p>全月暂停作为参照。按原计划在 1 日扣款，上限是扣除备用金后的活期。按预计日期把预计来款排入现金日历，按全月最低余量约束 1 日投入，之后不改动。</p>
+<p>到账复核先扣除全部已知账单。1 日只投剩余部分，累计不超过月计划。来款实际到账时，若此前从未欠付，再用当时可用余额扣除剩余已知账单，只补仍有余力的部分。已经欠付的情形暂停本月补投。多留一万的规则在两次决策时各自要求预留同一笔 10,000 元机动金，不重复扣款。</p>
+<p>月末复核等到 30 日所有款项处理后才决定。若月内曾欠付则不投，否则在月计划与余量之间取较小值。“比月底早”按每笔投入金额加权，表示每元平均比 30 日早投入多少天，不含任何收益假设。</p>
+<p>23 日的临时支出直到发生时才可见。此页只模拟资金时点，未计市场涨跌、利息、赎回、信用额度或交易费用。所有数据均为构造案例。未连接任何账户。</p></details>
+<footer><span>曜金智投 · 家庭现金流研究</span><div class="row"><a href="./智能投顾研习手册.md">打开研习手册</a>　<a href="../evaluation/定投情景明细.csv" download>480 组回放明细</a></div></footer>
+</main>
+<script id="engine">
+// All inputs and outputs are whole CNY. The reference in evaluation/payday_lab.py walks each day.
+function simulate(c) {
+  const bills = [{day:c.due,v:c.tuition,label:"缴学费"}, {day:26,v:c.rent,label:"付房租"}]
+    .filter(b=>b.v>0).sort((a,b)=>a.day-b.day);
+  const total = bills.reduce((s,b)=>s+b.v,0);
+  const before = bills.reduce((s,b)=>s+(b.day<=c.eta?b.v:0),0);
+  const clamp = (max,v)=>Math.max(0,Math.min(max,v));
+  const forecast = clamp(c.plan,Math.min(c.free-before,c.free+c.incoming-total));
+  const firstPass = [0,clamp(c.plan,c.free),forecast,clamp(c.plan,c.free-total),clamp(c.plan,c.free-total-10000),0];
+  const events = bills.map(b=>({day:b.day,v:-b.v,label:b.label}));
+  if(c.shock) events.push({day:23,v:-c.shock,label:"临时支出"});
+  if(c.arrival && c.incoming) events.push({day:c.arrival,v:c.incoming,label:"确认入账"});
+  events.sort((a,b)=>a.day-b.day||(a.v>0)-(b.v>0));
+  return firstPass.map((now,i)=>{
+    let end=c.free-now,first=0,gap=0,later=0;
+    const log=[{day:1,label:"月初投入",change:-now,balance:end,investment:true}];
+    for(const e of events){
+      end+=e.v;
+      if(end<0){if(!first) first=e.day;gap=Math.max(gap,-end)}
+      log.push({day:e.day,label:e.label,change:e.v,balance:end});
+      if(e.v>0 && (i===3 || i===4) && !first) {
+        const rest=bills.reduce((s,b)=>s+(b.day>e.day?b.v:0),0);
+        later=clamp(c.plan-now,end-rest-(i===4?10000:0));
+        if(later){end-=later;log.push({day:e.day,label:"复核后投入",change:-later,balance:end,investment:true})}
+      }
+    }
+    if(i===5){
+      later=first?0:clamp(c.plan,end);
+      end-=later;
+      log.push({day:30,label:"月末复核",change:-later,balance:end,investment:true});
+    }
+    const exposure=log.reduce((s,e)=>s+(e.investment?-e.change*(30-e.day):0),0);
+    return {now,later,first,gap,end,log,exposure};
+  });
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("zh-CN");
+const rules=["全月暂停","按原计划","按预计日期","到账复核","复核并多留一万","月末复核"];
+const defaults={cash:80000,tuition:90000,due:20,eta:19,arrival:19,plan:20000,shock:0};
+const changes=[{},{arrival:21},{shock:15000},{cash:60000,tuition:20000,arrival:27}];
+let selected=3;
+const fields=Object.keys(defaults);
+for (let k of ["due","eta","arrival"]) {
+  if(k==="arrival") $(k).add(new Option("月内未到账",0));
+  for(let d=2;d<=30;d++) $(k).add(new Option(d+" 日",d));
+}
+const fmt=(n,cls="")=>'<td class="'+cls+(n<0?" bad":"")+'">'+money(n)+'</td>';
+function readInputs() {
+  const values=Object.fromEntries(fields.map(k=>[k,Number($(k).value)]));
+  return {...values,free:values.cash-30000,incoming:60000,rent:10000};
+}
+function update(){
+  const c=readInputs();
+  document.querySelectorAll("output").forEach(el=>el.textContent=money(c[el.getAttribute("for")]));
+  document.querySelectorAll("[data-preset]").forEach((el,i)=>{
+    const vals={...defaults,...changes[i]};
+    el.setAttribute("aria-pressed",fields.every(k=>c[k]===vals[k]));
+  });
+  const results=simulate(c), r=results[selected], base=results[0].gap, extra=r.gap-base;
+  $("rule").textContent=rules[selected];
+  $("second").textContent=selected===5?"30 日再投":"到账后再投";
+  $("now").textContent=money(r.now);
+  $("later").textContent=money(r.later);
+  $("gap").textContent=money(r.gap);
+  $("gap").className=r.gap?"bad":"good";
+  $("opening").textContent="扣除备用金后，起始可用 "+money(c.free)+" 元";
+  const rest=c.plan-r.now-r.later;
+  let reason;
+  if(!c.plan) reason="本月计划金额为零。";
+  else if(selected===0) reason="暂停后，全月都不扣定投资金。";
+  else if(selected===1) reason="月初只核对备用金和现有余额，按计划一次扣款。";
+  else if(selected===2) reason="月初按 "+c.eta+" 日能收到 60,000 元来安排投入，实际到账后不补投。";
+  else if(selected===5) reason=r.first?"曾在 "+r.first+" 日欠付，30 日复核后不再补投。":"30 日核对全月实收实付后，在结余与原计划中取较小值。";
+  else if(r.now===c.plan) reason="月初留足已知账单所需资金后，仍可一次投足计划。";
+  else if(r.later>0) reason=c.arrival+" 日确认来款，留足余下的已知账单"+(selected===4?"和机动金":"")+"后，补投 "+money(r.later)+" 元。";
+  else if(!c.arrival) reason="预期的 60,000 元月内未到账，本月不补投。";
+  else if(r.first && r.first<=c.arrival) reason=r.first+" 日先有欠付，"+c.arrival+" 日来款先补账单，本月不再追加定投。";
+  else reason="来款到账后，扣除剩余账单"+(selected===4?"和机动金":"")+"，没有余钱补投。";
+  $("explain").textContent=reason+"全月投入 "+money(r.now+r.later)+" 元"+(rest?"，计划中有 "+money(rest)+" 元未投。":"。")+(r.now+r.later?"每元平均比月底早投 "+(r.exposure/(r.now+r.later)).toFixed(1)+" 天。":"");
+  const max=Math.max(1,...r.log.map(e=>Math.abs(e.balance)));
+  $("timeline").tBodies[0].innerHTML=r.log.map(e=>
+    '<tr><td><span class="day">'+e.day+' 日</span>'+e.label+'</td><td>'+(e.change>0?"+":"")+money(e.change)+
+    '</td><td class="barcell" aria-hidden="true"><span class="scale"><span class="bar '+(e.balance<0?"neg":"pos")+
+    '" style="width:'+50*Math.abs(e.balance)/max+'%"></span></span></td>'+fmt(e.balance)+'</tr>').join("");
+  $("finding").textContent=r.first ? r.first+" 日首次欠付"+(r.end>=0?"，月底已补齐":"，月末还欠 "+money(-r.end)+" 元") : "账单都能按时付清";
+  $("finding").className=r.first?"bad":"good";
+  $("detail").textContent=r.gap ?
+    (base?"全月暂停时，最大缺口为 "+money(base)+" 元。":"全月暂停可以按时付清。")+"当前做法新增 "+money(extra)+" 元缺口。"+
+       (r.end>=0?"月底的余钱不能改变先前的逾期。":"") :
+    "保留备用金后，月末还可用 "+money(r.end)+" 元。"+(results[1].gap?"若按原计划在 1 日扣款，最大缺口为 "+money(results[1].gap)+" 元。":"原定投计划也能按时付款。");
+  if(r.later && r.now+r.later<=c.free) {
+    const early=simulate({...c,plan:r.now+r.later})[1];
+    if(early.gap>r.gap) $("detail").textContent="把同样的 "+money(r.now+r.later)+" 元全部提前到 1 日投，最大缺口会增加 "+money(early.gap-r.gap)+" 元。两种安排的月末余量相同，都是 "+money(r.end)+" 元。";
+  }
+  const body=$("compare").tBodies[0];
+  if(!body.rows.length) {
+    for (let i=0;i<rules.length;i++) {
+      const row=body.insertRow(),b=document.createElement("button");
+      b.type="button";b.textContent=rules[i];row.insertCell().appendChild(b);
+      b.addEventListener("click",()=>{selected=i;update();$("rule").closest("section").scrollIntoView({block:"nearest"})});
+      for(let j=0;j<6;j++)row.insertCell();
+    }
+  }
+  results.forEach((v,i)=>{
+    const row=body.rows[i];
+    row.setAttribute("aria-current",i===selected);
+    row.querySelector("button").setAttribute("aria-pressed",i===selected);
+    [v.now,v.now+v.later,v.exposure,v.gap,v.gap-base,v.end].forEach((num,j)=>{
+      const cell=row.cells[j+1];cell.textContent=j===2?(v.now+v.later?(v.exposure/(v.now+v.later)).toFixed(1)+" 天":"—"):money(num);
+      cell.className=([0,2,5].includes(j)?"extra ":"")+((num<0||([3,4].includes(j)&&num>0))?"bad":"");
+    });
+  });
+}
+function preset(i) {
+  const v={...defaults,...changes[i]};
+  fields.forEach(k=>$(k).value=v[k]);update();
+}
+fields.forEach(k=>$(k).addEventListener("input",update));
+document.querySelectorAll("[data-preset]").forEach((el,i)=>el.addEventListener("click",()=>preset(i)));
+$("print").addEventListener("click",()=>window.print());
+$("theme").addEventListener("click",()=>{
+  const dark=document.documentElement.dataset.theme!=="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";$("theme").textContent=dark?"浅色":"深色";
+});
+preset(0);
+</script>
+</body>
+</html>

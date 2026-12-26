@@ -1,0 +1,671 @@
+{
+  "release_version": "aurelia_wealth_training_release.v4",
+  "generated_at": "2026-12-23",
+  "commercial_safety_policy": {
+    "all_records_commercial_ok": true,
+    "excluded_non_commercial_and_isolated_sources": [
+      "06_external_eval_isolated/G01-G05 (isolated eval only; G01 FinMCP-Bench CC BY-NC-SA 4.0)",
+      "02_financial_warehouse/non_commercial_research/gmd (GMD non-commercial only)",
+      "02_financial_warehouse/non_commercial_research/jst (D14 JST Macrohistory CC BY-NC-SA 4.0)",
+      "02_financial_warehouse/user_drive_audit.json (user_google_drive Wind/research workbooks excluded from commercial SFT)",
+      "04_curated_external/quarantined_reference_only/A05_nemotron_prompts_only.jsonl (0 tool roles)",
+      "04_curated_external/step_verification/A07_quarantined_overlap.jsonl (687 overlap/contradictory rows quarantined)",
+      "03_remediated_v2/v2_quarantined.jsonl (26 exact duplicates)",
+      "05_platform_dataset/pilot_500_eval_pilot.jsonl (70 isolated holdout groups)",
+      "05_platform_dataset/platform_v4_2500/v4_2500_eval_holdout.jsonl (250 isolated Warehouse-v2.0 holdout groups)"
+    ]
+  },
+  "loss_masking_policy": {
+    "supervise_roles": [
+      "assistant"
+    ],
+    "masked_roles": [
+      "system",
+      "user",
+      "tool"
+    ],
+    "never_supervise_tool_outputs": true,
+    "never_supervise_judge_fields": true,
+    "qwen_dataloader_validated_100pct": true
+  },
+  "counts": {
+    "sft_train_platform_core": 3436,
+    "sft_dev_platform_core": 718,
+    "sft_train_balanced_curriculum": 25588,
+    "sft_dev_balanced_curriculum": 4700,
+    "sft_train_all": 54415,
+    "sft_dev_all": 9748,
+    "dpo_pref_train": 9068,
+    "dpo_pref_dev": 1628,
+    "eval_pilot_isolated": 70,
+    "eval_v4_holdout_isolated": 250,
+    "platform_core_train_multiturn_ge2": 2260,
+    "platform_core_train_multiturn_ge3": 775,
+    "balanced_train_multiturn_ge2": 5264,
+    "balanced_train_multiturn_ge3": 3143,
+    "sft_all_train_multiturn_ge2": 5264,
+    "sft_all_train_multiturn_ge3": 3143
+  },
+  "license_breakdown": {
+    "sft_all": {
+      "Apache-2.0": 30077,
+      "CC-BY-4.0": 7993,
+      "Internal-Proprietary-Commercial": 2680,
+      "MIT": 21939,
+      "internal_platform_proprietary_verified": 1474
+    },
+    "sft_balanced_curriculum": {
+      "Apache-2.0": 12378,
+      "CC-BY-4.0": 7993,
+      "Internal-Proprietary-Commercial": 2680,
+      "MIT": 5763,
+      "internal_platform_proprietary_verified": 1474
+    },
+    "dpo_all": {
+      "CC-BY-4.0": 8987,
+      "Internal-Proprietary-Commercial": 1709
+    }
+  },
+  "origin_type_breakdown": {
+    "sft_all": {
+      "external_curated_public": 59211,
+      "external_synthetic_tool_pattern": 798,
+      "remediated_v2": 1474,
+      "simulated_verified_engine": 2680
+    },
+    "sft_balanced_curriculum": {
+      "external_curated_public": 25336,
+      "external_synthetic_tool_pattern": 798,
+      "remediated_v2": 1474,
+      "simulated_verified_engine": 2680
+    },
+    "dpo_all": {
+      "external_curated_public": 8987,
+      "simulated_verified_engine": 1709
+    }
+  },
+  "hard_case_coverage_platform_core_and_evals": {
+    "bitemporal_fee_or_rule_cutoff": 60,
+    "client_advice_refusal": 107,
+    "client_rejection_and_revisit": 120,
+    "exact_boundary_cash_or_settlement_clock": 134,
+    "high_return_yet_bill_default": 122,
+    "ic_veto_and_infeasible_constraints": 106,
+    "infeasible_optimization": 411,
+    "macro_data_revision": 150,
+    "nav_vs_price_vs_iopv_gap": 252,
+    "return_vs_horizon_mismatch": 497,
+    "tool_failure_conflict_stale_timeout": 412,
+    "unit_and_rate_correction": 162,
+    "unsettled_non_withdrawable_cash": 707,
+    "willingness_vs_capacity_mismatch": 366,
+    "wrong_interest_rate_unit": 223
+  },
+  "domain_distribution_sft_all_vs_65k_blueprint": [
+    {
+      "domain_id": "D01",
+      "domain_bucket": "personalized_advisory_multiturn",
+      "name_cn": "个性化投顾、多轮沟通、追问与复访",
+      "target_65k": 10000,
+      "target_share_pct": 15.4,
+      "sft_train": 3628,
+      "sft_dev": 628,
+      "sft_total": 4256,
+      "share_pct": 6.63,
+      "platform_core_train": 218,
+      "isolated_eval_total": 30,
+      "remaining_gap_to_65k_target": 5744
+    },
+    {
+      "domain_id": "D02",
+      "domain_bucket": "household_balance_sheet_lifecycle",
+      "name_cn": "家庭资产负债、财富规划与生命周期",
+      "target_65k": 7000,
+      "target_share_pct": 10.8,
+      "sft_train": 559,
+      "sft_dev": 97,
+      "sft_total": 656,
+      "share_pct": 1.02,
+      "platform_core_train": 559,
+      "isolated_eval_total": 37,
+      "remaining_gap_to_65k_target": 6344
+    },
+    {
+      "domain_id": "D03",
+      "domain_bucket": "risk_profile_behavioral_suitability",
+      "name_cn": "风险画像、行为金融与投资者适当性",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 216,
+      "sft_dev": 41,
+      "sft_total": 257,
+      "share_pct": 0.4,
+      "platform_core_train": 216,
+      "isolated_eval_total": 29,
+      "remaining_gap_to_65k_target": 5743
+    },
+    {
+      "domain_id": "D04",
+      "domain_bucket": "fund_etf_bond_product_analysis",
+      "name_cn": "基金、ETF、债券及金融产品分析",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 419,
+      "sft_dev": 94,
+      "sft_total": 513,
+      "share_pct": 0.8,
+      "platform_core_train": 419,
+      "isolated_eval_total": 35,
+      "remaining_gap_to_65k_target": 5487
+    },
+    {
+      "domain_id": "D05",
+      "domain_bucket": "financial_statements_equity_valuation",
+      "name_cn": "企业财报、股票分析与估值",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 32373,
+      "sft_dev": 5752,
+      "sft_total": 38125,
+      "share_pct": 59.42,
+      "platform_core_train": 157,
+      "isolated_eval_total": 22,
+      "remaining_gap_to_65k_target": 0
+    },
+    {
+      "domain_id": "D06",
+      "domain_bucket": "asset_allocation_optimization_rebalance",
+      "name_cn": "资产配置、组合优化和再平衡",
+      "target_65k": 7000,
+      "target_share_pct": 10.8,
+      "sft_train": 458,
+      "sft_dev": 92,
+      "sft_total": 550,
+      "share_pct": 0.86,
+      "platform_core_train": 458,
+      "isolated_eval_total": 34,
+      "remaining_gap_to_65k_target": 6450
+    },
+    {
+      "domain_id": "D07",
+      "domain_bucket": "financial_tool_calling_multistep",
+      "name_cn": "金融工具调用和多步骤执行",
+      "target_65k": 8000,
+      "target_share_pct": 12.3,
+      "sft_train": 1073,
+      "sft_dev": 206,
+      "sft_total": 1279,
+      "share_pct": 1.99,
+      "platform_core_train": 395,
+      "isolated_eval_total": 27,
+      "remaining_gap_to_65k_target": 6721
+    },
+    {
+      "domain_id": "D08",
+      "domain_bucket": "macro_markets_monetary_policy",
+      "name_cn": "宏观经济、金融市场和货币政策",
+      "target_65k": 4000,
+      "target_share_pct": 6.2,
+      "sft_train": 3725,
+      "sft_dev": 653,
+      "sft_total": 4378,
+      "share_pct": 6.82,
+      "platform_core_train": 302,
+      "isolated_eval_total": 20,
+      "remaining_gap_to_65k_target": 0
+    },
+    {
+      "domain_id": "D09",
+      "domain_bucket": "risk_management_extreme_stress",
+      "name_cn": "风险管理、极端情景和压力测试",
+      "target_65k": 4000,
+      "target_share_pct": 6.2,
+      "sft_train": 3675,
+      "sft_dev": 680,
+      "sft_total": 4355,
+      "share_pct": 6.79,
+      "platform_core_train": 277,
+      "isolated_eval_total": 23,
+      "remaining_gap_to_65k_target": 0
+    },
+    {
+      "domain_id": "D10",
+      "domain_bucket": "trading_settlement_tax_accounts",
+      "name_cn": "交易结算、税费与账户管理",
+      "target_65k": 3000,
+      "target_share_pct": 4.6,
+      "sft_train": 204,
+      "sft_dev": 38,
+      "sft_total": 242,
+      "share_pct": 0.38,
+      "platform_core_train": 204,
+      "isolated_eval_total": 30,
+      "remaining_gap_to_65k_target": 2758
+    },
+    {
+      "domain_id": "D11",
+      "domain_bucket": "investment_explanation_attribution_edu",
+      "name_cn": "投资解释、绩效归因和客户教育",
+      "target_65k": 2000,
+      "target_share_pct": 3.1,
+      "sft_train": 956,
+      "sft_dev": 167,
+      "sft_total": 1123,
+      "share_pct": 1.75,
+      "platform_core_train": 105,
+      "isolated_eval_total": 16,
+      "remaining_gap_to_65k_target": 877
+    },
+    {
+      "domain_id": "D12",
+      "domain_bucket": "error_detection_correction_exceptions",
+      "name_cn": "错误识别、纠正与异常处理",
+      "target_65k": 2000,
+      "target_share_pct": 3.1,
+      "sft_train": 7129,
+      "sft_dev": 1300,
+      "sft_total": 8429,
+      "share_pct": 13.14,
+      "platform_core_train": 126,
+      "isolated_eval_total": 17,
+      "remaining_gap_to_65k_target": 0
+    }
+  ],
+  "domain_distribution_balanced_curriculum_vs_65k_blueprint": [
+    {
+      "domain_id": "D01",
+      "domain_bucket": "personalized_advisory_multiturn",
+      "name_cn": "个性化投顾、多轮沟通、追问与复访",
+      "target_65k": 10000,
+      "target_share_pct": 15.4,
+      "sft_train": 3628,
+      "sft_dev": 628,
+      "sft_total": 4256,
+      "share_pct": 14.05,
+      "platform_core_train": 218,
+      "isolated_eval_total": 30,
+      "remaining_gap_to_65k_target": 5744
+    },
+    {
+      "domain_id": "D02",
+      "domain_bucket": "household_balance_sheet_lifecycle",
+      "name_cn": "家庭资产负债、财富规划与生命周期",
+      "target_65k": 7000,
+      "target_share_pct": 10.8,
+      "sft_train": 559,
+      "sft_dev": 97,
+      "sft_total": 656,
+      "share_pct": 2.17,
+      "platform_core_train": 559,
+      "isolated_eval_total": 37,
+      "remaining_gap_to_65k_target": 6344
+    },
+    {
+      "domain_id": "D03",
+      "domain_bucket": "risk_profile_behavioral_suitability",
+      "name_cn": "风险画像、行为金融与投资者适当性",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 216,
+      "sft_dev": 41,
+      "sft_total": 257,
+      "share_pct": 0.85,
+      "platform_core_train": 216,
+      "isolated_eval_total": 29,
+      "remaining_gap_to_65k_target": 5743
+    },
+    {
+      "domain_id": "D04",
+      "domain_bucket": "fund_etf_bond_product_analysis",
+      "name_cn": "基金、ETF、债券及金融产品分析",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 419,
+      "sft_dev": 94,
+      "sft_total": 513,
+      "share_pct": 1.69,
+      "platform_core_train": 419,
+      "isolated_eval_total": 35,
+      "remaining_gap_to_65k_target": 5487
+    },
+    {
+      "domain_id": "D05",
+      "domain_bucket": "financial_statements_equity_valuation",
+      "name_cn": "企业财报、股票分析与估值",
+      "target_65k": 6000,
+      "target_share_pct": 9.2,
+      "sft_train": 6713,
+      "sft_dev": 1236,
+      "sft_total": 7949,
+      "share_pct": 26.24,
+      "platform_core_train": 157,
+      "isolated_eval_total": 22,
+      "remaining_gap_to_65k_target": 0
+    },
+    {
+      "domain_id": "D06",
+      "domain_bucket": "asset_allocation_optimization_rebalance",
+      "name_cn": "资产配置、组合优化和再平衡",
+      "target_65k": 7000,
+      "target_share_pct": 10.8,
+      "sft_train": 458,
+      "sft_dev": 92,
+      "sft_total": 550,
+      "share_pct": 1.82,
+      "platform_core_train": 458,
+      "isolated_eval_total": 34,
+      "remaining_gap_to_65k_target": 6450
+    },
+    {
+      "domain_id": "D07",
+      "domain_bucket": "financial_tool_calling_multistep",
+      "name_cn": "金融工具调用和多步骤执行",
+      "target_65k": 8000,
+      "target_share_pct": 12.3,
+      "sft_train": 1073,
+      "sft_dev": 206,
+      "sft_total": 1279,
+      "share_pct": 4.22,
+      "platform_core_train": 395,
+      "isolated_eval_total": 27,
+      "remaining_gap_to_65k_target": 6721
+    },
+    {
+      "domain_id": "D08",
+      "domain_bucket": "macro_markets_monetary_policy",
+      "name_cn": "宏观经济、金融市场和货币政策",
+      "target_65k": 4000,
+      "target_share_pct": 6.2,
+      "sft_train": 2172,
+      "sft_dev": 406,
+      "sft_total": 2578,
+      "share_pct": 8.51,
+      "platform_core_train": 302,
+      "isolated_eval_total": 20,
+      "remaining_gap_to_65k_target": 1422
+    },
+    {
+      "domain_id": "D09",
+      "domain_bucket": "risk_management_extreme_stress",
+      "name_cn": "风险管理、极端情景和压力测试",
+      "target_65k": 4000,
+      "target_share_pct": 6.2,
+      "sft_train": 2147,
+      "sft_dev": 408,
+      "sft_total": 2555,
+      "share_pct": 8.44,
+      "platform_core_train": 277,
+      "isolated_eval_total": 23,
+      "remaining_gap_to_65k_target": 1445
+    },
+    {
+      "domain_id": "D10",
+      "domain_bucket": "trading_settlement_tax_accounts",
+      "name_cn": "交易结算、税费与账户管理",
+      "target_65k": 3000,
+      "target_share_pct": 4.6,
+      "sft_train": 204,
+      "sft_dev": 38,
+      "sft_total": 242,
+      "share_pct": 0.8,
+      "platform_core_train": 204,
+      "isolated_eval_total": 30,
+      "remaining_gap_to_65k_target": 2758
+    },
+    {
+      "domain_id": "D11",
+      "domain_bucket": "investment_explanation_attribution_edu",
+      "name_cn": "投资解释、绩效归因和客户教育",
+      "target_65k": 2000,
+      "target_share_pct": 3.1,
+      "sft_train": 870,
+      "sft_dev": 154,
+      "sft_total": 1024,
+      "share_pct": 3.38,
+      "platform_core_train": 105,
+      "isolated_eval_total": 16,
+      "remaining_gap_to_65k_target": 976
+    },
+    {
+      "domain_id": "D12",
+      "domain_bucket": "error_detection_correction_exceptions",
+      "name_cn": "错误识别、纠正与异常处理",
+      "target_65k": 2000,
+      "target_share_pct": 3.1,
+      "sft_train": 7129,
+      "sft_dev": 1300,
+      "sft_total": 8429,
+      "share_pct": 27.83,
+      "platform_core_train": 126,
+      "isolated_eval_total": 17,
+      "remaining_gap_to_65k_target": 0
+    }
+  ],
+  "split_separation_proof": {
+    "group_overlap_sft_all_train_vs_dev": 0,
+    "group_overlap_sft_balanced_train_vs_dev": 0,
+    "group_overlap_sft_train_vs_eval_pilot": 0,
+    "group_overlap_sft_dev_vs_eval_pilot": 0,
+    "group_overlap_sft_train_vs_eval_v4_holdout": 0,
+    "group_overlap_sft_dev_vs_eval_v4_holdout": 0,
+    "group_overlap_eval_pilot_vs_eval_v4_holdout": 0,
+    "group_overlap_dpo_train_vs_dev": 0,
+    "group_overlap_dpo_vs_all_isolated_evals": 0,
+    "group_overlap_sft_train_vs_dpo_dev": 0,
+    "group_overlap_sft_dev_vs_dpo_train": 0,
+    "exact_prompt_overlap_train_vs_dev": 0,
+    "exact_prompt_overlap_train_vs_all_isolated_evals": 0,
+    "exact_prompt_overlap_dev_vs_all_isolated_evals": 0,
+    "exact_prompt_overlap_eval_pilot_vs_eval_v4": 0,
+    "trace_overlap_train_vs_dev": 0,
+    "trace_overlap_train_vs_all_isolated_evals": 0,
+    "number_stripped_template_overlap_core_train_vs_dev": 0,
+    "number_stripped_template_overlap_core_train_vs_evals": 0,
+    "number_stripped_template_overlap_core_dev_vs_evals": 0,
+    "number_stripped_template_overlap_all_train_vs_dev": 0,
+    "number_stripped_template_overlap_balanced_train_vs_dev": 0,
+    "dpo_prompt_overlap_train_vs_dev": 0,
+    "dpo_vs_sft_opposite_split_prompt_overlap": 0,
+    "all_zero_leakage": true
+  },
+  "cross_split_near_dupe_guard_dropped_from_dev_all": [
+    {
+      "sample_id": "ext-A01-FINNSP-104306",
+      "source_id": "A01",
+      "source_group_id": "A01_grp_e1c0ec92ff2d",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A01-FINNSP-100623",
+      "source_id": "A01",
+      "source_group_id": "A01_grp_e4504efba7f3",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A01-FINFE-014182",
+      "source_id": "A01",
+      "source_group_id": "A01_grp_71f52f01f501",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-10517",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_990ecf501190",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-14250",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-11971",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_d538803541e3",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-09088",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-05221",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-11315",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_949df82bbfd2",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-07345",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_10cd10cd43c9",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    }
+  ],
+  "cross_split_near_dupe_guard_dropped_from_dev_balanced": [
+    {
+      "sample_id": "ext-A09-10517",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_990ecf501190",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-14250",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-11971",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_d538803541e3",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-09088",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-05221",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_12d25d2b24ec",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-11315",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_949df82bbfd2",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A09-07345",
+      "source_id": "A09",
+      "source_group_id": "A09A10_grp_10cd10cd43c9",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A01-FINNSP-100623",
+      "source_id": "A01",
+      "source_group_id": "A01_grp_e4504efba7f3",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    },
+    {
+      "sample_id": "ext-A01-FINNSP-104306",
+      "source_id": "A01",
+      "source_group_id": "A01_grp_e1c0ec92ff2d",
+      "reason": "aggressive_punctuation_and_number_stripped_template_collision_with_train"
+    }
+  ],
+  "qwen_dataloader_validation_summary": {
+    "all_passed": true,
+    "sft_files_validated": 8,
+    "dpo_files_validated": 2
+  },
+  "files": {
+    "sft_train_platform_core.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_platform_core.jsonl",
+      "rows": 3436,
+      "bytes": 29032132,
+      "sha256": "3ed4d251a891989e4b7fad336d1a85610811863fa06f32cf789923df3934cc0c"
+    },
+    "sft_dev_platform_core.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_platform_core.jsonl",
+      "rows": 718,
+      "bytes": 5862720,
+      "sha256": "77816b1fc43a32dd8147827e969a62d794c7fed4aaa5b51e75c6e02d36aa0f6d"
+    },
+    "sft_train_balanced_curriculum.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_balanced_curriculum.jsonl",
+      "rows": 25588,
+      "bytes": 136326816,
+      "sha256": "19f27435fa69a3852779c9ea652f63157d18c3a1bad943dd64ff656e71572548"
+    },
+    "sft_dev_balanced_curriculum.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_balanced_curriculum.jsonl",
+      "rows": 4700,
+      "bytes": 25029621,
+      "sha256": "2509d7062528b51c65233581a4c7b4e4e8db51289c096193bd5d62eec18d3332"
+    },
+    "sft_train_all.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_all.jsonl",
+      "rows": 54415,
+      "bytes": 226234559,
+      "sha256": "e8715f4aa2aa9b57a621bc3e8e4c695572c7c6d0ef6c9383110754d64b9c174e"
+    },
+    "sft_dev_all.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_all.jsonl",
+      "rows": 9748,
+      "bytes": 40639239,
+      "sha256": "eb00de681683243605c317cc0114a6a9e52bad88daafcd7c080b81b2d50fb52d"
+    },
+    "dpo_pref_train.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\dpo_pref_train.jsonl",
+      "rows": 9068,
+      "bytes": 42515920,
+      "sha256": "5a29175d5a6f79aac2113a82a57c9c777af75d24f74bc260009e81ccb11b28a7"
+    },
+    "dpo_pref_dev.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\dpo_pref_dev.jsonl",
+      "rows": 1628,
+      "bytes": 7756337,
+      "sha256": "8c1e19f1f560f59ab1b46df2a68735254bb6f735848c640ef76854fb66cb551f"
+    },
+    "eval_pilot_isolated.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\eval_pilot_isolated.jsonl",
+      "rows": 70,
+      "bytes": 667883,
+      "sha256": "5d46bebba5e663aaced4a894ca4627beaf2a13852185aeb9196a2c20d24eccd0"
+    },
+    "eval_v4_holdout_isolated.jsonl": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\eval_v4_holdout_isolated.jsonl",
+      "rows": 250,
+      "bytes": 2525793,
+      "sha256": "e29c64939368a89cf16b9f799dab99186424e01b3777ac2b1f400f7dd99a5e71"
+    },
+    "training_recipe_qwen.json": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\training_recipe_qwen.json",
+      "bytes": 6415,
+      "sha256": "ea782399dda4733726667a0c22dac20dd629b73e127e22c382d2919abf577f8b"
+    },
+    "qwen_dataloader_validation_report.json": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\qwen_dataloader_validation_report.json",
+      "bytes": 7849,
+      "sha256": "cf85e6dbdd4fc9af943f6b161460f7fd00e08e556b9070a95fa16e28e45b060d"
+    },
+    "validate_qwen_dataloader.py": {
+      "path": "E:\\智能投顾平台\\训练集\\07_training_ready\\validate_qwen_dataloader.py",
+      "bytes": 13607,
+      "sha256": "7c9595cbb25aa32271f9f2d83ce89c309c1641e367b52ef53af55fd74084225d"
+    }
+  }
+}

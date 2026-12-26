@@ -14,28 +14,27 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-DEFAULT_BASE_MODEL_DIR = Path(r"E:\曜金智投资料\模型\基础权重\Qwen3.5-4B")
-LOCKED_BASE_MODEL_ID = "Qwen/Qwen3.5-4B"
-LOCKED_BASE_REVISION = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+DATA_ROOT = Path(os.environ.get("AURELIA_DATA_ROOT", r"E:\曜金智投资料" if os.name == "nt" else str(Path.home() / "aurelia")))
+_RELEASE = json.loads((Path(__file__).resolve().parents[2] / "training/adapter_release.json").read_text(encoding="utf-8"))
+DEFAULT_BASE_MODEL_DIR = DATA_ROOT / _RELEASE["base"]["path"]
+LOCKED_BASE_MODEL_ID = _RELEASE["base"]["repo"]
+LOCKED_BASE_REVISION = _RELEASE["base"]["revision"]
 
 REGISTERED_ADAPTERS: Dict[str, Dict[str, Any]] = {
-    "qwen35_4b_smoke100_v1": {
-        "adapter_dir": Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_smoke100_v1"),
-        "expected_safetensors_sha256": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
-        "stage": "smoke_100_steps",
-        "description": "Real 100-optimizer-step NF4 QLoRA smoke adapter (NOT formal full-epoch SFT).",
-    },
-    "qwen35_4b_v2_sft": {
-        "adapter_dir": Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_v2_sft"),
-        "expected_safetensors_sha256": "c644c191aacdd5047c828f542372d2d5b1c649bfe9b1f7fce124e2f50fbb21f8",
-        "stage": "v2_sft",
-        "description": "Real v2 leak-free corpus NF4 QLoRA SFT adapter on Qwen/Qwen3.5-4B.",
-    },
+    item["id"]: {
+        "adapter_dir": DATA_ROOT / item["path"],
+        "expected_safetensors_sha256": item["files"]["adapter_model.safetensors"],
+        "stage": {"qwen35_4b_smoke100_v1": "smoke_100_steps", "qwen35_4b_v2_sft": "v2_sft"}.get(
+            item["id"], item["id"].split("-step-")[0]),
+        "description": "Qwen3.5-4B research checkpoint: " + item["id"],
+    }
+    for item in _RELEASE["adapters"]
 }
 
 
@@ -233,7 +232,7 @@ def list_registered_adapters() -> List[Dict[str, Any]]:
 
 def verify_all_registered_models(
     base_model_dir: Path = DEFAULT_BASE_MODEL_DIR,
-    gpu_env_dir: Path = Path(r"E:\曜金智投资料\环境\gpu_train"),
+    gpu_env_dir: Path = DATA_ROOT / "环境/gpu_train",
 ) -> Dict[str, Any]:
     """
     Self-report verifiable on-disk SHA-256 digests for base + all registered adapters

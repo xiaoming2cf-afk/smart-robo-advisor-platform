@@ -1,0 +1,457 @@
+{
+  "repository": "xiaoming2cf-afk/smart-robo-advisor-platform",
+  "tag": "qwen35-4b-adapters-20261225",
+  "base": {
+    "repo": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "path": "模型/基础权重/Qwen3.5-4B",
+    "files": {
+      ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "README.md": "1406be1b6b8fd8a6545870da516912804756593628a1d0fb0a7965211e82a7bb",
+      "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+      "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+      "model.safetensors.index.json": "cf3f798ee02ba45f9622aa8892a47369ab667d0afbf154ee7c2212de42e6302d",
+      "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+      "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+    }
+  },
+  "adapters": [
+    {
+      "id": "round2-arm-s120-step-000145",
+      "path": "agent_capabilities_round2_20261224/arm-s120/checkpoints/step-000145",
+      "asset": "round2-arm-s120-step-000145.zip",
+      "bytes": 65049470,
+      "sha256": "2198df97665f49a977def8c38aad5f610361d3d002a5d76425750f1f32960a96",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "2baf2f6672ae85b06bcb22ef84dc2b6ab393043b61d473097cc58e3cfcd2f2f1",
+        "adapter_model.safetensors": "b3777006190d4a9ca51c589f5bfe82ca21e4fdab3de35e26e3b2e9e273c08158",
+        "optimizer.pt": "909b57dd421c49be51f1380c1103511105e7b86a3d6105131ac5c7aa1b48e9df",
+        "rng.pt": "dfaf27f328872d46e8f534eb52cc5099663c5c8b063f2f016b06bf7871f03405",
+        "trainer_state.json": "0a658317d1b59863547748a9ce502fab7547af7f84190c35b2b35407a546d941",
+        "adapter_manifest.sha256": "9be2b10354989bb8d8f424a6380d3e75759e7467ffc9ad8ce367423653a81bff"
+      }
+    },
+    {
+      "id": "round2-arm-s120-step-000170",
+      "path": "agent_capabilities_round2_20261224/arm-s120/checkpoints/step-000170",
+      "asset": "round2-arm-s120-step-000170.zip",
+      "bytes": 65049470,
+      "sha256": "9632d818190a9ae706f36d615c2eb41f92e73150c6b4553715b4800f239bc4d8",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "2baf2f6672ae85b06bcb22ef84dc2b6ab393043b61d473097cc58e3cfcd2f2f1",
+        "adapter_model.safetensors": "85d5e9c332bff72834c53a637210275af3c74636294f9dcb80075cf1973b3bbf",
+        "optimizer.pt": "b3152a6673517987f8ca067ae0b1b473e9997abbe8803aace262f0c046bbfdb1",
+        "rng.pt": "cf826bb5706e3baafd7f1201244cbbfcf683a2f860bfbf154d504537eb501b32",
+        "trainer_state.json": "5badd05cacc4e5d9b6f1fc7353f63081e6bb39b93f0c337480b8438298c78b33",
+        "adapter_manifest.sha256": "36cd55db0e733caaa177abc1a08e847704cdd6e7d49bcb24169f4b0d303dad40"
+      }
+    },
+    {
+      "id": "round2-arm-s120-step-000195",
+      "path": "agent_capabilities_round2_20261224/arm-s120/checkpoints/step-000195",
+      "asset": "round2-arm-s120-step-000195.zip",
+      "bytes": 65049469,
+      "sha256": "e3b0c9336d1304212318326f2f26d13e303d151329420d23555876cbb74314ab",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "2baf2f6672ae85b06bcb22ef84dc2b6ab393043b61d473097cc58e3cfcd2f2f1",
+        "adapter_model.safetensors": "7b57351344971e36dd5a928b6c19b7eb09e5ebece6bd5a56942fc1909c87d478",
+        "optimizer.pt": "9215094ca96f30da979fb9ab8877166cb330c769fbe8a398a79ac9ed57fc9823",
+        "rng.pt": "ed52bb1ee61ae45c862cfb70300257b0268c36b9bc159a01591d9212533f7bbc",
+        "trainer_state.json": "6816e837951c371ad9c657d367b740ee3c4c17f850df6e8702e6f44a42075ceb",
+        "adapter_manifest.sha256": "b61db06db1c377339875932dec701a0eece1c391cf3072e234ebbec0ff8e333c"
+      }
+    },
+    {
+      "id": "round2-arm-s120-step-000220",
+      "path": "agent_capabilities_round2_20261224/arm-s120/checkpoints/step-000220",
+      "asset": "round2-arm-s120-step-000220.zip",
+      "bytes": 65049468,
+      "sha256": "5db31dea057610904789da1523e04a2bc698006438a501fb7ee514b14ac961a4",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "2baf2f6672ae85b06bcb22ef84dc2b6ab393043b61d473097cc58e3cfcd2f2f1",
+        "adapter_model.safetensors": "730c719124fcabfc01d408b28c2a455edef04af98d82d23145c5c823cf7d2c15",
+        "optimizer.pt": "f6e146031f0e5ba780d3ee11d34087b3a6eaf0a0296112a34c58e6e13d7ac328",
+        "rng.pt": "f69d5643e478c286c94f7b3a0db819be4c79c714bbed4a9d757176695230e826",
+        "trainer_state.json": "deb23ee6d88cf2ca220a5bd8f653b52418c878a44d4dd6c85a8eee47e1304990",
+        "adapter_manifest.sha256": "2370f1522c8b9d874be1e7e85a22710a7103dda584b0cf85a791acb46a316f64"
+      }
+    },
+    {
+      "id": "round2-arm-s220-step-000245",
+      "path": "agent_capabilities_round2_20261224/arm-s220/checkpoints/step-000245",
+      "asset": "round2-arm-s220-step-000245.zip",
+      "bytes": 65049470,
+      "sha256": "c02f7ded19930cdfc996af90401b3f5133be8e9e950b454ea71e41064ae091c2",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "ddb59a4f8b3091b400c6b72fca1199586bb9a3f4e9345f4cbd896e5e8fa0239d",
+        "optimizer.pt": "c5416d845561a583d26f5a252834010edc873cee35418df45ff189edf2b94604",
+        "rng.pt": "e284a70709d7b94d0bcaec4454f5000a6489873b695597fdfa754cec89face13",
+        "trainer_state.json": "ba672670a42376e261110e554a830c5e8e35d768a8c24fa9a199fc9668d96068",
+        "adapter_manifest.sha256": "63438e949c433aed9f43642973307e18b8903b08a15ccd5acdef4872e5e8cc72"
+      }
+    },
+    {
+      "id": "round2-arm-s220-step-000270",
+      "path": "agent_capabilities_round2_20261224/arm-s220/checkpoints/step-000270",
+      "asset": "round2-arm-s220-step-000270.zip",
+      "bytes": 65049726,
+      "sha256": "d87770f8abceffa8856dece44da9eafdbe76c50e9b03a2b5de18486ac9ad863b",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "90e0c07d32e29ae11e7aa560c787686897690c8fe66c42f449adf04132e9c323",
+        "optimizer.pt": "c30a74f0bb7720dfc19261418b46a314a0dbca154584745f3a9d62277c2ed38b",
+        "rng.pt": "fbd0ef0eb3b8461e4ab5a847267aeb36eb6270fe3cbed7340704680b1340b4c1",
+        "trainer_state.json": "52ac991c986e217ef808546af8dc92060391c353203608492250aeb7f953e53e",
+        "adapter_manifest.sha256": "14f3e24a27f98bea647d81eee495e895c17b2a97902d17f2bce4b4b8861e585b"
+      }
+    },
+    {
+      "id": "round2-arm-s220-step-000295",
+      "path": "agent_capabilities_round2_20261224/arm-s220/checkpoints/step-000295",
+      "asset": "round2-arm-s220-step-000295.zip",
+      "bytes": 65049725,
+      "sha256": "5a096055af399495a47f879de5f1dec68b12da9a94ec745f7179792123f4d23d",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "e90e7a196a8db2dd37bfe5ad46644c26e8dbdb36c6048ce745de8b8d81af53d8",
+        "optimizer.pt": "049e53d67fcb456f60214eadbb4d2903dfbebb6dbca8ba82a57a14b5a313786f",
+        "rng.pt": "9ebc44df9efd29a1214b62d64c49837f241e00d993a7f7e7387648c47f352cb5",
+        "trainer_state.json": "e6849676ca73560409cb222085bad9f3bd998b1f876b2ef358f93b098dfda1d6",
+        "adapter_manifest.sha256": "acb407f2d84c38b1bdf3b4179a8bd6dd5602ff83748ba24fd79f4dc213a30b02"
+      }
+    },
+    {
+      "id": "round2-arm-s220-step-000320",
+      "path": "agent_capabilities_round2_20261224/arm-s220/checkpoints/step-000320",
+      "asset": "round2-arm-s220-step-000320.zip",
+      "bytes": 65049724,
+      "sha256": "3a4740847e80d97978451d3f9665560ce17bf795f501c54049aa0e7e2e789429",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "1f00037a5682f07640567dd89d867d498437af925a9de8bd420847593ad2890a",
+        "optimizer.pt": "fef766c50ab4f782623024670948ec4cad05e831994f5a6bc07decbc54fdd3d8",
+        "rng.pt": "8321b61a3bc9424d67f4adb31473b47e8217a9538f7e475c41a9a7fa358cbbe8",
+        "trainer_state.json": "ba277aec753b40126f8b3022cab21c2cb32f62b5c6b88448a1d3cf649de2378c",
+        "adapter_manifest.sha256": "c97c7c9a1493b0a1779a29f8e008a075a6dad19b7d899b864ed77cc0ed191049"
+      }
+    },
+    {
+      "id": "round3-corrected-s120-step-000145",
+      "path": "agent_capabilities_round3_20261225/corrected-s120/checkpoints/step-000145",
+      "asset": "round3-corrected-s120-step-000145.zip",
+      "bytes": 65049566,
+      "sha256": "48377a753e03065e0bf564c4b68314784e81b8fd7a226635b4b7932fa3207155",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "f137139ceb8862062156e8feed7abfce56b5c4315f6a90f78b3f2253f63d42a7",
+        "adapter_model.safetensors": "da08003bb10788020b933ad0e7c0403304b04f7752b90cda63d9e47f87a0c769",
+        "optimizer.pt": "1569ca6af0a1d8bf80d8ea57df25b5dfc3cfc2e466f715c2a12dc46ab1ba1fc3",
+        "rng.pt": "da48d0e3d91b23b1f7400c36131da67f707f2447b641ebfdc965000a2f161a40",
+        "trainer_state.json": "155487d62d0c743c2a2cf678d9d160aca4e0b962b9dab50e9a06696c748c0c17",
+        "adapter_manifest.sha256": "761dbe1737397749af6002d0448426d425496f324075d010f9142a9548302120"
+      }
+    },
+    {
+      "id": "round3-corrected-s120-step-000170",
+      "path": "agent_capabilities_round3_20261225/corrected-s120/checkpoints/step-000170",
+      "asset": "round3-corrected-s120-step-000170.zip",
+      "bytes": 65049566,
+      "sha256": "e2103102a6974a4ac5f17bb5dc6b31a242184d27d37360dc01400e648f4e1fcd",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "f137139ceb8862062156e8feed7abfce56b5c4315f6a90f78b3f2253f63d42a7",
+        "adapter_model.safetensors": "38057480fa7a106c69a7233bbed791dadaa1e98e944b2a1c89db0c28ea5a2156",
+        "optimizer.pt": "6e9e64356973f157c39050139d336dcadc372e3006b166f64ea2111350fd30cf",
+        "rng.pt": "c65177f06ea606c7dc7a4809221182c4b433ca60d121d6f40e58b00117c0e0b0",
+        "trainer_state.json": "5d57b917c97b84b6e1a24429259ec33ddc0df78b84a0903cac800ae42ddcc29f",
+        "adapter_manifest.sha256": "c48201dccd2041211b0f68816461fd97b10b523486cb279f658b53e3a9179be4"
+      }
+    },
+    {
+      "id": "round3-corrected-s120-step-000195",
+      "path": "agent_capabilities_round3_20261225/corrected-s120/checkpoints/step-000195",
+      "asset": "round3-corrected-s120-step-000195.zip",
+      "bytes": 65049565,
+      "sha256": "b9b78c5d28366a38d23296a670442315d2398a608b44eed218fe68bab992dead",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "f137139ceb8862062156e8feed7abfce56b5c4315f6a90f78b3f2253f63d42a7",
+        "adapter_model.safetensors": "83958e2f3c6095ff325cd9ea577c616cc8d419764397f36231ca987eefe60cba",
+        "optimizer.pt": "c82dd0140c689dcbed168d4fac2b36f896cb06f3fb9545b4a670dded0a869c6d",
+        "rng.pt": "ece0fc280700f50df188b1a2e22ef500f73515fd14669eaa0d0bdd58534458c2",
+        "trainer_state.json": "6e12c5c5422f45ae2b41067fa01cc71ca3af64ab761837245ca44de47b88d6aa",
+        "adapter_manifest.sha256": "1347a1a33285f5caa2b1a0f0cea57f4d492f7388ce3a4ab082fa98a61bd369f3"
+      }
+    },
+    {
+      "id": "round3-corrected-s120-step-000220",
+      "path": "agent_capabilities_round3_20261225/corrected-s120/checkpoints/step-000220",
+      "asset": "round3-corrected-s120-step-000220.zip",
+      "bytes": 65049564,
+      "sha256": "94873514e2ee9dbb40576c7671a3fd78aeae110428d126896f6caaa66057dfb3",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "f137139ceb8862062156e8feed7abfce56b5c4315f6a90f78b3f2253f63d42a7",
+        "adapter_model.safetensors": "e697e95ee97ee8b11624442e505aa1ff0972c942ceaed6ce6eae1ecdef2245e3",
+        "optimizer.pt": "463269320fa6c50bacaf31cc97ecca3695dbbb5c51f64de35bc7b9c4d6c42c84",
+        "rng.pt": "7256d442f7f9675990b3204b81a65d6856fbe6758c0ad2ad99d5240a11ef200b",
+        "trainer_state.json": "b3e85d4e903c01e548978dee4cfc954517795f1f60b6eaf7c821808b0b9e560b",
+        "adapter_manifest.sha256": "f3ccaacd9bf97b4f5ff622a4302c9915310c82080d67b763223cf15d188f636d"
+      }
+    },
+    {
+      "id": "qwen35_4b_agent_capabilities-step-000145",
+      "path": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000145",
+      "asset": "qwen35_4b_agent_capabilities-step-000145.zip",
+      "bytes": 65049444,
+      "sha256": "66a12a4bf1c680180d7403b08c8c97b9bc3265497d0cd40d21c6063d254eae1b",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "54ff8ab655a8392ebe38059e93b96e882235f11a8164751267e6597fd3718692",
+        "adapter_model.safetensors": "50c6f607fd3c071c5dee737205ac4715f7f28d1de600ceaa5c5ac5220c132331",
+        "optimizer.pt": "2cafadaabb4370437d2b2057355a15fbc7393adc1192e47cc0af0ad649f80d65",
+        "rng.pt": "3946aa679ee4154f33501ef0670bd59cef5181c92f3ac79b343f07234bd44a30",
+        "trainer_state.json": "78d589fc936a5cdbb7d7380c93ad88c73cd4086242f3b260aa4304351e8f0bdd",
+        "adapter_manifest.sha256": "8596630ce516fd33f92914f841c06286eb55ae919ec790a864414e8764a8fa9a"
+      }
+    },
+    {
+      "id": "qwen35_4b_agent_capabilities-step-000170",
+      "path": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000170",
+      "asset": "qwen35_4b_agent_capabilities-step-000170.zip",
+      "bytes": 65049444,
+      "sha256": "5ea5c8fdf69f587cd753b42b1fe83654956964a31db7de841dd629d533aa7b2f",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "54ff8ab655a8392ebe38059e93b96e882235f11a8164751267e6597fd3718692",
+        "adapter_model.safetensors": "9d4319fcbc9662bb8b552a2d71b876e33f126ea70f3e2962eedc2c6d00dae691",
+        "optimizer.pt": "8b89fc4446e91b112ee851bcf823a0c8675b1279df81b5d72d92a7f581f6f7e6",
+        "rng.pt": "293945b28a7030b5d3154d2a288ce96feac8a6027a4b6c474e79e4f34b49d3c6",
+        "trainer_state.json": "777e08d7466981ba063633beb2b788146d64b4aa827d80bd90199c977937b287",
+        "adapter_manifest.sha256": "73e714e190f2366268c0745a9944374f1a9084f5f6a0e8160860dcd601ad9591"
+      }
+    },
+    {
+      "id": "qwen35_4b_agent_capabilities-step-000195",
+      "path": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000195",
+      "asset": "qwen35_4b_agent_capabilities-step-000195.zip",
+      "bytes": 65049443,
+      "sha256": "3e8f770020577881ebd92789da1cab1af871abef0d36d85a15753a3459eb5e7d",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "54ff8ab655a8392ebe38059e93b96e882235f11a8164751267e6597fd3718692",
+        "adapter_model.safetensors": "c99f18dfa7cc05c814625723c9dcf8948ca5937da7ea674c117c052435c29448",
+        "optimizer.pt": "a3bd6b2da912950946908dc72f57aba725d29288e8663085b3f81b89f13bfff7",
+        "rng.pt": "ceacfaf3e08bf4f3db7165ff98cf39d592a8c27d8135ac622bcc06f2e0c47bef",
+        "trainer_state.json": "fb947f6693a2512461d949651c7b9bae40f04b9843cf665dee431f495da7595a",
+        "adapter_manifest.sha256": "ce4296ec99498c0958ed1f8190f21d13541b79b4e0355d28c6b5017b2d8eaedc"
+      }
+    },
+    {
+      "id": "qwen35_4b_agent_capabilities-step-000220",
+      "path": "模型/微调适配器/qwen35_4b_agent_capabilities/step-000220",
+      "asset": "qwen35_4b_agent_capabilities-step-000220.zip",
+      "bytes": 65049442,
+      "sha256": "04c486bb8adce71dd6a8126a95df600745bcadf8851f0fc8a2e6b5b454011694",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "54ff8ab655a8392ebe38059e93b96e882235f11a8164751267e6597fd3718692",
+        "adapter_model.safetensors": "5e4ed797048d904960afeab7966bc365428347f75982caf12de5092b3c020f3d",
+        "optimizer.pt": "ba370763e7408c1f1205784dbd736f5de78ea736a3fdaad6599c4eceef9ae02c",
+        "rng.pt": "27e14c1856ecd0f6e55f8c1297495cde9c99d5c265c38d31e5363ee874b9e2e9",
+        "trainer_state.json": "51c627c3e2a3312c2e5c22af0a3f86b9a8a84306e55447d5554c093edc822937",
+        "adapter_manifest.sha256": "b38396eeba7def04bf106748176ce67511890189291bb803af444fa05033eee9"
+      }
+    },
+    {
+      "id": "qwen35_4b_smoke100_v1",
+      "path": "模型/微调适配器/qwen35_4b_smoke100_v1",
+      "asset": "qwen35_4b_smoke100_v1.zip",
+      "bytes": 64378364,
+      "sha256": "435de55ff1c260527c4463e78ff6effb8faff1c110550551ab80e721df3813a4",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "8e7964ebc95b0da8e65a10c08ff211fc095dfe7f90c19706c09944b40eb1f130",
+        "adapter_model.safetensors": "becc84fc5e446a91e06e578ec2636b43dd9b78aad85d4a228b65f45765b9a471",
+        "optimizer.pt": "5b567601e4eee1492dc0be03e53fa25b5820f70039fe8b3c93ca35ca4c1a27d6",
+        "trainer_state.json": "81eaa05f76401ce349dae308fdac2c43337a7bb8c9bfd07580d5caadb925e108",
+        "adapter_manifest.sha256": "441fce06cc5fbb60c5101a0083e3bb752119cd535eb67108a520e1dc44dc2ed1"
+      }
+    },
+    {
+      "id": "qwen35_4b_tool_specialized-step-000144",
+      "path": "模型/微调适配器/qwen35_4b_tool_specialized/step-000144",
+      "asset": "qwen35_4b_tool_specialized-step-000144.zip",
+      "bytes": 65049440,
+      "sha256": "f65acd5315121c2e17960adf94d90b673849fa96127f0f2f69fcd82de332c4a0",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "dfeb5575178bbdad2b15063338542703bd65045807c03eee9e3de057d9a18361",
+        "optimizer.pt": "5cd188a45eec8b990b23c95a0421ee325365a2b9dfc99df29de9ac0fea88c036",
+        "rng.pt": "3c4291c43756d7126bba57a87168904d4ade7c729748e4fd198926a3ead033e5",
+        "trainer_state.json": "5fe075e8f33f7dc816a056cc4df9eaca45ffd59bef87f41a7654c3f97c6be884",
+        "adapter_manifest.sha256": "b1366850f9d821d7ae511f8d75f38205b64dd03a4e2854efd3272c63c668677c"
+      }
+    },
+    {
+      "id": "qwen35_4b_tool_specialized-step-000168",
+      "path": "模型/微调适配器/qwen35_4b_tool_specialized/step-000168",
+      "asset": "qwen35_4b_tool_specialized-step-000168.zip",
+      "bytes": 65049441,
+      "sha256": "a6685fee4e44eb21a2e938ed9984bd1336689f5dabdbc38a0058551f35a891d6",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "5652babeb89dfdafbfef8f2eda07636a6a624cb51fd0753039886fbf83490d3e",
+        "optimizer.pt": "498684b01f73e61d1611c6dd3a46fc431ccc93b27a78f88621bd9092fa4d9306",
+        "rng.pt": "92cd5602a4ddd54e2e27a7b5ed10bfb6aafc2e5b5b5ed167dea1bfced365de16",
+        "trainer_state.json": "4d0f8c0d705db6d7e6da12e0fe5705c8f2863953f1a85e4e6b7eaedb0f38d27a",
+        "adapter_manifest.sha256": "9901b1bef9b6814cf0ac64ba4f43bd171dedd751497d0a96d225b34663fd863a"
+      }
+    },
+    {
+      "id": "qwen35_4b_tool_specialized-step-000192",
+      "path": "模型/微调适配器/qwen35_4b_tool_specialized/step-000192",
+      "asset": "qwen35_4b_tool_specialized-step-000192.zip",
+      "bytes": 65049441,
+      "sha256": "6092de8a5bcfdc27077f30189b4e6f3cffac1277789cb05de2a0eabb08ec2f27",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "3af26a5c6efbb8052fd35e633c026b2928e9cc0f47614c065bd4dd905b6e26c1",
+        "optimizer.pt": "69c0f226905ff9649636c1785d3810760f343ce31ab1f55f990a5e00b987512b",
+        "rng.pt": "af974386a32a8681476c8fcd3a17f9513da139f42ef58c9dabf0587bd2c53988",
+        "trainer_state.json": "b3ea8b5ab93e823ac676cae0eeda61fb105c1a4a297f8fab9e06b5596a80658b",
+        "adapter_manifest.sha256": "a535b7a3d1390730ef9e66532701be40f7d785993689f0bba24695381af42820"
+      }
+    },
+    {
+      "id": "qwen35_4b_tool_specialized-step-000216",
+      "path": "模型/微调适配器/qwen35_4b_tool_specialized/step-000216",
+      "asset": "qwen35_4b_tool_specialized-step-000216.zip",
+      "bytes": 65049441,
+      "sha256": "4d06305423059aa6a6224049d7ab4271d24303f6e1d8c7e096ca3dcd473c8b48",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "d135937c2ba68b76573a5259de41a343f5bcdecb599763800c8f90683763320b",
+        "adapter_model.safetensors": "be8594e5809247118a0bd0a563e46979d4495ea0c932b490bee9989a9f3e3002",
+        "optimizer.pt": "5157e7884031c8c59c430a5a31dab7e04a5d518de62884f5f3fdbf81c6fd1cf8",
+        "rng.pt": "d0a041b3e36f34b8e1fcb73a625804f593f8fe6b70bee916e80f7220f2bd3da8",
+        "trainer_state.json": "8bb92e032b6c349f8f15c7947846d4a876e72e9957eb3643475e0ce94bb27191",
+        "adapter_manifest.sha256": "ba093e41bfdade82467f7c53f2fab3c91fce6011762dd2aba8f00d64827737d4"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft",
+      "asset": "qwen35_4b_v2_sft.zip",
+      "bytes": 64378506,
+      "sha256": "2a7de1672d7e6a417c2d044928b00f49c573f45d0917f77c370169f7a56eff4a",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "2bfd9aa4e18d116de59efe9e6cf09a2fac2c48154975bd0b54dad72566e82e02",
+        "adapter_model.safetensors": "c644c191aacdd5047c828f542372d2d5b1c649bfe9b1f7fce124e2f50fbb21f8",
+        "optimizer.pt": "9026cb7f11b870ab0e327513553339ccae949f7f3acd1d86711e94fb697bcc93",
+        "trainer_state.json": "bf411850c1e3356fde534d9d7672030e086957daabba1d88e3f9dc0817fb6a71",
+        "adapter_manifest.sha256": "66f96956cf3a8e8f212d42e9ff74beb0fcfe62ed2f7c69f9f2afd0fc2bc3c21d"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft_continue_s120-step-000072",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000072",
+      "asset": "qwen35_4b_v2_sft_continue_s120-step-000072.zip",
+      "bytes": 65049550,
+      "sha256": "9b75a1fe10ae58493c89b6e814f7d543d54a8501abb4e705bc973ce6977e4c59",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "5fd2b30662986a566173e6fc7db061e08053b9012238475be0a329567d96898c",
+        "adapter_model.safetensors": "cce60a320dc82112fdf2fe3805fdb0c665f59b4bfba79e07304b42271103aa0b",
+        "optimizer.pt": "d04ccdde30f14171549d8f492bf3ab9fd720ccf919d8aadeb7e0381b69309d7a",
+        "rng.pt": "f37358fef3385184c9d54cf74c3091c70b5d671e5ab66014f92f9fc89e6fa0f6",
+        "trainer_state.json": "3e50da5375262165b6efb84bc193834c534589cd566baab1f86212e79fdb756d",
+        "adapter_manifest.sha256": "5ed0590100dfafe80be3ad31a553d9ad95868948cf353df2a1ebc52572af3f19"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft_continue_s120-step-000084",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000084",
+      "asset": "qwen35_4b_v2_sft_continue_s120-step-000084.zip",
+      "bytes": 65049550,
+      "sha256": "a5083cb8c23c249dce7232b54820d49773c5f111a42b6b6819aefa8040c1f485",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "5fd2b30662986a566173e6fc7db061e08053b9012238475be0a329567d96898c",
+        "adapter_model.safetensors": "440f0c127015b9eb68cefe269c85df0fcffce3984539549af20b8c44d0caa20e",
+        "optimizer.pt": "5fba3cc7b0024caa5ce699df882f22927426c023d2c26360093ffecc2f984d39",
+        "rng.pt": "d02b9646e99fc021ff6adbb85effb1ae2520363e0425b26392fa1a89b38620ea",
+        "trainer_state.json": "cf2d091a1007a151cabfbabb0ffc35b372115c04652d515764e4b5b67587de32",
+        "adapter_manifest.sha256": "83aaad33cf79e4f26a74b53f5fcbc2b2e4167dc6421a87858752e2a60a647d79"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft_continue_s120-step-000096",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000096",
+      "asset": "qwen35_4b_v2_sft_continue_s120-step-000096.zip",
+      "bytes": 65049550,
+      "sha256": "57afbb25e3f50faeb8955b448b75a5d06a79ad473e459b55c02068b83e36eab1",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "5fd2b30662986a566173e6fc7db061e08053b9012238475be0a329567d96898c",
+        "adapter_model.safetensors": "80574f2927170ea9d85e44f603108cbf4ea2ceb94f266487489bb20e33f311fc",
+        "optimizer.pt": "ed1dbef650fb1c64b290e2dd6a6999020980158d4ec91aac2daf79005958bbaa",
+        "rng.pt": "bd5cbb766ed9c8099e256b39d7559afef33b40a40da4b6b48cb1abdae5ea6e0f",
+        "trainer_state.json": "c179503073a2bd229fe4fb52bedc27dcd1662f754c38e1446d18d98f17ae8e90",
+        "adapter_manifest.sha256": "737e67cde17f60e7fe6ef48de3161280e8632eed639c29ed41815d243a7d4240"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft_continue_s120-step-000108",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000108",
+      "asset": "qwen35_4b_v2_sft_continue_s120-step-000108.zip",
+      "bytes": 65049552,
+      "sha256": "30a5e64ec6661dc2b0d7bd9bc01be1c849b3071e1c2fd4c815cba1b45760382d",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "5fd2b30662986a566173e6fc7db061e08053b9012238475be0a329567d96898c",
+        "adapter_model.safetensors": "6e4501f90e963f2cf85f5c23a179aee97bc7fa4edea70458c701cd4ac7434658",
+        "optimizer.pt": "d20834fdfb8649960b7f06be0bbfa1f3422d9a56d7db7cb5198da3d31e44b65d",
+        "rng.pt": "125cec8b90c27cc551fe1ea2042886bfc40fca92cf6758fb340fb0264369842c",
+        "trainer_state.json": "32b62f0ba7af8f50eec6a935bd90fbd01cee0d2719653d549cbe5c5aba465ee1",
+        "adapter_manifest.sha256": "87495b424668cc3f21a62abb9ce3f5646e4dca47dba0714deb9891933d82802c"
+      }
+    },
+    {
+      "id": "qwen35_4b_v2_sft_continue_s120-step-000120",
+      "path": "模型/微调适配器/qwen35_4b_v2_sft_continue_s120/step-000120",
+      "asset": "qwen35_4b_v2_sft_continue_s120-step-000120.zip",
+      "bytes": 65049552,
+      "sha256": "0614b8863d4f624fabe0fd69c5e9853cca4dd08b078c928e7a9579739dc0294d",
+      "files": {
+        "README.md": "ad6977a8e36ed0db657be8896622baf22677eea65a04d13fd091aca1a315e18c",
+        "adapter_config.json": "5fd2b30662986a566173e6fc7db061e08053b9012238475be0a329567d96898c",
+        "adapter_model.safetensors": "050c70948427787c87e1b16c72d700bb502c29322a2dc444eb0a289ad4937b00",
+        "optimizer.pt": "8d71b1cfa80bc1b06d20a7bf5addd5a388df5e9a0fe16ed572556a3b184b2591",
+        "rng.pt": "0181dd5279336275e239f122f681f720d17b87133042e960c923d67d513b35ec",
+        "trainer_state.json": "dfa6307a0e3ff2d7c0aa3352e244dda9d727d510d32c2659237c19b2d1e59926",
+        "adapter_manifest.sha256": "b67c456a870767f1575d2d67641f4068eb9e7276dfb39572ed9d3c1b8e1cb85a"
+      }
+    }
+  ]
+}

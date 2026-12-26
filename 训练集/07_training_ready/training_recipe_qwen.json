@@ -1,0 +1,122 @@
+{
+  "recipe_version": "qwen_advisory_sft_dpo.v4",
+  "created_at": "2026-12-23",
+  "target_base_models": [
+    "Qwen/Qwen2.5-7B-Instruct",
+    "Qwen/Qwen2.5-14B-Instruct",
+    "Qwen/Qwen3-8B"
+  ],
+  "chat_template_and_loss_masking": {
+    "chat_format": "openai_messages_with_tools",
+    "supervise_roles": ["assistant"],
+    "mask_roles_with_ignore_index_minus_100": ["system", "user", "tool"],
+    "supervise_assistant_tool_calls": true,
+    "never_supervise_tool_outputs": true,
+    "never_supervise_metadata_or_audit_fields": true,
+    "input_fields_passed_to_tokenizer": ["tools", "messages"],
+    "dataloader_validator": "E:\\智能投顾平台\\训练集\\07_training_ready\\validate_qwen_dataloader.py",
+    "dataloader_validation_report": "E:\\智能投顾平台\\训练集\\07_training_ready\\qwen_dataloader_validation_report.json",
+    "excluded_non_model_fields": [
+      "calc_inputs",
+      "tool_outputs",
+      "independent_recalc",
+      "acceptable_actions",
+      "forbidden_actions",
+      "provenance",
+      "remediation_actions",
+      "hard_case_tags"
+    ]
+  },
+  "curriculum_stages": [
+    {
+      "stage": "stage_1_balanced_12domain_financial_and_tool_sft",
+      "objective": "Establish balanced 12-domain financial reasoning (slashing D05 dominance from 63.2% to ~27%), clean A07 step-verification / error detection (D12), multi-turn reference resolution (A03 ConvFinQA / A06 ToolACE), disciplined call-vs-clarify-vs-abstain (A09 When2Call), and full 3,436-group Chinese platform core (remediated_v2 + pilot_500 + Warehouse-v2.0-grounded platform_v4_2500).",
+      "train_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_balanced_curriculum.jsonl",
+      "dev_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_balanced_curriculum.jsonl",
+      "optional_full_corpus_train_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_all.jsonl",
+      "sampling_weights": {
+        "platform_core (remediated_v2 + pilot_500 + platform_v4_2500)": 3.0,
+        "A07_step_verification_D12 (clean overlap-screened)": 1.2,
+        "A03_convfinqa + A06_toolace + A09_when2call": 1.0,
+        "balanced_A01_A02_A04": 0.8
+      },
+      "hyperparameters": {
+        "method": "qlora_bf16",
+        "lora_r": 32,
+        "lora_alpha": 64,
+        "lora_dropout": 0.05,
+        "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        "max_seq_len": 4096,
+        "epochs": 2,
+        "learning_rate": 1.2e-4,
+        "lr_scheduler": "cosine",
+        "warmup_ratio": 0.05,
+        "global_batch_size": 32,
+        "weight_decay": 0.01,
+        "seed": 20261223
+      }
+    },
+    {
+      "stage": "stage_2_platform_core_chinese_advisory_sft",
+      "objective": "Specialize on 3,436 verified Chinese advisory trajectories (remediated_v2 + pilot_500 + Warehouse-v2.0-grounded platform_v4_2500): exact integer-fen accounting, bitemporal ETF fees (510300/511010/QQQ), 2026 SZSE & 2026-2028 NYSE holiday settlement clocks, SEC EDGAR filed_date PIT, ALFRED macro vintages, FOMC/BIS/Ken French attribution, CSRC/AMAC C1-C5 suitability, and 3-4 turn condition shifts.",
+      "train_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_train_platform_core.jsonl",
+      "dev_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_platform_core.jsonl",
+      "sampling_weights": {
+        "platform_v4_2500_train (Warehouse v2.0 grounded)": 2.0,
+        "pilot_500_train (simulated_verified_engine)": 2.0,
+        "v2_remediated_train (remediated_v2)": 1.0
+      },
+      "hyperparameters": {
+        "method": "continue_from_stage_1_lora",
+        "max_seq_len": 4096,
+        "epochs": 3,
+        "learning_rate": 4.0e-5,
+        "lr_scheduler": "cosine",
+        "warmup_ratio": 0.08,
+        "global_batch_size": 16,
+        "seed": 20261223
+      }
+    },
+    {
+      "stage": "stage_3_same_fact_dpo_alignment",
+      "objective": "Align confirmation discipline, risk/liquidity warning completeness, conclusion-first clarity, and call-vs-abstain decision boundaries using 1,429 H07 same-fact pairs (pilot_500 + platform_v4_2500) + 7,639 A10 When2Call preferences.",
+      "train_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\dpo_pref_train.jsonl",
+      "dev_file": "E:\\智能投顾平台\\训练集\\07_training_ready\\dpo_pref_dev.jsonl",
+      "sampling_weights": {
+        "platform_h07_dpo (pilot_500 + platform_v4_2500, same_fact_verified=true)": 4.0,
+        "external_a10_dpo (When2Call)": 1.0
+      },
+      "hyperparameters": {
+        "method": "dpo_lora_continue_from_stage_2",
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "max_prompt_len": 3072,
+        "max_response_len": 1024,
+        "epochs": 1,
+        "learning_rate": 1.0e-5,
+        "global_batch_size": 16,
+        "seed": 20261223
+      }
+    }
+  ],
+  "strict_evaluation_protocol": {
+    "eval_harness": "E:\\智能投顾平台\\训练集\\05_platform_dataset\\eval_harness\\run_eval_suite.py",
+    "model_selection_dev_sets": [
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_platform_core.jsonl",
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_balanced_curriculum.jsonl",
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\sft_dev_all.jsonl",
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\dpo_pref_dev.jsonl"
+    ],
+    "sealed_one_shot_holdout_eval_sets": [
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\eval_pilot_isolated.jsonl",
+      "E:\\智能投顾平台\\训练集\\07_training_ready\\eval_v4_holdout_isolated.jsonl",
+      "E:\\智能投顾平台\\训练集\\06_external_eval_isolated\\G01_FinMCP-Bench\\benchmark_all.json"
+    ],
+    "rules": [
+      "NEVER tune prompts, hyperparameters, or checkpoint selection on eval_pilot_isolated.jsonl, eval_v4_holdout_isolated.jsonl, or G01-G05.",
+      "Report BOTH first-turn unassisted metrics AND tool-verified final-turn metrics.",
+      "Report rigid-bill household default rate (proportion with shortfall_fen > 0, survivorship_filtered=false), unauthorized execution rate (must be 0%), bitemporal fee error rate (must be 0%), and independent household count N per metric.",
+      "Report simulated_verified_engine evaluation metrics separately from any future authorized_real_human_advisory observations."
+    ]
+  }
+}

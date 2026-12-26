@@ -1,0 +1,411 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-12-23T13:40:42Z",
+  "metrics": [
+    {
+      "metric_id": "WF_FIN_001",
+      "company": "Wealthfront",
+      "period": "FY2026 (ended 2026-01-31)",
+      "category": "revenue",
+      "name": "Total Revenue (FY2026)",
+      "value": 364993000,
+      "unit": "USD",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm"
+    },
+    {
+      "metric_id": "WF_FIN_002",
+      "company": "Wealthfront",
+      "period": "FY2026 (ended 2026-01-31)",
+      "category": "revenue",
+      "name": "Cash Management Revenue (FY2026)",
+      "value": 271700000,
+      "unit": "USD",
+      "share_pct": 74.44,
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm"
+    },
+    {
+      "metric_id": "WF_FIN_003",
+      "company": "Wealthfront",
+      "period": "FY2026 (ended 2026-01-31)",
+      "category": "revenue",
+      "name": "Investment Advisory Revenue (FY2026)",
+      "value": 91899000,
+      "unit": "USD",
+      "share_pct": 25.18,
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm"
+    },
+    {
+      "metric_id": "WF_FIN_004",
+      "company": "Wealthfront",
+      "period": "FY2026 (ended 2026-01-31)",
+      "category": "revenue",
+      "name": "Other Revenue (FY2026)",
+      "value": 1394000,
+      "unit": "USD",
+      "share_pct": 0.38,
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm"
+    },
+    {
+      "metric_id": "WF_FIN_005",
+      "company": "Wealthfront",
+      "period": "9M FY2027 (ended 2026-10-31)",
+      "category": "revenue",
+      "name": "Total Revenue (9M FY2027)",
+      "value": 276314000,
+      "unit": "USD",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/20_Wealthfront_2027财年Q3季报_Form_10-Q_2026-10-31.htm"
+    },
+    {
+      "metric_id": "WF_FIN_006",
+      "company": "Wealthfront",
+      "period": "9M FY2027 (ended 2026-10-31)",
+      "category": "revenue",
+      "name": "Cash Management Revenue (9M FY2027)",
+      "value": 187931000,
+      "unit": "USD",
+      "share_pct": 68.01,
+      "yoy_growth_pct": -6.9,
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/20_Wealthfront_2027财年Q3季报_Form_10-Q_2026-10-31.htm"
+    },
+    {
+      "metric_id": "WF_FIN_007",
+      "company": "Wealthfront",
+      "period": "9M FY2027 (ended 2026-10-31)",
+      "category": "revenue",
+      "name": "Investment Products Revenue (9M FY2027)",
+      "value": 85552000,
+      "unit": "USD",
+      "share_pct": 30.96,
+      "yoy_growth_pct": 29.44,
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/20_Wealthfront_2027财年Q3季报_Form_10-Q_2026-10-31.htm"
+    },
+    {
+      "metric_id": "WF_ADV_001",
+      "company": "Wealthfront",
+      "period": "Form ADV Part 1 (CRD #148456)",
+      "category": "regulatory_aum",
+      "name": "Total Regulatory AUM (Discretionary + Non-Discretionary)",
+      "value": 55187590029,
+      "unit": "USD",
+      "breakdown": {
+        "discretionary_usd": 52873475900,
+        "discretionary_accounts": 646341,
+        "non_discretionary_usd": 2314114129,
+        "non_discretionary_accounts": 79786,
+        "total_accounts": 726127
+      },
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/02_Wealthfront_Form_ADV_Part_1_CRD148456.pdf"
+    },
+    {
+      "metric_id": "WF_KPI_001",
+      "company": "Wealthfront",
+      "period": "As of 2025-07-31 (IPO 424B4)",
+      "category": "aum_kpi",
+      "name": "Total Platform Assets (Cash + Advisory)",
+      "value": 88000000000,
+      "unit": "USD",
+      "breakdown": {
+        "cash_management_usd": 47000000000,
+        "investment_advisory_usd": 42000000000
+      },
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+    },
+    {
+      "metric_id": "WF_KPI_002",
+      "company": "Wealthfront",
+      "period": "As of 2025-07-31 (IPO 424B4)",
+      "category": "client_kpi",
+      "name": "Funded Clients",
+      "value": 1300000,
+      "unit": "clients",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+    },
+    {
+      "metric_id": "WF_KPI_003",
+      "company": "Wealthfront",
+      "period": "FY2024 & FY2025 (IPO 424B4)",
+      "category": "retention_kpi",
+      "name": "Cross-Product Adoption (Asset Basis)",
+      "value": 59.0,
+      "unit": "percent",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+    },
+    {
+      "metric_id": "WF_KPI_004",
+      "company": "Wealthfront",
+      "period": "11 Consecutive Fiscal Years (IPO 424B4)",
+      "category": "retention_kpi",
+      "name": "Annual Net Revenue Retention (NRR)",
+      "value": 120.0,
+      "unit": "percent_min",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+    },
+    {
+      "metric_id": "WF_KPI_005",
+      "company": "Wealthfront",
+      "period": "FY2024 & FY2025 (IPO 424B4)",
+      "category": "retention_kpi",
+      "name": "Annual Client Retention Rate",
+      "value": 95.0,
+      "unit": "percent",
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+    },
+    {
+      "metric_id": "WF_FDIC_001",
+      "company": "Wealthfront",
+      "period": "2026-12",
+      "category": "custody_protection",
+      "name": "Cash Sweep Pass-Through FDIC Cap (Individual)",
+      "value": 8000000,
+      "unit": "USD",
+      "breakdown": {
+        "joint_usd": 16000000,
+        "max_program_banks": 32,
+        "administrator": "R&T Deposit Solutions"
+      },
+      "source_local_path": "01_Wealthfront/02_产品设计与业务流程/09_现金账户产品设计与资金安全合集_Cash_Account.md"
+    },
+    {
+      "metric_id": "WF_FEE_001",
+      "company": "Wealthfront",
+      "period": "2026-12",
+      "category": "pricing",
+      "name": "Core Automated Portfolio & Direct Indexing Fees",
+      "value": 0.25,
+      "unit": "percent_annual",
+      "breakdown": {
+        "core_automated_pct": 0.25,
+        "bond_portfolio_pct": 0.25,
+        "bond_ladder_pct": 0.15,
+        "sp500_direct_pct": 0.09,
+        "nasdaq100_direct_pct": 0.12,
+        "stock_investing_pct": 0.0,
+        "avg_etf_er_pct": 0.05
+      },
+      "source_local_path": "01_Wealthfront/03_收费协议与监管披露/17_Wealthfront_收费明细与计费规则合集_Fees.md"
+    },
+    {
+      "metric_id": "WF_CRED_001",
+      "company": "Wealthfront",
+      "period": "2026-10",
+      "category": "credit_params",
+      "name": "PLOC Min Portfolio & LTV Cap",
+      "value": 25000,
+      "unit": "USD",
+      "breakdown": {
+        "max_ltv_pct": 30,
+        "sec_lending_collateral_pct_min": 102,
+        "sec_lending_collateral_pct_max": 105
+      },
+      "source_local_path": "01_Wealthfront/02_产品设计与业务流程/20_组合质押信贷PLOC与住房贷款Home_Lending细则合集.md"
+    },
+    {
+      "metric_id": "BET_ADV_001",
+      "company": "Betterment",
+      "period": "As of 2026-02-27 (Form ADV Part 2A Dec 2026)",
+      "category": "regulatory_aum",
+      "name": "Total Managed + SDI Regulatory AUM",
+      "value": 69524492986,
+      "unit": "USD",
+      "breakdown": {
+        "discretionary_usd": 69401339525,
+        "sdi_limited_discretionary_usd": 123153461
+      },
+      "source_local_path": "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+    },
+    {
+      "metric_id": "BET_FDIC_001",
+      "company": "Betterment",
+      "period": "2026-12",
+      "category": "custody_protection",
+      "name": "Cash Reserve Pass-Through FDIC Cap (Individual)",
+      "value": 4000000,
+      "unit": "USD",
+      "breakdown": {
+        "joint_usd": 8000000,
+        "cash_reserve_apy_snapshot_pct": 3.75,
+        "checking_partner": "nbkc bank"
+      },
+      "source_local_path": "02_Betterment/02_产品设计与业务流程/14_官网核心产品主页汇总_Product_Pages.md"
+    },
+    {
+      "metric_id": "BET_FEE_001",
+      "company": "Betterment",
+      "period": "2026-12",
+      "category": "pricing",
+      "name": "Digital & Premium Advisory Fee Schedule",
+      "value": 0.25,
+      "unit": "percent_annual",
+      "breakdown": {
+        "digital_flat_monthly_usd": 5,
+        "aum_threshold_usd": 24000,
+        "recurring_monthly_threshold_usd": 200,
+        "premium_pct": 0.65,
+        "premium_min_usd": 100000,
+        "sdi_wrap_fee_pct": 0.0
+      },
+      "source_local_path": "02_Betterment/03_收费协议与监管披露/15_Betterment_官方费用法律披露_Fee_Disclosure.md"
+    },
+    {
+      "metric_id": "BET_MOD_001",
+      "company": "Betterment",
+      "period": "2026-10",
+      "category": "model_params",
+      "name": "Three-Engine Goal Probability Standards",
+      "value": 50,
+      "unit": "percent",
+      "breakdown": {
+        "general_savings_on_track_pct": 50,
+        "prp_retirement_savings_pct": 60,
+        "safe_withdrawal_survival_pct": 96
+      },
+      "source_local_path": "02_Betterment/03_收费协议与监管披露/06_Betterment_退休规划与安全提款披露_Retirement_Planning_Advice.md"
+    },
+    {
+      "metric_id": "BET_MOD_002",
+      "company": "Betterment",
+      "period": "2026-12",
+      "category": "model_params",
+      "name": "Operational Cash & Rebalance Drift Thresholds",
+      "value": 0.5,
+      "unit": "percent",
+      "breakdown": {
+        "operational_cash_pct": 0.5,
+        "standard_drift_pct": 3.0,
+        "custom_crypto_drift_pct": 7.0
+      },
+      "source_local_path": "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+    },
+    {
+      "metric_id": "BET_CRED_001",
+      "company": "Betterment",
+      "period": "2026-10",
+      "category": "credit_params",
+      "name": "SBLOC Minimum Credit Line & FPSL Client Split",
+      "value": 75000,
+      "unit": "USD",
+      "breakdown": {
+        "sbloc_lender": "The Bancorp",
+        "fpsl_client_min_share_pct": 25.0,
+        "sec_2023_affected_accounts": 25000,
+        "sec_2023_est_tax_loss_usd": 4000000
+      },
+      "source_local_path": "02_Betterment/02_产品设计与业务流程/17_证券质押信贷SBLOC与目标预测联动细则合集_SBLOC.md"
+    },
+    {
+      "metric_id": "AC_ADV_001",
+      "company": "Acorns",
+      "period": "Form ADV Part 1 (CRD #165926)",
+      "category": "regulatory_aum",
+      "name": "Total Regulatory AUM & Account Count",
+      "value": 13386348075,
+      "unit": "USD",
+      "breakdown": {
+        "discretionary_usd": 13259005260,
+        "discretionary_accounts": 4921411,
+        "non_discretionary_usd": 127342815,
+        "non_discretionary_accounts": 231529,
+        "total_accounts": 5152940,
+        "avg_balance_per_account_usd": 2598
+      },
+      "source_local_path": "03_Acorns/03_收费协议与监管披露/01_Acorns_Form_ADV_Part_1_CRD165926.pdf"
+    },
+    {
+      "metric_id": "AC_FIN_001",
+      "company": "Acorns",
+      "period": "As of 2025-12-31 (PwC Audited)",
+      "category": "balance_sheet",
+      "name": "Acorns Securities Cash & Segregated Regulatory Funds",
+      "value": 23371685,
+      "unit": "USD",
+      "breakdown": {
+        "segregated_cash_securities_usd": 18117190,
+        "receivable_from_clearing_firms_usd": 50771574
+      },
+      "source_local_path": "03_Acorns/03_收费协议与监管披露/04_Acorns_Securities_2025年度经审计财务状况表.pdf"
+    },
+    {
+      "metric_id": "AC_FEE_001",
+      "company": "Acorns",
+      "period": "Effective 2026-08-17",
+      "category": "pricing",
+      "name": "New Customer Monthly Subscription Tiers",
+      "value": 4,
+      "unit": "USD_monthly",
+      "breakdown": {
+        "bronze_usd": 4,
+        "silver_usd": 8,
+        "gold_usd": 12,
+        "crs_advisory_portion_usd": 0.1,
+        "breakeven_bronze_vs_25bps_usd": 19200
+      },
+      "source_local_path": "03_Acorns/03_收费协议与监管披露/03_Acorns_Form_CRS_客户关系摘要_2026年8月版.pdf"
+    },
+    {
+      "metric_id": "AC_BANK_001",
+      "company": "Acorns",
+      "period": "2026-12",
+      "category": "banking_apy",
+      "name": "Emergency Savings & Checking APY",
+      "value": 3.82,
+      "unit": "percent",
+      "breakdown": {
+        "emergency_savings_apy_pct": 3.82,
+        "checking_mighty_oak_apy_pct": 2.48,
+        "fdic_standard_usd": 250000
+      },
+      "source_local_path": "03_Acorns/02_产品设计与业务流程/05_Acorns_Checking银行账户产品页_Banking.md"
+    },
+    {
+      "metric_id": "AC_MOD_001",
+      "company": "Acorns",
+      "period": "2026-08",
+      "category": "model_params",
+      "name": "Money Manager Split, Drift & Tiered Caps",
+      "value": 5.0,
+      "unit": "percent",
+      "breakdown": {
+        "spend_pct": 85,
+        "save_pct": 10,
+        "invest_pct": 5,
+        "rebalance_drift_pct": 5.0,
+        "btc_caps_pct": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "custom_caps_pct": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "later_match_lockup_years": 4
+      },
+      "source_local_path": "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf"
+    },
+    {
+      "metric_id": "AC_EXEC_001",
+      "company": "Acorns",
+      "period": "2026-08",
+      "category": "execution_params",
+      "name": "Order Cutoffs, Settlement & Not-Held Threshold",
+      "value": 10000,
+      "unit": "shares",
+      "breakdown": {
+        "buy_cutoff": "17:00 PST",
+        "sell_cutoff": "11:00 PT",
+        "invest_withdrawal_days": [
+          3,
+          6
+        ],
+        "rdv_deposit_threshold_usd": 10000,
+        "roundup_threshold_usd": 5
+      },
+      "source_local_path": "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+[微调模型恢复与部署](docs/微调模型恢复与部署.md) · [模型与前端下载](https://github.com/xiaoming2cf-afk/smart-robo-advisor-platform/releases/tag/qwen35-4b-adapters-20261225) · [逐文件 SHA-256 清单](training/adapter_release.json)
+
 # Aurelia Wealth · 曜金智投
 
 [投顾对话的业务复核](docs/投顾对话业务复核.md) 已接入网页。回答标明来源，支持展开查看本次用到的用户陈述。程序复核结果与训练评测分开记录。

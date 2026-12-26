@@ -1,0 +1,1152 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-12-23T13:40:42Z",
+  "dimensions": [
+    {
+      "dim_id": "DIM_01",
+      "order": 1,
+      "domain_name": "法律主体、监管牌照与资产规模",
+      "architectural_question": "投顾、券商清算、银行存款托管与外部放贷的法律实体如何切分？监管 AUM 与账户体量如何决定架构形态？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "NASDAQ 上市母公司下设 RIA（Wealthfront Advisers）+ 自清算券商（Wealthfront Brokerage）+ R&T 清扫合作银行与 Green Dot/UMB。",
+          "key_parameters": [
+            "Form ADV RAUM $55.19B / 72.6万户（全权 64.6万 + 非全权 8.0万）",
+            "IPO 平台总资产 $88B（现金 $47B + 投顾 $42B）/ 130万客户"
+          ],
+          "limits_or_blindspots": [
+            "高比重利差依赖合作银行生态"
+          ],
+          "source_paths": [
+            "01_Wealthfront/03_收费协议与监管披露/02_Wealthfront_Form_ADV_Part_1_CRD148456.pdf",
+            "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "Betterment Holdings 下设 RIA（Betterment LLC）+ 券商（MTG LLC dba Betterment Securities）+ Betterment Financial/nbkc 支票，横跨 B2C/401k/B2B RIA。",
+          "key_parameters": [
+            "ADV 2A RAUM $69.52B（全权 $69.40B + SDI $1.23亿）",
+            "Apex 负责 FPSL、The Bancorp 负责 SBLOC"
+          ],
+          "limits_or_blindspots": [
+            "Cash Reserve 与应税投资共享同一 Betterment Securities 法律账户，引发 SBLOC 质押耦合"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "Acorns Advisers（RIA）+ Acorns Securities（券商，PwC 审计隔离储备 $18.12M）+ Lincoln/nbkc 合作银行。",
+          "key_parameters": [
+            "Form ADV RAUM $13.39B / 515.3万户（户均仅 ~$2,598）",
+            "非全权 Custom 23.15万户/$1.27亿"
+          ],
+          "limits_or_blindspots": [
+            "极低户均资产决定无法走纯 0.25% AUM 收费"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/01_Acorns_Form_ADV_Part_1_CRD165926.pdf",
+            "03_Acorns/03_收费协议与监管披露/04_Acorns_Securities_2025年度经审计财务状况表.pdf"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "定位中国家庭财务联合决策操作系统：清晰隔离「决策规划与审计算核」与「持牌银行/基金/保险执行通道」。",
+          "key_parameters": [
+            "零自持客户资金、全口径跨机构账本真值整合"
+          ],
+          "limits_or_blindspots": [
+            "依赖本土多机构数据接入标准化与用户授权体验"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_02",
+      "order": 2,
+      "domain_name": "现金管理、多银行 FDIC 清扫与余额口径",
+      "architectural_question": "如何处理在途余额、合作银行清扫扩容、每日计息、借记支付与即时提现？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "核心盈利引擎（占 FY2026 收入 74.44%、9M FY2027 68.01%）：严分 Total vs Available、无限 Categories、R&T 清扫至 32 家银行（$8M/$16M FDIC）、日计息引擎、RTP/FedNow 即时提现与 MMF。",
+          "key_parameters": [
+            "最高 $8M 个人 / $16M 联名 FDIC（32 行）",
+            "RTP / FedNow 即时提现",
+            "Green Dot / UMB 借记能力"
+          ],
+          "limits_or_blindspots": [
+            "Categories 共享单一路由号无外部扣款隔离；利率下行直接压缩现金收入（9M FY2027 -6.9% YoY）"
+          ],
+          "source_paths": [
+            "01_Wealthfront/03_收费协议与监管披露/06_Wealthfront_现金清扫计划披露_Cash_Sweep_Disclosure.pdf",
+            "01_Wealthfront/02_产品设计与业务流程/10_现金账户资金划转与账单支付流程_Cash_Moving_Money.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "双轨架构：Cash Reserve（$4M 个人 / $8M 联名 FDIC，3.75% APY 快照，$0 最低余额，1-2d 到账）+ Betterment Checking（nbkc bank，$0 透支费直接拒付）。",
+          "key_parameters": [
+            "Cash Reserve 计入 $24k 门槛且免投顾费",
+            "Checking 不计入 $24k 门槛且零透支费"
+          ],
+          "limits_or_blindspots": [
+            "Cash Reserve 共享应税法律账户易被 SBLOC 锁死；Checking 拒付可能致外部账单逾期"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/18_现金储备与支票账户限额透支与清算细则合集_Cash_Checking_Limits.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "Checking / Mighty Oak（2.48% APY）+ Emergency Savings（3.82% APY），由 Lincoln Savings Bank / nbkc 托管。",
+          "key_parameters": [
+            "标准单行 $250k FDIC",
+            "Early Payday 最高提前 2 天发薪"
+          ],
+          "limits_or_blindspots": [
+            "无多银行数百万级 FDIC 清扫网络"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/05_Acorns_Checking银行账户产品页_Banking.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "构建「六态家庭现金真值账本」（可用/冻结/预约/在途/预期/未知）+ 活期/货基/定存/大额存单到期日历。",
+          "key_parameters": [
+            "活跃预约 <= 已结算可用",
+            "晚到期定存严禁覆盖早到期账单"
+          ],
+          "limits_or_blindspots": [
+            "跨银行活期/定存同步仍需新鲜度戳标识"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/17_现金账户子分类Categories与借记卡管理细则合集_Cash_Mgmt.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_03",
+      "order": 3,
+      "domain_name": "现金流自动化路由与发薪调度",
+      "architectural_question": "工资到账或资金溢出后如何自动分配？如何在防透支与持续投资间建立精确护栏？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "Automated Savings 溢出状态机：超目标留存 >=$100 按优先级队列分配，强制 >=24h 取消窗，发起前二次查余（升不加码、降缩额、错暂停）。",
+          "key_parameters": [
+            "min $100 excess",
+            ">=24h 冷静期",
+            "手动/定期入金计入月上限"
+          ],
+          "limits_or_blindspots": [
+            "不感知月内刚性账单日历，ACH 1-2d 在途窗仍有外部透支竞争"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/01_自动储蓄与资金分配规则合集_Automated_Savings.md"
+          ]
+        },
+        "betterment": {
+          "status": "partial",
+          "mechanism_summary": "以目标级定期入金（Recurring Deposit）为主，支持单次跳过（Skip）与更改计划，外加 401k 薪酬直连扣缴。",
+          "key_parameters": [
+            "$10 最小 ACH 入金",
+            "Skip 单次扣款与彻底取消定投影响不同"
+          ],
+          "limits_or_blindspots": [
+            "缺乏跨外部银行余额阈值自动扫溢，且彻底关闭定投可能触发小户 $5/月费率悬崖"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/12_定期入金暂停跳过与提款到账时效合集_Deposits_Withdrawals.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "六路微摩擦入口：外部卡 Round-Ups（$5/2x-10x）、自有卡实时 Round-Ups、Paycheck Split（85/10/5）、Recurring、Invest My Tips、Acorns Earn + 低余额自动暂停。",
+          "key_parameters": [
+            "默认 85% 消费 / 10% 储蓄 / 5% 投资",
+            "低余额自动暂停防 NSF"
+          ],
+          "limits_or_blindspots": [
+            "静态 85/10/5 无视账单先后；双卡分离外部扣款易引发 NSF 退票与 Cash Owed 强平"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/04_Money_Manager与工资拆分业务流程合集.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "刚性账单日历前置锁款 + 发薪到账二次复核/月末统一复核调度器 + >=24h 冷静窗 + 无惩罚可逆暂停。",
+          "key_parameters": [
+            "payday_lab 480 情景实证：新增付款困难从 66 组降至 28/14/0 组"
+          ],
+          "limits_or_blindspots": [
+            "月末复核需向用户透明披露晚入市机会成本"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/01_自动储蓄与资金分配规则合集_Automated_Savings.md",
+            "04_延伸参考与基准对照/01_相邻现金流竞品/01_Oportun_工资与账单日历产品页_Bill_Calendar.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_04",
+      "order": 4,
+      "domain_name": "风险画像与目标下滑路径（Glidepath）",
+      "architectural_question": "系统如何测定风险承受力？不同期限、不同提款形态的人生目标如何差异化配权？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "主观意愿 + 客观能力联合 20 档风险分（0.5-10.0 步长 0.5，矛盾向保守偏）；529 账户具备入学年份下滑路径，但一般应税/IRA 组合无按多目标自动下滑。",
+          "key_parameters": [
+            "20 档风险分",
+            "529 入学自动降险"
+          ],
+          "limits_or_blindspots": [
+            "单一账户风评较难同时服务 3 年买房与 25 年养老"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/01_投资组合构建方法白皮书_Investment_Methodology.md",
+            "01_Wealthfront/01_白皮书与算法原理/09_529教育储蓄计划白皮书_College_Savings_529.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "行业标杆：五类目标按提款形态分化下滑路径（买房/教育终点 0% 股，退休积累 56% 股，退休提款 <=9y 30% 股），叠加 5 档滑块（±3%/±4-7%/>7%）与 Auto-Adjust 通知解耦。",
+          "key_parameters": [
+            "5th-50th 分位情景均值最优",
+            "Auto-Adjust 豁免 Custom/债券专户/Safety Net"
+          ],
+          "limits_or_blindspots": [
+            "0% 股仍含债券波动与清算时间差"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/01_资产配置方法白皮书_Asset_Allocation_Methodology.md"
+          ]
+        },
+        "acorns": {
+          "status": "partial",
+          "mechanism_summary": "5 档 Core / 4 档 ESG 静态问卷定档，仅 Later IRA 按退休年龄自动调档；缺乏买房/教育多目标独立下滑路径。",
+          "key_parameters": [
+            "5 Core / 4 ESG",
+            "Later 年龄驱动"
+          ],
+          "limits_or_blindspots": [
+            "极简分档无法精细匹配家庭多期限刚性目标"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/01_Acorns_投资组合构建再平衡与收益预测原理合集.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "融合 Betterment 按提款形态下滑路径 + Wealthfront 主客观矛盾向保守收敛 + 到期前 T+N 强制逐步转入活期/短债确保零缺口兑付。",
+          "key_parameters": [
+            "到期前刚性现金流锁死为高流动性资产"
+          ],
+          "limits_or_blindspots": [
+            "需防止短期目标和长期养老目标在同一资金池重复占用本金"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/01_资产配置方法白皮书_Asset_Allocation_Methodology.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_05",
+      "order": 5,
+      "domain_name": "财务规划引擎与概率/指标语义口径",
+      "architectural_question": "平台如何告诉客户「是否按计划推进」？是支出覆盖率、单目标达标概率还是多目标共同达成率？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "Path 聚合内外全账户模拟退休、购房、大学、旅行；退休核心指标 Percentage on Track = 预计月退休收入 / 目标月支出（支出覆盖率，非成功概率）。",
+          "key_parameters": [
+            "覆盖率语义清晰",
+            "529 资产隔离不混入退休池"
+          ],
+          "limits_or_blindspots": [
+            "不提供蒙特卡洛共同达标率，也未做月内现金流顺序校验"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/06_Path退休规划规则与指标定义合集_Retirement_Planning.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "三套严谨概率标准：一般储蓄 >=50%（名义、不扣税、扣阶梯费）、PRP 退休储蓄 >=60%（税后真实购买力+APC+社保+瀑布）、安全提款 >=96%（月度动态调提款）。",
+          "key_parameters": [
+            "50% / 60% / 96% 三引擎",
+            "Off-Track 三杠杆纠偏"
+          ],
+          "limits_or_blindspots": [
+            "Grouped Goal 分账户月缴额独立计算后加总，未施家庭统一月薪硬约束；SBLOC 负债不入预测器"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/05_Betterment_目标预测与建议披露_Goal_Projection.md",
+            "02_Betterment/03_收费协议与监管披露/06_Betterment_退休规划与安全提款披露_Retirement_Planning_Advice.md"
+          ]
+        },
+        "acorns": {
+          "status": "partial",
+          "mechanism_summary": "仅提供 Potential Screen 确定性/教育性复利增长曲线预览，无严谨概率达标引擎或退休安全提款模型。",
+          "key_parameters": [
+            "主打心理激励与视觉复利反馈"
+          ],
+          "limits_or_blindspots": [
+            "不具备家庭财务可行性规划能力"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/01_Acorns_投资组合构建再平衡与收益预测原理合集.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "原创核心：单路径家庭联合蒙特卡洛（同步模拟工资/失业/通胀/股债/房贷），并行输出单项达标率、全体目标共同达成率（Joint Success）与刚性支出满足率。",
+          "key_parameters": [
+            "修复 RiskDnaPage.tsx 独立模拟失真",
+            "硬区分达标概率与支出覆盖率语义"
+          ],
+          "limits_or_blindspots": [
+            "需配极端压力测试检验相关性估计敏感性"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/05_Betterment_目标预测与建议披露_Goal_Projection.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_06",
+      "order": 6,
+      "domain_name": "投资组合构建算法与固定收益产品线",
+      "architectural_question": "大类资产权重如何求解？针对短期现金增厚、债券配置与因子增强有哪些专属引擎？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "7 组税率档税后净费 MVO（0.05% 平均 ETF ER）+ Smart Beta 五因子 + Automated Bond Portfolio（0.25%）+ 免州税美债阶梯 Bond Ladder（0.15%）。",
+          "key_parameters": [
+            "五因子：Beta/Yield/Momentum/Vol/Profitability",
+            "6M-6Y 美债梯免州/地方税"
+          ],
+          "limits_or_blindspots": [
+            "传统 MVO 依赖长期资本市场假设稳健性"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/01_投资组合构建方法白皮书_Investment_Methodology.md",
+            "01_Wealthfront/01_白皮书与算法原理/06_自动债券阶梯白皮书_Automated_Bond_Ladder.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "反向优化 + 外部 CMA + 重抽样 MVO（>=60% 债切目标波动率）+ 高盛税优债（Tax-Smart Bonds）+ 贝莱德目标收益（Target Income）+ 0.5% 强制无息操作现金。",
+          "key_parameters": [
+            "重抽样显著压低角点权重敏感度",
+            "所有托管组合强制留 0.5% 现金"
+          ],
+          "limits_or_blindspots": [
+            "0.5% 无息操作现金存在长期现金拖累与银行报酬冲突"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/02_投资组合构建方法白皮书_Portfolio_Construction_Methodology.md",
+            "02_Betterment/01_白皮书与算法原理/20_高盛税务优化债券与贝莱德目标收益组合细则合集_Bonds_and_Income.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "5 档 Core + 4 档 ESG 精选 Vanguard/iShares 宽基 ETF；无定制债券阶梯或复杂因子模型。",
+          "key_parameters": [
+            "极简低费率 ETF 组合"
+          ],
+          "limits_or_blindspots": [
+            "产品线深度远弱于前两家"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/03_Acorns_底层ETF标的与投资披露_Disclosures.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "中国家庭本土全工具配置引擎：货基/短债/定存阶梯/宽基公募/红利与跨境 QDII，联算 A/C 份额持有期最优解与提前还贷收益率阈值。",
+          "key_parameters": [
+            "国内实盘可买、全口径扣费净值优化"
+          ],
+          "limits_or_blindspots": [
+            "需持续追踪国内基金费率改革与税优政策变化"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/02_投资组合构建方法白皮书_Portfolio_Construction_Methodology.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_07",
+      "order": 7,
+      "domain_name": "再平衡机制与漂移触发阈值",
+      "architectural_question": "如何利用现金流/分红/捐赠实现零税负纠偏？何时触发主动买卖？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "每日监测权重偏离；优先用新增入金与股息买低配，确需卖出时权衡回归目标收益与资本利得税成本。",
+          "key_parameters": [
+            "每日监测",
+            "现金流与股息优先"
+          ],
+          "limits_or_blindspots": [
+            "自定义高波动 ETF 可能限制部分自动再平衡效果"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/02_组合再平衡与风险档变更规则_Rebalancing_and_RiskScore.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "现金流/分红优先 + 明确漂移阈值（标准组合 3%，Custom & Crypto 7%）+ Auto-Adjust 通知与交易解耦 + 慈善浮盈股捐赠再平衡 + Pause Automated Trading。",
+          "key_parameters": [
+            "3% / 7% 分级漂移阈值",
+            "慈善捐赠零税负压低超配"
+          ],
+          "limits_or_blindspots": [
+            "开启 Pause Automated Trading 遗忘关闭会同时停摆再平衡与 TLH+"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/04_组合再平衡方法详解_Portfolio_Rebalancing_Methods.md",
+            "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "新入金与分红顺带再平衡，Base 组合资产类别偏离 >=5% 触发自动再平衡；Custom 组合完全不自动再平衡。",
+          "key_parameters": [
+            "Base 5% 漂移阈值",
+            "Custom 无自动再平衡"
+          ],
+          "limits_or_blindspots": [
+            "未计入资本利得税负权衡，Custom 重仓暴涨后风险漂移无约束"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/01_Acorns_投资组合构建再平衡与收益预测原理合集.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "现金流/分红优先 + 惩罚性短期赎回费避让窗口（避开 <7 天 1.5% / <30 天高费率）+ 负向费差诚实拦截。",
+          "key_parameters": [
+            "修复 rebalance.ts 负费差 clamp 为 0 的缺陷"
+          ],
+          "limits_or_blindspots": [
+            "公募基金赎回确认存在 T+1 未知价净值波动"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/04_组合再平衡方法详解_Portfolio_Rebalancing_Methods.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_08",
+      "order": 8,
+      "domain_name": "税务优化、直接指数与事前税费预演",
+      "architectural_question": "平台在 ETF 税损收割、个股直接指数、跨账户资产定位、洗售防控与交易前税费预演上做到什么深度？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "个股级税务深度最强：每日 ETF TLH + 三级 Direct Indexing（US DI $100k / S&P 500 0.09% / Nasdaq-100 0.12%）+ Stock Restriction List + 配偶 30 天联户 + ACATS 税务预算过渡 + Selling Plan。",
+          "key_parameters": [
+            "3 档直接指数最低 $5k",
+            "配偶联户防洗售"
+          ],
+          "limits_or_blindspots": [
+            "无跨应税/IRA 自动化 TCP 资产定位；无类似 Betterment 的交互式事前税负预演卡"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/02_税损收割白皮书_Tax_Loss_Harvesting.md",
+            "01_Wealthfront/02_产品设计与业务流程/03_直接指数产品线与转换流程合集_Direct_Indexing.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "跨账户税务广度最强：四柱税务栈（TCP 跨 Taxable/Trad IRA/Roth + TLH+ 三级替代 ETF + TaxMin 税批次排序 + Tax Impact Preview 事前预演）+ Smart Transitions + 慈善捐赠。",
+          "key_parameters": [
+            "三级替代池协防 IRA/配偶洗售",
+            "事前交互式预估税负"
+          ],
+          "limits_or_blindspots": [
+            "缺乏个股级 Direct Indexing 收割能力"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/04_资产定位与税务协调方法白皮书_Asset_Location_Methodology.md",
+            "02_Betterment/02_产品设计与业务流程/08_税务影响预演机制_How_Tax_Impact_Preview_Works.md"
+          ]
+        },
+        "acorns": {
+          "status": "not_implemented",
+          "mechanism_summary": "完全不提供 TLH 税损收割、TCP 资产定位、直接指数或事前税负预演。",
+          "key_parameters": [
+            "零税务优化引擎"
+          ],
+          "limits_or_blindspots": [
+            "高资产与高边际税率用户存在显著税务漏出"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "本土化「费税预演栈」：交易/赎回前实时预演申赎费、7天/30天惩罚费倒计时、个人养老金 1.2万/年递延抵税测算与房贷/投资净值比较。",
+          "key_parameters": [
+            "全面吸收 Betterment 事前预演理念并本土化至中国费税制度"
+          ],
+          "limits_or_blindspots": [
+            "中国公募免资本利得税，重点应放在申赎费、A/C 份额选择与个人养老金/房贷息差"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/08_税务影响预演机制_How_Tax_Impact_Preview_Works.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_09",
+      "order": 9,
+      "domain_name": "自定义组合、个股自主投资与加密边界",
+      "architectural_question": "如何满足用户自主选股/加密配置诉求，同时防止破坏核心分散化与合规边界？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "双层自由度：托管组合支持自定义 ETF；另设独立非全权 Stock Investing 账户（79,786 户/$23.14 亿，$0 投顾费、零碎股、合集、残余转货基）。",
+          "key_parameters": [
+            "托管与自主账户法律协议隔离",
+            "$0 投顾费自主选股"
+          ],
+          "limits_or_blindspots": [
+            "自主买股与托管账户存在潜在跨账户洗售冲突"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/16_自主股票投资账户与合集功能细则_Stock_Investing.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "Flexible/Custom 托管组合（7% 漂移、免 Auto-Adjust、仍留 0.5% 现金）+ 独立 Crypto ETF 组合（7% 漂移）+ 有限委托自主 SDI（$1.23 亿，$0 投顾费但计入 $24k 门槛）。",
+          "key_parameters": [
+            "Custom / Crypto 7% 漂移",
+            "SDI 零投顾费"
+          ],
+          "limits_or_blindspots": [
+            "Custom 不可入 401k/HSA TCP"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/16_自定义组合与弹性组合完整业务规则合集_Custom_and_Flexible.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "硬上限护栏示范：BITO 比特币期货 ETF 按 5 档风险硬封顶 1%/2%/3%/4%/5%；Custom 非全权自选按 5 档硬封顶 10%/20%/30%/40%/50%（23.15 万户）。",
+          "key_parameters": [
+            "BITO 1%-5% 阶梯上限",
+            "Custom 10%-50% 阶梯上限"
+          ],
+          "limits_or_blindspots": [
+            "Custom 无自动再平衡、无雇主行业重叠检测；BITO 存在期货展期损耗"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/01_Acorns_投资组合构建再平衡与收益预测原理合集.md",
+            "03_Acorns/01_白皮书与算法原理/05_Acorns_比特币ETF策略与产品理念合集_Bitcoin_ETF.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "卫星仓位硬封顶 + 强制「雇主行业 × 房产 × 自选持仓」联合集中度扫描，高集中度自选交易触发红牌风险提示。",
+          "key_parameters": [
+            "吸收 Acorns 阶梯上限并补齐雇主/房产相关性盲区"
+          ],
+          "limits_or_blindspots": [
+            "须以可视化对比避免用户觉得限制过多而绕道场外交易"
+          ],
+          "source_paths": [
+            "03_Acorns/01_白皮书与算法原理/01_Acorns_投资组合构建再平衡与收益预测原理合集.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_10",
+      "order": 10,
+      "domain_name": "交易执行架构、截单时间窗与清算结算",
+      "architectural_question": "订单如何汇集、路由与撮合？从发起提现到资金真正可支付存在哪些截单与 T+N 延迟？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "自研 QuickFIX/J + FIX 协议直连执行与自清算券商；投资账户部分提款 >=$250 且剩余 >=$500，2-3 工作日到账；Cash Account 支持 RTP/FedNow 即时出金。",
+          "key_parameters": [
+            "FIX 直连自清算",
+            "投资提款 2-3 工作日"
+          ],
+          "limits_or_blindspots": [
+            "投资卖出到可支付仍存在 2-3 工作日清算窗"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md",
+            "01_Wealthfront/02_产品设计与业务流程/04_提款规则与资金到账时效合集_Withdrawals.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "避开开盘/收盘高波动的日内预定窗口 + Omnibus 跨渠道内部净额撮合 + 零碎股分配 + Trading Parity 公平原则 + SEC Rule 605/606 公开披露。",
+          "key_parameters": [
+            "Omnibus 内部净额撮合",
+            "Rule 605/606 透明度"
+          ],
+          "limits_or_blindspots": [
+            "预定窗口非实时成交存在展示价与成交价滑点"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/07_交易执行与订单汇集方法白皮书_Trading_Execution_Methodology.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "批次截单：买单 5pm PST（次日下单，2-3d 清算，>$10k 触发 RDV）、卖单 11am PT、超万股聚合单按 Not-Held 路由；提现至外部银行 3-6 工作日（自有卡 1-3d）；退票触发 Cash Owed 强平。",
+          "key_parameters": [
+            "Buy 5pm PST / Sell 11am PT",
+            ">10k 股 Not-Held 路由",
+            "外部提现 3-6 工作日"
+          ],
+          "limits_or_blindspots": [
+            "提现极慢且市价波动致实得金额偏离；Cash Owed 在下跌市强平雪上加霜"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf",
+            "03_Acorns/02_产品设计与业务流程/13_Invest定期定投入金清算与提现完整细则合集_Full_Invest_Flows.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "将中国公募 15:00 交易日截单、货基 T+0/T+1、股基 T+2~T+4 与 QDII T+5~T+8 精确编码为「可支付日引擎」，任何账单覆盖校验强制以可支付日为准。",
+          "key_parameters": [
+            "绝不混淆卖出申请日与资金可支付日"
+          ],
+          "limits_or_blindspots": [
+            "节假日跨周清算日历须内置交易所休市表动态维护"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/13_Invest定期定投入金清算与提现完整细则合集_Full_Invest_Flows.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_11",
+      "order": 11,
+      "domain_name": "证券质押信贷（PLOC/SBLOC）与负债联动",
+      "architectural_question": "如何提供免卖股流动性融资？质押范围、追保风险与净值/目标预测器如何耦合？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "自有券商 PLOC（>=$25k 组合、~30% LTV、免信用硬查询、EFFR 浮动利率）+ Home Lending 购房按揭闭环。",
+          "key_parameters": [
+            "$25k 起 / 30% LTV",
+            "免硬查询与开户费"
+          ],
+          "limits_or_blindspots": [
+            "暴跌跌穿维持担保线引发 Margin Call 强平"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/20_组合质押信贷PLOC与住房贷款Home_Lending细则合集.md"
+          ]
+        },
+        "betterment": {
+          "status": "blindspot_warning",
+          "mechanism_summary": "The Bancorp SBLOC（>=$75k 额度、硬信用查询、仅浮动利率、法律账户整户质押 + DAD 限额），但存在严重盲区：SBLOC 负债不进 Net Worth、不进 Goal Forecaster 且连带质押锁定 Cash Reserve！",
+          "key_parameters": [
+            "$75k 起 / DAD 单日限额",
+            "法律账户整户质押不可排除单目标"
+          ],
+          "limits_or_blindspots": [
+            "严重架构反例：虚高净值、盲目乐观预测且意外锁死家庭应急现金"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/17_证券质押信贷SBLOC与目标预测联动细则合集_SBLOC.md"
+          ]
+        },
+        "acorns": {
+          "status": "not_implemented",
+          "mechanism_summary": "不提供证券质押信贷或房贷产品（仅提供小额银行/投资产品）。",
+          "key_parameters": [
+            "零杠杆信贷风险"
+          ],
+          "limits_or_blindspots": [
+            "中产家庭高资产阶段的免税流动性与房贷协同能力缺失"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "全口径负债与质押资产锁：房贷/消费贷/质押存单实时扣减 Net Worth、被质押资产强制冻结严禁入应急池，全量负债进入联合蒙特卡洛。",
+          "key_parameters": [
+            "彻底规避 Betterment SBLOC 三大盲区"
+          ],
+          "limits_or_blindspots": [
+            "需针对中国房贷 LPR 重定价与提前还贷做本土精细建模"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/17_证券质押信贷SBLOC与目标预测联动细则合集_SBLOC.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_12",
+      "order": 12,
+      "domain_name": "全额证券借出（Securities Lending）与抵押保障",
+      "architectural_question": "平台如何把客户持仓借出创收？收益如何分成？失去 SIPC 保障后用什么抵押替代？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "Opt-in 可选证券借出：借出股不受 SIPC 保障，由借券方提供 102%–105% 每日盯市现金抵押存于信托，不限制随时卖出。",
+          "key_parameters": [
+            "102%-105% 信托现金质押",
+            "可选开关"
+          ],
+          "limits_or_blindspots": [
+            "替代股息（Payment in Lieu）丧失合格股息低税率"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/22_证券借出与单一股票自动减持计划细则合集_SecLending_SellingPlan.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "联合 Apex Clearing 开展 FPSL（56 页 MSLA 协议），明确承诺客户至少获得 Lending Income 的 25%。",
+          "key_parameters": [
+            "客户分成保底 >=25%",
+            "Apex 托管抵押物"
+          ],
+          "limits_or_blindspots": [
+            "同样存在替代股息税负与非 SIPC 权衡"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/27_Betterment_全额证券借出总协议与信托披露_MSLA.pdf"
+          ]
+        },
+        "acorns": {
+          "status": "not_implemented",
+          "mechanism_summary": "不向零售客户开展全额证券借出分成计划。",
+          "key_parameters": [
+            "无证券借出收益与风险"
+          ],
+          "limits_or_blindspots": [
+            "缺少高资产端隐性增厚工具"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/02_Acorns_Wrap_Fee组合管理服务说明书_2026年8月版.pdf"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "中国零售公募暂不适用美式个人融券分成；核心吸收其「显性披露风险-收益-税负三方权衡与保底透明分成」契约精神。",
+          "key_parameters": [
+            "任何增厚策略须先量化税费与流动性代价"
+          ],
+          "limits_or_blindspots": [
+            "遵守本土证券/基金监管红线"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/27_Betterment_全额证券借出总协议与信托披露_MSLA.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_13",
+      "order": 13,
+      "domain_name": "行为金融干预与留存机制",
+      "architectural_question": "当用户拖延储蓄、市场恐慌欲割肉或短期手紧时，产品用什么机制改变金融行为？",
+      "systems": {
+        "wealthfront": {
+          "status": "partial",
+          "mechanism_summary": "以默认自动化（Automated Savings 静默运行）与高息现金入口粘性为主（95% 客户留存、>120% NRR、59% 跨产品渗透），但缺乏显性游戏化/情绪劝阻层。",
+          "key_parameters": [
+            "95% 年客户留存",
+            ">120% 连续 11 年 NRR"
+          ],
+          "limits_or_blindspots": [
+            "熊市恐慌赎回缺乏情境化反事实情绪干预"
+          ],
+          "source_paths": [
+            "01_Wealthfront/03_收费协议与监管披露/21_Wealthfront_IPO最终招股说明书_Form_424B4_2025-12.htm"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "利用 Tax Impact Preview 制造理性「税负减速带」、Off-Track 三杠杆引导补救、债券行为金融学防退场研究及 Premium CFP 人工情绪安抚。",
+          "key_parameters": [
+            "税负预演抑制冲动交易",
+            "CFP 人工兜底高净值焦虑"
+          ],
+          "limits_or_blindspots": [
+            "$24k/$200 费率悬崖在用户手紧停投时形成反向行为惩罚"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/18_债券配置的行为金融学依据_Behavioral_Case_for_Bonds.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "行业标杆：六路微摩擦入口 + Potential 复利预览 + Streaks 连续打卡 + 1%/3% Later/Early Match（4 年锁定期）+ 提现「锁定亏损」警示 + 低余额自动暂停。",
+          "key_parameters": [
+            "4 大留存杠杆",
+            "暂停优先替代赎回"
+          ],
+          "limits_or_blindspots": [
+            "4 年锁定期没收条款对遭遇真实失业的脆弱家庭过于苛刻"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/14_Acorns_行为激励与留存条款合集_Streaks_LaterMatch_EarlyMatch_MightyOak.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "「仁慈型行为干预」：急跌赎回弹出反事实后果对比 + 一键无惩罚可逆暂停 + 上月建议执行对照复盘，彻底剔除费率悬崖与多年锁定期没收陷阱。",
+          "key_parameters": [
+            "可逆暂停零惩罚",
+            "量化降低行为损失（Behavior Gap）"
+          ],
+          "limits_or_blindspots": [
+            "需动态校准干预频次避免弹窗疲劳"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/09_暂停投资撤销交易提现与Later退休账户流程合集.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_14",
+      "order": 14,
+      "domain_name": "家庭全生命周期、代际与多通道生态",
+      "architectural_question": "平台如何覆盖夫妻联名、子女教育/财商、信托传承、企业 401k 与 B2B 顾问生态？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "纯 B2C 数字化深耕：个人/联名/信托 + IRA + 529 教育计划（Ascensus）+ 配偶 TLH 联户 + Home Lending，无 B2B/401k 与人工顾问。",
+          "key_parameters": [
+            "极高软件自动化杠杆",
+            "无人工顾问边际成本"
+          ],
+          "limits_or_blindspots": [
+            "缺乏企业薪酬源头获客通道与人工 CFP 情感承接"
+          ],
+          "source_paths": [
+            "01_Wealthfront/02_产品设计与业务流程/12_全线账户类型对比_Pick_Wealthfront_Account.md"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "三通道最全：B2C（Digital/Plus/Premium CFP + Joint/Trust/529）+ Betterment at Work（401k 薪酬直连 + 雇主 529）+ B2B Advisor Solutions（RIA 平台）。",
+          "key_parameters": [
+            "全生态共享 Omnibus 内核",
+            "打通职场薪酬源头"
+          ],
+          "limits_or_blindspots": [
+            "多通道并行使产品复杂度、合规矩阵与协议体量大幅上升"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/23_全业务线产品架构与B2B顾问及401k生态概览_Full_Ecosystem.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "家庭三代消费与财商闭环：Invest + Later IRA + Early Invest（UGMA/UTMA）+ Acorns Early（儿童零花钱/家务借记卡）。",
+          "key_parameters": [
+            "Gold $12/月一站式覆盖父母+孩子"
+          ],
+          "limits_or_blindspots": [
+            "UGMA/UTMA 不可撤销归子女，缺乏复杂夫妻资产负债表联合规划"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/07_Acorns_Early与Early_Invest规则合集.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "以「中国核心家庭单元」为第一等实体：夫妻双收入与职业行业、房产与房贷、子女教育刚性现金流、双方父母赡养与养老规划统一入单账本。",
+          "key_parameters": [
+            "家庭级联合资产负债表与现金流引擎"
+          ],
+          "limits_or_blindspots": [
+            "须做好多成员隐私权限与家庭协同编辑体验"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/19_家庭联名账户与信托账户产品规则合集_Joint_and_Trust.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_15",
+      "order": 15,
+      "domain_name": "商业模式、定价结构与隐性利益冲突",
+      "architectural_question": "公司真正靠什么赚钱？不同资产量级客户实际承受的有效年化费率及利益冲突何在？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "「现金利差主力 + 投顾费高速增长」双轮：FY2026 现金管理占 74.44%（$271.7M）、投顾占 25.18%（$91.9M）；9M FY2027 投顾同比 +29.44% 升至 30.96%。收费 0.25%（S&P Direct 0.09%、Bond Ladder 0.15%、Stock Investing 0%）。",
+          "key_parameters": [
+            "9M FY2027 投顾收入 $85.55M (+29.44% YoY)",
+            "超 50% 推荐自然获客"
+          ],
+          "limits_or_blindspots": [
+            "现金高比重利差高度受美联储降息周期影响"
+          ],
+          "source_paths": [
+            "01_Wealthfront/03_收费协议与监管披露/01_Wealthfront_2026财年SEC年报_Form_10-K_FY2026.htm",
+            "01_Wealthfront/03_收费协议与监管披露/20_Wealthfront_2027财年Q3季报_Form_10-Q_2026-10-31.htm"
+          ]
+        },
+        "betterment": {
+          "status": "implemented",
+          "mechanism_summary": "阶梯 AUM + 固定月费托底 + 混合 CFP + 现金/FPSL/B2B 多元变现：Digital $5/月或 0.25%（$24k 或 $200/月定投），Premium 0.65%（>=$100k），另赚 0.5% 操作现金与 Cash Reserve 银行报酬。",
+          "key_parameters": [
+            "$24k/$200 费率悬崖保护小户盈亏线",
+            "Premium 提升高净值 ARPU"
+          ],
+          "limits_or_blindspots": [
+            "$5/月悬崖惩罚资金压力期断投小户；0.5% 无息现金存在隐性利差冲突"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/15_Betterment_官方费用法律披露_Fee_Disclosure.md"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "纯订阅制驱动：Bronze $4 / Silver $8 / Gold $12（新客），适配 515 万户、户均仅 $2,598 的微额底座；Form CRS 披露仅 $0.10/月为投顾费，其余归 Wrap 订阅服务费。",
+          "key_parameters": [
+            "Bronze 相对 0.25% AUM 平衡点 $19,200",
+            "订阅制提供稳定非利率敏感现金流"
+          ],
+          "limits_or_blindspots": [
+            "$1,000 小户有效年化费率达 4.8%–14.4%，存在严重回归性小户费率压迫"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/03_Acorns_Form_CRS_客户关系摘要_2026年8月版.pdf"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "「全口径透明费率 + 利益冲突解耦」：所有建议附带全口径有效年化总成本，禁止因暂停定投触发费率悬崖，推荐算法与产品销售尾佣解耦。",
+          "key_parameters": [
+            "保护小额及脆弱家庭免受逆向收费惩罚"
+          ],
+          "limits_or_blindspots": [
+            "需结合中国投顾合规牌照设计可持续的透明订阅或阶梯服务费"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/15_Betterment_官方费用法律披露_Fee_Disclosure.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_16",
+      "order": 16,
+      "domain_name": "工程可靠性、数据新鲜度与回归验证基础设施",
+      "architectural_question": "如何用软件工程机制保证百万级自动化交易不会因陈旧数据、外部脏数据或隐蔽代码回归酿成事故？",
+      "systems": {
+        "wealthfront": {
+          "status": "implemented",
+          "mechanism_summary": "工程透明标杆：编译期新鲜度类型 ValidUntil + 外部数据 QA（Persist Raw -> Validate -> Alert & Halt）+ QuickFIX/J + H2-Historical/H2-Hypothetical 双轨回归 + 2026 Public MCP Server。",
+          "key_parameters": [
+            "编译期消灭陈旧快照 Bug",
+            "生产历史全量回放验收"
+          ],
+          "limits_or_blindspots": [
+            "高工程门槛但仍未能阻止早期文档-代码覆盖缺口（2018 SEC 案）"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md"
+          ]
+        },
+        "betterment": {
+          "status": "partial",
+          "mechanism_summary": "拥有成熟的 Omnibus/Trading Parity 执行引擎与 Rule 605 披露，但公开工程博客较少披露类型级新鲜度护栏；2016-2019 两处 TLH 编码 Bug 暴露了上线回归与逐户对账漏洞。",
+          "key_parameters": [
+            "Trading Parity 公平执行内核"
+          ],
+          "limits_or_blindspots": [
+            "SEC 2023-80 证实隐性代码缺陷曾长期未被发现"
+          ],
+          "source_paths": [
+            "02_Betterment/01_白皮书与算法原理/17_交易公平性与执行一致性_Trading_Parity.md",
+            "02_Betterment/03_收费协议与监管披露/19_SEC_2023_对Betterment正式行政处罚令原件.pdf"
+          ]
+        },
+        "acorns": {
+          "status": "partial",
+          "mechanism_summary": "强在高频微额聚合与银行事件驱动，但双卡外部聚合延迟、重复推单与退票 Cash Owed 频繁出现于帮助中心故障排查文档中。",
+          "key_parameters": [
+            "高并发微额批次清算"
+          ],
+          "limits_or_blindspots": [
+            "外部银行连接脆弱性与退票后强平链条对客户体验冲击大"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/12_Round-Ups完整规则异常排查与银行绑定全集_Full_Round_Ups.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "全面引进 Wealthfront 级工程铁律：ledger_version + valid_until 强契约、非空 schema 阻断（修复 `gap_fen ?? 0`）、H2 式历史/反事实回归套件（基于 payday_lab 480 情景扩展）。",
+          "key_parameters": [
+            "把数据缺失和逻辑回归拦截在发布与执行之前"
+          ],
+          "limits_or_blindspots": [
+            "需要配套自动化 CI 测试与前后端强类型代码生成"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_17",
+      "order": 17,
+      "domain_name": "监管合规教训与决策可审计性",
+      "architectural_question": "自动化投顾在真实监管执法中踩过哪些致命红线？系统如何做到每笔建议可验证、可追责？",
+      "systems": {
+        "wealthfront": {
+          "status": "blindspot_warning",
+          "mechanism_summary": "SEC 2018-300 (IA-5086)：对外宣称持续监测全部客户账户防洗售，但代码实际存在覆盖缺口，致逾三年间至少 31% TLH 账户发生洗售。",
+          "key_parameters": [
+            "IA-5086 8页处罚令原件",
+            ">=31% 账户受影响"
+          ],
+          "limits_or_blindspots": [
+            "警示：宣传文案边界必须与代码执行边界 100% 机读一致"
+          ],
+          "source_paths": [
+            "01_Wealthfront/03_收费协议与监管披露/19_SEC_2018_对Wealthfront正式行政处罚令原件.pdf"
+          ]
+        },
+        "betterment": {
+          "status": "blindspot_warning",
+          "mechanism_summary": "SEC 2023-80 (IA-6288)：未披露 TLH+ 扫描频率变更叠加两处编码缺陷，致 >25,000 户错失约 $400 万潜在税损收益并被责令赔付。",
+          "key_parameters": [
+            "IA-6288 12页处罚令原件",
+            ">25k 户 / ~$4M 税损"
+          ],
+          "limits_or_blindspots": [
+            "警示：参数变更必须版本化披露并建立计划触发 vs 实际执行逐户对账"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/19_SEC_2023_对Betterment正式行政处罚令原件.pdf"
+          ]
+        },
+        "acorns": {
+          "status": "implemented",
+          "mechanism_summary": "通过 Form CRS 详尽披露 $0.10 投顾费拆分、Wrap Fee 说明书与 PwC 券商审计财报维持较高披露规范，但 Match 4 年锁定期与 Cash Owed 强平条款复杂。",
+          "key_parameters": [
+            "PwC 年度审计",
+            "详尽 622K 字 Program Agreement"
+          ],
+          "limits_or_blindspots": [
+            "小额新手对长篇协议条款阅读率低，易在退票/回收时产生预期落差"
+          ],
+          "source_paths": [
+            "03_Acorns/03_收费协议与监管披露/07_Acorns_客户项目协议全文_Program_Agreement.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "「不可篡改决策审计账本」：持久化记录每条建议的规则版本、账本哈希、定量依据、备选替代方案、触发/未触发原因、客户执行偏差与 T+30/90/365 事后实际价值。",
+          "key_parameters": [
+            "将事后可验证性作为核心产品竞争力与合规护城河"
+          ],
+          "limits_or_blindspots": [
+            "需平衡全链路留痕存储成本与用户可理解的简洁复盘视图"
+          ],
+          "source_paths": [
+            "02_Betterment/03_收费协议与监管披露/19_SEC_2023_对Betterment正式行政处罚令原件.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "dim_id": "DIM_18",
+      "order": 18,
+      "domain_name": "AI 代理开放能力与中国家庭原生适配",
+      "architectural_question": "大模型/AI 代理在投顾架构中应处于什么位置？如何真正解决中国家庭（房贷/公积金/社保/养老金/公募）现实问题？",
+      "systems": {
+        "wealthfront": {
+          "status": "partial",
+          "mechanism_summary": "2026 年率先推出 Public MCP Server 将规划引擎向 AI 代理开放，但完全面向美国税制与金融市场。",
+          "key_parameters": [
+            "Public MCP Server 先行者"
+          ],
+          "limits_or_blindspots": [
+            "仅适配美国市场，未将 AI 深度绑定事后决策价值验证"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md"
+          ]
+        },
+        "betterment": {
+          "status": "not_implemented",
+          "mechanism_summary": "依赖传统规则引擎 + 持证 CFP 人工混合模式，尚未公开 MCP/可验证 AI 规划接口，且纯美国市场架构。",
+          "key_parameters": [
+            "CFP 人工高端服务"
+          ],
+          "limits_or_blindspots": [
+            "难以低成本向广大普通家庭规模化提供复杂家庭联合决策解释"
+          ],
+          "source_paths": [
+            "02_Betterment/02_产品设计与业务流程/22_529教育账户与Premium人工CFP混合投顾流程合集_529_Premium.md"
+          ]
+        },
+        "acorns": {
+          "status": "not_implemented",
+          "mechanism_summary": "纯规则化行为助推与教育卡片，无生成式 AI 联合规划或复杂家庭决策能力。",
+          "key_parameters": [
+            "轻量规则助推"
+          ],
+          "limits_or_blindspots": [
+            "无法回答「提前还 20 万房贷对教育和养老有何影响」等综合决策题"
+          ],
+          "source_paths": [
+            "03_Acorns/02_产品设计与业务流程/10_Acorns官网首页与产品全景_Homepage.md"
+          ]
+        },
+        "yaojin_target": {
+          "status": "target_design",
+          "mechanism_summary": "核心差异化：「确定性量化内核（中国全工具 + 联合模拟 + 六态账本）+ 证据强绑定 AI 交互层 + 事后可验证决策账本」，直答中国家庭六大真实财务难题。",
+          "key_parameters": [
+            "AI 严禁心算数字，100% 绑定确定性算核与决策账本",
+            "原生覆盖公积金/LPR 房贷/个人养老金/公募 A·C 份额"
+          ],
+          "limits_or_blindspots": [
+            "必须建立 AI 输出数值与底层算核 100% 一致性后置校验器"
+          ],
+          "source_paths": [
+            "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md"
+          ]
+        }
+      }
+    }
+  ]
+}

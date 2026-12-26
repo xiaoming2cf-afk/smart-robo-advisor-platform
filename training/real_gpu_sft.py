@@ -32,13 +32,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-# Default E-drive paths (NEVER fill C: drive)
-DEFAULT_BASE_MODEL_DIR = Path(r"E:\曜金智投资料\模型\基础权重\Qwen3.5-4B")
-DEFAULT_TRAIN_JSONL = Path(r"E:\曜金智投资料\数据\样本划分\训练集.jsonl")
-DEFAULT_DEV_JSONL = Path(r"E:\曜金智投资料\数据\样本划分\开发集.jsonl")
-DEFAULT_ADAPTER_DIR = Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_sft_v1")
-DEFAULT_SMOKE_DIR = Path(r"E:\曜金智投资料\模型\微调适配器\qwen35_4b_smoke100_v1")
-DEFAULT_RUN_DIR = Path(r"E:\曜金智投资料\运行记录\run-20261222-2248-qwen35\训练")
+_DATA_ROOT = Path(os.environ.get("AURELIA_DATA_ROOT", r"E:\曜金智投资料" if os.name == "nt" else str(Path.home() / "aurelia")))
+DEFAULT_BASE_MODEL_DIR = _DATA_ROOT / "模型/基础权重/Qwen3.5-4B"
+DEFAULT_TRAIN_JSONL = _DATA_ROOT / "数据/样本划分/训练集.jsonl"
+DEFAULT_DEV_JSONL = _DATA_ROOT / "数据/样本划分/开发集.jsonl"
+DEFAULT_ADAPTER_DIR = _DATA_ROOT / "模型/微调适配器/qwen35_4b_sft_v1"
+DEFAULT_SMOKE_DIR = _DATA_ROOT / "模型/微调适配器/qwen35_4b_smoke100_v1"
+DEFAULT_RUN_DIR = _DATA_ROOT / "运行记录/run-20261222-2248-qwen35/训练"
 LOCKED_REPO_ID = "Qwen/Qwen3.5-4B"
 LOCKED_REVISION = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
 EXPECTED_ARCH = "Qwen3_5ForConditionalGeneration"

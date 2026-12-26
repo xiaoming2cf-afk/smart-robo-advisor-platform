@@ -1,0 +1,840 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-12-23T13:40:42Z",
+  "state_machines": [
+    {
+      "fsm_id": "WF_AUTOMATED_SAVINGS_FSM",
+      "company": "Wealthfront",
+      "name": "Wealthfront Automated Savings 溢出自动储蓄与二次查余状态机",
+      "purpose": "精确刻画从余额溢出发现、优先级分配、24h 撤销冷静窗、发起前二次查余防透支到 ACH 清算落账及异常熔断的完整闭环。",
+      "initial_state": "IDLE_MONITORING",
+      "terminal_states": [
+        "SETTLED_INVESTED",
+        "CANCELLED_BY_USER",
+        "SKIPPED_BELOW_THRESHOLD",
+        "PAUSED_READ_ERROR"
+      ],
+      "states": [
+        {
+          "state_id": "IDLE_MONITORING",
+          "label": "定时余额扫描态",
+          "description": "周期性读取来源账户（Cash Account 或外部绑定支票账户）余额并与目标留存余额比对。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "EXCESS_ALLOCATED",
+          "label": "溢出队列排期态",
+          "description": "确认 excess = balance - target_reserve >= $100，按优先级队列计算各目标账户应分金额（扣除本月已计入的手动/定期入金）。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "COOLING_WINDOW_24H",
+          "label": "24小时取消冷静窗",
+          "description": "发送排期通知并等待至少 24 小时，允许用户取消或提前手动触发。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "PRE_EXEC_RECHECK",
+          "label": "发起前二次查余态",
+          "description": "冷静窗结束发起 ACH 前再次实时拉取来源账户最新余额，执行不对称防错决策。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "ACH_IN_TRANSIT",
+          "label": "ACH 在途清算态",
+          "description": "指令已发出进入 ACH 清算轨道（1-2 工作日），期间存在与外部同步支票扣款的竞争窗口。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "SETTLED_INVESTED",
+          "label": "到账入桶/建仓终态",
+          "description": "资金落入目标储蓄子桶或投资组合并触发现金流再平衡。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "CANCELLED_BY_USER",
+          "label": "用户手动取消终态",
+          "description": "用户在 >=24h 取消窗内主动中止本次自动转账。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "SKIPPED_BELOW_THRESHOLD",
+          "label": "二次复核不足跳过态",
+          "description": "二次查余发现最新溢出金额已跌破 $100 门槛，本周期安全跳过不扣款。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "PAUSED_READ_ERROR",
+          "label": "连接异常熔断暂停态",
+          "description": "余额读取失败或 ValidUntil 过期，明确区别于余额 $0 并暂停计划等待恢复。",
+          "is_failure_or_hold": true
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "IDLE_MONITORING",
+          "to_state": "EXCESS_ALLOCATED",
+          "event": "balance_scan_tick",
+          "guard": "valid_until_ok AND (source_balance - target_reserve) >= 100 AND queue_has_capacity",
+          "action": "按优先级队列计算分配额（扣除当月手动/定期入金占用的月上限）"
+        },
+        {
+          "from_state": "IDLE_MONITORING",
+          "to_state": "PAUSED_READ_ERROR",
+          "event": "balance_read_failed",
+          "guard": "bank_link_error OR data_stale",
+          "action": "标记连接异常暂停并通知用户重连，严禁按 $0 静默吞错"
+        },
+        {
+          "from_state": "EXCESS_ALLOCATED",
+          "to_state": "COOLING_WINDOW_24H",
+          "event": "schedule_created",
+          "guard": "allocated_amount >= 100",
+          "action": "向用户推送待执行通知并启动 >=24h 冷静倒计时",
+          "latency": ">= 24 hours"
+        },
+        {
+          "from_state": "COOLING_WINDOW_24H",
+          "to_state": "CANCELLED_BY_USER",
+          "event": "user_cancel",
+          "guard": "before_execution_cutoff",
+          "action": "撤销本次排期指令，不影响后续周期"
+        },
+        {
+          "from_state": "COOLING_WINDOW_24H",
+          "to_state": "PRE_EXEC_RECHECK",
+          "event": "window_elapsed_or_manual_trigger",
+          "guard": "elapsed >= 24h OR user_expedite",
+          "action": "发起二次实时查余校验"
+        },
+        {
+          "from_state": "PRE_EXEC_RECHECK",
+          "to_state": "PAUSED_READ_ERROR",
+          "event": "recheck_read_error",
+          "guard": "read_failed OR valid_until_expired",
+          "action": "熔断中止转账并暂停自动化规则"
+        },
+        {
+          "from_state": "PRE_EXEC_RECHECK",
+          "to_state": "SKIPPED_BELOW_THRESHOLD",
+          "event": "recheck_insufficient",
+          "guard": "(new_balance - target_reserve) < 100",
+          "action": "安全跳过本次转账防外部透支"
+        },
+        {
+          "from_state": "PRE_EXEC_RECHECK",
+          "to_state": "ACH_IN_TRANSIT",
+          "event": "recheck_passed",
+          "guard": "(new_balance - target_reserve) >= 100",
+          "action": "执行 min(scheduled_amount, new_excess) 转账（余额升高不加码，降低则缩额）",
+          "latency": "1-2 business days"
+        },
+        {
+          "from_state": "ACH_IN_TRANSIT",
+          "to_state": "SETTLED_INVESTED",
+          "event": "ach_settled",
+          "guard": "clearing_confirmed",
+          "action": "更新目标账本 Available Balance 或触发现金流再平衡建仓"
+        }
+      ],
+      "invariants": [
+        "二次查余金额严禁大于初始排期金额（No Upsize on Balance Increase）。",
+        "数据源读取失败必须路由至 PAUSED_READ_ERROR，绝不可等同于余额为 0。",
+        "所有进入决策的余额对象必须通过 ValidUntil 编译期新鲜度校验。"
+      ],
+      "source_paths": [
+        "01_Wealthfront/02_产品设计与业务流程/01_自动储蓄与资金分配规则合集_Automated_Savings.md",
+        "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md"
+      ]
+    },
+    {
+      "fsm_id": "WF_CASH_BALANCE_AND_SWEEP_FSM",
+      "company": "Wealthfront",
+      "name": "Wealthfront 现金双余额口径、32 家银行清扫与出金状态机",
+      "purpose": "明确区分在途资金、已结算可用资金、R&T 32 家合作银行 FDIC 清扫分配以及 RTP/FedNow 与 ACH 出金清算边界。",
+      "initial_state": "INBOUND_PENDING",
+      "terminal_states": [
+        "EXTERNAL_PAID_INSTANT",
+        "EXTERNAL_PAID_ACH",
+        "REINVESTED_INTERNAL",
+        "BLOCKED_INSUFFICIENT_AVAILABLE"
+      ],
+      "states": [
+        {
+          "state_id": "INBOUND_PENDING",
+          "label": "入金在途态 (仅计入 Total)",
+          "description": "ACH/支票入金已发起未清算，计入 Total Balance 但严禁计入 Available Balance。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "AVAILABLE_UNSWEPT",
+          "label": "已结算可用态 (Available)",
+          "description": "资金清算完成进入 Available Balance，逻辑映射至默认账户或用户指定 Category。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "SWEPT_PROGRAM_BANKS",
+          "label": "32家合作银行清扫计息态",
+          "description": "经 R&T Deposit Solutions 按单行 <=$250k（联名 $500k）清扫至多达 32 家 Program Banks 并运行日频利息分配。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "DEBIT_AUTH_HOLD",
+          "label": "借记卡/账单预授权冻结态",
+          "description": "Green Dot/UMB 借记卡刷卡或支票扣款产生预授权扣减 Available Balance。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "EXTERNAL_PAID_INSTANT",
+          "label": "RTP/FedNow 即时出金终态",
+          "description": "向支持 RTP/FedNow 的外部银行实时交割到账。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "EXTERNAL_PAID_ACH",
+          "label": "标准 ACH 出金终态",
+          "description": "经标准 ACH 1-2 工作日汇达外部银行。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "REINVESTED_INTERNAL",
+          "label": "内部转投落账终态",
+          "description": "无缝划入 Wealthfront 投资/美债阶梯/自主股票账户。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "BLOCKED_INSUFFICIENT_AVAILABLE",
+          "label": "可用余额不足拒付态",
+          "description": "请求金额大于 Available Balance（即使 Total Balance 足够）时拦截出金。",
+          "is_failure_or_hold": true
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "INBOUND_PENDING",
+          "to_state": "AVAILABLE_UNSWEPT",
+          "event": "deposit_settled",
+          "guard": "clearing_hold_expired",
+          "action": "将资金从 Pending 释放进 Available Balance",
+          "latency": "1-4 business days"
+        },
+        {
+          "from_state": "AVAILABLE_UNSWEPT",
+          "to_state": "SWEPT_PROGRAM_BANKS",
+          "event": "daily_sweep_batch",
+          "guard": "bank_capacity_available AND bank_not_opted_out",
+          "action": "R&T 按单行 <=$250k 上限分配至未排除的 Program Banks 并日频计息",
+          "latency": "T+1 sweep"
+        },
+        {
+          "from_state": "SWEPT_PROGRAM_BANKS",
+          "to_state": "DEBIT_AUTH_HOLD",
+          "event": "card_swipe_or_billpay",
+          "guard": "amount <= available_balance",
+          "action": "立即扣减 Available Balance 并从合作银行回扫备付"
+        },
+        {
+          "from_state": "SWEPT_PROGRAM_BANKS",
+          "to_state": "BLOCKED_INSUFFICIENT_AVAILABLE",
+          "event": "withdraw_or_spend_request",
+          "guard": "amount > available_balance",
+          "action": "拒绝支付或拦截提现，防止透支在途款"
+        },
+        {
+          "from_state": "SWEPT_PROGRAM_BANKS",
+          "to_state": "EXTERNAL_PAID_INSTANT",
+          "event": "withdraw_requested",
+          "guard": "amount <= available_balance AND target_bank_supports_rtp_or_fednow",
+          "action": "走 RTP/FedNow 实时出金通道",
+          "latency": "minutes"
+        },
+        {
+          "from_state": "SWEPT_PROGRAM_BANKS",
+          "to_state": "EXTERNAL_PAID_ACH",
+          "event": "withdraw_requested",
+          "guard": "amount <= available_balance AND NOT rtp_eligible",
+          "action": "走标准 ACH 通道出金",
+          "latency": "1-2 business days"
+        },
+        {
+          "from_state": "SWEPT_PROGRAM_BANKS",
+          "to_state": "REINVESTED_INTERNAL",
+          "event": "internal_invest_transfer",
+          "guard": "amount <= available_balance",
+          "action": "转入目标投资组合并参与当日交易路由"
+        }
+      ],
+      "invariants": [
+        "Available Balance <= Total Balance 恒成立；在途款不可用于对外提现或借记卡消费。",
+        "单家 Program Bank 分配余额 <= $250,000/账户持有人（满足最高 $8M/$16M FDIC 穿透前提）。",
+        "逻辑 Categories 共享同一底层可用余额与路由号，不构成外部扣款防火墙。"
+      ],
+      "source_paths": [
+        "01_Wealthfront/03_收费协议与监管披露/06_Wealthfront_现金清扫计划披露_Cash_Sweep_Disclosure.pdf",
+        "01_Wealthfront/02_产品设计与业务流程/17_现金账户子分类Categories与借记卡管理细则合集_Cash_Mgmt.md"
+      ]
+    },
+    {
+      "fsm_id": "BET_GOAL_TAX_EXECUTION_FSM",
+      "company": "Betterment",
+      "name": "Betterment 目标下滑、税务优化与 Omnibus 交易执行状态机",
+      "purpose": "串联目标状态评估（50%/60%/96%）、Auto-Adjust 权重解耦、3%/7% 漂移检测、四柱税务引擎（TCP/TLH+/TaxMin/TIP）、0.5% 操作现金预留与日内 Omnibus 公平执行。",
+      "initial_state": "GOAL_EVALUATED",
+      "terminal_states": [
+        "SETTLED_REBALANCED",
+        "HOLD_NO_TRADE_NEEDED",
+        "PAUSED_BY_USER",
+        "BLOCKED_WASH_SALE"
+      ],
+      "states": [
+        {
+          "state_id": "GOAL_EVALUATED",
+          "label": "目标概率与下滑路径评估态",
+          "description": "按目标类型运行 50%/60%/96% 引擎并检测是否触发 Auto-Adjust 目标股债权重下调。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "TARGET_WEIGHT_UPDATED",
+          "label": "目标权重更新通知态 (解耦)",
+          "description": "仅更新目标权重并发出 Auto-Adjust Notification（豁免 Custom/债券专户/Safety Net），不立即强制卖出。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "DRIFT_AND_TAX_CHECK",
+          "label": "漂移(3%/7%)与税务扫描态",
+          "description": "检验资产偏离（标准 3%、Custom/Crypto 7%）、现金流优先机会、TCP 跨户定位与 TLH+ 三级替代池。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "TAX_IMPACT_PREVIEW",
+          "label": "事前税负预演确认态",
+          "description": "客户主动调仓/提现/切换策略前生成 Tax Impact Preview（估算短/长期资本利得税负）等待确认。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "PAUSED_BY_USER",
+          "label": "自动交易暂停态",
+          "description": "客户显式开启 Pause Automated Trading，同时冻结自动再平衡、Auto-Adjust 交易与 TLH+。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "BLOCKED_WASH_SALE",
+          "label": "洗售约束暂缓态",
+          "description": "IRA/配偶账户存在 30 天内反向成交或三级替代 ETF 耗尽，暂缓收割。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "HOLD_NO_TRADE_NEEDED",
+          "label": "阈值内免交易静默态",
+          "description": "漂移未越限且无浮亏收割，零换手静默等待下次现金流或分红。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "OMNIBUS_WINDOW_QUEUED",
+          "label": "Omnibus 日内窗口队列态",
+          "description": "保留 0.5% 无息操作现金后，按 TaxMin 选批次进入日内交易窗口，跨 B2C/401k/B2B 执行内部净额对冲（Trading Parity）。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "SETTLED_REBALANCED",
+          "label": "零碎股分账与交收终态",
+          "description": "成交按零碎股回写各目标账本并纳入 SEC Rule 605/606 披露统计。",
+          "is_failure_or_hold": false
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "GOAL_EVALUATED",
+          "to_state": "PAUSED_BY_USER",
+          "event": "pause_flag_active",
+          "guard": "pause_automated_trading == true",
+          "action": "跳过所有自动再平衡、Auto-Adjust 调仓与 TLH+ 扫描"
+        },
+        {
+          "from_state": "GOAL_EVALUATED",
+          "to_state": "TARGET_WEIGHT_UPDATED",
+          "event": "glidepath_step_due",
+          "guard": "auto_adjust_enabled AND strategy_not_exempt",
+          "action": "更新目标股债比并发送通知，不立刻触发卖出"
+        },
+        {
+          "from_state": "GOAL_EVALUATED",
+          "to_state": "DRIFT_AND_TAX_CHECK",
+          "event": "daily_monitor_or_cashflow",
+          "guard": "pause_automated_trading == false",
+          "action": "执行现金流/漂移/TCP/TLH+ 联合扫描"
+        },
+        {
+          "from_state": "TARGET_WEIGHT_UPDATED",
+          "to_state": "DRIFT_AND_TAX_CHECK",
+          "event": "evaluate_trade_necessity",
+          "guard": "true",
+          "action": "检查新权重是否引发越限漂移或可用新增现金流纠偏"
+        },
+        {
+          "from_state": "DRIFT_AND_TAX_CHECK",
+          "to_state": "HOLD_NO_TRADE_NEEDED",
+          "event": "within_tolerance",
+          "guard": "drift < threshold(3%_or_7%) AND no_tlh_lot AND no_cashflow",
+          "action": "保持持仓不变避免无谓税损"
+        },
+        {
+          "from_state": "DRIFT_AND_TAX_CHECK",
+          "to_state": "BLOCKED_WASH_SALE",
+          "event": "wash_sale_conflict",
+          "guard": "tlh_candidate_violates_30d_rule_across_ira_spouse",
+          "action": "阻断收割并记录跳过原因"
+        },
+        {
+          "from_state": "DRIFT_AND_TAX_CHECK",
+          "to_state": "TAX_IMPACT_PREVIEW",
+          "event": "client_initiated_sell_or_realloc",
+          "guard": "taxable_account AND potential_realized_gain_or_loss",
+          "action": "展示 Tax Impact Preview 预估税负并等待客户显式确认"
+        },
+        {
+          "from_state": "TAX_IMPACT_PREVIEW",
+          "to_state": "OMNIBUS_WINDOW_QUEUED",
+          "event": "client_confirmed",
+          "guard": "confirmed == true",
+          "action": "按 TaxMin 算法锁批次并入队下一日内窗口"
+        },
+        {
+          "from_state": "DRIFT_AND_TAX_CHECK",
+          "to_state": "OMNIBUS_WINDOW_QUEUED",
+          "event": "auto_trade_triggered",
+          "guard": "(drift >= threshold OR tlh_valid OR cashflow_available) AND reserve_0.5pct_cash",
+          "action": "扣留 0.5% 操作现金后生成 Omnibus 净额对冲订单",
+          "latency": "Next intraday trading window"
+        },
+        {
+          "from_state": "OMNIBUS_WINDOW_QUEUED",
+          "to_state": "SETTLED_REBALANCED",
+          "event": "window_executed",
+          "guard": "fill_allocated_fractional",
+          "action": "零碎股入账并刷新目标达成概率"
+        }
+      ],
+      "invariants": [
+        "所有托管组合（含 Custom）成交后均维持约 0.5% 无息操作现金目标。",
+        "Auto-Adjust 权重变更通知与实际卖出交易严格解耦。",
+        "所有零售、401k 与 B2B 顾问订单共享 Omnibus 队列且遵守 Trading Parity 公平原则。"
+      ],
+      "source_paths": [
+        "02_Betterment/02_产品设计与业务流程/07_自动调整通知机制_Auto_Adjust_Notifications.md",
+        "02_Betterment/01_白皮书与算法原理/07_交易执行与订单汇集方法白皮书_Trading_Execution_Methodology.md",
+        "02_Betterment/03_收费协议与监管披露/02_Betterment_Form_ADV_Part_2_投顾业务说明书.pdf"
+      ]
+    },
+    {
+      "fsm_id": "BET_SBLOC_AND_DAD_FSM",
+      "company": "Betterment",
+      "name": "Betterment SBLOC 法律账户整户质押、DAD 提现拦截与追保状态机",
+      "purpose": "精确暴露 Betterment 零售法律账户共享机制下，SBLOC 如何连带锁定 Cash Reserve、触发 DAD 限制与追保强平，并形成净值/预测器盲区。",
+      "initial_state": "UNPLEDGED_LEGAL_ACCOUNT",
+      "terminal_states": [
+        "PAID_OFF_UNPLEDGED",
+        "FORCED_LIQUIDATION_DEFICIENCY"
+      ],
+      "states": [
+        {
+          "state_id": "UNPLEDGED_LEGAL_ACCOUNT",
+          "label": "未质押普通法律账户态",
+          "description": "应税投资目标与 Cash Reserve 共享同一 Betterment Securities 法律账户，均可自由提现。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "PLEDGED_ACTIVE_LINE",
+          "label": "整户质押生效态 (含 Cash Reserve)",
+          "description": "通过 The Bancorp 硬信用查询并批准 >=$75k 浮动利率额度；同法律账户下全部目标及 Cash Reserve 自动整体质押，不可排除单目标。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "DRAWN_BLINDSPOT_STATE",
+          "label": "已提款且报表盲区态",
+          "description": "客户支用 SBLOC；平台 Net Worth 不扣减该笔负债，Goal Forecaster 不计入该笔负债，但提现受每日 DAD 动态限额控制。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "DAD_WITHDRAWAL_BLOCKED",
+          "label": "DAD 超限拦截态",
+          "description": "试图从投资目标或 Cash Reserve 提取超 DAD 限额资金时，提现被直接阻断。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "MAINTENANCE_CALL",
+          "label": "维持担保比例追保态",
+          "description": "市场下跌或 Cash Reserve 提现压低担保价值至维持线以下，The Bancorp 发出追保补仓通知。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "FORCED_LIQUIDATION_DEFICIENCY",
+          "label": "强制平仓与不足额追索终态",
+          "description": "未及时补仓由放贷方低点强平质押证券（触发资本利得税），若暴跌致平仓款不足以覆盖本息，客户仍对余额负全责。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "PAID_OFF_UNPLEDGED",
+          "label": "结清解押终态",
+          "description": "本息清偿完毕并关闭信贷额度后解除法律账户质押。",
+          "is_failure_or_hold": false
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "UNPLEDGED_LEGAL_ACCOUNT",
+          "to_state": "PLEDGED_ACTIVE_LINE",
+          "event": "sbloc_approved",
+          "guard": "collateral_supports >= 75000 AND hard_credit_pull_passed",
+          "action": "在法律账户层级施加全户质押权（连带囊括 Cash Reserve）"
+        },
+        {
+          "from_state": "PLEDGED_ACTIVE_LINE",
+          "to_state": "DRAWN_BLINDSPOT_STATE",
+          "event": "draw_credit",
+          "guard": "draw_amount <= available_credit_line",
+          "action": "发放浮动利率借款；Net Worth 与 Goal Forecaster 均不扣减负债"
+        },
+        {
+          "from_state": "DRAWN_BLINDSPOT_STATE",
+          "to_state": "DAD_WITHDRAWAL_BLOCKED",
+          "event": "withdraw_goal_or_cash_reserve",
+          "guard": "request_amount > daily_allowable_distribution",
+          "action": "拦截投资或 Cash Reserve 提现请求"
+        },
+        {
+          "from_state": "DRAWN_BLINDSPOT_STATE",
+          "to_state": "MAINTENANCE_CALL",
+          "event": "market_drop_or_advance_rate_cut",
+          "guard": "collateral_value < maintenance_threshold",
+          "action": "The Bancorp 发出追保令并可能冻结全部出金"
+        },
+        {
+          "from_state": "MAINTENANCE_CALL",
+          "to_state": "DRAWN_BLINDSPOT_STATE",
+          "event": "cure_call",
+          "guard": "cash_injected_or_loan_repaid",
+          "action": "恢复维持担保比例解除追保"
+        },
+        {
+          "from_state": "MAINTENANCE_CALL",
+          "to_state": "FORCED_LIQUIDATION_DEFICIENCY",
+          "event": "call_unmet_or_crash",
+          "guard": "cure_deadline_missed OR rapid_market_crash",
+          "action": "强制卖出质押证券还贷，不足部分保留对借款人个人追索权"
+        },
+        {
+          "from_state": "DRAWN_BLINDSPOT_STATE",
+          "to_state": "PAID_OFF_UNPLEDGED",
+          "event": "full_repay_and_close",
+          "guard": "outstanding_principal_and_interest == 0",
+          "action": "解除法律账户质押限制"
+        }
+      ],
+      "invariants": [
+        "质押粒度为 Legal Account 而非 Goal，用户无法豁免同账户内的单一投资目标或 Cash Reserve。",
+        "SBLOC 负债在 Betterment Net Worth 面板与 Goal Forecaster 中恒定不可见（架构级盲区）。"
+      ],
+      "source_paths": [
+        "02_Betterment/02_产品设计与业务流程/17_证券质押信贷SBLOC与目标预测联动细则合集_SBLOC.md"
+      ]
+    },
+    {
+      "fsm_id": "AC_DUAL_CARD_ROUNDUP_CLEARING_FSM",
+      "company": "Acorns",
+      "name": "Acorns 双卡零钱触发、截单清算与 Cash Owed 强平追偿状态机",
+      "purpose": "完整刻画外部卡与主支票账户解耦如何触发低余额暂停、5pm PST 买单/11am PT 卖单截单、>$10k 大额核验以及 ACH 退票引发 Cash Owed 自动卖股。",
+      "initial_state": "SPEND_DETECTED",
+      "terminal_states": [
+        "SHARES_SETTLED",
+        "PAUSED_LOW_BALANCE",
+        "LIQUIDATED_FOR_CASH_OWED",
+        "WITHDRAWN_TO_BANK"
+      ],
+      "states": [
+        {
+          "state_id": "SPEND_DETECTED",
+          "label": "消费零钱记账态",
+          "description": "外部关联卡凑整记账（支持 2x-10x）或自有借记卡实时触发。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "ACCUMULATING_UNDER_5",
+          "label": "未满 $5 累计态",
+          "description": "外部卡零钱累计额 < $5（自有 Acorns Checking 卡直接绕过此态）。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "PAUSED_LOW_BALANCE",
+          "label": "低余额自动暂停态",
+          "description": "检测到主出资银行余额偏低自动暂停划转防 NSF，余额回升后自动重启。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "ACH_DEBIT_INITIATED",
+          "label": "主支票账户 ACH 扣款态",
+          "description": "从主出资支票账户（与外部消费卡解耦）发起 ACH 扣款；单笔 >$10,000 触发 RDV 额外核验。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "BUY_CUTOFF_QUEUE_5PM",
+          "label": "5pm PST 买单批次队列态",
+          "description": "5pm PST 前汇集指令次工作日提交执行（>10,000 股聚合单按 Not-Held 路由），2-3 工作日完成清算。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "SHARES_SETTLED",
+          "label": "份额交割持仓态",
+          "description": "按 Base (5 Core/4 ESG) + BITO (1-5%) + Custom (10-50%) 配权落账。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "CASH_OWED_CHARGEBACK",
+          "label": "ACH 退票 Cash Owed 欠款态",
+          "description": "主支票账户余额不足导致先期 ACH 退票/Chargeback，账户挂账 Cash Owed。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "LIQUIDATED_FOR_CASH_OWED",
+          "label": "自动卖股追偿终态",
+          "description": "Acorns 自动强平投资账户内份额以补足 Cash Owed 缺口。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "SELL_CUTOFF_11AM",
+          "label": "11am PT 卖单与提现清算态",
+          "description": "经提现「锁定亏损」劝阻后确认卖出：11am PT 前当日入队，回款外部银行 3-6 工作日（自有卡 1-3 日），市价波动致实得金额偏离申请额。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "WITHDRAWN_TO_BANK",
+          "label": "提现到账终态",
+          "description": "扣除潜在市场价差（及不满 4 年的 Later/Early Match 回收）后资金汇回银行。",
+          "is_failure_or_hold": false
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "SPEND_DETECTED",
+          "to_state": "ACCUMULATING_UNDER_5",
+          "event": "external_card_purchase",
+          "guard": "cumulative_roundups < 5.0",
+          "action": "记账累计零钱不发起银行扣款"
+        },
+        {
+          "from_state": "SPEND_DETECTED",
+          "to_state": "BUY_CUTOFF_QUEUE_5PM",
+          "event": "acorns_debit_purchase",
+          "guard": "real_time_roundups_enabled AND acorns_checking_sufficient",
+          "action": "自有借记卡逐笔实时扣划绕过 $5 门槛",
+          "latency": "real-time internal"
+        },
+        {
+          "from_state": "ACCUMULATING_UNDER_5",
+          "to_state": "PAUSED_LOW_BALANCE",
+          "event": "threshold_reached_low_bal",
+          "guard": "cumulative_roundups >= 5.0 AND primary_checking_low_balance",
+          "action": "触发低余额自动暂停护栏"
+        },
+        {
+          "from_state": "ACCUMULATING_UNDER_5",
+          "to_state": "ACH_DEBIT_INITIATED",
+          "event": "threshold_reached_ok",
+          "guard": "cumulative_roundups >= 5.0 AND (auto_mode OR user_manual_approved)",
+          "action": "从解耦的主出资支票账户发起 ACH 划转"
+        },
+        {
+          "from_state": "ACH_DEBIT_INITIATED",
+          "to_state": "BUY_CUTOFF_QUEUE_5PM",
+          "event": "deposit_accepted",
+          "guard": "rdv_passed_if_gt_10k",
+          "action": "入队 5pm PST 买单批次（次工作日下单）",
+          "latency": "2-3 business days settle"
+        },
+        {
+          "from_state": "BUY_CUTOFF_QUEUE_5PM",
+          "to_state": "SHARES_SETTLED",
+          "event": "trade_settled",
+          "guard": "ach_honored_and_filled",
+          "action": "按风险模型与硬上限（BITO/Custom）分配份额"
+        },
+        {
+          "from_state": "ACH_DEBIT_INITIATED",
+          "to_state": "CASH_OWED_CHARGEBACK",
+          "event": "ach_nsf_reversed",
+          "guard": "bank_returned_nsf_or_chargeback",
+          "action": "撤销入金并将退票额挂账为 Cash Owed"
+        },
+        {
+          "from_state": "SHARES_SETTLED",
+          "to_state": "CASH_OWED_CHARGEBACK",
+          "event": "late_ach_reversal",
+          "guard": "post_trade_chargeback_received",
+          "action": "虽已买股但银行退票，挂账 Cash Owed"
+        },
+        {
+          "from_state": "CASH_OWED_CHARGEBACK",
+          "to_state": "LIQUIDATED_FOR_CASH_OWED",
+          "event": "cover_deficit",
+          "guard": "cash_owed > 0",
+          "action": "自动卖出客户投资账户现有份额偿还 Cash Owed"
+        },
+        {
+          "from_state": "SHARES_SETTLED",
+          "to_state": "SELL_CUTOFF_11AM",
+          "event": "user_withdraw_confirmed",
+          "guard": "passed_loss_locking_nudge",
+          "action": "11am PT 前当日入队卖出（不满 4 年 Match 同步校验回收）",
+          "latency": "3-6 business days external"
+        },
+        {
+          "from_state": "SELL_CUTOFF_11AM",
+          "to_state": "WITHDRAWN_TO_BANK",
+          "event": "settlement_complete",
+          "guard": "proceeds_disbursed",
+          "action": "按实际成交净额回款至绑定银行"
+        }
+      ],
+      "invariants": [
+        "外部卡 Standard Round-Ups 的消费记账卡与实际出资主支票账户解耦，是 NSF 退票与 Cash Owed 的结构性根源。",
+        "所有投资买入均服从 5pm PST 截单，所有卖出均服从 11am PT 截单且外部回款需 3-6 工作日。"
+      ],
+      "source_paths": [
+        "03_Acorns/02_产品设计与业务流程/12_Round-Ups完整规则异常排查与银行绑定全集_Full_Round_Ups.md",
+        "03_Acorns/02_产品设计与业务流程/13_Invest定期定投入金清算与提现完整细则合集_Full_Invest_Flows.md"
+      ]
+    },
+    {
+      "fsm_id": "YJ_HOUSEHOLD_DECISION_LIFECYCLE_FSM",
+      "company": "Yaojin_Target",
+      "name": "「曜金智投」家庭金融六态账本与闭环决策生命周期状态机",
+      "purpose": "融合三家优势并补齐三大盲区：强制非空校验与新鲜度门禁 -> 刚性账单日历与发薪二次复核 -> 联合同路径模拟与本土费用预演 -> 可逆暂停/执行 -> 不可篡改决策账本与事后复盘。",
+      "initial_state": "SNAPSHOT_INGESTED",
+      "terminal_states": [
+        "EXECUTED_AND_LOGGED",
+        "REVERSIBLE_PAUSED",
+        "BLOCKED_DATA_INCOMPLETE",
+        "EX_POST_AUDITED"
+      ],
+      "states": [
+        {
+          "state_id": "SNAPSHOT_INGESTED",
+          "label": "六态账本快照接入态",
+          "description": "读取家庭六态资金、全口径负债（含质押冻结）与外部收入/账单日历，附 ledger_version 与 valid_until。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "BLOCKED_DATA_INCOMPLETE",
+          "label": "缺口未知/数据陈旧阻断态",
+          "description": "检测到 gap_fen 缺失、账本过期或质押状态不明，界面展示「待核算」并硬阻断自动执行（根治 `?? 0` 缺陷）。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "RIGID_BILL_LOCKED",
+          "label": "刚性账单与同日双分支锁款态",
+          "description": "按 T+N 可支付日倒推锁定房贷/学费/备用金；同日收支顺序未知时并行生成双分支缺口。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "JOINT_MC_EVALUATED",
+          "label": "联合同路径模拟与集中度评估态",
+          "description": "单路径联合模拟工资/失业/通胀/市场收益/房贷，计算单项达标率、共同达成率与行业/房产集中度风险。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "COST_AND_NUDGE_PREVIEW",
+          "label": "本土税费预演与行为反事实确认态",
+          "description": "展示公募 7 天惩罚费倒计时、诚实负费差、T+N 到账日、提前还贷对比及恐慌赎回反事实代价，留 >=24h 冷静窗。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "REVERSIBLE_PAUSED",
+          "label": "无惩罚可逆暂停态",
+          "description": "发薪延迟、余额不足或恐慌撤离时转入可逆暂停，零费率悬崖、零匹配没收，并设定自动恢复条件。",
+          "is_failure_or_hold": true
+        },
+        {
+          "state_id": "EXECUTED_AND_LOGGED",
+          "label": "执行落账与决策账本固化态",
+          "description": "二次查余通过后执行指令，将规则版本、账本哈希、计算依据、替代方案与客户实操写入不可篡改审计账本。",
+          "is_failure_or_hold": false
+        },
+        {
+          "state_id": "EX_POST_AUDITED",
+          "label": "T+30/90/365 事后复盘验证态",
+          "description": "追踪建议后真实发生的市场与家庭收支结果，生成「执行 vs 未执行」价值归因并反哺 H2 式回归库。",
+          "is_failure_or_hold": false
+        }
+      ],
+      "transitions": [
+        {
+          "from_state": "SNAPSHOT_INGESTED",
+          "to_state": "BLOCKED_DATA_INCOMPLETE",
+          "event": "validation_failed",
+          "guard": "gap_field_null OR valid_until_expired OR pledged_state_unknown",
+          "action": "渲染「待核算」并阻断自动划转/建议执行"
+        },
+        {
+          "from_state": "SNAPSHOT_INGESTED",
+          "to_state": "RIGID_BILL_LOCKED",
+          "event": "validation_passed",
+          "guard": "all_six_states_valid AND liabilities_reconciled",
+          "action": "按 T+N 可支付日倒推圈定刚性账单与备用金（含同日双分支）"
+        },
+        {
+          "from_state": "RIGID_BILL_LOCKED",
+          "to_state": "REVERSIBLE_PAUSED",
+          "event": "payday_shortfall_detected",
+          "guard": "post_bill_available_cash < min_invest_or_bill_gap_gt_0",
+          "action": "自动触发可逆暂停定投，优先保障刚性付款零违约"
+        },
+        {
+          "from_state": "RIGID_BILL_LOCKED",
+          "to_state": "JOINT_MC_EVALUATED",
+          "event": "cash_budget_cleared",
+          "guard": "rigid_bills_covered == true",
+          "action": "运行家庭联合同路径蒙特卡洛与人力资本/房产集中度检查"
+        },
+        {
+          "from_state": "JOINT_MC_EVALUATED",
+          "to_state": "COST_AND_NUDGE_PREVIEW",
+          "event": "proposal_generated",
+          "guard": "deterministic_math_core_verified",
+          "action": "生成本土化实盘方案、真实申赎费/负费差预演及 AI 证据卡片"
+        },
+        {
+          "from_state": "COST_AND_NUDGE_PREVIEW",
+          "to_state": "REVERSIBLE_PAUSED",
+          "event": "user_choose_pause_or_cancel",
+          "guard": "within_24h_window OR user_accepted_pause_over_liquidation",
+          "action": "中止风险交易并切入无惩罚可逆暂停"
+        },
+        {
+          "from_state": "COST_AND_NUDGE_PREVIEW",
+          "to_state": "EXECUTED_AND_LOGGED",
+          "event": "recheck_and_confirm_passed",
+          "guard": "second_balance_check_ok AND no_upsize",
+          "action": "执行交易并将全链路证据写入不可篡改决策账本",
+          "latency": "after >=24h window or user confirm"
+        },
+        {
+          "from_state": "EXECUTED_AND_LOGGED",
+          "to_state": "EX_POST_AUDITED",
+          "event": "audit_horizon_reached",
+          "guard": "days_elapsed IN (30, 90, 365)",
+          "action": "核验事后实际家庭净值/缺口结果与事前替代方案对比"
+        }
+      ],
+      "invariants": [
+        "缺失账单缺口字段严禁按 0 降级为「资金已覆」（彻底消灭 CockpitPage 漏洞）。",
+        "活跃预约资金总额 <= 来源活期已结算可用余额；被质押资产与晚到期定存绝不计入早期账单覆盖。",
+        "所有 AI 输出的核心数值 100% 源自确定性量化算核，并附可追溯决策账本版本号。"
+      ],
+      "source_paths": [
+        "01_Wealthfront/01_白皮书与算法原理/15_工程架构_自动化交易数据一致性与现金计息基础设施合集_Engineering_Blog.md",
+        "02_Betterment/03_收费协议与监管披露/05_Betterment_目标预测与建议披露_Goal_Projection.md",
+        "02_Betterment/03_收费协议与监管披露/19_SEC_2023_对Betterment正式行政处罚令原件.pdf"
+      ]
+    }
+  ]
+}
