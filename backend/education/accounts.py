@@ -101,6 +101,9 @@ def digest(request: Request) -> str:
 
 
 def current(request: Request, db: DB) -> Account:
+    if not request.cookies.get(COOKIE):
+        # A visit to the public login page shouldn't wake sleeping database compute.
+        raise HTTPException(401, "登录已过期，请重新登录。")
     user = db.scalar(select(Account).join(Login).where(
         Login.digest == digest(request), Login.expires > int(time.time())))
     if not user:

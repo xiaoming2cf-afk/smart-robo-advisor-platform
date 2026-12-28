@@ -65,6 +65,8 @@ env/
 # Runtime Data Caches, Warehouses & Generated Training Corpora
 # ==============================================================================
 backend/data_store/
+advisor-lab-*.jsonl
+advisor-lab.jsonl
 training/artifacts/starter_corpus/*.jsonl
 *.db
 *.db-wal

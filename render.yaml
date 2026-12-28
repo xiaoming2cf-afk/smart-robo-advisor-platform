@@ -8,19 +8,10 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/education/health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: smart-advisor-grades
-          property: connectionString
+      # Private external Postgres URI. Never store real credentials in this repository.
+      - key: LAB_DATABASE_URL
+        sync: false
       - key: LAB_OWNER_USERNAME
         value: owner
       - key: LAB_OWNER_PASSWORD
         generateValue: true
-databases:
-  - name: smart-advisor-grades
-    plan: free
-    region: singapore
-    databaseName: advisor_lab
-    user: advisor_lab
-    # Only allow clients on Render's private network.
-    ipAllowList: []

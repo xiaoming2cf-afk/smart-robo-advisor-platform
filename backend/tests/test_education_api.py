@@ -315,6 +315,7 @@ def test_health_does_not_wake_postgres(client):
     statements = []
     event.listen(client.app.state.db, "before_cursor_execute", lambda *args: statements.append(args[2]))
     assert get(client, "health")["status"] == "ok"
+    get(client, "me", 401)
     assert not statements
     pg = connect("postgresql://test@ep-example.neon.tech/lab?sslmode=require", True)
     assert pg.url.query["sslmode"] == "verify-full"

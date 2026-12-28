@@ -4,7 +4,7 @@
 
 学生按风险角色完成四期虚拟交易，逐笔查看六维得分，按期复盘并打印总报告。教师可管理多个班级、核查每名学生的持仓与成交记录，按班级或全平台导出 Excel。只有主管理员可以审核教师申请、授予或撤回教师的管理员权限。
 
-已有项目环境时，在 PowerShell 运行 `.\scripts\start-lab.ps1 -Rebuild`。初次安装、管理员首次登录、本机与局域网访问见上方教学说明。Render 蓝图默认使用免费试用数据库，[30 天后到期](https://render.com/docs/free)，正式开课前请安排长期数据存储。
+已有项目环境时，在 PowerShell 运行 `.\scripts\start-lab.ps1 -Rebuild`。初次安装、管理员首次登录、本机与局域网访问见上方教学说明。Render 蓝图只部署 Web 服务，通过私密的 `LAB_DATABASE_URL` 连接长期保存数据的外部 PostgreSQL。推荐与服务同区域的 [Neon Free](https://neon.com/pricing)。主管理员可从「个人账户」下载完整备份，恢复步骤见[教学部署与使用](docs/教学部署与使用.md)。
 
 ---
 
