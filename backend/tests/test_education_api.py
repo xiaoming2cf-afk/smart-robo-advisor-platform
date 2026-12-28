@@ -3,14 +3,16 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
+import os
 
 import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
-from sqlalchemy import select
+from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
 from backend.education.app import create_app
+from backend.education.archive import export_data, restore_data
 from backend.education.database import Account, Event, Login, connect
 
 P = "/api/education/"
@@ -262,3 +264,97 @@ def test_tls_cookie_and_cross_site_rejection(client):
     blocked = c.post(P + "classes", json={"name": "XX"}, headers={"Sec-Fetch-Site": "cross-site"})
     assert blocked.status_code == 403
     assert not get(c, "dashboard")["classes"]
+
+
+def seed_class(c):
+    teacher_id = teacher(c)
+    group = post(c, "classes", name="资产配置实验班")
+    pupil = register(c, "alice", "0007")
+    post(c, "join", code=group["code"])
+    post(c, "start", roleId="balanced")
+    result = post(c, "trade", assetId="equity", quantity=2500, side="buy", revision=0)
+    for _ in range(4):
+        result = post(c, "advance", revision=result["revision"])
+    login(c)
+    post(c, f"classes/{group['id']}/members/{pupil}", action="approve")
+    post(c, f"accounts/{teacher_id}/admin", enabled=True)
+    return result
+
+
+def test_backup_requires_owner_password_and_recovers_full_records(client, tmp_path, monkeypatch):
+    result = seed_class(client)
+    login(client, "instructor")
+    post(client, "backup", 403, password=PASSWORD)
+    login(client)
+    post(client, "backup", 403, password="incorrect")
+    response = client.post(P + "backup", json={"password": PASSWORD})
+    assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+    assert PASSWORD.encode() not in response.content and b"lab_sessions" not in response.content
+    url = "sqlite:///" + (tmp_path / "recovered.db").as_posix()
+    engine = connect(url, False)
+    for broken in (response.content[:-30], response.content.replace(b"alice", b"other")):
+        with pytest.raises(ValueError), engine.begin() as conn:
+            restore_data(conn, BytesIO(broken))
+    with engine.begin() as conn:
+        counts = restore_data(conn, BytesIO(response.content))
+        assert counts["lab_accounts"] == 3 and counts["lab_members"] == 1
+        assert b"".join(export_data(conn)) == response.content
+    with pytest.raises(RuntimeError, match="已有教学数据"), engine.begin() as conn:
+        restore_data(conn, BytesIO(response.content))
+    engine.dispose()
+    monkeypatch.setenv("DATABASE_URL", url)
+    with TestClient(create_app(), headers=HEADERS) as recovered:
+        recovered.cookies.update(client.cookies)
+        get(recovered, "me", 401)
+        assert login(recovered, "alice")["simulation"] == result
+        assert login(recovered, "instructor")["user"]["isAdmin"]
+        assert get(recovered, "dashboard")["classes"][0]["members"][0]["status"] == "approved"
+
+
+def test_health_does_not_wake_postgres(client):
+    statements = []
+    event.listen(client.app.state.db, "before_cursor_execute", lambda *args: statements.append(args[2]))
+    assert get(client, "health")["status"] == "ok"
+    assert not statements
+    pg = connect("postgresql://test@ep-example.neon.tech/lab?sslmode=require", True)
+    assert pg.url.query["sslmode"] == "verify-full"
+    assert pg.url.query["sslrootcert"]
+    pg.dispose()
+
+
+@pytest.mark.skipif(not os.getenv("LAB_TEST_SOURCE") or not os.getenv("LAB_TEST_TARGET"),
+                    reason="需要两个全新的本机 PostgreSQL 测试库")
+def test_postgres_cutover(monkeypatch):
+    source, target = os.environ["LAB_TEST_SOURCE"], os.environ["LAB_TEST_TARGET"]
+    assert source != target
+    for url in (source, target):
+        db = connect(url, True)
+        assert db.url.host in ("127.0.0.1", "localhost")
+        assert not inspect(db).get_table_names()
+        db.dispose()
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("LAB_OWNER_USERNAME", "owner")
+    monkeypatch.setenv("LAB_OWNER_PASSWORD", PASSWORD)
+    monkeypatch.setenv("DATABASE_URL", source)
+    monkeypatch.delenv("LAB_DATABASE_URL", raising=False)
+    opts = {"base_url": "https://testserver", "headers": HEADERS}
+    with TestClient(create_app(), **opts) as old:
+        result = seed_class(old)
+        before = old.post(P + "backup", json={"password": PASSWORD})
+        assert before.status_code == 200
+        monkeypatch.setenv("LAB_DATABASE_URL", target)
+        with TestClient(create_app(), **opts) as new:
+            post(old, "classes", 503, name="禁止迟到写入")
+            login(new)
+            assert new.post(P + "backup", json={"password": PASSWORD}).content == before.content
+            assert post(new, "classes", name="新班")["id"] > 1
+            assert register(new, "bob", "0008") > 3
+    monkeypatch.setenv("DATABASE_URL", "postgresql://127.0.0.1:1/unavailable")
+    with TestClient(create_app(), **opts) as restarted:
+        assert login(restarted, "alice")["simulation"] == result
+        assert login(restarted, "instructor")["user"]["isAdmin"]
+        assert len(get(restarted, "dashboard")["classes"]) == 2
+    monkeypatch.delenv("LAB_DATABASE_URL")
+    monkeypatch.setenv("DATABASE_URL", source)
+    with pytest.raises(RuntimeError, match="已封存"), TestClient(create_app(), **opts):
+        pass

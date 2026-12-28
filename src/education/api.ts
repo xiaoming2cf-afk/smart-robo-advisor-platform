@@ -79,6 +79,19 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
+  backup: async (password: string) => {
+    const response = await fetch(base + '/backup', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'X-Lab-Request': '1' },
+      body: JSON.stringify({ password }),
+    })
+    if (response.status === 401) window.dispatchEvent(new Event('lab:expired'))
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/octet-stream')) {
+      const error = await response.json().catch(() => null)
+      throw new ApiError(error?.detail ?? '备份失败，请稍后再试。', response.status)
+    }
+    return response.blob()
+  },
   me: () => request<Session>('/me').catch(e => { if (e.status === 401) return null; throw e }),
   login: (username: string, password: string) => request<Session>('/login', { username, password }),
   register: (data: Registration) => request<Session>('/register', data),

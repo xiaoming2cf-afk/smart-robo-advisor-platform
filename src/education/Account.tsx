@@ -1,10 +1,45 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Clock3, KeyRound, LibraryBig, RefreshCw, School, ShieldAlert, UserRound } from 'lucide-react'
+import { ArrowRight, Clock3, DatabaseBackup, KeyRound, LibraryBig, RefreshCw, School, ShieldAlert, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, type Membership, type Session } from './api'
 import { FormError, message, Password, Spinner, userRole } from './Shared'
 
 type Props = { save: (value: Session) => void, refresh: () => Promise<void> }
+
+function Backup() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function download(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    setBusy(true)
+    setError('')
+    try {
+      const file = await api.backup(String(new FormData(form).get('password')))
+      const anchor = document.createElement('a')
+      anchor.href = URL.createObjectURL(file)
+      anchor.download = 'advisor-lab-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jsonl'
+      anchor.click()
+      window.setTimeout(() => URL.revokeObjectURL(anchor.href), 30000)
+      form.reset()
+      toast.success('已生成备份，请将文件保存在加密位置。')
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <section className="edu-card edu-account-panel">
+    <h2><DatabaseBackup size={19} />教学数据备份</h2>
+    <form className="edu-stack" onSubmit={download}>
+      <p className="edu-lead">每次结课后建议备份。文件包含全部账号、密码哈希、班级、交易、报告和成绩，请加密保管，勿转发。</p>
+      <Password label="验证主管理员密码" name="password" current />
+      <FormError error={error} />
+      <button type="submit" className="edu-btn" disabled={busy}>{busy && <Spinner />}下载完整备份</button>
+    </form>
+  </section>
+}
 
 function Refresh({ refresh }: Pick<Props, 'refresh'>) {
   const [loading, setLoading] = useState(false)
@@ -75,6 +110,7 @@ export function Account({ session, save, refresh, navigate }: Props & {
             <div><dt>注册日期</dt><dd>{new Date(user.createdAt).toLocaleDateString('zh-CN')}</dd></div>
           </dl>
         </section>
+        {user.isOwner && <Backup />}
         {student && <section className="edu-card edu-account-panel">
           <div className="edu-between">
             <h2><LibraryBig size={19} />我的班级</h2>

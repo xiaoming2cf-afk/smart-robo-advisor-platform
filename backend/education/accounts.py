@@ -10,12 +10,13 @@ from collections import OrderedDict, deque
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import engine
+from . import archive, cutover, engine
 from .database import (
     USERNAME, Account, Classroom, Event, Experiment, Login, Member, hash_password, verify_password,
 )
@@ -44,6 +45,10 @@ class Registration(Credentials):
 class PasswordChange(Body):
     oldPassword: str = Field(min_length=1, max_length=128)
     newPassword: str = Field(min_length=8, max_length=128)
+
+
+class BackupRequest(Body):
+    password: str = Field(min_length=1, max_length=128)
 
 
 class Review(Body):
@@ -82,6 +87,9 @@ def throttle(request: Request, username: str) -> None:
 
 def connection(request: Request):
     with Session(request.app.state.db, expire_on_commit=False) as db:
+        if (request.app.state.legacy and request.method not in ("GET", "HEAD")
+                and db.scalar(cutover.WRITE_CHECK) != "live"):
+            raise HTTPException(503, "平台正在切换数据库，请稍后刷新再试。")
         yield db
 
 
@@ -233,6 +241,28 @@ def accounts(db: DB, user: Teacher):
     if not user.admin:
         raise HTTPException(403, "需要管理员权限。")
     return [account.public() for account in db.scalars(select(Account).order_by(Account.id.desc()))]
+
+
+@router.post("/backup")
+def backup(data: BackupRequest, request: Request, db: DB, user: Owner):
+    throttle(request, user.username)
+    if not verify_password(user.password_hash, data.password):
+        raise HTTPException(403, "当前密码不正确。")
+    request.app.state.throttle.check(f"backup:{user.id}", 3)
+    db.rollback()  # Release the authentication connection before opening a consistent snapshot.
+
+    def download():
+        with request.app.state.db.connect() as conn:
+            if conn.dialect.name == "postgresql":
+                conn.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            else:
+                conn.exec_driver_sql("BEGIN")
+            yield from archive.export_data(conn)
+
+    return StreamingResponse(download(), media_type="application/octet-stream", headers={
+        "Content-Disposition": 'attachment; filename="advisor-lab.jsonl"',
+        "Cache-Control": "private, no-store",
+    })
 
 
 def get_teacher(db: Session, account_id: int) -> Account:

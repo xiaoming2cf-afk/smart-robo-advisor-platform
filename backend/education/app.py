@@ -10,9 +10,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
 
-from . import accounts, classroom, trading
+from . import accounts, classroom, cutover, trading
 from .database import connect, hash_password, initialize
 
 DIST = Path(__file__).resolve().parents[2] / "dist"
@@ -26,10 +25,18 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
-        db = connect(os.getenv("DATABASE_URL"), hosted)
+        legacy = os.getenv("DATABASE_URL")
+        external = os.getenv("LAB_DATABASE_URL") if hosted else None
+        db = connect(external if external is not None else legacy, hosted)
         try:
+            application.state.legacy = hosted and external is None
+            if application.state.legacy:
+                cutover.prepare_legacy(db)
+            elif external and legacy:
+                cutover.migrate(db, legacy)
             initialize(db, hosted)
             application.state.db = db
+            application.state.storage = "external-postgres" if external else db.dialect.name
             application.state.dummy_hash = hash_password(secrets.token_urlsafe(24))
             yield
         finally:
@@ -75,9 +82,9 @@ def create_app() -> FastAPI:
         return JSONResponse({"detail": detail}, 422)
 
     @app.get(PREFIX + "/health")
-    def health(db: accounts.DB):
-        db.execute(text("SELECT 1"))
-        return {"status": "ok", "service": TITLE}
+    def health(request: Request):
+        # Startup verified the database. Frequent probes must not keep idle compute awake.
+        return {"status": "ok", "service": TITLE, "storage": request.app.state.storage}
 
     for module in (accounts, classroom, trading):
         app.include_router(module.router, prefix=PREFIX)

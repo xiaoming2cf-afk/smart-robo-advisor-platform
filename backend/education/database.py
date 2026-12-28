@@ -1,4 +1,4 @@
-"""Teaching data store. One portable schema for local SQLite and Render Postgres."""
+"""Teaching data store. Local SQLite or persistent PostgreSQL."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from sqlalchemy import (
     create_engine, event, select, text,
 )
 from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 LOCAL_DIR = Path(__file__).resolve().parents[1] / "data_store" / "education"
@@ -124,13 +125,21 @@ class Event(Base):
 def connect(url: str | None, hosted: bool) -> Engine:
     if not url:
         if hosted:
-            raise RuntimeError("Render 需要 PostgreSQL DATABASE_URL，禁止在临时磁盘保存成绩。")
+            raise RuntimeError("Render 需要配置持久 PostgreSQL，禁止在临时磁盘保存成绩。")
         LOCAL_DIR.mkdir(parents=True, exist_ok=True)
         url = "sqlite:///" + (LOCAL_DIR / "lab.db").as_posix()
-    parsed = make_url(url)
+    try:
+        parsed = make_url(url.strip())
+    except (ArgumentError, ValueError):
+        raise RuntimeError("数据库连接地址格式无效。") from None
     if parsed.get_backend_name() in ("postgres", "postgresql"):
+        if (parsed.host or "").lower().endswith(".neon.tech"):
+            import certifi
+            parsed = parsed.update_query_dict({"sslmode": "verify-full", "sslrootcert": certifi.where()})
         return create_engine(parsed.set(drivername="postgresql+psycopg"),
-                             pool_pre_ping=True, pool_size=5, max_overflow=5)
+                             pool_pre_ping=True, pool_size=4, max_overflow=4,
+                             pool_recycle=240, pool_use_lifo=True, hide_parameters=True,
+                             connect_args={"connect_timeout": 15, "prepare_threshold": None})
     if hosted or parsed.get_backend_name() != "sqlite":
         raise RuntimeError("请配置 PostgreSQL 连接。仅本机可使用 SQLite。")
     db = create_engine(parsed, connect_args={"check_same_thread": False, "timeout": 15})
