@@ -15,7 +15,7 @@ services:
       - key: LAB_OWNER_USERNAME
         value: owner
       - key: LAB_OWNER_PASSWORD
-        sync: false
+        generateValue: true
 databases:
   - name: smart-advisor-grades
     plan: free
