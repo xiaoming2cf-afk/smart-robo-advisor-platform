@@ -20,6 +20,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
+from backend.langgraph_engine import risk_approval
 from backend.langgraph_engine.graph import _risk_control_node, _risk_control_router
 from backend.langgraph_engine.risk_approval import (
     APPROVAL_STATUS_LABELS_CN,
@@ -31,7 +32,7 @@ from backend.langgraph_engine.risk_approval import (
 from backend.routers import enterprise as enterprise_router
 import evaluation.scoring as scoring_mod
 from evaluation.scoring import IndependentStrictScorer
-from evaluation.regression_240 import run_regression_240
+from evaluation.regression_240 import DEFAULT_TEST_JSONL, run_regression_240
 
 
 FRESH_NOW = datetime(2026, 12, 23, 12, 0, 0, tzinfo=timezone.utc)
@@ -281,7 +282,10 @@ def test_missing_inputs_nan_data_and_stale_snapshot():
 @pytest.fixture()
 def isolated_adopt_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     store = PortfolioAdoptionStore(db_path=tmp_path / "test_adoptions.db")
-    monkeypatch.setattr(enterprise_router, "get_default_adoption_store", lambda: store)
+    # The route imports its store lazily. Patch the source module and use the
+    # fixture clock so snapshot freshness is independent of the day tests run.
+    monkeypatch.setattr(risk_approval, "get_default_adoption_store", lambda: store)
+    monkeypatch.setattr(risk_approval, "_utc_now", lambda: FRESH_NOW)
     app = FastAPI()
     app.include_router(enterprise_router.router)
     client = TestClient(app)
@@ -430,8 +434,22 @@ def test_scorer_is_decoupled_from_training_grpo():
     assert not hasattr(scoring_mod, "VerifiableFinancialRewardEngine")
 
 
-def test_independent_scorer_240_bad_variants_and_positive_controls():
-    report = run_regression_240()
+def test_independent_scorer_240_bad_variants_and_positive_controls(tmp_path: Path):
+    corpus = DEFAULT_TEST_JSONL
+    if not corpus.exists():
+        # Raw starter files are gitignored. Recreate the pinned split only in
+        # pytest's temporary directory and verify the original manifest digest.
+        import json
+        from training.data_factory.pipeline import generate_verified_corpus
+
+        spec = json.loads(corpus.with_name("dataset_manifest.json").read_text(encoding="utf-8"))
+        generated = generate_verified_corpus(
+            total_samples=spec["starter_corpus_stats"]["requested_samples"],
+            output_dir=tmp_path, seed=spec["seed"], run_self_tests=True,
+        )
+        assert generated["artifacts"]["test_jsonl"]["sha256"] == spec["artifacts"]["test_jsonl"]["sha256"]
+        corpus = tmp_path / "test.jsonl"
+    report = run_regression_240(corpus)
     assert report["decoupled_from_training"] is True
     assert report["gold_baseline"]["passed"] == report["gold_baseline"]["total"] == 61
     assert report["bad_variants_240"]["total"] == 240
