@@ -6,7 +6,7 @@ import type { ProxyOptions } from 'vite';
 
 const apiProxy: Record<string, ProxyOptions> = {
   '/api': {
-    target: 'http://127.0.0.1:8000',
+    target: process.env.LAB_BACKEND || 'http://127.0.0.1:8088',
     changeOrigin: true,
     configure(proxy) {
       proxy.on('error', (_err, req, res) => {
@@ -28,7 +28,7 @@ const apiProxy: Record<string, ProxyOptions> = {
         res.end(
           JSON.stringify({
             status: 'unavailable',
-            detail: 'Python FastAPI backend (127.0.0.1:8000) is not running.',
+            detail: '请先启动教学服务，再刷新页面。',
           }),
         );
       });
@@ -117,12 +117,16 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true,
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/backend/**',
+             '**/tmp/**', '**/.venv/**', '**/*.db*', '**/*.sqlite*'],
+    },
+    host: '127.0.0.1',
     proxy: apiProxy,
   },
   preview: {
     port: 4173,
-    host: true,
+    host: '127.0.0.1',
     proxy: apiProxy,
   },
 });

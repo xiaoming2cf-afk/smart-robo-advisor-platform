@@ -1,0 +1,26 @@
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: smart-advisor-lab
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/education/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-advisor-grades
+          property: connectionString
+      - key: LAB_OWNER_USERNAME
+        value: owner
+      - key: LAB_OWNER_PASSWORD
+        sync: false
+databases:
+  - name: smart-advisor-grades
+    plan: free
+    region: singapore
+    databaseName: advisor_lab
+    user: advisor_lab
+    # Only allow clients on Render's private network.
+    ipAllowList: []

@@ -1,6 +1,20 @@
+# 智能投顾虚拟仿真实验平台
+
+[教学部署与使用](docs/教学部署与使用.md) · [实验评分与复核](docs/实验评分.md) · [本机教学入口](http://127.0.0.1:8088/) · [在 Render 部署](https://render.com/deploy?repo=https://github.com/xiaoming2cf-afk/smart-robo-advisor-platform)
+
+学生按风险角色完成四期虚拟交易，逐笔查看六维得分，按期复盘并打印总报告。教师可管理多个班级、核查每名学生的持仓与成交记录，按班级或全平台导出 Excel。只有主管理员可以审核教师申请、授予或撤回教师的管理员权限。
+
+已有项目环境时，在 PowerShell 运行 `.\scripts\start-lab.ps1 -Rebuild`。初次安装、管理员首次登录、本机与局域网访问见上方教学说明。Render 蓝图默认使用免费试用数据库，[30 天后到期](https://render.com/docs/free)，正式开课前请安排长期数据存储。
+
+---
+
+## 原有投研工作区与历史资料
+
+以下为独立的研究和训练功能说明。教学平台中，安装全量依赖并以 `-Research` 启动后，主管理员可打开「投研工具」。历史评测数据、示例地址和演示账户不属于学生实验记录。
+
 [微调模型恢复与部署](docs/微调模型恢复与部署.md) · [模型与前端下载](https://github.com/xiaoming2cf-afk/smart-robo-advisor-platform/releases/tag/qwen35-4b-adapters-20261225) · [逐文件 SHA-256 清单](training/adapter_release.json)
 
-# Aurelia Wealth · 曜金智投
+## Aurelia Wealth · 曜金智投
 
 [投顾对话的业务复核](docs/投顾对话业务复核.md) 已接入网页。回答标明来源，支持展开查看本次用到的用户陈述。程序复核结果与训练评测分开记录。
 

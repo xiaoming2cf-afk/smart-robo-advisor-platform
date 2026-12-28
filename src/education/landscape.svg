@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#7ca999"/><stop offset="1" stop-color="#f3f2e3"/>
+    </linearGradient>
+    <linearGradient id="haze" x2=".25" y2="1">
+      <stop stop-color="#5d9888"/><stop offset="1" stop-color="#e7eddf"/>
+    </linearGradient>
+    <linearGradient id="cliff" x2=".22" y2=".94">
+      <stop stop-color="#1a766a"/><stop offset=".56" stop-color="#6ea797"/><stop offset="1" stop-color="#e2e8d4"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#eff2df" stop-opacity="0"/><stop offset=".25" stop-color="#eceddb"/><stop offset="1" stop-color="#70aa99"/>
+    </linearGradient>
+    <linearGradient id="green" x2=".2" y2="1">
+      <stop stop-color="#16655e"/><stop offset="1" stop-color="#78a99a"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".1" y2="1">
+      <stop stop-color="#12655a"/><stop offset="1" stop-color="#0a403f"/>
+    </linearGradient>
+    <linearGradient id="flank" x2=".6" y2=".75">
+      <stop stop-color="#548c76"/><stop offset="1" stop-color="#195b51" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="0" y2=".8">
+      <stop stop-color="#144e4b"/><stop offset="1" stop-color="#083836"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="1" y2="0">
+      <stop stop-color="#f2d7a0"/><stop offset=".5" stop-color="#ffecb7"/><stop offset="1" stop-color="#c4883b"/>
+    </linearGradient>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0v6" stroke="#eed49f" stroke-width=".7"/>
+    </pattern>
+    <pattern id="wave" width="196" height="31" patternUnits="userSpaceOnUse">
+      <path d="M2 4h54m7 0h12m45 0h26M31 12h62m10 0h7m15 0h41M1 18h18m85 3h56m3 0h22M54 28h17m36 0h12" stroke="#fff9dc" stroke-width="1"/>
+    </pattern>
+    <pattern id="dots" width="29" height="33" patternUnits="userSpaceOnUse" fill="#e1c17e">
+      <circle cx="7" cy="8" r="1"/><circle cx="20" cy="17" r=".5"/><circle cx="14" cy="25" r=".9"/><circle cx="27" cy="4" r=".6"/>
+    </pattern>
+    <path id="pine" d="m0 0-4 9 2-1-6 8 4-1-6 9 8-2 2 6 1-6 10 2-6-8 3 1-6-9 3 1z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(4 14) scale(.8)"/>
+      <use href="#pine" transform="translate(10 6) scale(.9)"/>
+      <use href="#pine" transform="translate(21 14) scale(.55)"/>
+      <use href="#pine" transform="translate(30 0) scale(1.1)"/>
+      <use href="#pine" transform="translate(39 10) scale(.74)"/>
+      <use href="#pine" transform="translate(45 5) scale(1)"/>
+      <use href="#pine" transform="translate(55 19) scale(.6)"/>
+    </g>
+    <path id="ridge" d="M0 303c66-12 96-49 132-35 23 9 25 25 73 27s56-49 94-51c47-2 68 39 97 33 89-18 104-102 179-88 29 5 43 30 88 25 72-8 102-64 142-72 33-7 56 3 95-65v333H0z"/>
+    <path id="fore" d="M0 377c93-49 149 46 230 45 104-1 127 86 222 96 89 9 150-36 224-23 118 21 147-81 224-82v227H0z"/>
+    <path id="trail" d="M-6 519c103-29 143-56 225-41s189 101 285 80c98-21 153-16 219 14s95 28 183-5"/>
+    <g id="trails" fill="none" stroke="#cce6bb" stroke-width=".65">
+      <use href="#trail"/><use href="#trail" y="6"/><use href="#trail" y="12"/><use href="#trail" y="18"/><use href="#trail" y="24"/>
+    </g>
+  </defs>
+  <!-- The distant ranges dissolve into the river. -->
+  <path fill="url(#mist)" opacity=".34" d="M0 240c65 12 129 57 198 16s83-10 110-17c86-23 85-56 138-58 22-1 31 6 49-5 56-35 84-63 119-68 49-7 74 27 112 15 67-22 98-84 174-78v326H0z"/>
+  <use href="#ridge" fill="url(#haze)" opacity=".69"/>
+  <use href="#ridge" fill="url(#weave)" opacity=".52"/>
+  <path fill="url(#cliff)" opacity=".8" d="M900 127c-53-13-96 29-125 62s-54 48-90 53c-79 11-71 42-135 46s-64-36-114-7c-66 38-98 35-153 30v93h617z"/>
+  <path fill="url(#cliff)" d="M0 216c43-16 60-25 90-10 42 22 57 93 134 97 68 4 55-30 129-7 40 12 48 50 151 53v78H0z"/>
+  <path fill="url(#lake)" d="M0 318h900v210H0z"/>
+  <path fill="url(#wave)" opacity=".83" d="M0 368h900v156H0z"/>
+  <path fill="url(#green)" d="M900 225c-37 22-54 19-86 37-42 24-64 71-96 78-58 13-72-12-123 17-49 28-102 18-119 28l424 5z"/>
+  <path fill="url(#green)" d="M0 238c56 4 71 17 127 67 37 33 70 13 112 23 53 12 58 38 88 45 36 9 87 2 118 22L0 401z"/>
+  <g fill="#388073">
+    <use href="#grove" transform="translate(94 277) scale(.55)"/>
+    <use href="#grove" transform="translate(139 309) scale(.36)"/>
+    <use href="#grove" transform="translate(240 327) scale(.4)"/>
+    <use href="#grove" transform="translate(650 326) scale(.46)"/>
+    <use href="#grove" transform="translate(704 332) scale(.27)"/>
+    <use href="#grove" transform="translate(804 258) scale(.55)"/>
+  </g>
+  <g fill="#235b53" transform="translate(535 381)">
+    <path d="M-31 34q42 5 74-2l-9 7h-55z"/>
+    <path d="M7-16Q3 6-16 30l24 2zM11-4l1 35 19-5z" fill="#d3a45f"/>
+    <path stroke="#235b53" stroke-width="1.3" d="M9-21v56"/>
+    <path d="M-29 41H36m-56 4h27m5 0h11m-31 4h21" fill="none" stroke="#397566" opacity=".68"/>
+  </g>
+  <path fill="url(#jade)" d="M900 258c-54 64-89 70-138 86-77 25-52 68-147 81-21 3-38 5-49 13l334 7z"/>
+  <path fill="url(#jade)" d="M0 305c112 28 101 92 208 85 88-5 87 51 156 48 32-1 49 8 69 15L0 468z"/>
+  <g fill="#12594f">
+    <use href="#grove" transform="translate(32 298) scale(1.45)"/>
+    <use href="#grove" transform="translate(116 360) scale(.86)"/>
+    <use href="#grove" transform="translate(153 376) scale(.57)"/>
+    <use href="#grove" transform="translate(312 417) scale(.65)"/>
+    <use href="#grove" transform="translate(650 394) scale(.45)"/>
+    <use href="#grove" transform="translate(770 307) scale(1.05)"/>
+    <use href="#grove" transform="translate(812 264) scale(1.67)"/>
+  </g>
+  <use href="#fore" fill="url(#jade)"/>
+  <use href="#fore" fill="url(#dots)" opacity=".24"/>
+  <path fill="url(#flank)" d="M0 373c93-49 149 46 230 45 104-1 127 86 222 96C334 548 130 459 0 604z"/>
+  <path fill="url(#ink)" d="M0 479c109 19 115-34 213-16 133 25 142 111 301 80s132-8 234-36 90-39 152-24v157H0z"/>
+  <g opacity=".26"><use href="#trails" y="-7"/><use href="#trails" y="23"/><use href="#trails" y="53"/><use href="#trails" y="83"/><use href="#trails" y="113"/><use href="#trails" y="143"/></g>
+  <!-- Discrete price observations along the landscape. -->
+  <g stroke="#f8dfae" stroke-dasharray="3 6" opacity=".55">
+    <path d="M83 411v119m114-221v173m117-125v170m124-119v150m213-261v184m130-238v283"/>
+  </g>
+  <path fill="none" stroke="url(#gold)" stroke-width="2.4" d="M-8 433l52-14 39-8 40-52 27 3 47-53 57 35 32-10 28 23 43-15 33 40 48 26 39-40 26 4 51-77 33 9 33-20 31 13 52-48 16 4 20-53 18-4 24-43 40 23 40-29 51-64"/>
+  <g stroke="#ffedb9" stroke-width="2.5" fill="#b48244">
+    <circle cx="83" cy="411" r="4"/><circle cx="197" cy="309" r="5"/><circle cx="314" cy="357" r="4"/>
+    <circle cx="438" cy="408" r="5"/><circle cx="651" cy="297" r="4"/><circle cx="781" cy="153" r="6"/>
+  </g>
+  <g fill="none" stroke="#d8a256"><circle cx="781" cy="153" r="13"/><circle cx="781" cy="153" r="21" opacity=".45"/></g>
+</svg>

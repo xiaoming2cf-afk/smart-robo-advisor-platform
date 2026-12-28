@@ -17,3 +17,4 @@ lightgbm>=4.5.0
 langgraph>=0.2.0
 hmmlearn>=0.3.2
 arch>=7.0.0
+-r education/requirements-test.txt

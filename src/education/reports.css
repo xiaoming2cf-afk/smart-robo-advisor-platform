@@ -1,0 +1,65 @@
+.report-heading { flex-wrap: wrap; overflow-wrap: anywhere; }
+.report-heading time { font-size: 13px; color: var(--muted); }
+.report-actions, .report-tabs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.report-tabs { gap: clamp(10px, 2.2vw, 32px); border-bottom: 1px solid #d9e2da; }
+.report-tabs button { padding: 5px 5px 12px; color: var(--muted); border-bottom: 2px solid transparent; font-size: 14px; font-weight: 540; }
+.report-tabs button:hover, .report-tabs button[aria-current] { color: var(--accent); }
+.report-tabs button[aria-current] { border-color: var(--accent); font-weight: 650; }
+.report-summary { border: none; }
+.report-summary h2 { font-size: 21px; }
+.report-summary p { color: #d5e6df; font-size: 13px; line-height: 1.75; margin-top: 6px; }
+.report-summary .student-metrics { margin-block: 23px 17px; padding-block: 21px; border-block: 1px solid #ffffff36; }
+.report-score { color: #e8eee8; white-space: nowrap; font: 500 15px/1 var(--number); }
+.report-score strong { color: #f2d3a0; font-size: 38px; font-weight: 610; }
+.report-comment { display: flex; align-items: baseline; gap: 14px; font-size: 14px; line-height: 1.8; color: #3f5d56; }
+.report-comment strong { color: var(--ink); white-space: nowrap; }
+.report-path { display: block; width: 100%; margin-block: 16px 8px; }
+.report-path text { font: 14px var(--number); }
+.student-report > footer { display: none; }
+@media(max-width: 740px) {
+  .report-actions .edu-btn { font-size: 13px; padding: 8px 11px; min-height: 38px; }
+  .report-tabs { justify-content: space-between; gap: 5px; }
+  .report-tabs button { font-size: 13px; padding-inline: 4px; }
+  .report-summary .edu-between { align-items: flex-start; flex-wrap: wrap; }
+  .report-summary h2 { font-size: 18px; }
+  .report-summary .student-metrics { margin-block: 17px 13px; padding-block: 16px; }
+  .report-summary p, .report-comment { font-size: 12px; }
+  .report-score strong { font-size: 29px; }
+  .report-path { display: none; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 13mm; }
+  body:has(.student-report), .edu-root:has(.student-report) { background: #fff; min-height: 0; }
+  .edu-root:has(.student-report) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .edu-root:has(.student-report) :is(.edu-side, .edu-topbar, .edu-shell-footer, .report-actions, .report-tabs, [data-sonner-toaster], .edu-dialog) { display: none !important; }
+  .edu-workspace:has(.student-report), .edu-shell:has(.student-report), .edu-main:has(.student-report) { display: block; padding: 0; min-height: 0; }
+  .student-report { display: block; font-size: 10pt; }
+  .student-report > * + * { margin-top: 12px; }
+  .student-report .edu-card { box-shadow: none; border: 1px solid #dfe3e0; padding: 12px; border-radius: 8px; }
+  .student-report .edu-card:not(.report-trades), .report-heading, .report-comment, .student-report tr { break-inside: avoid; }
+  .report-summary, .report-summary .report-score, .report-summary .report-score strong, .report-summary p, .report-summary dt { background: #fff; color: var(--ink); }
+  .report-summary::before { display: none; }
+  .report-summary .student-metrics { display: flex; flex-wrap: nowrap; gap: 13px; justify-content: space-between; padding-block: 10px; margin-block: 12px; border-color: var(--line); }
+  .report-summary .student-metrics div:last-child { display: block; padding: 0; border: 0; }
+  .student-report .student-metrics dt { font-size: 9pt; }
+  .student-report .student-metrics dd, .student-report .student-metrics div:last-child dd { font-size: 12pt; margin-top: 3px; }
+  .student-report h1 { font-size: 18pt; }
+  .student-report h2 { font-size: 13pt; }
+  .student-report .edu-lead, .student-report .student-tip, .student-report .report-comment, .student-report p { font-size: 9pt; }
+  .student-report .edu-table-wrap { overflow: visible; margin-top: 9px; }
+  .student-report .edu-data-table th, .student-report .edu-data-table td { padding: 6px 4px; font-size: 8.8pt; }
+  .student-report .edu-data-table svg { display: none; }
+  .student-report .edu-data-table time { font-size: 7pt; }
+  .student-report thead { display: table-header-group; }
+  .student-report .report-path { display: block; max-height: 124px; }
+  .student-report .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
+  .student-report .assess-donut { width: 100px; }
+  .student-report .assess-allocation-body { margin-block: 12px; gap: 13px; }
+  .student-report .assess-allocation-body ul { gap: 7px; }
+  .student-report .assess-breakdown { margin-top: 6px; }
+  .student-report .assess-breakdown summary { padding-block: 6px; }
+  .student-report .assess-breakdown summary svg { visibility: hidden; }
+  .student-report .assess-tips { margin-top: 9px; padding: 10px; }
+  .student-report .report-trades h2, .student-report .report-trades > p { break-after: avoid; }
+  .student-report > footer { display: block; color: var(--muted); font-size: 8pt; }
+}

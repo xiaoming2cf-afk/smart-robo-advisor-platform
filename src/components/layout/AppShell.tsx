@@ -23,6 +23,19 @@ import {
   type NavPageId,
 } from './navigation';
 
+const researchHelp: Record<NavPageId, string> = {
+  cockpit: '选择示范客群，查看净值曲线，再对照基准区分市场影响和配置影响。',
+  'risk-dna': '逐题选择符合当前客群的选项，核对风险等级和投资目标。',
+  'portfolio-lab': '选择资产与权重，对照预期收益、波动和风险贡献后再调整。',
+  rebalance: '先查看持仓偏离，再核对调整方案的交易费用和现金余额。',
+  assets: '选择基金查看穿透信息，用交易记录核对持仓和费用。',
+  'agent-council': '围绕同一个资产配置问题发起讨论，比较各方依据和风险提示。',
+  simulation: '选择市场情景，比较不同策略的路径与回撤。这里的试算不影响教学成绩。',
+  copilot: '从持仓或资金安排提出问题，展开来源核对回答中引用的数字。',
+  'quant-ml': '设置回测窗口并运行试算，比较样本外结果和基准表现。',
+  'model-ops': '选择数据来源或模型评测，核对适用范围、样本和实验记录。',
+};
+
 export interface AppShellProps {
   children: React.ReactNode;
   /** Optional override for the floating AI Copilot drawer component */
@@ -79,6 +92,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
         />
 
         <main className="workspace flex-1 w-full max-w-[1620px] mx-auto min-w-0" data-workspace={activePage}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-4 text-sm text-[var(--text-secondary)]">
+            <a href="/" className="font-semibold text-[var(--analytics-sapphire)]">← 返回教学平台</a>
+            <span>{researchHelp[activePage]}</span>
+          </div>
           {children}
         </main>
 
@@ -86,7 +103,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, copilotDrawer }) =
         <footer className="workspace-footer hidden lg:block w-full max-w-[1620px] mx-auto pb-6 pt-2">
           <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-tertiary)]">
             <span>
-              Aurelia Wealth · 曜金智投 — 基于资本市场长期假设 (CMAs) 与机构量化模型测算，历史模拟表现不代表未来收益保证。
+              智能投顾虚拟仿真实验平台 · 投研工具仅用于模拟分析，研究账本与学生成绩分开保存。
             </span>
             <span className="num-tabular flex items-center gap-2">
               <span>Paper Advisory Execution</span>

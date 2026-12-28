@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!tsconfig*.json
+!vite.config.ts
+!src/
+!src/**
+!backend/
+!backend/__init__.py
+!backend/education/
+!backend/education/*.py
+!backend/education/requirements.txt
+**/__pycache__/
+**/.env*
+**/*.db*

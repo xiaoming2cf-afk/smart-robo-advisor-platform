@@ -2,13 +2,13 @@
   "name": "aurelia-wealth-platform",
   "private": true,
   "version": "1.0.0",
-  "description": "Aurelia Wealth · 曜金智投 — 私人银行级AI智能投顾平台",
+  "description": "智能投顾虚拟仿真实验平台",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@number-flow/react": "latest",
