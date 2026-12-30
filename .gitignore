@@ -144,3 +144,8 @@ $RECYCLE.BIN/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Local registration drafts, screenshots and exports
+/output/pdf/软著核验/
+/output/docx/软著核验/
+/output/软著核验/
