@@ -9,8 +9,8 @@ export function percent(value: number, places = 0) { return (value * 100).toFixe
 export function rate(value: number) { return (value > 0 ? '+' : '') + percent(value, 2) }
 export function tone(value: number) { return value > 0 ? 'is-up' : value < 0 ? 'is-down' : '' }
 
-const colors: Record<string, string> = {
-  bond: '#13796b', credit: '#669f90', equity: '#d39249', tech: '#b96656',
-  gold: '#e4be61', reit: '#647ca7', cash: '#bccbc7',
+const assetColors: Record<string, string> = {
+  bond: '#2060e6', credit: '#22b4de', equity: '#7860e3', tech: '#e97879',
+  gold: '#eeb644', reit: '#2db498', cash: '#b3c5dc',
 }
-export function assetColor(id: string) { return colors[id] ?? '#6f8583' }
+export function assetColor(id: string) { return assetColors[id] ?? '#6881a0' }

@@ -3,7 +3,7 @@
   display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px);
   font-variant-numeric: tabular-nums;
 }
-.student-metrics dt { font-size: 13px; color: #d0e2dd; }
+.student-metrics dt { font-size: 13px; color: #cce0ff; }
 .student-metrics dd { margin-top: 5px; font: 580 clamp(20px, 1.88vw, 31px)/1.24 var(--number); letter-spacing: -.015em; }
 .assess-panel { container-type: inline-size; }
 .assess-score { font-family: var(--number); font-size: 14px; color: var(--muted); }
@@ -19,15 +19,15 @@
 .assess-breakdown summary svg { color: var(--muted); transition: transform .18s; }
 .assess-breakdown summary:hover { color: var(--accent); }
 .assess-breakdown details[open] svg { transform: rotate(180deg); }
-.assess-bar { height: 7px; background: #edf1ee; border-radius: 10px; overflow: hidden; }
-.assess-bar i { display: block; height: 100%; background: #398777; border-radius: inherit; transition: width .3s; }
-.assess-breakdown details:first-child i { background: #c58c45; }
+.assess-bar { height: 7px; background: #e9f1ff; border-radius: 10px; overflow: hidden; }
+.assess-bar i { display: block; height: 100%; background: #397eff; border-radius: inherit; transition: width .3s; }
+.assess-breakdown details:first-child i { background: #124bc6; }
 .assess-breakdown p { color: var(--muted); font-size: 12px; line-height: 1.75; padding: 0 0 8px; }
 .assess-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .assess-badges span { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; background: #fbf2e3; color: #94622a; border-radius: 5px; padding: 3px 7px; }
-.assess-tips { margin-top: 17px; padding: 16px; background: #f2f7f4; border-radius: 11px; }
+.assess-tips { margin-top: 17px; padding: 16px; background: #eef6ff; border-radius: 11px; }
 .assess-tips h3 { display: flex; align-items: center; gap: 7px; color: var(--accent); font-size: 14px; }
-.assess-tips p { margin-top: 7px; font-size: 13px; line-height: 1.7; color: #3b5752; }
+.assess-tips p { margin-top: 7px; font-size: 13px; line-height: 1.7; color: #364f74; }
 .assess-allocation { container-type: inline-size; }
 .assess-allocation-body { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 44px); margin-block: 24px; }
 .assess-donut { display: grid; place-items: center; width: clamp(132px, 30%, 202px); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0; }
@@ -48,12 +48,12 @@
 .edu-table-wrap { max-width: 100%; overflow-x: auto; margin-top: 17px; scrollbar-width: thin; }
 .edu-data-table { border-collapse: collapse; width: 100%; text-align: right; font-size: 13px; white-space: nowrap; }
 .edu-data-table th, .edu-data-table td { padding: 13px 15px; line-height: 1.5; }
-.edu-data-table th { font-weight: 540; font-size: 12px; color: var(--muted); background: #f3f6f3; }
+.edu-data-table th { font-weight: 540; font-size: 12px; color: var(--muted); background: #f1f6fc; }
 .edu-data-table tr > :first-child { text-align: left; }
 .edu-data-table:not(.report-comparison) tr > :nth-child(2) { text-align: left; }
 .edu-data-table time { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-.edu-data-table tbody tr + tr { border-top: 1px solid #e6ede8; }
-.edu-data-table tbody tr:hover { background: #f8faf7; }
+.edu-data-table tbody tr + tr { border-top: 1px solid #e6edf7; }
+.edu-data-table tbody tr:hover { background: #f7faff; }
 @container (max-width: 440px) {
   .assess-allocation-body { flex-direction: column; gap: 18px; }
   .assess-allocation-body ul { width: 100%; }

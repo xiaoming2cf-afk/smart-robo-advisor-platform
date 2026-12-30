@@ -70,21 +70,21 @@
   /* 1px 发丝边框与光泽 */
   --border-subtle: rgba(255, 255, 255, 0.065);
   --border-default: rgba(255, 255, 255, 0.11);
-  --border-gold: rgba(142, 148, 255, 0.32);
-  --border-gold-strong: rgba(163, 167, 255, 0.58);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(163, 167, 255, 0.24), transparent);
-  --spotlight-color: rgba(142, 148, 255, 0.085);
+  --border-gold: rgba(78, 163, 255, 0.32);
+  --border-gold-strong: rgba(112, 208, 255, 0.58);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(112, 208, 255, 0.24), transparent);
+  --spotlight-color: rgba(78, 163, 255, 0.085);
 
   /* 品牌强调色，沿用现有组件变量名 */
-  --gold-primary: #999fff;
-  --accent-gold: #999fff;
-  --gold-bright: #bfc5ff;
-  --accent-gold-bright: #bfc5ff;
-  --gold-deep: #797fff;
-  --gold-wash: rgba(142, 148, 255, 0.12);
-  --gold-glow: rgba(142, 148, 255, 0.22);
-  --gold-gradient: linear-gradient(135deg, #bfc5ff 0%, #999fff 52%, #949aff 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #d4daff 0%, #bfc5ff 52%, #a0a9ff 100%);
+  --gold-primary: #64baff;
+  --accent-gold: #64baff;
+  --gold-bright: #97e4ff;
+  --accent-gold-bright: #97e4ff;
+  --gold-deep: #3f92ef;
+  --gold-wash: rgba(78, 163, 255, 0.12);
+  --gold-glow: rgba(78, 163, 255, 0.22);
+  --gold-gradient: linear-gradient(135deg, #97e4ff 0%, #64baff 52%, #519afe 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #c5edff 0%, #97e4ff 52%, #83bbff 100%);
 
   /* 文本层级 */
   --text-primary: #f4f5fb;
@@ -119,11 +119,11 @@
   /* 投影系统 */
   --shadow-card: 0 12px 36px -14px rgba(0, 8, 5, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-elevated: 0 20px 48px -16px rgba(0, 8, 5, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(142, 148, 255, 0.16);
+  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(78, 163, 255, 0.16);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(154, 164, 184, 0.22);
-  --scrollbar-thumb-hover: rgba(142, 148, 255, 0.45);
+  --scrollbar-thumb-hover: rgba(78, 163, 255, 0.45);
 }
 
 /* ==========================================================================
@@ -145,21 +145,21 @@
   /* 1px 精密发丝边框 */
   --border-subtle: rgba(35, 42, 74, 0.075);
   --border-default: rgba(35, 42, 74, 0.13);
-  --border-gold: rgba(70, 70, 255, 0.30);
-  --border-gold-strong: rgba(70, 70, 255, 0.56);
-  --sheen-top: linear-gradient(90deg, transparent, rgba(70, 70, 255, 0.22), transparent);
-  --spotlight-color: rgba(70, 70, 255, 0.065);
+  --border-gold: rgba(20, 101, 245, 0.30);
+  --border-gold-strong: rgba(20, 101, 245, 0.56);
+  --sheen-top: linear-gradient(90deg, transparent, rgba(20, 101, 245, 0.22), transparent);
+  --spotlight-color: rgba(20, 101, 245, 0.065);
 
   /* 亮色品牌强调色 */
-  --gold-primary: #4341ed;
-  --accent-gold: #4341ed;
-  --gold-bright: #3531d8;
-  --accent-gold-bright: #3531d8;
-  --gold-deep: #322cc7;
-  --gold-wash: rgba(70, 70, 255, 0.10);
-  --gold-glow: rgba(70, 70, 255, 0.18);
-  --gold-gradient: linear-gradient(135deg, #3531d8 0%, #4341ed 52%, #3532e7 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #4d49fb 0%, #3834e2 52%, #2a25cb 100%);
+  --gold-primary: #165fe6;
+  --accent-gold: #165fe6;
+  --gold-bright: #1049bd;
+  --accent-gold-bright: #1049bd;
+  --gold-deep: #0a43a9;
+  --gold-wash: rgba(20, 101, 245, 0.10);
+  --gold-glow: rgba(20, 101, 245, 0.18);
+  --gold-gradient: linear-gradient(135deg, #1049bd 0%, #165fe6 52%, #174de5 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #1077fa 0%, #1460df 52%, #0b41bf 100%);
 
   /* 深墨文本层级 */
   --text-primary: #10121b;
@@ -194,11 +194,11 @@
   /* 细腻画册级阴影 */
   --shadow-card: 0 8px 28px -12px rgba(35, 42, 74, 0.09), 0 1px 2px rgba(35, 42, 74, 0.04);
   --shadow-elevated: 0 16px 40px -14px rgba(35, 42, 74, 0.14), 0 2px 6px rgba(35, 42, 74, 0.05);
-  --shadow-float: 0 24px 56px -16px rgba(35, 42, 74, 0.18), 0 0 0 1px rgba(70, 70, 255, 0.20);
+  --shadow-float: 0 24px 56px -16px rgba(35, 42, 74, 0.18), 0 0 0 1px rgba(20, 101, 245, 0.20);
 
   /* 滚动条 */
   --scrollbar-thumb: rgba(75, 85, 104, 0.22);
-  --scrollbar-thumb-hover: rgba(70, 70, 255, 0.45);
+  --scrollbar-thumb-hover: rgba(20, 101, 245, 0.45);
 }
 
 /* ==========================================================================
@@ -347,7 +347,7 @@
 
 .vault-card-gold {
   border-color: var(--border-gold);
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(142, 148, 255, 0.08);
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(78, 163, 255, 0.08);
 }
 
 /* ==========================================================================

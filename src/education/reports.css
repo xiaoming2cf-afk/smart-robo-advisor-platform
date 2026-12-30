@@ -1,17 +1,17 @@
 .report-heading { flex-wrap: wrap; overflow-wrap: anywhere; }
 .report-heading time { font-size: 13px; color: var(--muted); }
 .report-actions, .report-tabs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.report-tabs { gap: clamp(10px, 2.2vw, 32px); border-bottom: 1px solid #d9e2da; }
+.report-tabs { gap: clamp(10px, 2.2vw, 32px); border-bottom: 1px solid #d8e3f5; }
 .report-tabs button { padding: 5px 5px 12px; color: var(--muted); border-bottom: 2px solid transparent; font-size: 14px; font-weight: 540; }
 .report-tabs button:hover, .report-tabs button[aria-current] { color: var(--accent); }
 .report-tabs button[aria-current] { border-color: var(--accent); font-weight: 650; }
 .report-summary { border: none; }
 .report-summary h2 { font-size: 21px; }
-.report-summary p { color: #d5e6df; font-size: 13px; line-height: 1.75; margin-top: 6px; }
+.report-summary p { color: #d7eaff; font-size: 13px; line-height: 1.75; margin-top: 6px; }
 .report-summary .student-metrics { margin-block: 23px 17px; padding-block: 21px; border-block: 1px solid #ffffff36; }
-.report-score { color: #e8eee8; white-space: nowrap; font: 500 15px/1 var(--number); }
-.report-score strong { color: #f2d3a0; font-size: 38px; font-weight: 610; }
-.report-comment { display: flex; align-items: baseline; gap: 14px; font-size: 14px; line-height: 1.8; color: #3f5d56; }
+.report-score { color: #e8f3ff; white-space: nowrap; font: 500 15px/1 var(--number); }
+.report-score strong { color: #7fefff; font-size: 38px; font-weight: 610; }
+.report-comment { display: flex; align-items: baseline; gap: 14px; font-size: 14px; line-height: 1.8; color: #385479; }
 .report-comment strong { color: var(--ink); white-space: nowrap; }
 .report-path { display: block; width: 100%; margin-block: 16px 8px; }
 .report-path text { font: 14px var(--number); }
@@ -35,7 +35,7 @@
   .edu-workspace:has(.student-report), .edu-shell:has(.student-report), .edu-main:has(.student-report) { display: block; padding: 0; min-height: 0; }
   .student-report { display: block; font-size: 10pt; }
   .student-report > * + * { margin-top: 12px; }
-  .student-report .edu-card { box-shadow: none; border: 1px solid #dfe3e0; padding: 12px; border-radius: 8px; }
+  .student-report .edu-card { box-shadow: none; border: 1px solid #dbe5f1; padding: 12px; border-radius: 8px; }
   .student-report .edu-card:not(.report-trades), .report-heading, .report-comment, .student-report tr { break-inside: avoid; }
   .report-summary, .report-summary .report-score, .report-summary .report-score strong, .report-summary p, .report-summary dt { background: #fff; color: var(--ink); }
   .report-summary::before { display: none; }

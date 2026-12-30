@@ -50,17 +50,17 @@ function Path({ sim, role, navigate }: Pick<Props, 'sim' | 'role' | 'navigate'>)
     <p className="student-tip">虚线代表初始资金。选择下方期次，可回到该期查看配置和得分。</p>
     <svg className="report-path" viewBox="0 0 920 180" role="img" aria-label="可投资资产从初始资金到各期末的变化">
       <defs>
-        <linearGradient id="report-fill" x2="0" y2="1"><stop stopColor="#288a74" stopOpacity=".23" /><stop offset="1" stopColor="#288a74" stopOpacity="0" /></linearGradient>
+        <linearGradient id="report-fill" x2="0" y2="1"><stop stopColor="#2480fa" stopOpacity=".23" /><stop offset="1" stopColor="#2480fa" stopOpacity="0" /></linearGradient>
       </defs>
       <polygon points={'42,160 ' + points + ' 878,160'} fill="url(#report-fill)" />
-      <line x1="25" x2="895" y1={first} y2={first} stroke="#b6c7bf" strokeDasharray="5 4" />
-      <polyline points={points} fill="none" stroke="#117569" strokeWidth="2.5" strokeLinejoin="round" />
+      <line x1="25" x2="895" y1={first} y2={first} stroke="#adc3e0" strokeDasharray="5 4" />
+      <polyline points={points} fill="none" stroke="#1765f2" strokeWidth="2.5" strokeLinejoin="round" />
       {data.map((value, i) => {
         const [x, y] = point(i)
         return <g key={i}>
-          <circle cx={x} cy={y} r="5" stroke="#fff" strokeWidth="2" fill="#126b5d" />
+          <circle cx={x} cy={y} r="5" stroke="#fff" strokeWidth="2" fill="#1049c1" />
           <text x={x} y={y - 13} textAnchor="middle">{amount(value)}</text>
-          <text x={x} y="174" textAnchor="middle" fill="#667879">{i ? '第 ' + i + ' 期' : '初始资金'}</text>
+          <text x={x} y="174" textAnchor="middle" fill="#5b7092">{i ? '第 ' + i + ' 期' : '初始资金'}</text>
         </g>
       })}
     </svg>

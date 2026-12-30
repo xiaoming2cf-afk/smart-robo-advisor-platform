@@ -1,28 +1,22 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, BookOpenText, GraduationCap, IdCard, Presentation, UserRound } from 'lucide-react'
+import {
+  ArrowLeft, ArrowRight, BookOpenText, ChartCandlestick, ChartPie, GraduationCap,
+  IdCard, Presentation, ShieldCheck, UserRound, UserRoundCheck,
+} from 'lucide-react'
 import { api, type Registration, type Session } from './api'
 import { Brand, FormError, Guide, message, Password, Spinner } from './Shared'
-import landscape from './landscape.svg'
+import MarketSky from './MarketSky'
 import './auth.css'
 
 function Scene() {
   return (
     <section className="edu-scene">
-      <Brand />
-      <div className="edu-scene-copy">
-        <h1>智能投顾<br />虚拟仿真实验平台</h1>
-        <p>用虚拟资金配置资产，在每期行情中检验投资决策。</p>
-      </div>
-      <div className="edu-scene-sun" />
-      <svg className="edu-scene-birds" aria-hidden="true" viewBox="0 0 143 80" fill="#457565">
-        <path d="M0 46q18-5 25 4 7-14 24-16-16 5-23 22-9-11-26-10Z" />
-        <path d="M53 60q12-4 18 1 6-7 20-6-14 2-20 10-6-5-18-5Z" />
-        <path d="M62 11q18-2 19 5Q90 3 105 3 91 7 81 20q-6-8-19-9Z" />
-        <path d="M111 30q10-4 15 0 6-8 17-8-11 3-17 11-5-5-15-3Z" />
-      </svg>
-      <img alt="" className="edu-landscape" src={landscape} />
-      <div className="edu-scene-steps" aria-hidden="true">
-        <span><b>01</b> 选择角色</span><i/><span><b>02</b> 模拟交易</span><i/><span><b>03</b> 配置复盘</span>
+      <h1><span>智能投顾</span><br />虚拟仿真实验平台</h1>
+      <p>用虚拟资金配置资产，在每期行情中检验投资决策。</p>
+      <div className="edu-scene-steps">
+        <span><UserRoundCheck />选择角色</span><i/>
+        <span><ChartCandlestick />模拟交易</span><i/>
+        <span><ChartPie />配置复盘</span>
       </div>
     </section>
   )
@@ -67,11 +61,13 @@ export default function Auth({ onSession, notice = '' }: { onSession: (value: Se
 
   return (
     <div className={'edu-auth' + (register ? ' is-register' : '')}>
-      <Scene />
-      <section className="edu-auth-main">
-        <div className="edu-auth-top">
-          <button type="button" className="edu-link" onClick={() => setGuide(true)}><BookOpenText size={17} />使用指南</button>
-        </div>
+      <MarketSky />
+      <header className="edu-auth-top">
+        <Brand />
+        <button type="button" className="edu-link" onClick={() => setGuide(true)}><BookOpenText size={18} />使用指南</button>
+      </header>
+      <main className="edu-auth-main">
+        <Scene />
         <form key={register ? 'register' : 'login'} onSubmit={submit} className="edu-auth-form">
           {register && <button className="edu-link edu-back" type="button" onClick={toggle} disabled={busy}><ArrowLeft size={15} />返回登录</button>}
           <h2>{register ? '注册账号' : '账号登录'}</h2>
@@ -112,8 +108,8 @@ export default function Auth({ onSession, notice = '' }: { onSession: (value: Se
           </fieldset>
           {!register && <p className="edu-auth-toggle">还没有账号？<button type="button" className="edu-link" disabled={busy} onClick={toggle}>注册账号</button></p>}
         </form>
-        <small className="edu-auth-note">仅供教学模拟使用，所有交易均为虚拟交易。</small>
-      </section>
+      </main>
+      <small className="edu-auth-note"><ShieldCheck size={15} />仅供教学模拟使用，所有交易均为虚拟交易。</small>
       {guide && <Guide close={() => setGuide(false)} />}
     </div>
   )

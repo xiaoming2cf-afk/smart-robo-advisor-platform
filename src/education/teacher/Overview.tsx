@@ -21,10 +21,11 @@ export function Overview({ students, catalog }: { students: Student[], catalog: 
   const counts = bins.map(([a,b]) => scored.filter(s => s.score >= a && s.score < b).length)
   const best = Math.max(...counts, 1)
   const holdings = catalog.assets.map(asset => ({
+    assetId: asset.id,
     name: asset.name,
     weight: avg(sims, sim => sim.positions.find(p => p.assetId === asset.id)?.weight ?? 0),
   }))
-  holdings.push({ name: '现金', weight: avg(sims, s => s.cashWeight) })
+  holdings.push({ assetId: 'cash', name: '现金', weight: avg(sims, s => s.cashWeight) })
   const stats = [
     { icon: UsersRound, label: '学生人数', value: population, unit: '人', note: '已开始 ' + sims.length + ' 人' },
     { icon: CheckCheck, label: '完成率', value: population ? rate : '—', unit: '%', note: '已结课 ' + count + ' 人' },
@@ -74,7 +75,7 @@ export function Overview({ students, catalog }: { students: Student[], catalog: 
         <p className="tc-note">每位学生的可投资资产等权计算，不计固定资产。</p>
         <AllocationBar slices={holdings} />
         <div className="tc-legend">
-          {holdings.map((h,i) => <div key={h.name}><Dot index={i} /><span>{h.name}</span><b>{pct(h.weight)}</b></div>)}
+          {holdings.map(h => <div key={h.assetId}><Dot assetId={h.assetId} /><span>{h.name}</span><b>{pct(h.weight)}</b></div>)}
         </div>
       </section>
       <section className="edu-card tc-panel">

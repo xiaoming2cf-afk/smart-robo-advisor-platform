@@ -1,20 +1,20 @@
 .trade-heading { flex-wrap: wrap; align-items: center; }
 .trade-heading h1 { display: flex; align-items: center; gap: 14px; }
-.trade-heading h1 span { padding: 5px 10px; font-size: 13px; background: #e0eee6; color: #186155; border-radius: 7px; font-weight: 590; }
+.trade-heading h1 span { padding: 5px 10px; font-size: 13px; background: var(--accent-soft); color: var(--accent); border-radius: 7px; font-weight: 590; }
 .trade-account, .report-summary {
   position: relative; isolation: isolate; border-radius: var(--radius); overflow: hidden; color: #fff;
-  background: linear-gradient(111deg, #103f3e 2%, #115b53 67%, #13675b); padding: clamp(22px, 2.1vw, 34px);
+  background: linear-gradient(111deg, #081f50 2%, #123f9d 67%, #1262d4); padding: clamp(22px, 2.1vw, 34px);
 }
 .trade-account::before, .report-summary::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: repeating-radial-gradient(ellipse at 85% 165%, transparent 0 12px, #bfd8aa2b 13px 13.6px, transparent 14px 17px);
+  background: repeating-radial-gradient(ellipse at 85% 165%, transparent 0 12px, #62c9ff47 13px 13.6px, transparent 14px 17px);
   mask-image: linear-gradient(100deg, transparent 10%, #0008 74%, #000);
 }
 .trade-account .edu-between { align-items: center; padding-bottom: 19px; margin-bottom: 20px; border-bottom: 1px solid #ffffff30; flex-wrap: wrap; gap: 9px; }
 .trade-account button { font-size: 15px; display: inline-flex; align-items: center; gap: 9px; font-weight: 610; }
-.trade-account button:hover { color: #f3d6a1; }
-.trade-account .edu-between span { font-size: 13px; color: #daeae3; }
-.trade-account .student-metrics > div:last-child dd { color: #f2d3a0; }
+.trade-account button:hover { color: #83f3ff; }
+.trade-account .edu-between span { font-size: 13px; color: #d1e5ff; }
+.trade-account .student-metrics > div:last-child dd { color: #7fefff; }
 .trade-notice { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.7; color: var(--accent); }
 .trade-notice[data-warn=true] { color: #93622c; }
 .trade-notice button { flex-shrink: 0; margin-left: auto; }
@@ -30,11 +30,11 @@
 .market-row > div:first-child small { padding-left: 15px; }
 .market-row small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .market-head { font-size: 12px; margin-top: 12px; color: var(--muted); padding-block: 11px; }
-.market-row + .market-row { border-top: 1px solid #e6ede8; }
+.market-row + .market-row { border-top: 1px solid #e6edf7; }
 .market-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .market-actions .edu-btn { font-size: 13px; min-width: 53px; min-height: 34px; }
 .market-actions .edu-btn:first-child { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
-.market-actions .edu-btn:first-child:not(:disabled):hover { background: #d0e9df; border-color: #9ec5b5; }
+.market-actions .edu-btn:first-child:not(:disabled):hover { background: #d8e9ff; border-color: #95bdff; }
 .market-panel .student-hint { padding-top: 11px; color: var(--muted); font-size: 12px; }
 .trade-task h2 { display: flex; gap: 8px; align-items: center; }
 .trade-task h2 svg { color: var(--gold); }
@@ -49,8 +49,8 @@
 .edu-dialog .edu-form-group small { color: var(--muted); font-weight: 440; font-size: 12px; }
 .order-minimum { margin-top: 11px; font-size: 13px; }
 .order-quick { display: flex; gap: 9px; margin-top: 10px; }
-.order-quick button { flex: 1; border-radius: 7px; font-size: 13px; padding: 7px; color: var(--accent); background: #eef5f2; }
-.order-quick button:not(:disabled):hover { background: #d8eee6; }
+.order-quick button { flex: 1; border-radius: 7px; font-size: 13px; padding: 7px; color: var(--accent); background: #edf4ff; }
+.order-quick button:not(:disabled):hover { background: #dae8ff; }
 @container (max-width: 500px) {
   .market-row { font-size: 13px; gap: 7px; grid-template-columns: 1.1fr 1fr 1fr 107px; }
   .market-row > div:first-child small { padding-left: 0; }

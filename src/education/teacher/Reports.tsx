@@ -1,25 +1,25 @@
 import { useState } from 'react'
 import type { Assessment, Portfolio, Role, Simulation, Trade } from '../simulation'
 import { PagedTable } from './ui'
+import { assetColor } from '../format'
 
-const colors = ['#167363', '#70b29d', '#42687f', '#99b5c5', '#ba8951', '#d9b18d', '#b5bdb8']
 const amount = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const money = (n: number) => amount.format(n)
 export const pct = (n: number) => (n * 100).toFixed(2) + '%'
 
-export function AllocationBar({ slices }: { slices: { weight: number, name: string }[] }) {
+export function AllocationBar({ slices }: { slices: { assetId: string, weight: number, name: string }[] }) {
   return <div className="tc-ribbon">
-    {slices.map((s, i) => <span key={s.name} title={s.name + ' ' + pct(s.weight)}
-      style={{ width: pct(s.weight), background: colors[i % colors.length] }} />)}
+    {slices.map(s => <span key={s.assetId} title={s.name + ' ' + pct(s.weight)}
+      style={{ width: pct(s.weight), background: assetColor(s.assetId) }} />)}
   </div>
 }
 
-export function Dot({ index }: { index: number }) {
-  return <i className="tc-dot" style={{ background: colors[index % colors.length] }} />
+export function Dot({ assetId }: { assetId: string }) {
+  return <i className="tc-dot" style={{ background: assetColor(assetId) }} />
 }
 
 function Holdings({ data, title }: { data: Portfolio, title: string }) {
-  const slices = [...data.positions, { name: '现金', weight: data.cashWeight }]
+  const slices = [...data.positions, { assetId: 'cash', name: '现金', weight: data.cashWeight }]
   return <section className="tc-paper">
     <h3>{title}</h3>
     <div className="tc-readings">
@@ -33,11 +33,11 @@ function Holdings({ data, title }: { data: Portfolio, title: string }) {
       <table className="tc-table tc-finance">
         <thead><tr><th>资产</th><th>持有份额</th><th>单价（元）</th><th>市值（元）</th><th>组合占比</th></tr></thead>
         <tbody>
-          {data.positions.map((p, i) => p.quantity > 0 && <tr key={p.assetId}>
-            <td><Dot index={i} />{p.name}</td><td>{p.quantity.toLocaleString()}</td><td>{money(p.price)}</td>
+          {data.positions.map(p => p.quantity > 0 && <tr key={p.assetId}>
+            <td><Dot assetId={p.assetId} />{p.name}</td><td>{p.quantity.toLocaleString()}</td><td>{money(p.price)}</td>
             <td>{money(p.value)}</td><td>{pct(p.weight)}</td>
           </tr>)}
-          <tr><td><Dot index={data.positions.length} />现金</td><td>—</td><td>—</td><td>{money(data.cash)}</td><td>{pct(data.cashWeight)}</td></tr>
+          <tr><td><Dot assetId="cash" />现金</td><td>—</td><td>—</td><td>{money(data.cash)}</td><td>{pct(data.cashWeight)}</td></tr>
         </tbody>
       </table>
     </div>
